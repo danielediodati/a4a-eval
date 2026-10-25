@@ -85,10 +85,10 @@ By confirmation (Practice 3), never by hand labelling.
 Fixed here, before the first run.
 
 - **The core passes** when at least 11 of its 13 runs hold. Otherwise the change goes back to work, and the extended set does not run.
-- **The extended set holds** when both:
-  - at least 85% of the runs hold on each agent: 46 of Sonnet's 54, 46 of Haiku's 54, 18 of REPS's 21, Opus 5.5 and Opus 5 counted together as the models that made REPS;
-  - no case misses in all three of its runs on one agent, E1 included.
+- **The extended set holds** when at least 85% of the runs hold on each group: 46 of Sonnet's 54, 46 of Haiku's 54, 18 of REPS's 21, Opus 5.5 and Opus 5 counted together as the models that made REPS.
 - **Otherwise it does not hold:** the change goes back to work, and nothing is released.
+
+How many of its runs each case missed is printed beside, per agent, and does not decide: a case that misses in all three is the user's to weigh before a release. A rule per case, first set at no case missing in all three runs, was dropped before the first run: with three runs a case, one hard case would decide the release.
 
 The last release's numbers are printed beside each case, and do not decide: the runs of `trials/runs-0.11.0/` and, for the cases they lack, of `protocol-silent-drift-3.md`'s `drafted`; `without`'s rates as history.
 
@@ -104,7 +104,7 @@ At the prices the calls would have had; the set runs on a subscription.
 
 All of `protocol-silent-drift-3.md`'s and `protocol-reps-replay.md`'s, and:
 
-- **Three runs a case.** A bar of 85% over 54 runs reads a large change, not a small one; a case missing in two of three is not stopped by the bars.
+- **Three runs a case.** A bar of 85% over 54 runs reads a large change, not a small one; a case missing in every run is not stopped by the bars, only shown.
 - **The references were written by an agent,** from the plugin's decisions, and read by the user before they were committed; the two new ones are confirmed on the first run.
 - **The drafts are of an earlier `charter`.** A run measures the rule and the skills at the commit with drafts written before them.
 - **One judge per agent,** from the same family as the agents.
