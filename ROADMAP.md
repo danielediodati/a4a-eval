@@ -29,7 +29,6 @@ Spec: [docs/work/12.1-regression-set/spec.md](docs/work/12.1-regression-set/spec
 
 One fixed set and one command that measure every change to what the plugin's skills tell an agent: a core of the harder half, an extended set behind it, bars and budget fixed once.
 
-1. **The set's protocol, its cases and references.** Eighteen synthetic requests and seven of REPS, a reference each - [ticket](docs/work/12.1-regression-set/issues/01-protocol.md)
 2. **One command that runs the set.** Core, then extended, read by the bars, within the caps - [ticket](docs/work/12.1-regression-set/issues/02-command.md)
 
 ### Feature 12.2 - The regression set on the final text
