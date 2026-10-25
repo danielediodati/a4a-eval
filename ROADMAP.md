@@ -24,15 +24,9 @@ One row per plugin milestone this repository measured for, by the plugin's numbe
 **Shows**: the regression set, built once, and its first run on the final text: the measurement the plugin's milestone 12 ships on.
 
 - `skills` 12.3: a seam created during development gets its charter, the rule and `charter`.
-- `skills` 12.4: `edd` on the map's decisions. 12.2 runs on the text these two leave.
+- `skills` 12.4: `edd` on the map's decisions, and `edd` loading as a skill at last (12.4.3). 12.2 runs on the text these two leave, `skills` `be50db7`.
 
-### Feature 12.1 - The regression set
-
-Spec: [docs/work/12.1-regression-set/spec.md](docs/work/12.1-regression-set/spec.md).
-
-One fixed set and one command that measure every change to what the plugin's skills tell an agent: a core of the harder half, an extended set behind it, bars and budget fixed once.
-
-2. **One command that runs the set.** Core, then extended, read by the bars, within the caps **done** `2a1966a`
+- **done** 12.1 `regression-set`: one fixed set and one command that measure a plugin commit: core then extended, read by the bars, within the caps, after free checks that the session loads the plugin's skills and nothing of the user's
 
 ### Feature 12.2 - The regression set on the final text
 

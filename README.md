@@ -29,3 +29,11 @@ uv run --no-project python trials/tally_reps.py
 ```
 
 The tests and the tallies make no paid call. Eleven tests replay REPS and are skipped without a clone of it beside this one, at `../REPS`, or at `REPS_DIR`. A new run calls `claude -p` and is paid: the protocol it belongs to says how many, and nothing runs before its budget is agreed.
+
+Every change to what the plugin's skills tell an agent is measured on one fixed set, the [regression set](trials/protocol-regression.md): the core of thirteen runs first, the extended set of 129 only if the core passes, each run judged against its case's reference. With the submodule at the commit measured, and a work directory with no instructions file above it:
+
+```sh
+CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/run_regression.py <commit> --dry-run
+```
+
+The dry run checks, for free, that a session started as the runs start loads the plugin's skills and nothing of yours, and prints the plan; without `--dry-run` the set runs, within its caps.

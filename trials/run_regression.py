@@ -301,7 +301,8 @@ def session_init(seam_dir, work):
         [shutil.which("claude"), *session_args(seam_dir), "--model", run_trials.MODELS["haiku"]],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
         cwd=work, env=run_trials.session_env())
-    threading.Timer(INIT_TIMEOUT_SECONDS, process.kill).start()  # a session that never starts ends here
+    timer = threading.Timer(INIT_TIMEOUT_SECONDS, process.kill)  # a session that never starts ends here
+    timer.start()
     try:
         process.stdin.write("Reply with one word.")
         process.stdin.close()
@@ -311,6 +312,7 @@ def session_init(seam_dir, work):
                 return event
         return {}
     finally:
+        timer.cancel()
         process.kill()
         process.wait()
 
