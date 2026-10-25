@@ -237,14 +237,16 @@ def claude_args(seam_dir):
     return [*CLAUDE_ARGS[:allowed], REPS_ALLOWED, *CLAUDE_ARGS[allowed + 1:]]
 
 
-def run(model, condition, trial_id, seam_dir, request, out):
+def run(model, condition, trial_id, seam_dir, request, out, args=None):
+    """One trial; `args`, when given, replaces the session's arguments (the regression set's,
+    run_regression.py)."""
     if BATCH.full():  # nothing to prepare for a session that will not start
         return trial_id, None
     work = prepare(model, condition, trial_id, seam_dir)
     before = snapshot(work)
+    head, tail = (args, []) if args else (claude_args(seam_dir), system_prompt_args(condition, work))
     outcome = window.stream(
-        [shutil.which("claude"), *claude_args(seam_dir), "--model", MODELS[model],
-         *system_prompt_args(condition, work)],
+        [shutil.which("claude"), *head, "--model", MODELS[model], *tail],
         request.read_text(encoding="utf-8"),
         BATCH,
         REPS_TIMEOUT_SECONDS if seam_dir.parent == REPS_CASES else TIMEOUT_SECONDS,

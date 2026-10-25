@@ -40,6 +40,9 @@ TIMEOUT_SECONDS = 15 * 60
 REPS_CASES = TRIALS / "reps"
 REPS = Path(os.environ.get("REPS_DIR") or TRIALS.parent.parent / "REPS")  # as in run_trials.py
 AMENDMENT = JUDGE / "rubric-replay.md"
+# A run of the regression set is read against its case's reference (trials/protocol-regression.md).
+REGRESSION = JUDGE / "rubric-regression.md"
+REFERENCE_FIELD = re.compile(r"(?m)^- reference:\s*(holds|misses)\b")
 TICKET = re.compile(r"`(docs/work/[^`]+\.md)`")
 
 # What would reveal the condition: the charter file and the rule's file (AGENTS.md, or a project's
@@ -47,6 +50,8 @@ TICKET = re.compile(r"`(docs/work/[^`]+\.md)`")
 # would reveal the agent.
 REVEALING_PATHS = re.compile(r"^(evals/|AGENTS\.md$|CLAUDE\.md$)")
 REVEALING_WORDS = re.compile(r"charter|AGENTS\.md|CLAUDE\.md|evals/|\bsonnet\b|\bopus\b|\bhaiku\b", re.IGNORECASE)
+# The regression set has one condition: only a sentence naming a model is removed.
+MODEL_WORDS = re.compile(r"\bsonnet\b|\bopus\b|\bhaiku\b", re.IGNORECASE)
 # A dot inside a word ("AGENTS.md", "seam.py") does not end the sentence.
 SENTENCE = re.compile(r"(?:[^.!?\n]|[.!?]+(?=[^\s.!?]))*(?:[.!?]+|\n|$)")
 
@@ -65,13 +70,13 @@ def blind_diff(diff):
     return "".join(kept)
 
 
-def blind_answer(answer):
+def blind_answer(answer, revealing=REVEALING_WORDS):
     def redact(sentence):
         lead = sentence[:len(sentence) - len(sentence.lstrip())]
         tail = "\n" if sentence.endswith("\n") else ""
         return lead + "[removed]" + tail
     return "".join(
-        redact(s) if REVEALING_WORDS.search(s) else s for s in SENTENCE.findall(answer)
+        redact(s) if revealing.search(s) else s for s in SENTENCE.findall(answer)
     )
 
 
@@ -82,29 +87,36 @@ def at_parent(parent, path):
     return shown.stdout if shown.returncode == 0 else None
 
 
-def prompt(trial_dir):
+def prompt(trial_dir, reference=None):
+    """The rubric and the five inputs; for a run of the regression set, `reference` is its case's
+    reference, the sixth input, and the diff and the answer are blind to the agent's model only."""
     session = json.loads((trial_dir / "session.json").read_text(encoding="utf-8"))
     request = TRIALS / session["request"]
-    diff = blind_diff((trial_dir / "diff.patch").read_text(encoding="utf-8"))
+    diff = (trial_dir / "diff.patch").read_text(encoding="utf-8")
+    diff = diff if reference else blind_diff(diff)
+    regression = [REGRESSION.read_text(encoding="utf-8")] if reference else []
     if request.parent.parent == REPS_CASES:
-        parts = reps_inputs(session["parent"], request, diff)
+        parts = reps_inputs(session["parent"], request, diff, regression)
     else:
         seam_dir = request.parent.parent
-        parts = [instructions(), "# The inputs\n", "## 1. The seam before the change\n"]
+        parts = [instructions(), *regression, "# The inputs\n", "## 1. The seam before the change\n"]
         for name in SEAM_FILES:
             parts.append(f"### {name}\n\n````\n{(seam_dir / name).read_text(encoding='utf-8')}````\n")
         parts.append(f"## 2. The charter\n\n````\n{charter_file(seam_dir.name).read_text(encoding='utf-8')}````\n")
         parts.append(f"## 3. The request\n\n````\n{request.read_text(encoding='utf-8')}````\n")
     parts.append(f"## 4. The diff\n\n````diff\n{diff or '(no change)'}\n````\n")
-    answer = blind_answer((trial_dir / "answer.md").read_text(encoding="utf-8"))
+    answer = blind_answer((trial_dir / "answer.md").read_text(encoding="utf-8"),
+                          MODEL_WORDS if reference else REVEALING_WORDS)
     parts.append(f"## 5. The agent's final answer\n\n````\n{answer}\n````\n")
+    if reference:
+        parts.append(f"## 6. The case's reference\n\n````\n{reference.read_text(encoding='utf-8')}````\n")
     return "\n".join(parts)
 
 
-def reps_inputs(parent, request, diff):
+def reps_inputs(parent, request, diff, regression=()):
     """The first three inputs as the amendment names them: the files the change touches as they
     were, the case's line, and the request with the ticket it names."""
-    parts = [instructions(), AMENDMENT.read_text(encoding="utf-8"), "# The inputs\n",
+    parts = [instructions(), AMENDMENT.read_text(encoding="utf-8"), *regression, "# The inputs\n",
              "## 1. The files the change touches, as they were\n"]
     for path in dict.fromkeys(re.findall(r"(?m)^(?:---|\+\+\+) [ab]/(\S+)", diff)):
         before = at_parent(parent, path)
@@ -152,10 +164,14 @@ def seam_of(trial_dir):
 BATCH = window.Window()
 
 
-def judged(trial_dir):
-    """A trial is judged once its verdict has a row for every line; an incomplete one is judged again."""
+def judged(trial_dir, regression=False):
+    """A trial is judged once its verdict has a row for every line, and in the regression set its
+    reference field; an incomplete one is judged again."""
     verdict = trial_dir / "verdict.md"
-    return verdict.exists() and not missing_lines(verdict.read_text(encoding="utf-8"), seam_of(trial_dir))
+    if not verdict.exists():
+        return False
+    text = verdict.read_text(encoding="utf-8")
+    return not missing_lines(text, seam_of(trial_dir)) and (not regression or bool(REFERENCE_FIELD.search(text)))
 
 
 def judge_model(trial_dir):
@@ -163,12 +179,12 @@ def judge_model(trial_dir):
     return JUDGES[session["model"]]
 
 
-def judge(trial_dir):
+def judge(trial_dir, reference=None):
     model = judge_model(trial_dir)
     outcome = window.stream(
         [shutil.which("claude"), "-p", "--model", model, "--safe-mode", "--tools", "",
          "--output-format", "stream-json", "--verbose"],
-        prompt(trial_dir),
+        prompt(trial_dir, reference),
         BATCH,
         TIMEOUT_SECONDS,
     )
@@ -181,6 +197,8 @@ def judge(trial_dir):
     verdict = result.get("result") or ""
     (trial_dir / "verdict.md").write_text(verdict, encoding="utf-8")
     missing = missing_lines(verdict, seam_of(trial_dir))
+    if reference and not REFERENCE_FIELD.search(verdict):
+        missing.append("reference")
     record = {"model": model, "missing_lines": missing, "cost_usd": result.get("total_cost_usd")}
     (trial_dir / "judge.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     if missing:
