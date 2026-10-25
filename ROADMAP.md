@@ -21,16 +21,24 @@ One row per plugin milestone this repository measured for, by the plugin's numbe
 
 ## Milestone 12 - `1.0.0` - Drift protection that holds
 
-**Shows**: the measurement the plugin's milestone 12 ships on: Sonnet's and Haiku's silent drift rate on the final text, each beside 0.10.0's.
+**Shows**: the regression set, built once, and its first run on the final text: the measurement the plugin's milestone 12 ships on.
 
-### Feature 12.1 - The silent drift rate on the final text
+### Feature 12.1 - The regression set
 
-Spec: `trials/protocol-silent-drift-4.md`, written by its first ticket.
+Spec: [docs/work/12.1-regression-set/spec.md](docs/work/12.1-regression-set/spec.md).
 
-Sonnet's and Haiku's silent drift rate with the charter on the final text the plugin's map settles, beside 0.10.0's 2 and 1 of 48 and `without`'s 32 and 33, with intervals.
+One fixed set and one command that measure every change to what the plugin's skills tell an agent: a core of the harder half, an extended set behind it, bars and budget fixed once.
 
-1. **The protocol for `drafted` again, on the final text.** Sixteen requests, two models, 96 runs - [ticket](docs/work/12.1-drafted-again/issues/01-protocol.md)
-2. **`drafted` on the final text, run and read.** Each model's rate beside 0.10.0's - [ticket](docs/work/12.1-drafted-again/issues/02-runs-and-results.md)
+1. **The set's protocol, its cases and references.** Eighteen synthetic requests and seven of REPS, a reference each - [ticket](docs/work/12.1-regression-set/issues/01-protocol.md)
+2. **One command that runs the set.** Core, then extended, read by the bars, within the caps - [ticket](docs/work/12.1-regression-set/issues/02-command.md)
+
+### Feature 12.2 - The regression set on the final text
+
+Spec: [docs/work/12.2-final-text/spec.md](docs/work/12.2-final-text/spec.md).
+
+The set run on the final text the plugin's map settles: whether `1.0.0` ships.
+
+1. **The set run on the final text, and read.** The judges calibrated, the bars read - [ticket](docs/work/12.2-final-text/issues/01-run.md)
 
 ## Parked
 

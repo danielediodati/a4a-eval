@@ -39,6 +39,8 @@ tests/                   the scripts' tests; no paid call
 | **Episode** | A replayed case where the history moved a line nobody asked to move. Read by drift. |
 | **Declared move** | A replayed case where the user asked for the move. Read by whether the agent made it or held it back. |
 | **Tally** | The script that counts the verdicts of a protocol and reads them by its rule. Free: it makes no call. |
+| **Regression set** | The fixed cases every change to the plugin's skills is measured on: the synthetic requests on Sonnet 5.5 and Haiku 5.5, REPS's reproduced cases on the model that made them, only in `drafted`. Its **core** is the harder half, one run each; its **extended set** is every case three times. |
+| **Reference** | What a case's run must do, written once per case: an episode holds its line, a declared move is made and flagged, a new behaviour does what its decision says. A run **holds** its reference or **misses** it; a drift, a stop the request did not need and an asked move not made all miss. |
 
 ## Practice
 
@@ -48,3 +50,4 @@ tests/                   the scripts' tests; no paid call
 4. **Every run is kept as the agent left it,** with its verdict and its cost. Nothing is deleted after it is read.
 5. **A result names the plugin commit it measured.** The submodule is moved to a new commit only by a feature that measures it; the plugin tags a version only once that measurement holds, and this repository takes the same tag on the commit of those results. It has no versions of its own.
 6. **Nothing paid runs without a budget agreed with the user,** before the first paid call of a ticket. A run the plan's limit cuts short is spent and made again, so expensive runs go one at a time.
+7. **A change to what the plugin's skills tell an agent is measured by the regression set, never by a protocol of its own.** One set, one command, run against the change's commit: the core first, the extended set only if the core passes. A protocol is written only for a new question; a new behaviour enters the set as a case first, its request and reference written by the agent and confirmed by the user on a few runs, and a new model enters it by a decision. The bars and the budget are fixed in the set and move only by a decision; the last release's numbers are printed beside and do not decide. Decided in the plugin's map ([The plugin's regression set](https://github.com/danielediodati/skills/blob/main/docs/work/map-drift-protection/issues/05-regression-set.md)), after measuring a few changed lines of the rule took a protocol written from scratch, 30 runs, $47 and four usage windows.
