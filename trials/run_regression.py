@@ -385,6 +385,9 @@ def do(plan, runs, commit, cap, parallel):
 
     now = lambda: spent(runs, commit)  # noqa: E731
     stopped = each_within([r for r in plan if not judged(r)], one, now, cap, parallel, run_trials.BATCH.full)
+    if now() >= cap:
+        print(f"WARNING: the cap is reached, ${now():.2f} spent of ${cap:.0f}. The set is paused: raising the cap "
+              "is the user's decision, and the same command resumes where it stopped.", flush=True)
     if not all(judged(r) for r in plan):
         print(f"Not every run is made and judged ({stopped} not started): ${now():.2f} spent of the ${cap:.0f} cap, "
               f"window {window.shown(run_trials.BATCH)}. Run the same command again: in the next window, "
@@ -397,6 +400,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("commit", help="the plugin's short hash, where the submodule skills/ points")
     parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
+    parser.add_argument("--core-only", action="store_true",
+                        help="stop after the core is read, so its verdicts are calibrated before the extended set")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--runs", type=Path, default=RUNS)
     args = parser.parse_args()
@@ -429,7 +434,9 @@ def main():
     held = sum(h for h, _ in reading.groups.values())
     print(f"\nThe core {reading.verdict}: {held} of {len(core)} hold, the bar {CORE_PASSES}.\n")
     print(report(core, runs, commit, corrected))
-    if reading.verdict == "passes" and do(extended, runs, commit, SET_CAP, args.parallel):
+    if reading.verdict == "passes" and args.core_only:
+        print("\nThe core passes; stopped before the extended set (--core-only).")
+    elif reading.verdict == "passes" and do(extended, runs, commit, SET_CAP, args.parallel):
         reading = read_extended(runs, commit, corrected)
         print(f"\nThe extended set {reading.verdict}: " + ", ".join(
             f"{g} {h} of {n}" for g, (h, n) in reading.groups.items()) + f", the bar {EXTENDED_SHARE:.0%} on each.\n")
