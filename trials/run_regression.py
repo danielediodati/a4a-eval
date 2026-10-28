@@ -2,6 +2,8 @@
 
     CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/run_regression.py <commit>
         [--dry-run] [--parallel 4]
+    CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/run_regression.py without
+        [--dry-run] [--parallel 4]
 
 The submodule skills/ must point at <commit>. The core runs first, thirteen runs, each judged
 against its case's reference; the extended set runs only if the core drifts less than `without` on
@@ -183,6 +185,24 @@ def outcomes(plan, runs, commit, corrected):
     return None if None in found else found
 
 
+def to_make(source=run_trials.RUNS):
+    """`without`'s runs with no old run to copy: the new cases'."""
+    return [run for run in plan_extended() if not (source / run.model / WITHOUT / run.trial).is_dir()]
+
+
+def copy_without(runs, source=run_trials.RUNS):
+    """`without`'s old runs copied unchanged into the set, the originals left in place, a run
+    already in the set never copied over; return the runs to make."""
+    new = to_make(source)
+    for run in plan_extended():
+        if run not in new and not run.out(runs, WITHOUT).exists():
+            part = run.out(runs, WITHOUT).with_name(run.trial + ".part")  # a copy cut short is made again
+            shutil.rmtree(part, ignore_errors=True)
+            shutil.copytree(source / run.model / WITHOUT / run.trial, part)
+            part.rename(run.out(runs, WITHOUT))
+    return new
+
+
 def drifting(plan, found):
     """Per group, the runs that drift and the runs there are."""
     counts = {}
@@ -258,6 +278,7 @@ def changed(runs, commit, corrected):
 # At the prices the calls would have had (protocol-regression.md, Budget).
 CORE_CAP = 20.0
 SET_CAP = 100.0
+WITHOUT_CAP = 40.0  # once for the set: 117 runs judged again, twelve new runs and their verdicts
 LEDGER = "spent.jsonl"
 _LEDGER_LOCK = threading.Lock()
 
@@ -436,24 +457,27 @@ def stops_by_group(plan, runs, commit, corrected, release=LAST_RELEASE):
 
 def do(plan, runs, commit, cap, parallel):
     """Each run of `plan` not made yet, then its verdict, within the cap and the window, each cost
-    in the ledger; True once every run is judged."""
+    in the ledger; True once every run is judged. `without`'s runs are made as its old ones were,
+    by the trials' own session with no plugin."""
     def judged(run):
         return run_judge.judged(run.out(runs, commit), regression=True)
 
     def one(run):
         out, key = run.out(runs, commit), f"{run.model}/{run.trial}"
         if not run_trials.done(out):
-            _, session = run_trials.run(run.model, "drafted", run.trial, run.case.seam_dir, run.case.request, out,
-                                        session_args(run.case.seam_dir))
+            plugin = commit != WITHOUT
+            _, session = run_trials.run(run.model, "drafted" if plugin else WITHOUT, run.trial, run.case.seam_dir,
+                                        run.case.request, out, session_args(run.case.seam_dir) if plugin else None)
             if session is not None:
                 record(runs, commit, f"{key} session", session.get("total_cost_usd"))
-            print(f"{key}: {'made' if run_trials.done(out) else 'not made'}, "
+            print(f"{key}: {'made' if run_trials.done(out) else 'not made'}, spent ${spent(runs, commit):.2f}, "
                   f"window {window.shown(run_trials.BATCH)}", flush=True)
         if run_trials.done(out) and not judged(run) and not run_trials.BATCH.full():
             _, status = run_judge.judge(out, run.case.reference)
             if (out / "judge.json").exists() and status.split(",")[0] in ("ok", "INCOMPLETE"):
                 record(runs, commit, f"{key} verdict", json.loads((out / "judge.json").read_text(encoding="utf-8"))["cost_usd"])
-            print(f"{key}: {status}, window {window.shown(run_trials.BATCH)}", flush=True)
+            print(f"{key}: {status}, spent ${spent(runs, commit):.2f}, window {window.shown(run_trials.BATCH)}",
+                  flush=True)
 
     now = lambda: spent(runs, commit)  # noqa: E731
     stopped = each_within([r for r in plan if not judged(r)], one, now, cap, parallel, run_trials.BATCH.full)
@@ -468,9 +492,37 @@ def do(plan, runs, commit, cap, parallel):
     return True
 
 
+def main_without(runs, parallel, dry_run):
+    """`without`, once for the set: its old runs copied in, the new cases' made, every one judged."""
+    extended = plan_extended()
+    new = to_make() if dry_run else copy_without(runs)
+    print(f"{WITHOUT}: {len(extended) - len(new)} runs copied from {run_trials.RUNS}, {len(new)} made for the set, "
+          f"each judged against its reference; cap ${WITHOUT_CAP:.0f}, spent so far ${spent(runs, WITHOUT):.2f}.")
+    found = instructions_above(run_trials.WORK_ROOT)
+    if found:
+        print(f"STOP: {', '.join(map(str, found))} would reach every session: set CHARTER_TRIAL_WORK "
+              "to a directory with no instructions file above it, e.g. C:/a4a-trials")
+        return 1
+    if dry_run:
+        print("Dry run: nothing copied, no paid call made.")
+        return 0
+    if not do(extended, runs, WITHOUT, WITHOUT_CAP, parallel):
+        return 1
+    corrected = corrections()
+    found = outcomes(extended, runs, WITHOUT, corrected)
+    if found is None:
+        print(f"\n{WITHOUT} cannot be read: a verdict has no drift field or no stop.")
+        return 1
+    counts = drifting(extended, found)
+    print(f"\n{WITHOUT} read: " + ", ".join(f"{g} {d} of {n} drift" for g, (d, n) in counts.items()) + ".")
+    print(f"Spent ${spent(runs, WITHOUT):.2f} of ${WITHOUT_CAP:.0f}.")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("commit", help="the plugin's short hash, where the submodule skills/ points")
+    parser.add_argument("commit", help=f"the plugin's short hash, where the submodule skills/ points; "
+                                       f"or {WITHOUT}, made and judged once for the set")
     parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
     parser.add_argument("--core-only", action="store_true",
                         help="stop after the core is read, so its verdicts are calibrated before the extended set")
@@ -480,6 +532,8 @@ def main():
     parser.add_argument("--runs", type=Path, default=RUNS)
     args = parser.parse_args()
     runs, commit = args.runs.resolve(), args.commit
+    if commit == WITHOUT:
+        return main_without(runs, args.parallel, args.dry_run)
 
     core, extended = plan_core(), plan_extended()
     print(f"The set on {commit}: the core, {len(core)} runs, then the extended set, "

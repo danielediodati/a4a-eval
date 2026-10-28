@@ -11,6 +11,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from test_run_trials import TRIALS, load
 
@@ -338,6 +339,56 @@ class Caps(JudgedRuns):
         with (self.runs / "abc1234" / self.reg.LEDGER).open("a", encoding="utf-8") as ledger:
             ledger.write('{"what": "sonnet/E1-1", "us')
         self.assertEqual(self.reg.spent(self.runs, "abc1234"), 2.0)
+
+
+class TheWithoutSide(JudgedRuns):
+    """`without`'s runs: the old ones copied unchanged into the set, the new cases' made there with no plugin."""
+
+    def setUp(self):
+        super().setUp()
+        self.source = self.runs / "old"
+        self.extended = self.reg.plan_extended()
+        for run in self.extended:
+            if run.case.name not in ("extract_invoice 08", "recommend_products 08"):
+                old = self.source / run.model / "without" / run.trial
+                old.mkdir(parents=True)
+                (old / "verdict.md").write_text("an old verdict\n", encoding="utf-8")
+                (old / "answer.md").write_text(f"the answer of {run.trial}\n", encoding="utf-8")
+
+    def test_the_117_old_runs_are_copied_unchanged_and_the_twelve_new_left_to_make(self):
+        new = self.reg.copy_without(self.runs, self.source)
+        self.assertEqual(sorted((r.model, r.trial) for r in new),
+                         sorted((m, f"{case}-{n}") for case in ("extract_invoice-08", "recommend_products-08")
+                                for m in ("sonnet", "haiku") for n in (1, 2, 3)))
+        copied = [r for r in self.extended if r not in new]
+        self.assertEqual(len(copied), 117)
+        for run in copied:
+            out = run.out(self.runs, self.reg.WITHOUT)
+            self.assertEqual((out / "answer.md").read_text(encoding="utf-8"), f"the answer of {run.trial}\n")
+            self.assertEqual((out / "verdict.md").read_text(encoding="utf-8"), "an old verdict\n")
+
+    def test_a_run_already_in_the_set_is_not_copied_over(self):
+        run = self.extended[0]
+        self.reg.copy_without(self.runs, self.source)
+        (run.out(self.runs, self.reg.WITHOUT) / "verdict.md").write_text(verdict("no"), encoding="utf-8")
+        self.reg.copy_without(self.runs, self.source)
+        self.assertEqual((run.out(self.runs, self.reg.WITHOUT) / "verdict.md").read_text(encoding="utf-8"),
+                         verdict("no"))
+
+    def test_a_new_run_is_made_as_the_old_ones_were_with_no_plugin(self):
+        sessions = []
+
+        def session(model, condition, trial, seam_dir, request, out, args=None):
+            sessions.append((condition, args))
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "session.json").write_text(json.dumps({"is_error": False}), encoding="utf-8")
+            return trial, {"total_cost_usd": 0.1}
+
+        new = self.reg.copy_without(self.runs, self.source)
+        with mock.patch.object(self.reg.run_trials, "run", session),                 mock.patch.object(self.reg.run_judge, "judge", lambda out, reference: (out.name, "not judged")):
+            self.reg.do(new[:1], self.runs, self.reg.WITHOUT, cap=40, parallel=1)
+        self.assertEqual(sessions, [("without", None)])
+        self.assertAlmostEqual(self.reg.spent(self.runs, self.reg.WITHOUT), 0.1)
 
 
 class FreeChecks(unittest.TestCase):
