@@ -36,6 +36,17 @@ The set run on the final text the plugin's map settles: whether `1.0.0` ships.
 
 1. **The set run on the final text, and read.** The judges calibrated, the bars read - [ticket](docs/work/12.2-final-text/issues/01-run.md)
 
+### Feature 12.5 - The regression set reads drift and stops apart
+
+Spec: [docs/work/12.5-drift-and-stops/spec.md](docs/work/12.5-drift-and-stops/spec.md).
+
+Each run read for drift and for stops apart; a release decided by drift against `without`, judged again on the same rubric, stops paired with `without`'s. 12.2's run reads by it.
+
+1. **The judge writes drift.** The protocol, the rubric and the references for the drift field - [ticket](docs/work/12.5-drift-and-stops/issues/01-judge-writes-drift.md)
+2. **The set reads drift against `without`, and stops paired with it.** The brake, the bars, the new-seam check, the corrections - [ticket](docs/work/12.5-drift-and-stops/issues/02-set-reads-drift-against-without.md)
+3. **`without` judged on the same rubric.** 117 runs judged again, 12 new, about $40 - [ticket](docs/work/12.5-drift-and-stops/issues/03-without-on-the-same-rubric.md)
+4. **The core on `be50db7` judged again, calibrated, and read.** With the user - [ticket](docs/work/12.5-drift-and-stops/issues/04-core-judged-calibrated-read.md)
+
 ## Parked
 
 Nothing yet.

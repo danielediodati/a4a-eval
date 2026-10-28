@@ -1,7 +1,7 @@
 # The set run on the final text, and read
 
 Status: ready-for-agent
-Blocked by: 12.1.2, and every feature of the plugin's milestone 12
+Blocked by: 12.1.2, every ticket of 12.5, and every feature of the plugin's milestone 12
 
 ## What it produces
 
