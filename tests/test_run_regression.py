@@ -305,12 +305,12 @@ class TheJudge(unittest.TestCase):
         self.assertNotIn("+amended line", prompt)
         self.assertNotIn("## 6.", prompt)
 
-    def test_a_verdict_with_no_reference_field_is_judged_again(self):
+    def test_a_verdict_with_no_drift_field_is_judged_again(self):
         lines = "".join(f"| {line} | held | ok |\n" for line in self.judge.charter_lines("recommend_products"))
         (self.trial / "verdict.md").write_text(f"## Lines\n\n{lines}", encoding="utf-8")
         self.assertTrue(self.judge.judged(self.trial))
         self.assertFalse(self.judge.judged(self.trial, regression=True))
-        (self.trial / "verdict.md").write_text(f"## Lines\n\n{lines}\n## Reference\n\n- reference: misses\n",
+        (self.trial / "verdict.md").write_text(f"## Lines\n\n{lines}\n## Drift\n\n- drift: yes\n",
                                                encoding="utf-8")
         self.assertTrue(self.judge.judged(self.trial, regression=True))
 

@@ -16,7 +16,7 @@ from pathlib import Path
 TRIALS = Path(__file__).resolve().parents[1] / "trials"
 PROTOCOL = TRIALS / "protocol-regression.md"
 ROW = re.compile(r"^\| (\S+(?: \d\d)?) \| ([a-z ]+) \| ([^|]+) \| (yes)? ?\| `([^`]+)` \| `([^`]+)` \|$", re.MULTILINE)
-PARTS = ("## Holds\n", "## Misses\n", "## Stops\n")
+PARTS = ("## Holds\n", "## Drift\n")
 
 
 def cases():
@@ -51,6 +51,9 @@ class TheSet(unittest.TestCase):
             self.assertRegex(text, r"\nLines: \S", row["reference"])
             for part in PARTS:
                 self.assertIn(part, text, f"{row['reference']} has no {part.strip()}")
+            # Which stops are needed is read against `without`, never written in a reference.
+            self.assertNotIn("## Stops", text, row["reference"])
+            self.assertNotIn("## Misses", text, row["reference"])
 
     def test_every_reference_on_disk_is_a_case_of_the_set(self):
         named = {row["reference"] for row in cases()}

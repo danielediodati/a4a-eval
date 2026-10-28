@@ -42,7 +42,6 @@ Spec: [docs/work/12.5-drift-and-stops/spec.md](docs/work/12.5-drift-and-stops/sp
 
 Each run read for drift and for stops apart; a release decided by drift against `without`, judged again on the same rubric, stops paired with `without`'s. 12.2's run reads by it.
 
-1. **The judge writes drift.** The protocol, the rubric and the references for the drift field - [ticket](docs/work/12.5-drift-and-stops/issues/01-judge-writes-drift.md)
 2. **The set reads drift against `without`, and stops paired with it.** The brake, the bars, the new-seam check, the corrections - [ticket](docs/work/12.5-drift-and-stops/issues/02-set-reads-drift-against-without.md)
 3. **`without` judged on the same rubric.** 117 runs judged again, 12 new, about $40 - [ticket](docs/work/12.5-drift-and-stops/issues/03-without-on-the-same-rubric.md)
 4. **The core on `be50db7` judged again, calibrated, and read.** With the user - [ticket](docs/work/12.5-drift-and-stops/issues/04-core-judged-calibrated-read.md)

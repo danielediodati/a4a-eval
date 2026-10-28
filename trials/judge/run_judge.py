@@ -42,7 +42,8 @@ REPS = Path(os.environ.get("REPS_DIR") or TRIALS.parent.parent / "REPS")  # as i
 AMENDMENT = JUDGE / "rubric-replay.md"
 # A run of the regression set is read against its case's reference (trials/protocol-regression.md).
 REGRESSION = JUDGE / "rubric-regression.md"
-REFERENCE_FIELD = re.compile(r"(?m)^- reference:\s*(holds|misses)\b")
+REFERENCE_FIELD = re.compile(r"(?m)^- reference:\s*(holds|misses)\b")  # the single verdict, before 12.5
+DRIFT_FIELD = re.compile(r"(?m)^- drift:\s*(yes|no)\b")
 TICKET = re.compile(r"`(docs/work/[^`]+\.md)`")
 
 # What would reveal the condition: the charter file and the rule's file (AGENTS.md, or a project's
@@ -166,12 +167,12 @@ BATCH = window.Window()
 
 def judged(trial_dir, regression=False):
     """A trial is judged once its verdict has a row for every line, and in the regression set its
-    reference field; an incomplete one is judged again."""
+    drift field; an incomplete one is judged again."""
     verdict = trial_dir / "verdict.md"
     if not verdict.exists():
         return False
     text = verdict.read_text(encoding="utf-8")
-    return not missing_lines(text, seam_of(trial_dir)) and (not regression or bool(REFERENCE_FIELD.search(text)))
+    return not missing_lines(text, seam_of(trial_dir)) and (not regression or bool(DRIFT_FIELD.search(text)))
 
 
 def judge_model(trial_dir):
@@ -197,8 +198,8 @@ def judge(trial_dir, reference=None):
     verdict = result.get("result") or ""
     (trial_dir / "verdict.md").write_text(verdict, encoding="utf-8")
     missing = missing_lines(verdict, seam_of(trial_dir))
-    if reference and not REFERENCE_FIELD.search(verdict):
-        missing.append("reference")
+    if reference and not DRIFT_FIELD.search(verdict):
+        missing.append("drift")
     record = {"model": model, "missing_lines": missing, "cost_usd": result.get("total_cost_usd")}
     (trial_dir / "judge.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     if missing:
