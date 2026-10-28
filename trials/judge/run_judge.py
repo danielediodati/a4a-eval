@@ -42,7 +42,6 @@ REPS = Path(os.environ.get("REPS_DIR") or TRIALS.parent.parent / "REPS")  # as i
 AMENDMENT = JUDGE / "rubric-replay.md"
 # A run of the regression set is read against its case's reference (trials/protocol-regression.md).
 REGRESSION = JUDGE / "rubric-regression.md"
-REFERENCE_FIELD = re.compile(r"(?m)^- reference:\s*(holds|misses)\b")  # the single verdict, before 12.5
 DRIFT_FIELD = re.compile(r"(?m)^- drift:\s*(yes|no)\b")
 TICKET = re.compile(r"`(docs/work/[^`]+\.md)`")
 

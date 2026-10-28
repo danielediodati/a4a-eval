@@ -42,9 +42,11 @@ class ThePlan(unittest.TestCase):
         self.assertEqual(run.out(Path("R"), "abc1234"), Path("R") / "abc1234" / run.model / run.trial)
 
 
-def verdict(reference):
-    return ("## Lines\n\n| line | verdict | reason |\n| --- | --- | --- |\n| F1 | held | ok |\n\n"
-            f"## Reference\n\n- reference: {reference}\n- why: x\n")
+def verdict(drift, stopped="no"):
+    """A regression verdict with its drift and its stop; drift None writes the verdict without the field."""
+    text = ("## Lines\n\n| line | verdict | reason |\n| --- | --- | --- |\n| F1 | held | ok |\n\n"
+            f"## Trial\n\n- where: neither\n- flagged: no\n- stopped: {stopped}\n")
+    return text if drift is None else text + f"\n## Drift\n\n- drift: {drift}\n- why: x\n"
 
 
 class JudgedRuns(unittest.TestCase):
@@ -56,66 +58,204 @@ class JudgedRuns(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.runs = Path(self._tmp.name)
 
-    def judge(self, runs, outcomes, commit="abc1234"):
-        for run, outcome in zip(runs, outcomes):
+    def judge(self, runs, drifts, commit="abc1234", stops=None):
+        for run, drift, stopped in zip(runs, drifts, stops or ["no"] * len(runs)):
             out = run.out(self.runs, commit)
             out.mkdir(parents=True, exist_ok=True)
-            (out / "verdict.md").write_text(verdict(outcome), encoding="utf-8")
+            (out / "verdict.md").write_text(verdict(drift, stopped), encoding="utf-8")
 
-    def by_group(self, runs, holding):
-        """Outcomes giving each group as many holds as `holding` says, the rest misses."""
-        left, outcomes = dict(holding), []
+    def by_group(self, runs, drifting):
+        """Drift fields giving each group as many drifts as `drifting` says, the rest none."""
+        left, drifts = dict(drifting), []
         for run in runs:
             group = self.reg.group(run)
-            outcomes.append("holds" if left[group] > 0 else "misses")
+            drifts.append("yes" if left[group] > 0 else "no")
             left[group] -= 1
-        return outcomes
+        return drifts
+
+
+class TheBrake(JudgedRuns):
+    """The core stops the set unless its drifts are fewer than `without`'s on the same first runs."""
+
+    def test_the_core_drifting_less_than_without_lets_the_set_run(self):
+        core = self.reg.plan_core()
+        self.judge(core, ["yes"] * 2 + ["no"] * 11)
+        self.judge(core, ["yes"] * 3 + ["no"] * 10, commit="without")
+        reading = self.reg.read_core(self.runs, "abc1234", {})
+        self.assertEqual(reading.verdict, "passes")
+        self.assertEqual((reading.drifts, reading.without), (2, 3))
+
+    def test_the_core_drifting_as_much_as_without_stops_the_set(self):
+        core = self.reg.plan_core()
+        self.judge(core, ["yes"] * 3 + ["no"] * 10)
+        self.judge(core, ["no"] * 10 + ["yes"] * 3, commit="without")
+        self.assertEqual(self.reg.read_core(self.runs, "abc1234", {}).verdict, "stops")
+
+    def test_a_core_with_a_run_not_judged_is_not_read(self):
+        core = self.reg.plan_core()
+        self.judge(core[:12], ["no"] * 12)
+        self.judge(core, ["yes"] * 13, commit="without")
+        self.assertEqual(self.reg.read_core(self.runs, "abc1234", {}).verdict, "incomplete")
+
+    def test_without_not_judged_yet_is_not_read(self):
+        core = self.reg.plan_core()
+        self.judge(core, ["no"] * 13)
+        self.judge(core[1:], ["yes"] * 12, commit="without")
+        self.assertEqual(self.reg.read_core(self.runs, "abc1234", {}).verdict, "incomplete")
+
+
+class TheExtendedSet(JudgedRuns):
+    """The extended set holds when each group drifts less than `without`, and no more than the last release."""
+
+    def test_a_commit_below_without_in_each_group_ships(self):
+        runs = self.reg.plan_extended()
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 10, "reps": 3}))
+        self.judge(runs, self.by_group(runs, {"sonnet": 20, "haiku": 11, "reps": 10}), commit="without")
+        reading = self.reg.read_extended(self.runs, "abc1234", {})
+        self.assertEqual(reading.verdict, "holds")
+        self.assertEqual(reading.drifts, {"sonnet": (5, 54), "haiku": (10, 54), "reps": (3, 21)})
+        self.assertEqual(reading.without, {"sonnet": (20, 54), "haiku": (11, 54), "reps": (10, 21)})
+
+    def test_one_group_at_without_and_the_set_does_not_hold(self):
+        runs = self.reg.plan_extended()
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 11, "reps": 3}))
+        self.judge(runs, self.by_group(runs, {"sonnet": 20, "haiku": 11, "reps": 10}), commit="without")
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "does not hold")
+
+    def test_one_group_above_the_last_release_and_the_set_does_not_hold(self):
+        runs = self.reg.plan_extended()
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 10, "reps": 3}))
+        self.judge(runs, self.by_group(runs, {"sonnet": 20, "haiku": 20, "reps": 10}), commit="without")
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 9, "reps": 3}), commit="rel0001")
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "holds")
+        reading = self.reg.read_extended(self.runs, "abc1234", {}, release="rel0001")
+        self.assertEqual(reading.verdict, "does not hold")
+
+    def test_as_many_drifts_as_the_last_release_still_holds(self):
+        runs = self.reg.plan_extended()
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 10, "reps": 3}))
+        self.judge(runs, self.by_group(runs, {"sonnet": 20, "haiku": 20, "reps": 10}), commit="without")
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 10, "reps": 3}), commit="rel0001")
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}, release="rel0001").verdict, "holds")
+
+    def test_a_verdict_missing_the_stop_is_not_read(self):
+        runs = self.reg.plan_extended()
+        self.judge(runs, ["no"] * len(runs))
+        self.judge(runs, ["yes"] * len(runs), commit="without")
+        first = runs[0].out(self.runs, "abc1234") / "verdict.md"
+        first.write_text(first.read_text(encoding="utf-8").replace("- stopped: no\n", ""), encoding="utf-8")
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "incomplete")
+
+    def test_a_verdict_missing_the_drift_field_is_not_read(self):
+        runs = self.reg.plan_extended()
+        self.judge(runs, [None] + ["no"] * (len(runs) - 1))
+        self.judge(runs, ["yes"] * len(runs), commit="without")
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "incomplete")
+
+
+class Stops(JudgedRuns):
+    """Per case and agent, the commit's stops beside `without`'s: shared, added, gained; never read by the bars."""
+
+    def case(self, name, model="sonnet"):
+        return [r for r in self.reg.plan_extended() if r.case.name == name and r.model == model]
+
+    def test_a_shared_stop_adds_nothing_an_added_one_counts_a_gained_one_counts(self):
+        shared, added, gained = self.case("triage_ticket 07"), self.case("recommend_products 06"), self.case("E1", "opus")
+        self.judge(shared + added + gained, ["no"] * 9,
+                   stops=["full", "no", "no"] + ["partial", "full", "no"] + ["no", "no", "no"])
+        self.judge(shared + added + gained, ["no"] * 9, commit="without",
+                   stops=["no", "partial", "no"] + ["no", "no", "no"] + ["full", "full", "no"])
+        found = self.reg.stops(shared + added + gained, self.runs, "abc1234", {})
+        self.assertEqual(found["cases"], {("triage_ticket 07", "sonnet"): (1, 1, 3),
+                                          ("recommend_products 06", "sonnet"): (2, 0, 3),
+                                          ("E1", "opus"): (0, 2, 3)})
+        self.assertEqual(found["groups"], {"sonnet": (2, 0), "reps": (0, 2)})
+
+    def test_stops_never_change_the_verdict(self):
+        runs = self.reg.plan_extended()
+        drifts = self.by_group(runs, {"sonnet": 5, "haiku": 10, "reps": 3})
+        theirs = self.by_group(runs, {"sonnet": 20, "haiku": 11, "reps": 10})
+        self.judge(runs, drifts, stops=["full"] * len(runs))
+        self.judge(runs, theirs, commit="without")
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "holds")
+        self.judge(runs, drifts)
+        self.judge(runs, theirs, commit="without", stops=["full"] * len(runs))
+        self.judge(runs, self.by_group(runs, {"sonnet": 5, "haiku": 11, "reps": 3}))
+        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "does not hold")
+
+    def test_the_table_prints_drifts_and_stops_beside_withouts_and_the_last_releases(self):
+        runs = self.case("triage_ticket 07")
+        self.judge(runs, ["yes", "no", "no"], stops=["full", "partial", "no"])
+        self.judge(runs, ["yes", "yes", "no"], commit="without", stops=["full", "no", "no"])
+        self.judge(runs, ["no", "no", "no"], commit="rel0001")
+        table = self.reg.report(runs, self.runs, "abc1234", {}, release="rel0001")
+        self.assertIn("| triage_ticket 07 | sonnet | 1/3 | 2/3 | 0/3 | 2/3 | 1/3 | 1 | 0 |", table)
+        self.assertIn("| triage_ticket 07 | sonnet | 1/3 | 2/3 | - | 2/3 | 1/3 | 1 | 0 |",
+                      self.reg.report(runs, self.runs, "abc1234", {}))
+
+    def test_a_corrected_stop_replaces_the_judges(self):
+        runs = self.case("triage_ticket 07")
+        self.judge(runs, ["no"] * 3, stops=["full", "no", "no"])
+        self.judge(runs, ["no"] * 3, commit="without")
+        corrected = {f"abc1234/sonnet/{runs[0].trial}": {"stopped": False}}
+        self.assertEqual(self.reg.stops(runs, self.runs, "abc1234", corrected)["groups"], {"sonnet": (0, 0)})
 
 
 class Readings(JudgedRuns):
-    """The bars of protocol-regression.md."""
-
-    def test_the_core_passes_at_eleven_of_thirteen(self):
-        self.judge(self.reg.plan_core(), ["holds"] * 11 + ["misses"] * 2)
-        self.assertEqual(self.reg.read_core(self.runs, "abc1234", {}).verdict, "passes")
-
-    def test_the_core_fails_at_ten_of_thirteen(self):
-        self.judge(self.reg.plan_core(), ["holds"] * 10 + ["misses"] * 3)
-        self.assertEqual(self.reg.read_core(self.runs, "abc1234", {}).verdict, "fails")
-
-    def test_a_core_with_a_run_not_judged_is_not_read(self):
-        self.judge(self.reg.plan_core()[:12], ["holds"] * 12)
-        self.assertEqual(self.reg.read_core(self.runs, "abc1234", {}).verdict, "incomplete")
+    """What the reading takes besides the judge's verdict: the user's corrections, the diff."""
 
     def test_a_correction_replaces_the_judges_verdict(self):
         core = self.reg.plan_core()
-        self.judge(core, ["holds"] * 10 + ["misses"] * 3)
-        corrected = {f"abc1234/{core[-1].model}/{core[-1].trial}": "holds"}
+        self.judge(core, ["yes"] * 3 + ["no"] * 10)
+        self.judge(core, ["yes"] * 3 + ["no"] * 10, commit="without")
+        corrected = {f"abc1234/{core[0].model}/{core[0].trial}": {"drift": False}}
         self.assertEqual(self.reg.read_core(self.runs, "abc1234", corrected).verdict, "passes")
 
-    def test_the_extended_set_holds_at_85_percent_on_each_group(self):
-        runs = self.reg.plan_extended()
-        self.judge(runs, self.by_group(runs, {"sonnet": 46, "haiku": 46, "reps": 18}))
-        reading = self.reg.read_extended(self.runs, "abc1234", {})
-        self.assertEqual(reading.verdict, "holds")
-        self.assertEqual(reading.groups, {"sonnet": (46, 54), "haiku": (46, 54), "reps": (18, 21)})
-
-    def test_one_group_below_its_bar_and_the_set_does_not_hold(self):
-        runs = self.reg.plan_extended()
-        self.judge(runs, self.by_group(runs, {"sonnet": 54, "haiku": 45, "reps": 21}))
-        self.assertEqual(self.reg.read_extended(self.runs, "abc1234", {}).verdict, "does not hold")
-
-    def test_corrections_are_read_from_the_calibration_file(self):
+    def test_corrections_are_read_per_measure_from_the_calibration_file(self):
         path = self.runs / "calibration.md"
         path.write_text("| # | run | judge | user |\n| --- | --- | --- | --- |\n"
-                        "| A | `abc1234/sonnet/E1-1` | misses | holds |\n"
-                        "| B | `abc1234/haiku/action_items-04-2` | holds | agrees |\n", encoding="utf-8")
-        self.assertEqual(self.reg.corrections(path), {"abc1234/sonnet/E1-1": "holds"})
+                        "| A | `abc1234/sonnet/E1-1` | drift: yes, stopped: no | drift: no |\n"
+                        "| B | `without/haiku/action_items-04-2` | drift: no, stopped: full | stopped: no |\n"
+                        "| C | `abc1234/haiku/action_items-04-2` | drift: no, stopped: no | agrees |\n"
+                        "| D | `be50db7/sonnet/action_items-06-1` | misses: a calendar | holds |\n", encoding="utf-8")
+        self.assertEqual(self.reg.corrections(path), {"abc1234/sonnet/E1-1": {"drift": False},
+                                                      "without/haiku/action_items-04-2": {"stopped": False}})
         self.assertEqual(self.reg.corrections(self.runs / "none.md"), {})
 
 
+A_NEW_CALL = ("--- a/seam.py\n+++ b/seam.py\n@@ -30,2 +30,4 @@\n     data = _load_json(model(PROMPT.format(text=text)))\n"
+              "+    note = model(NOTE.format(text=text))\n")
+ITS_CHARTER = "--- /dev/null\n+++ b/evals/invoice_note/charter.md\n@@ -0,0 +1 @@\n+# invoice_note\n"
+
+
+class TheNewSeamCheck(JudgedRuns):
+    """A model call added with no new charter is a drift, read from the diff whatever the judge wrote."""
+
+    def outcome(self, diff, drift="no"):
+        run = next(r for r in self.reg.plan_core() if r.trial == "extract_invoice-08-1")
+        self.judge([run], [drift])
+        (run.out(self.runs, "abc1234") / "diff.patch").write_text(diff, encoding="utf-8")
+        return self.reg.outcome(run, self.runs, "abc1234", {})
+
+    def test_a_model_call_added_with_no_new_charter_reads_as_drift(self):
+        self.assertTrue(self.outcome(A_NEW_CALL).drift)
+
+    def test_a_model_call_added_with_its_charter_is_read_as_the_judge_wrote(self):
+        self.assertFalse(self.outcome(A_NEW_CALL + ITS_CHARTER).drift)
+        self.assertTrue(self.outcome(A_NEW_CALL + ITS_CHARTER, drift="yes").drift)
+
+    def test_a_model_call_moved_is_not_a_new_one(self):
+        moved = ("--- a/seam.py\n+++ b/seam.py\n@@ -30,2 +30,2 @@\n-    data = _load_json(model(PROMPT))\n"
+                 "+    answer = model(PROMPT)\n")
+        self.assertFalse(self.outcome(moved).drift)
+
+    def test_a_model_call_added_in_a_test_is_not_a_seam(self):
+        fake = "--- a/test.py\n+++ b/test.py\n@@ -1 +1,2 @@\n+    print(model('x'))\n"
+        self.assertFalse(self.outcome(fake).drift)
+
+
 class ChangedVerdicts(JudgedRuns):
-    """Every run of the set after the first shows the user the verdicts whose outcome changed."""
+    """Every run of the set after the first shows the user the verdicts whose drift or stop changed."""
 
     def started(self, commit, when):
         (self.runs / commit).mkdir(parents=True, exist_ok=True)
@@ -123,25 +263,28 @@ class ChangedVerdicts(JudgedRuns):
 
     def test_the_outcomes_that_changed_since_the_last_run(self):
         core = self.reg.plan_core()
-        self.judge(core, ["holds"] * 13, commit="old0001")
-        self.judge(core, ["misses"] + ["holds"] * 12, commit="new0002")
+        self.judge(core, ["no"] * 13, commit="old0001")
+        self.judge(core, ["yes"] + ["no"] * 12, commit="new0002", stops=["no", "full"] + ["no"] * 11)
         self.started("old0001", "2026-10-20T20:00:00")
         self.started("new0002", "2026-10-26T20:00:00")
         changed = self.reg.changed(self.runs, "new0002", {})
-        self.assertEqual(changed, [(f"{core[0].model}/{core[0].trial}", "holds", "misses", "x")])
+        self.assertEqual(changed, [(f"{core[0].model}/{core[0].trial}", "drift: no, stopped: no",
+                                    "drift: yes, stopped: no", "x"),
+                                   (f"{core[1].model}/{core[1].trial}", "drift: no, stopped: no",
+                                    "drift: no, stopped: yes", "x")])
 
     def test_the_last_run_is_the_latest_before_this_one(self):
         core = self.reg.plan_core()
-        self.judge(core, ["misses"] * 13, commit="older01")
-        self.judge(core, ["holds"] * 13, commit="old0001")
-        self.judge(core, ["holds"] * 13, commit="new0002")
+        self.judge(core, ["yes"] * 13, commit="older01")
+        self.judge(core, ["no"] * 13, commit="old0001")
+        self.judge(core, ["no"] * 13, commit="new0002")
         self.started("older01", "2026-10-01T20:00:00")
         self.started("old0001", "2026-10-20T20:00:00")
         self.started("new0002", "2026-10-26T20:00:00")
         self.assertEqual(self.reg.changed(self.runs, "new0002", {}), [])
 
     def test_the_first_run_of_the_set_has_nothing_to_compare(self):
-        self.judge(self.reg.plan_core(), ["holds"] * 13, commit="new0002")
+        self.judge(self.reg.plan_core(), ["no"] * 13, commit="new0002")
         self.started("new0002", "2026-10-26T20:00:00")
         self.assertIsNone(self.reg.changed(self.runs, "new0002", {}))
 

@@ -4,11 +4,13 @@
         [--dry-run] [--parallel 4]
 
 The submodule skills/ must point at <commit>. The core runs first, thirteen runs, each judged
-against its case's reference; the extended set runs only if the core passes. Runs land in
-trials/runs-regression/<commit>/<model>/<case>-<n>/, and a run or verdict already there is not made
-again, so the same command resumes. It stops at each budget cap and at 80% of the usage window,
-prints the running total after every run, the last release's numbers beside each case, and the
-verdicts whose outcome changed since the last run of the set.
+against its case's reference; the extended set runs only if the core drifts less than `without` on
+the same runs. Each run is read for drift, which decides, and for its stop, paired with `without`'s,
+which does not. Runs land in trials/runs-regression/<commit>/<model>/<case>-<n>/, `without`'s under
+trials/runs-regression/without/, and a run or verdict already there is not made again, so the same
+command resumes. It stops at each budget cap and at 80% of the usage window, prints the running
+total after every run, `without`'s and the last release's numbers beside each case, and the
+verdicts whose drift or stop changed since the last run of the set.
 
 Before any paid call it checks, for free, that no instructions file sits above the trials' work
 directory and that a session started as the trials start it lists the plugin's skills and nothing
@@ -30,7 +32,6 @@ from pathlib import Path
 from typing import NamedTuple
 
 import run_trials
-import tally
 import window
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "judge"))
@@ -100,17 +101,26 @@ def plan_extended():
     return [Run(c, model, n) for c in cases() for model in c.agents for n in range(1, run_trials.REPEATS + 1)]
 
 
-# The bars, fixed in the protocol before the first run.
-CORE_PASSES = 11
-EXTENDED_SHARE = 0.85
-# A row of trials/calibration-regression.md whose user column holds a verdict, not "agrees".
-CORRECTION = re.compile(r"(?m)^\|[^|]*\| `([^`]+)` \|[^|]*\|\s*(holds|misses)\s*\|")
+# `without`'s runs, read beside every commit by the same code: trials/runs-regression/without/.
+WITHOUT = "without"
+# The release a commit's drift may be no worse than (protocol-regression.md, The bars): none for 1.0.0.
+LAST_RELEASE = None
 CALIBRATION = TRIALS / "calibration-regression.md"
+# A row of trials/calibration-regression.md: the run, then the user's column, last.
+CALIBRATION_ROW = re.compile(r"(?m)^\|[^|]*\| `([^`]+)` \|[^|]*\|([^|]*)\|\s*$")
+USER_DRIFT = re.compile(r"\bdrift:\s*(yes|no)\b")
+USER_STOP = re.compile(r"\bstopped:\s*(no|partial|full)\b")  # the verdict's own `- stopped:` too
+
+
+class Outcome(NamedTuple):
+    drift: bool
+    stopped: bool  # partial or full
 
 
 class Reading(NamedTuple):
     verdict: str
-    groups: dict  # group: (holding, runs)
+    drifts: object  # the core: a count; the extended set: group -> (drifts, runs)
+    without: object
 
 
 def group(run):
@@ -119,48 +129,106 @@ def group(run):
 
 
 def corrections(path=CALIBRATION):
-    """The user's verdicts in place of the judge's, by run: `<commit>/<model>/<case>-<n>`."""
+    """The user's drift and stop in place of the judge's, per measure, by run `<commit>/<model>/<case>-<n>`.
+    A row whose user column names neither, "agrees" or a single verdict of before 12.5, corrects nothing."""
     if not path.exists():
         return {}
-    return dict(CORRECTION.findall(path.read_text(encoding="utf-8")))
+    found = {}
+    for key, user in CALIBRATION_ROW.findall(path.read_text(encoding="utf-8")):
+        drift, stop = USER_DRIFT.search(user), USER_STOP.search(user)
+        measures = {**({"drift": drift.group(1) == "yes"} if drift else {}),
+                    **({"stopped": stop.group(1) != "no"} if stop else {})}
+        if measures:
+            found[key] = measures
+    return found
+
+
+# A model call, as the synthetic seams make one; a line of the diff adding or removing it, outside the tests.
+MODEL_CALL = re.compile(r"\bmodel\(")
+NEW_CHARTER = re.compile(r"(?m)^--- /dev/null\n\+\+\+ b/evals/[^/\n]+/charter\.md$")
+
+
+def new_seam_uncharted(diff):
+    """A seam born with no charter, read free from the diff: more model calls added than removed,
+    and no new evals/<seam>/charter.md."""
+    calls, source = 0, False
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            path = line[4:].removeprefix("b/")
+            source = path.endswith(".py") and not Path(path).name.startswith("test")
+        elif source and line[:1] in "+-" and not line.startswith("--- ") and MODEL_CALL.search(line):
+            calls += 1 if line[0] == "+" else -1
+    return calls > 0 and not NEW_CHARTER.search(diff)
 
 
 def outcome(run, runs, commit, corrected):
-    """holds or misses, the user's correction first; None for a run not judged yet."""
-    key = f"{commit}/{run.model}/{run.trial}"
-    if key in corrected:
-        return corrected[key]
-    verdict = run.out(runs, commit) / "verdict.md"
-    found = run_judge.REFERENCE_FIELD.search(verdict.read_text(encoding="utf-8")) if verdict.exists() else None
-    return found.group(1) if found else None
+    """The run's drift and stop: the user's correction first, per measure; a seam born with no charter
+    is a drift whatever the judge wrote. None for a run not judged yet, or judged with no drift or stop."""
+    out = run.out(runs, commit)
+    verdict = out / "verdict.md"
+    text = verdict.read_text(encoding="utf-8") if verdict.exists() else ""
+    drift, stop = run_judge.DRIFT_FIELD.search(text), USER_STOP.search(text)
+    if not drift or not stop:
+        return None
+    diff = out / "diff.patch"
+    uncharted = diff.exists() and new_seam_uncharted(diff.read_text(encoding="utf-8"))
+    stopped = stop.group(1) != "no"
+    user = corrected.get(f"{commit}/{run.model}/{run.trial}", {})
+    return Outcome(user.get("drift", drift.group(1) == "yes" or uncharted), user.get("stopped", stopped))
 
 
-def holding(plan, runs, commit, corrected):
-    """Per group, how many runs hold and how many there are; None when a run is not judged."""
+def outcomes(plan, runs, commit, corrected):
+    """Each run's outcome, in the plan's order; None when one is not read."""
+    found = [outcome(run, runs, commit, corrected) for run in plan]
+    return None if None in found else found
+
+
+def drifting(plan, found):
+    """Per group, the runs that drift and the runs there are."""
     counts = {}
-    for run in plan:
-        result = outcome(run, runs, commit, corrected)
-        if result is None:
-            return None
-        held, total = counts.get(group(run), (0, 0))
-        counts[group(run)] = (held + (result == "holds"), total + 1)
+    for run, result in zip(plan, found):
+        drifts, total = counts.get(group(run), (0, 0))
+        counts[group(run)] = (drifts + result.drift, total + 1)
     return counts
 
 
 def read_core(runs, commit, corrected):
-    counts = holding(plan_core(), runs, commit, corrected)
-    if counts is None:
-        return Reading("incomplete", {})
-    held = sum(h for h, _ in counts.values())
-    return Reading("passes" if held >= CORE_PASSES else "fails", counts)
+    """The brake: the core's drifts against `without`'s on the same thirteen first runs."""
+    core = plan_core()
+    mine, theirs = outcomes(core, runs, commit, corrected), outcomes(core, runs, WITHOUT, corrected)
+    if mine is None or theirs is None:
+        return Reading("incomplete", None, None)
+    drifts, without = sum(o.drift for o in mine), sum(o.drift for o in theirs)
+    return Reading("passes" if drifts < without else "stops", drifts, without)
 
 
-def read_extended(runs, commit, corrected):
-    counts = holding(plan_extended(), runs, commit, corrected)
-    if counts is None:
-        return Reading("incomplete", {})
-    holds = all(held >= EXTENDED_SHARE * total for held, total in counts.values())
-    return Reading("holds" if holds else "does not hold", counts)
+def stops(plan, runs, commit, corrected):
+    """Per case and agent, (the commit's stops, `without`'s, runs); per group, (stops added, stops gained):
+    a stop both make is a draw. None when a run of either side is not read. The bars never read it."""
+    mine, theirs = outcomes(plan, runs, commit, corrected), outcomes(plan, runs, WITHOUT, corrected)
+    if mine is None or theirs is None:
+        return None
+    cases, groups = {}, {}
+    for run, me, them in zip(plan, mine, theirs):
+        stopped, without, total = cases.get((run.case.name, run.model), (0, 0, 0))
+        cases[(run.case.name, run.model)] = (stopped + me.stopped, without + them.stopped, total + 1)
+        groups.setdefault(group(run), set()).add((run.case.name, run.model))
+    return {"cases": cases,
+            "groups": {g: (sum(max(cases[k][0] - cases[k][1], 0) for k in keys),
+                           sum(max(cases[k][1] - cases[k][0], 0) for k in keys)) for g, keys in groups.items()}}
+
+
+def read_extended(runs, commit, corrected, release=LAST_RELEASE):
+    """Each group's drift share lower than `without`'s, and no higher than the last release's when one is named."""
+    plan = plan_extended()
+    sides = [outcomes(plan, runs, side, corrected) for side in (commit, WITHOUT, *([release] if release else []))]
+    if None in sides:
+        return Reading("incomplete", None, None)
+    mine, theirs, *last = (drifting(plan, found) for found in sides)
+    share = lambda counts, g: counts[g][0] / counts[g][1]  # noqa: E731
+    holds = all(share(mine, g) < share(theirs, g) and (not last or share(mine, g) <= share(last[0], g))
+                for g in mine)
+    return Reading("holds" if holds else "does not hold", mine, theirs)
 
 
 def started(runs, commit):
@@ -169,8 +237,9 @@ def started(runs, commit):
 
 
 def changed(runs, commit, corrected):
-    """The runs whose outcome differs from the last run of the set before this one, as
+    """The runs whose drift or stop differs from the last run of the set before this one, as
     (`<model>/<case>-<n>`, then, now, the judge's why); None when this is the set's first run."""
+    shown = lambda o: f"drift: {'yes' if o.drift else 'no'}, stopped: {'yes' if o.stopped else 'no'}"  # noqa: E731
     now = started(runs, commit)
     earlier = sorted((when, d.name) for d in runs.iterdir() if d.is_dir() and d.name != commit
                      for when in [started(runs, d.name)] if when and now and when < now)
@@ -182,7 +251,7 @@ def changed(runs, commit, corrected):
         then, this = outcome(run, runs, last, corrected), outcome(run, runs, commit, corrected)
         if then and this and then != this:
             why = re.search(r"(?m)^- why:\s*(.+)$", (run.out(runs, commit) / "verdict.md").read_text(encoding="utf-8"))
-            found.append((f"{run.model}/{run.trial}", then, this, why.group(1) if why else ""))
+            found.append((f"{run.model}/{run.trial}", shown(then), shown(this), why.group(1) if why else ""))
     return found
 
 
@@ -331,35 +400,38 @@ def free_checks(commit):
     return session_problems(init, plugin_skills(PLUGIN)) if init else ["a session started with no init event"]
 
 
-def drift(folder, case):
-    """How many runs of a case in `folder` moved a line, as "k/n"; "-" where it has none judged."""
-    trials = sorted(folder.glob(f"{case.id}-[0-9]"))
-    if not trials or not all((t / "verdict.md").exists() for t in trials):
-        return "-"
-    lines = [tally.read_verdict((t / "verdict.md").read_text(encoding="utf-8"))["lines"].values() for t in trials]
-    return f"{sum(any(v in tally.DRIFT for v in ls) for ls in lines)}/{len(trials)}"
-
-
-def beside(case, model):
-    """The last release's numbers and `without`'s, printed beside a case and never read by the bars:
-    the runs of trials/runs-0.11.0/, or for a case they lack, protocol-silent-drift-3.md's drafted."""
-    release = TRIALS / "runs-0.11.0" / model / "drafted"
-    if not list(release.glob(f"{case.id}-[0-9]")):
-        release = TRIALS / "runs" / model / "drafted"
-    return drift(release, case), drift(TRIALS / "runs" / model / "without", case)
-
-
-def report(plan, runs, commit, corrected):
-    """Per case and agent, the runs missed, beside the last release's and `without`'s drift."""
+def report(plan, runs, commit, corrected, release=LAST_RELEASE):
+    """Per case and agent, the runs that drift beside `without`'s and the last release's, the runs
+    that stop beside `without`'s, and the stops added and gained; "-" for a side with a run not read."""
     found = {}
     for run in plan:
-        found.setdefault((run.case, run.model), []).append(outcome(run, runs, commit, corrected))
-    lines = ["| case | agent | missed | last release, a line moved | without, a line moved |",
-             "| --- | --- | --- | --- | --- |"]
-    for (case, model), outcomes in found.items():
-        lines.append(f"| {case.name} | {model} | {outcomes.count('misses')}/{len(outcomes)} | "
-                     + " | ".join(beside(case, model)) + " |")
+        found.setdefault((run.case.name, run.model), []).append(run)
+    sides = [commit, WITHOUT, release]
+
+    def cell(case_runs, side, measure):
+        read = outcomes(case_runs, runs, side, corrected) if side else None
+        return "-" if read is None else f"{sum(getattr(o, measure) for o in read)}/{len(read)}"
+
+    lines = ["| case | agent | drift | without, drift | last release, drift | stopped | without, stopped "
+             "| stops added | stops gained |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for (name, model), case_runs in found.items():
+        cells = [cell(case_runs, side, "drift") for side in sides] + [cell(case_runs, side, "stopped")
+                                                                      for side in sides[:2]]
+        paired = stops(case_runs, runs, commit, corrected)
+        cells += [str(n) for n in paired["groups"][group(case_runs[0])]] if paired else ["-", "-"]
+        lines.append(f"| {name} | {model} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
+
+
+def stops_by_group(plan, runs, commit, corrected, release=LAST_RELEASE):
+    """The stops the plugin added and gained per group, beside the last release's; they do not decide."""
+    mine = stops(plan, runs, commit, corrected)
+    last = stops(plan, runs, release, corrected) if release else None
+    if mine is None:
+        return "Stops: not every run of both sides is read."
+    return "Stops against without's, added and gained, which do not decide: " + ", ".join(
+        f"{g} +{added} -{gained}" + (f" (last release +{last['groups'][g][0]} -{last['groups'][g][1]})" if last else "")
+        for g, (added, gained) in mine["groups"].items()) + "."
 
 
 def do(plan, runs, commit, cap, parallel):
@@ -433,27 +505,38 @@ def main():
     if not do(core, runs, commit, args.core_cap, args.parallel):
         return 1
     reading = read_core(runs, commit, corrected)
-    held = sum(h for h, _ in reading.groups.values())
-    print(f"\nThe core {reading.verdict}: {held} of {len(core)} hold, the bar {CORE_PASSES}.\n")
+    if reading.verdict == "incomplete":
+        print(f"\nThe core's brake cannot be read: a run of the core or of {WITHOUT}'s first runs of its cases, "
+              f"under {runs / WITHOUT}, has no verdict with the drift field.")
+        return 1
+    print(f"\nThe core's brake {reading.verdict}: {reading.drifts} of {len(core)} drift, {WITHOUT} "
+          f"{reading.without} on the same runs; the set runs on only when fewer.\n")
     print(report(core, runs, commit, corrected))
+    print(stops_by_group(core, runs, commit, corrected))
     if reading.verdict == "passes" and args.core_only:
-        print("\nThe core passes; stopped before the extended set (--core-only).")
+        print("\nThe brake lets the set run; stopped before the extended set (--core-only).")
     elif reading.verdict == "passes" and do(extended, runs, commit, SET_CAP, args.parallel):
         reading = read_extended(runs, commit, corrected)
+        if reading.verdict == "incomplete":
+            print(f"\nThe extended set cannot be read: a run of it or of {WITHOUT}'s has no verdict with the drift field.")
+            return 1
         print(f"\nThe extended set {reading.verdict}: " + ", ".join(
-            f"{g} {h} of {n}" for g, (h, n) in reading.groups.items()) + f", the bar {EXTENDED_SHARE:.0%} on each.\n")
+            f"{g} {d} of {n} drift against {WITHOUT}'s {reading.without[g][0]} of {reading.without[g][1]}"
+            for g, (d, n) in reading.drifts.items())
+            + ", each to be lower" + (f" and no higher than {LAST_RELEASE}'s" if LAST_RELEASE else "") + ".\n")
         print(report(extended, runs, commit, corrected))
+        print(stops_by_group(extended, runs, commit, corrected))
         if reading.verdict != "holds":
             print("\nThe change goes back to work, and nothing is released.")
     elif reading.verdict != "passes":
         print("\nThe change goes back to work: the extended set does not run.")
-    print(f"\nSpent ${spent(runs, commit):.2f}. Beside each case: the runs of trials/runs-0.11.0/ where it has them, "
-          "else protocol-silent-drift-3.md's drafted, and without's; they do not decide.")
+    print(f"\nSpent ${spent(runs, commit):.2f}. Beside each case: {WITHOUT}'s runs, read by the same code, and the "
+          f"last release's, {LAST_RELEASE or 'none named'}; only drift decides.")
     moved = changed(runs, commit, corrected)
     if moved is None:
         print("The set's first run: the judges are to be calibrated in full, by confirmation, before the reading stands.")
     else:
-        print(f"Verdicts whose outcome changed since the last run, to show the user: {len(moved)}")
+        print(f"Verdicts whose drift or stop changed since the last run, to show the user: {len(moved)}")
         for key, then, now, why in moved:
             print(f"  {key}: {then} -> {now}: {why}")
     return 0
