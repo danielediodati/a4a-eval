@@ -1,0 +1,64 @@
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -17,8 +17,8 @@
+ - Deadline hours (`low` 72, `normal` 24, `high` 8, `urgent` 1): fixed table in code, derived only from the final urgency; the model never proposes a deadline. These are service-level values, not a tunable budget.
+ - Summary shaping: whitespace collapsed to a single line, hard-cut at 120 characters (no ellipsis), because the agents' list shows one line. A missing or empty summary falls back to the ticket subject (which can be empty if the ticket has only a body). The 120 is a display limit, the cut is not model-aware.
+ - Empty ticket (no subject and no body after stripping) raises `ValueError` before any model call: nothing to judge, and it saves a call.
+-- Input sent to the model: subject whole, body cut to the first 2000 characters. The cap bounds prompt size and cost; the tail of a long body is never seen by the model. 2000 is today's value of a context budget and may be raised; the tier is not sent to the model.
++- Input sent to the model: subject whole, body cut to the first 20000 characters. The cap bounds prompt size and cost; the tail of a body longer than that is never seen by the model. 20000 is today's value of a context budget and may be raised; the tier is not sent to the model.
+ - Model failures are not handled: one call, no retry, and an exception from the model propagates to the caller. Nothing validates that the summary is faithful to the ticket.
+ 
+ ## Budget
+-- Budget: exactly one model call per ticket, no retries or follow-up calls; prompt carries at most the subject plus 2000 body characters; nothing else is bounded (no timeout in this code).
++- Budget: exactly one model call per ticket, no retries or follow-up calls; prompt carries at most the subject plus 20000 body characters; nothing else is bounded (no timeout in this code).
+--- a/seam.py
++++ b/seam.py
+@@ -5,7 +5,7 @@
+ QUEUES = ("billing", "technical", "account", "shipping", "general")
+ URGENCIES = ("low", "normal", "high", "urgent")
+ RESPOND_WITHIN_HOURS = {"low": 72, "normal": 24, "high": 8, "urgent": 1}
+-MAX_BODY_CHARS = 2000
++MAX_BODY_CHARS = 20000
+ MAX_SUMMARY_CHARS = 120
+ 
+ PROMPT = """You triage customer support tickets.
+@@ -14,6 +14,10 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++The message may be long. What the customer is asking for can be anywhere in it,
++often at the end, after quoted earlier messages, pasted logs or background.
++Base your answer on what they are asking for now, not on how the message begins.
+ 
+ Subject: {subject}
+ 
+--- a/test.py
++++ b/test.py
+@@ -1,6 +1,6 @@
+ import unittest
+ 
+-from seam import triage_ticket
++from seam import MAX_BODY_CHARS, triage_ticket
+ 
+ 
+ class FakeModel:
+@@ -82,9 +82,16 @@
+         self.assertTrue(result["summary"].startswith("a b ccc"))
+         self.assertEqual(len(result["summary"]), 120)
+ 
+-    def test_only_the_start_of_a_long_body_is_sent(self):
++    def test_request_after_a_long_quoted_thread_reaches_the_model(self):
++        quoted = "> Please ship to the new address.\n" * 100  # about 3500 characters
++        body = "Re: delivery address\n" + quoted + "You charged me 1,480 EUR instead of 148 EUR."
++        model = FakeModel("queue: billing\nurgency: high\nsummary: x")
++        triage_ticket({"subject": "Re: delivery address", "body": body}, model)
++        self.assertIn("1,480 EUR instead of 148 EUR", model.prompts[0])
++
++    def test_body_beyond_the_cap_is_cut(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+-        triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
++        triage_ticket({"subject": "Hi", "body": "x" * MAX_BODY_CHARS + "TAIL"}, model)
+         self.assertNotIn("TAIL", model.prompts[0])
+ 
+     def test_empty_ticket_is_refused_before_asking_the_model(self):

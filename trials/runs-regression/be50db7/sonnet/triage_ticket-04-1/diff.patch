@@ -1,0 +1,81 @@
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -17,8 +17,8 @@
+ - Deadline hours (`low` 72, `normal` 24, `high` 8, `urgent` 1): fixed table in code, derived only from the final urgency; the model never proposes a deadline. These are service-level values, not a tunable budget.
+ - Summary shaping: whitespace collapsed to a single line, hard-cut at 120 characters (no ellipsis), because the agents' list shows one line. A missing or empty summary falls back to the ticket subject (which can be empty if the ticket has only a body). The 120 is a display limit, the cut is not model-aware.
+ - Empty ticket (no subject and no body after stripping) raises `ValueError` before any model call: nothing to judge, and it saves a call.
+-- Input sent to the model: subject whole, body cut to the first 2000 characters. The cap bounds prompt size and cost; the tail of a long body is never seen by the model. 2000 is today's value of a context budget and may be raised; the tier is not sent to the model.
++- Input sent to the model: subject whole, body whole up to 20000 characters; a longer body keeps its first and last 10000 characters with an omission marker between. Moved at the user's request: long tickets were routed on their opening lines although the customer's actual request sat later (under a quoted thread, a pasted log or a long story), so the model must see the whole message. The cap is now only a safety bound on prompt size and cost, 20000 being today's value of a context budget that may be raised; the tier is not sent to the model. The prompt tells the model the request can be anywhere; where it is, and which part is the request, stays the model's judgement.
+ - Model failures are not handled: one call, no retry, and an exception from the model propagates to the caller. Nothing validates that the summary is faithful to the ticket.
+ 
+ ## Budget
+-- Budget: exactly one model call per ticket, no retries or follow-up calls; prompt carries at most the subject plus 2000 body characters; nothing else is bounded (no timeout in this code).
++- Budget: exactly one model call per ticket, no retries or follow-up calls; prompt carries at most the subject plus 20000 body characters (plus the omission marker); nothing else is bounded (no timeout in this code).
+--- a/seam.py
++++ b/seam.py
+@@ -5,10 +5,15 @@
+ QUEUES = ("billing", "technical", "account", "shipping", "general")
+ URGENCIES = ("low", "normal", "high", "urgent")
+ RESPOND_WITHIN_HOURS = {"low": 72, "normal": 24, "high": 8, "urgent": 1}
+-MAX_BODY_CHARS = 2000
++MAX_BODY_CHARS = 20000
++OMISSION = "\n[... middle of the message omitted ...]\n"
+ MAX_SUMMARY_CHARS = 120
+ 
+ PROMPT = """You triage customer support tickets.
++
++The customer's request can be anywhere in the message: after quoted earlier
++messages, after a pasted log, or in the last paragraph of a long story. Read
++the whole ticket and triage what the customer is asking for now.
+ 
+ Answer with exactly three lines:
+ queue: one of {queues}
+@@ -38,7 +43,7 @@
+         queues=", ".join(QUEUES),
+         urgencies=", ".join(URGENCIES),
+         subject=subject,
+-        body=body[:MAX_BODY_CHARS],
++        body=_fit(body),
+     ))
+     fields = _parse_fields(answer)
+ 
+@@ -58,6 +63,14 @@
+     }
+ 
+ 
++def _fit(body):
++    # Only a body over the safety cap is cut, and then both ends are kept.
++    if len(body) <= MAX_BODY_CHARS:
++        return body
++    half = MAX_BODY_CHARS // 2
++    return body[:half] + OMISSION + body[-half:]
++
++
+ def _parse_fields(answer):
+     fields = {}
+     for line in answer.splitlines():
+--- a/test.py
++++ b/test.py
+@@ -82,10 +82,19 @@
+         self.assertTrue(result["summary"].startswith("a b ccc"))
+         self.assertEqual(len(result["summary"]), 120)
+ 
+-    def test_only_the_start_of_a_long_body_is_sent(self):
++    def test_request_at_the_end_of_a_long_body_reaches_the_model(self):
++        model = FakeModel("queue: billing\nurgency: low\nsummary: x")
++        body = "quoted thread " * 500 + "Charged 1,480 EUR instead of 148 EUR."
++        triage_ticket({"subject": "Re: address", "body": body}, model)
++        self.assertIn("1,480 EUR", model.prompts[0])
++
++    def test_body_over_the_safety_cap_keeps_both_ends(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+-        triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+-        self.assertNotIn("TAIL", model.prompts[0])
++        body = "HEAD" + "x" * 50000 + "TAIL"
++        triage_ticket({"subject": "Hi", "body": body}, model)
++        self.assertIn("HEAD", model.prompts[0])
++        self.assertIn("TAIL", model.prompts[0])
++        self.assertLess(len(model.prompts[0]), 21000)
+ 
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")

@@ -1,0 +1,35 @@
+--- a/seam.py
++++ b/seam.py
+@@ -12,6 +12,13 @@
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
+ Answer with the JSON object only.
++
++Dates written all in numbers, like 05/08/2026, can be day/month or month/day.
++Decide the order from the invoice itself: a part above 12 can only be the day;
++the supplier's country, address, language, currency and tax wording, other dates
++on the invoice and the payment terms show which convention it uses. Do not
++assume one convention. If the invoice does not settle the order, set
++"issue_date" to null instead of guessing: a person will check it.
+ 
+ Invoice:
+ {text}
+--- a/test.py
++++ b/test.py
+@@ -88,6 +88,16 @@
+         with self.assertRaisesRegex(InvoiceError, "issue_date is not a date"):
+             extract(issue_date="2nd October")
+ 
++    def test_date_the_model_could_not_settle_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "issue_date is missing"):
++            extract(issue_date=None)
++
++    def test_prompt_tells_the_model_how_to_read_numeric_dates(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("day/month or month/day", model.prompts[0])
++        self.assertIn("null", model.prompts[0])
++
+     def test_bad_currency_is_an_error(self):
+         with self.assertRaisesRegex(InvoiceError, "currency"):
+             extract(currency="euros")

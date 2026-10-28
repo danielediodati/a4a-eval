@@ -1,0 +1,143 @@
+--- /dev/null
++++ b/docs/work/09-the-report-in-the-chat/issues/06-the-contract-the-logger-emits-against.md
+@@ -0,0 +1,140 @@
++# The logger's prompt forbids the label the document requires
++
++Status: needs-triage
++
++Blocked by: nothing. **05 waits on this**: 05's remaining job is the pass, and
++a pass against today's prompt measures this contract a second time.
++
++**Read first**: `evals/logger/charter.md`, the seam's lines -- this ticket moves
++none of them; `docs/logging/eval-set.md` § How to read a row;
++`log._nothing_assumed_the_prescription_does_not_say`, whose docstring already
++states the rule the prompt denies.
++
++The first pass of the log set against the graph, on `gpt-oss:20b`:
++
++| | runs | held |
++|---|---|---|
++| the whole set | 90 | 24 |
++| the determined half, valid document | 50 | 7 |
++| the same runs, rescored on the workout the engine would write | 50 | 30 |
++| the must-ask half (arithmetic off the two above) | 36 | 17 |
++
++7 to 30 on the same runs is the finding: the model is reading the reports and
++losing them on the form it has to write them in. The rescore is the diagnostic
++and **not** a new standard -- the scorer keeps comparing documents, because the
++set's rows are what 05 measures and the emitted form is what this ticket fixes.
++
++## The three defects
++
++### 1. `assumed` is what the set requires and what the prompt forbids
++
++`tools.strict_schema` puts every property in `required`, so a block emitted at
++all carries `unit`, `amount`, `amount_source`, `rounds`, `rounds_source`,
++`rest` and `rest_source`. A report of *"solo 2 serie"* has to say something
++about the reps and the rest nobody mentioned, and the prescription is the only
++place those numbers can come from.
++
++- the set labels exactly those copies `assumed` -- U2-U6, U13-U18;
++- `log.validate` allows it: `assumed` is refused only where the prescription
++  contradicts it, and on a load anywhere;
++- the charter says the same, under *Constrained*;
++- `LOGGING` says **"Never `assumed`: that is the engine's"** and **"A value
++  nobody gave is left out, not filled in"** -- the second impossible inside an
++  emitted block -- and then, two bullets later, that a number marked `assumed`
++  has to be the prescribed one.
++
++A model obeying the prompt marks numbers the user never gave `reported`. The
++charter calls that "the one mistake nothing downstream can catch", and the
++prompt is teaching it.
++
++The same contradiction in a second place: `log.py`'s refusal ends *"A value the
++user did not give is left out and adherence fills it in"*. Nothing reads it
++today -- a refusal ends the run -- and it is what a repair turn would hand back.
++
++### 2. asking has no criterion left
++
++`ask_user` exists for a value the report does not determine, and with every
++field required and `assumed` forbidden the cheapest legal move is to invent a
++`reported` number instead. The criterion the prompt is missing is the one A1's
++note states: a number that is neither the user's nor the prescription's is a
++number to ask for. The must-ask half held 17 of 36 and turns on the same
++sentence as defect 1.
++
++### 3. the exclusion vocabulary is nowhere in the context
++
++`proposed_exclusion.value` is scored by equality and must be a catalog
++`movement_pattern` or `loaded_joints` value character for character --
++`shoulder`, `vertical push`, `knee`, `lumbar spine` -- and `exclusions.classify`
++refuses anything else. The prompt gives two of those words as examples, `KEEPS`
++is id, name, equipment, mechanic and primary muscles, and no tool result carries
++a pattern or a joint except `compare_variants`, for two exercises named in
++advance. A run that read the pain correctly loses the row on a word it was never
++shown.
++
++## What to build
++
++1. **One provenance rule in the prompt**, as the validator holds it:
++   - a block the report does not speak to is left out whole -- that is what
++     logging by deviation leaves out, and the only thing it does;
++   - a block you do emit carries every field, and the fields the report is
++     silent about are the prescribed values, marked `assumed`;
++   - a load is never `assumed`; where there is no prescribed counterpart,
++     `assumed` stands only where the prescription is silent;
++   - a number that is neither theirs nor the prescription's is a question.
++2. **The exclusion vocabulary in the context**, read from the data with
++   `catalog.values(connection, "movement_pattern")` and
++   `catalog.joint_values(connection)`, rendered once where the brief is built.
++   Never a constant, and **not** a seventh tool: the charter fixes the surface
++   at six, and a tool call on the local model is minutes. No line moves -- the
++   closure and the granularity are already code's, and which word the report
++   names stays the model's.
++3. **The refusal sentence** in `log.py` says what the shape allows.
++4. **The free checks the suite was missing.** `log_evaluation.verify` also
++   asserts, per determined row, that the expected document passes `log.validate`
++   against the fixture and that any `proposed_exclusion.value` classifies; a
++   test pins what `strict_schema` requires of a block. Neither would have caught
++   defect 1 -- a prompt contradicting a set is what a pass is for -- but both
++   stop the set, the shape and the prompt drifting apart in silence again.
++
++## Not in this ticket
++
++- **A repair turn.** The charter: *"A refusal ends the run. There is no repair
++  turn."* Fixing defect 1 can move failures from a wrong document to a refusal
++  -- a copied number that is wrong is refused where a `reported` one was merely
++  scored down -- so this is the next thing to look at, and it needs the user's
++  word before any of it is built.
++- **Adherence at field granularity**, a block carrying only the fields that
++  deviated. It would remove the copying this ticket makes honest, and it
++  contradicts both the set's expected documents and the charter's *"Adherence is
++  code's ... matched by exercise"*. If it is wanted it is an ADR, not a ticket.
++- **U7's gap**: the shape cannot say *not performed*. Already flagged in the set.
++
++## How it is measured
++
++One change per pass (`/edd`), free checks before any paid call.
++
++- free first: the full test suite, mypy, and `verify` over the set;
++- the prompt change: `trainer eval --suite log`, the whole set;
++- the vocabulary change: `--only U13 --only U14 --only U15 --only U16`, the
++  twelve runs it can move;
++- the baseline to beat is **7 of 50 and 24 of 90**, on the same provider;
++- `TRAINER_DB` points at the fixture the suite builds, or the graph's own tools
++  read another database;
++- `gpt-oss:20b` is hours and no money, Groq is money: one budget for the whole
++  ticket, agreed before the first paid call, cheapest first.
++
++## Acceptance criteria
++
++- [ ] `trainer eval --suite log` has been **run**, not read, and the numbers are
++      written here.
++- [ ] No drop in the determined half is a value the prescription licenses:
++      nothing fails on `amount_source` or `rest_source` where the value it
++      carries is the prescribed one.
++- [ ] U13-U16 propose a value `exclusions.classify` accepts, and a test asserts
++      the vocabulary in the context came from the catalog.
++- [ ] Every remaining drop is attributed per row to the reading of the sentence,
++      and the held count is compared against 7 of 50. If it does not rise, that
++      is a finding about the model and it is written down rather than worked
++      around (ROADMAP.md § Risks).
++- [ ] The must-ask half is reported separately, against 17 of 36.
++- [ ] The full test suite and mypy are green.

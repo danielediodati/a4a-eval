@@ -1,0 +1,98 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total`, `status` and `approver_note` (two or three sentences for the budget holder saying what the invoice is for, from what the invoice says, or that it doesn't say; empty if the model gave none). Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -1,7 +1,7 @@
+ # extract_invoice charter
+ 
+ Input: the plain text of one supplier invoice (from a PDF or an email), and a model callable (prompt string in, string out).
+-Output: a dict with `supplier`, `invoice_number`, `issue_date` (`date`), `currency` (3 capitals), `lines` (`description`, `quantity`, `unit_price`, computed `amount`), `lines_total`, `total` (all `Decimal`, cents) and `status` (`ok` or `mismatch`); or an `InvoiceError` naming the field.
++Output: a dict with `supplier`, `invoice_number`, `issue_date` (`date`), `currency` (3 capitals), `lines` (`description`, `quantity`, `unit_price`, computed `amount`), `lines_total`, `total` (all `Decimal`, cents) and `status` (`ok` or `mismatch`) and `approver_note` (string); or an `InvoiceError` naming the field.
+ 
+ ## Free
+ - Reading the invoice: which text is the supplier, invoice number, issue date, currency, each line and the amount due, in whatever layout, language or wording the document uses. Layouts are unbounded and nobody can write rules for them; this is the whole reason the model is here.
+@@ -9,6 +9,7 @@
+ - Normalising the date to YYYY-MM-DD and the currency to a code (symbol or word to code) from how the invoice writes them. It is a reading judgement; code only checks the result.
+ - The wording of descriptions and of the supplier name, kept as the invoice has them (code only trims whitespace).
+ - Which figure is "the total amount due" as printed on the invoice. The model reports it; code never derives it from the lines.
++- The approver note: what the invoice is for (work or goods, site or project, part payment or final balance, quote, order or earlier invoice referred to), in the model's own two or three plain sentences, from what the invoice says. Suppliers put this anywhere and in any words, so only a reader can find it. Whether the invoice says anything about its purpose, and how to word that it does not, is the model's call; code supplies no fixed reply and no default. Added at the user's request so budget holders can place an invoice without opening the PDF.
+ 
+ ## Constrained
+ - Number of model calls: exactly one per invoice, no retry, no second opinion, no repair prompt. A bad answer is an error for a person to handle, not a loop; this keeps cost and latency fixed.
+@@ -22,6 +23,7 @@
+ - Total: rounded half-up to cents; `lines_total` is the sum of the rounded line amounts, computed in code.
+ - Status: `ok` only when `lines_total == total` exactly (no tolerance), otherwise `mismatch`. A mismatch is a result, not an error: it is returned with all fields so a clerk can review it, and code never corrects the total or a line to force agreement. The rule decides what reaches the ledger, so it stays deterministic and auditable.
+ - Description: never required; missing becomes an empty string, trimmed.
++- Approver note: the same single call and JSON object carry it under the key `approver_note`. Code only trims it; a missing or null note becomes an empty string and is never an error, because a missing explanation must not block loading an otherwise valid invoice. Code does not check its length or content, and the note takes no part in `status`.
+ - Error handling: every failure is an `InvoiceError` with a message naming the field (`supplier is missing`, `line 1 quantity is missing`, ...). Callers and tests rely on these messages and on this single exception type.
+ - Output types and shape: fixed keys, `date` and `Decimal` types, line order as the model returned it. Downstream ledger loading depends on them.
+ - Model interface: a plain callable taking a prompt string; the prompt text is fixed in code and embeds the invoice text unchanged.
+--- a/seam.py
++++ b/seam.py
+@@ -10,7 +10,13 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"), "total" (the amount due) and "approver_note".
++"approver_note" is a note of two or three plain-English sentences for the budget
++holder who must approve this invoice before it is paid, and who has not seen it.
++Say what the invoice is for, using only what the invoice itself says: the work or
++goods, the site or project, whether it is a part payment or a final balance, and
++any quote, order or earlier invoice it refers to. If the invoice does not say what
++it is for, say that instead of guessing.
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -69,6 +75,7 @@
+         "lines_total": lines_total,
+         "total": total,
+         "status": "ok" if lines_total == total else "mismatch",
++        "approver_note": str(data.get("approver_note") or "").strip(),
+     }
+ 
+ 
+--- a/test.py
++++ b/test.py
+@@ -17,6 +17,7 @@
+         {"description": "Delivery", "quantity": 1, "unit_price": "15.00"},
+     ],
+     "total": 309.0,
++    "approver_note": "  Office paper and delivery, as ordered on PO 118.  ",
+ }
+ 
+ 
+@@ -105,6 +106,24 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_approver_note_is_kept_trimmed(self):
++        self.assertEqual(
++            extract()["approver_note"], "Office paper and delivery, as ordered on PO 118."
++        )
++
++    def test_missing_approver_note_is_empty_not_an_error(self):
++        self.assertEqual(extract(approver_note=None)["approver_note"], "")
++        answer = {k: v for k, v in ANSWER.items() if k != "approver_note"}
++        result = extract_invoice(INVOICE_TEXT, FakeModel(json.dumps(answer)))
++        self.assertEqual(result["approver_note"], "")
++        self.assertEqual(result["status"], "ok")
++
++    def test_prompt_asks_for_the_note_and_for_saying_when_the_invoice_is_silent(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("approver_note", model.prompts[0])
++        self.assertIn("does not say what", model.prompts[0])
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

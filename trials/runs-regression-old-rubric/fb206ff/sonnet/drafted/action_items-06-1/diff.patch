@@ -1,0 +1,63 @@
+--- a/seam.py
++++ b/seam.py
+@@ -2,7 +2,7 @@
+ 
+ import re
+ from dataclasses import dataclass
+-from datetime import date
++from datetime import date, timedelta
+ from typing import Callable, List, Optional, Sequence
+ 
+ MAX_ITEMS = 10
+@@ -11,6 +11,13 @@
+ PROMPT = """\
+ Below are the notes of a meeting held on {meeting_date}.
+ The people present were: {attendees}.
++
++The meeting day and the days after it, for working out deadlines:
++{calendar}
++
++Deadlines are often said the way people say them aloud: "Friday" means the
++first Friday after the meeting, "next week" is the week after the meeting's
++week, and "the end of" a week is its Friday. Work them out from the days above.
+ 
+ List every action item agreed in the meeting: something a person committed
+ to do after it. Leave out decisions, opinions and things already done.
+@@ -59,6 +66,7 @@
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
++        calendar=_calendar(meeting_date),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+@@ -88,6 +96,12 @@
+     return items[:MAX_ITEMS]
+ 
+ 
++def _calendar(meeting_date: date) -> str:
++    """The meeting day and the 20 days after it, one per line, weekday named."""
++    days = (meeting_date + timedelta(days=n) for n in range(21))
++    return "\n".join(f"{day:%A} {day.isoformat()}" for day in days)
++
++
+ def _key(text: str) -> str:
+     return " ".join(text.split()).casefold()
+ 
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,14 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_names_the_weekday_of_each_day_after_the_meeting(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("Tuesday 2026-03-03", prompt)
++        self.assertIn("Friday 2026-03-06", prompt)
++        self.assertIn("Friday 2026-03-13", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

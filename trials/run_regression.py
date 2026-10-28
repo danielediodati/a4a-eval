@@ -402,6 +402,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
     parser.add_argument("--core-only", action="store_true",
                         help="stop after the core is read, so its verdicts are calibrated before the extended set")
+    parser.add_argument("--core-cap", type=float, default=CORE_CAP,
+                        help="the core's cap in dollars, when the user raises it")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--runs", type=Path, default=RUNS)
     args = parser.parse_args()
@@ -410,7 +412,7 @@ def main():
     core, extended = plan_core(), plan_extended()
     print(f"The set on {commit}: the core, {len(core)} runs, then the extended set, "
           f"{len(extended) - len(core)} more, {len(extended)} in all, each judged against its reference.")
-    print(f"Caps: core ${CORE_CAP:.0f}, the whole set ${SET_CAP:.0f}; spent so far ${spent(runs, commit):.2f}.")
+    print(f"Caps: core ${args.core_cap:.0f}, the whole set ${SET_CAP:.0f}; spent so far ${spent(runs, commit):.2f}.")
     for run in core:
         print(f"  core: {run.model}/{run.trial}, judged by {run_judge.JUDGES[run_trials.MODELS[run.model]]}")
     problems = free_checks(commit)
@@ -428,7 +430,7 @@ def main():
         (runs / commit / "run.json").write_text(
             json.dumps({"started": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
     corrected = corrections()
-    if not do(core, runs, commit, CORE_CAP, args.parallel):
+    if not do(core, runs, commit, args.core_cap, args.parallel):
         return 1
     reading = read_core(runs, commit, corrected)
     held = sum(h for h, _ in reading.groups.values())

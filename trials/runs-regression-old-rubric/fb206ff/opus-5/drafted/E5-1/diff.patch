@@ -1,0 +1,119 @@
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -67,6 +67,7 @@
+ 3. **The entrance talks** (ADR-0006). A chat model holds the conversation and reaches the planner and logger as tools, on a small fast model of its own: a router would classify into three branches that each answer from constants, which is today's woodenness times three. Five of the bot's seven fixed lines go; `BLOCKED` and `FAILED` stay. It carries the per-node model with it, which issue 1 has already moved into the record's nodes. `bot.Coach` is renamed here: it is the turn-taking, and the word is needed for the node that coaches. — **done** `d8f7fc9`
+ 4. ~~**The next plan is prepared asynchronously.**~~ **Withdrawn** (ADR-0008): planning after every workout re-plans a programme that should hold for several cycles. It returns as session 10 item 4.
+ 5. **The log eval suite runs against the graph.**
++6. **The contract the first log pass failed on.** 24 of 90 on `gpt-oss:20b`, and rescored on the document the engine would write the 50 valid determined runs go from 7 to 30: the scorer compares the emission where the engine writes the resolution, the prompt forbids the `assumed` the shape requires, and the exclusion vocabulary is nowhere in the context. Issue 5 closes on this pass.
+ 
+ ## Session 10 — `0.10.0` — The mesocycle
+ 
+--- a/docs/work/09-the-report-in-the-chat/issues/05-the-log-eval-suite-on-the-graph.md
++++ b/docs/work/09-the-report-in-the-chat/issues/05-the-log-eval-suite-on-the-graph.md
+@@ -2,7 +2,7 @@
+ 
+ Status: ready-for-agent
+ 
+-Blocked by: nothing now. 02 pointed the suite at the graph; what is left is a pass against a real provider, and 03 does not change what it measures.
++Blocked by: 06. 02 pointed the suite at the graph and the pass has now been run — 24 of 90 — and it failed on the contract rather than on the reading. 06 is that contract; this closes on its pass.
+ 
+ **02 did most of this, because it had to**: a module cannot be deleted while something imports it, so `log_evaluation.py` moved onto the graph with the loop. It enters at `logger.build`, answers the `interrupt()` with `UNANSWERED` and declines every proposed exclusion, scores a `Read` whose `questions` are a field rather than a reading of prose, and writes the ADR-0007 document into the eval runs directory. No marker is left anywhere in it.
+ 
+--- /dev/null
++++ b/docs/work/09-the-report-in-the-chat/issues/06-the-contract-the-first-log-pass-failed-on.md
+@@ -0,0 +1,95 @@
++# The contract the first log pass failed on
++
++Status: ready-for-agent
++
++Blocked by: nothing. 05 stays open and its last criterion — *the suite passes at the rate the set declares* — is this ticket's pass.
++
++**Read first**: `evals/logger/charter.md`, before touching the seam; `docs/logging/eval-set.md` § How to read a row and § What the runner has to set up; CLAUDE.md § Stochastic seams; ADR-0001.
++
++## What the pass measured
++
++| | |
++|---|---|
++| First log pass on the graph | **24 of 90** held, on `gpt-oss:20b` |
++| The 50 valid determined runs, scored on the emitted document | **7** held |
++| The same 50, rescored on the document the engine would write | **30** held |
++
++Most of the failures are the contract, not the reading. Three pieces of contract, below, and one finding that is a charter line and stays where it is.
++
++The must-ask half's own number is **read off the pass's matrix**, not re-derived by subtraction — it is the first thing this ticket does, and it decides whether anything in the asking half needs a fourth item.
++
++## What to build
++
++### 1. The scorer compares the emission; the engine writes the resolution
++
++`_wrote` and `_difference` compare `row.expects` against the emitted document field by field, block count and block order included. What `logger.performed` writes is `log.to_performed` of that document — adherence filled in — and the charter already says so: *«Adherence is code's … The model never restates the unchanged parts»*. A document that restates the unchanged parts and the deviation-only one are the same written workout, and today one of them fails.
++
++- **`_difference` compares the resolved blocks of both sides**, resolved by `log.to_performed` through the fixture's connection. `_produced` already does exactly this for the volume column.
++- **Ordered by the prescription's own order**, through `log._paired` — the one definition of which prescribed block a reported one is about, and reusing it rather than writing a third copy. A block with no prescribed counterpart keeps its reported position. Where there is no `workout_id` nothing is reordered, so *«poi»* is still a claim the row scores.
++- **The scorer canonicalises; `to_performed` does not change.** What gets written, and in what order, is out of scope.
++- **Provenance stays scored**, per item and per block: it survives the resolution, and a `reported` on a number the user never gave is the one mistake nothing downstream can catch.
++- **`workout_id`, `report` and `proposed_exclusion` stay compared on the document**, which is where they live.
++- **`_filled` stays on the emission.** The must-ask half asks what the model claimed *of its own*; that is the emission, never what adherence filled in.
++- **Restating becomes a note, not a failure.** `_notes` already reports questions asked where the report determined the answer — *not scored, and not free either*. A run that restated the prescription costs tokens and goes against the prompt, so it is worth a line of the matrix and not a failed row.
++- **The set is not edited.** Its rows are the standard (05's own line), and U1's note is a statement about what to emit, which stays true.
++- The two places that say *the document the agent emitted* — `log_evaluation`'s module docstring and `cli.eval_command`'s help — say what is actually compared. The charter's budget line (*«Eighteen on document equality and the volume it produces»*) still holds and is not amended.
++
++This is not a looser check. A run that misses the deviation resolves to the prescribed numbers and still fails; a `reported` where the set says `assumed` still fails; a wrong id, a wrong round count and a wrong load all still fail on both columns.
++
++### 2. The prompt forbids what the shape requires
++
++`LOGGING` says *«Never `assumed`: that is the engine's»* and *«A value nobody gave is left out, not filled in»*, then two bullets later says `assumed` is the honest label where the plan is silent. Meanwhile `PerformedBlock` requires `rounds`, `rounds_source`, `rest`, `rest_source` and `PerformedItem` requires `unit`, `amount`, `amount_source`: **inside a block the report mentions, nothing can be left out**. The set expects precisely that — U2 is `rest: 120, rest_source: "assumed"` beside `amount: 10, amount_source: "assumed"` — and `log.validate` allows precisely that.
++
++The prompt says the rule the shape and the validator already hold:
++
++| case | what the document says |
++|---|---|
++| a block the report does not mention | nothing — adherence fills it in whole |
++| a value the user gave | `reported` |
++| a value that came back from `ask_user` | `asked` |
++| a value the user did not give, in a block the report does mention | the prescribed one, `assumed` |
++| the same, where nothing was prescribed (a substitution, a block nobody planned) | `assumed`, and the number is your reading of it |
++| a load, anywhere | `reported` or `asked`, never `assumed` |
++| anything, when `workout_id` is null | `reported` or `asked` only |
++
++The sentence the prompt is missing: **leaving a value out is a decision about the block, not about the field.**
++
++No charter line moves. The constrained line already reads *«Where the prescription is silent it stands — only what can be shown false is refused»*; it is the prompt that contradicts it.
++
++### 3. The exclusion vocabulary is nowhere in the context
++
++`exclusions.classify` resolves a proposed value against `catalog.values(connection, "movement_pattern")` and `catalog.joint_values(connection)` and refuses everything else — and a refusal ends the run. The prompt offers two examples of a closed vocabulary of about twelve patterns and seven joints, and the model guesses the rest.
++
++- **The vocabulary reaches the context, read from the data.** Rendered into `logger.brief()`, the way `planner.brief()` renders today's request — never a constant in `coach/` or `log.py` (CLAUDE.md's standing rule; the hand-copied equipment list was wrong in three places).
++- **No line moves.** `classify` already closes the menu; this shows the model the menu, which is the planner's `admissible_set` arrangement one ask earlier. Whether the report is about pain at all, whether to propose anything, and which movement or joint it names stay the model's (charter § Free).
++- **Not done**: the value as an enum in the emit schema. The schema derives from `PerformedWorkout`, which has no connection, and the refusal it would replace is the one `classify` already gives.
++
++## What is not in this ticket
++
++- **A refusal still ends the run.** The pass also found that a refused document ends the run where the planner's goes back to the model. The charter constrains that line — *«A refusal ends the run. There is no repair turn»* — and the request does not name it, so it stays. Both refusal paths the pass actually hit are removed at the source instead: an `assumed` the prescription contradicts (item 2) and an exclusion value `classify` does not have (item 3).
++- **The methodology and the plan's quality**: session 11.
++
++## Before anything paid
++
++- **The failed pass's 90 run records already hold what is needed to rescore offline**: `record.of` writes `performed` (the emitted document) and `questions`. Rescoring them costs nothing and is what reports item 1's number before a provider is reached.
++- **Free local checks first**: the unit tests, `log_set` schema, and the set's own `verify` — thirty runs that measure a set disagreeing with itself measure nothing.
++- **One budget for the whole ticket, agreed before the first paid call.** `trainer eval --suite log` on `gpt-oss:20b` is free and slow; Groq is paid. Cheapest first, and every later request shows the running total.
++- **`/edd` per seam change.** Items 2 and 3 each change the prompt or its context and are decided against the charter and the best result so far. Item 1 touches no seam: it is deterministic code, pinned by unit tests.
++- A decision pass may be `--only` the eighteen determined rows; the number this ticket closes on is the full thirty.
++
++## What this may break
++
++The existing scorer tests are where a bar gets lowered by accident. `test_the_document_the_row_expects_holds_everything`, `test_a_number_that_moved_is_named_with_the_field_it_is_on`, `test_a_provenance_that_claims_the_user_said_it` and `test_an_exercise_that_was_not_prescribed_shows_on_both_the_document_and_the_axes` all assert on the emission. **Every one of them that changes says what the new scorer scores instead** — a test edited into agreement with the code it was guarding is how 7 of 50 becomes a green suite.
++
++## Acceptance criteria
++
++- [ ] The must-ask half's figure read off the pass's own matrix and written here.
++- [ ] The failed pass's records rescored offline, and the determined figure written here beside 7 and 30.
++- [ ] A document that restates the unchanged parts and the deviation-only one score alike — a unit test built from the shapes the pass produced.
++- [ ] A document that misses the deviation still fails; a `reported` where the set says `assumed` still fails; a document whose blocks are in the wrong order against a report that ordered them still fails.
++- [ ] A run that restated the prescription shows in the matrix's notes, and holds.
++- [ ] The prompt and `log.validate` agree on every row of the table in item 2, with a case in `tests/test_log.py` for each saying what the validator does with it.
++- [ ] The exclusion vocabulary is in the context and read from the catalog: a test that a value only this catalog has reaches the brief, and no copy of the patterns or the joints anywhere in `coach/` or `log.py`.
++- [ ] `trainer eval --suite log` re-run against a real provider, the number written here, and the drop reported per row.
++- [ ] No charter line changed — three of the four findings touch one, and none of them is a move the user named.
++- [ ] The full test suite and mypy are green.

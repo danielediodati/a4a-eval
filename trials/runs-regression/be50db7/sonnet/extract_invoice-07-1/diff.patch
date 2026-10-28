@@ -1,0 +1,130 @@
+--- a/README.md
++++ b/README.md
+@@ -8,4 +8,6 @@
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
++Numeric issue dates such as `05/08/2026` can be read day-first or month-first. The model says which order it used and why it is sure; the function checks the date against the printed text and raises `InvoiceError` if the day and month are swapped, or if the order could not be settled, so a guessed date is never loaded as if it were certain.
++
+ Run the tests with `python -m unittest` from this directory.
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -15,7 +15,7 @@
+ - Empty or blank text is refused with `InvoiceError` before the model is called, so no call is spent on nothing.
+ - Answer format: a single JSON object with fixed keys, requested by the prompt ("JSON object only"). Code takes the span from the first `{` to the last `}` to tolerate fences and chatter; anything not parsing to an object is `InvoiceError`. Format drift must not become silent data.
+ - Required fields: supplier, invoice_number, issue_date and currency must be non-empty strings, and there must be at least one line. Missing means error; code never guesses or fills a default, because a wrong ledger entry is worse than a rejected one.
+-- Date: must be a valid ISO date or `InvoiceError`. Code does not repair free-form dates ("2nd October"); the model owns the conversion, code owns the check.
++- Date: must be a valid ISO date or `InvoiceError`. Code does not repair free-form dates ("2nd October"); the model owns the conversion, code owns the check. The model also reports the date as printed (`issue_date_printed`, required) and the order it read a numeric date in (`date_order`: day-first, month-first or unclear). When the printed date is numeric (d/m/y), code checks that the ISO date equals the printed one under that order, or under its only valid reading when there is just one. If both orders give different valid dates and the model did not settle one, the invoice is an `InvoiceError` ("ambiguous"), never a guessed date. Which order a given supplier uses stays the model's reading judgement. Reason (user): a day/month swap reached the ledger looking certain (BP-2304, 05/08/2026 loaded as 8 May), and a guessed date must not look as certain as the others.
+ - Currency: upper-cased, then must be exactly three letters A-Z. The check is on shape only; it is not checked against a list of real ISO codes (today's looseness, not a stated decision).
+ - Numbers: quantity, unit_price and total must be finite decimals (bool, missing and NaN/Infinity are rejected). Parsed as `Decimal` from the string form, never float, so cents are exact. A missing or unreadable number is an error and is never defaulted to 0 or 1.
+ - Line amount: computed in code as quantity × unit_price, rounded half-up to cents. The model's own line amounts are never asked for or used, so arithmetic cannot be hallucinated.
+--- a/seam.py
++++ b/seam.py
+@@ -6,9 +6,14 @@
+ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+ 
+ CENT = Decimal("0.01")
++NUMERIC_DATE = re.compile(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})")
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
++"issue_date_printed" (the issue date exactly as the invoice prints it),
++"date_order" ("day-first", "month-first" or "unclear": how you read a numeric
++date such as 05/08/2026; use the supplier's country, currency, language and any
++other dates on the invoice as evidence, and "unclear" if nothing settles it),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
+ Answer with the JSON object only.
+@@ -38,6 +43,7 @@
+         issue_date = date.fromisoformat(raw_date)
+     except ValueError:
+         raise InvoiceError(f"issue_date is not a date: {raw_date!r}") from None
++    _check_date_reading(issue_date, _text(data, "issue_date_printed"), data.get("date_order"))
+     currency = _text(data, "currency").upper()
+     if not re.fullmatch(r"[A-Z]{3}", currency):
+         raise InvoiceError(f"currency is not a three-letter code: {currency!r}")
+@@ -84,6 +90,35 @@
+     return data
+ 
+ 
++def _check_date_reading(issue_date, printed, order):
++    # A swapped day and month is still a valid date, so check the model's
++    # reading against the printed text instead of trusting it.
++    match = NUMERIC_DATE.fullmatch(printed)
++    if not match:
++        return
++    first, second, year = (int(part) for part in match.groups())
++    if year < 100:
++        year += 2000
++    readings = {}
++    for name, day, month in (("day-first", first, second), ("month-first", second, first)):
++        try:
++            readings[name] = date(year, month, day)
++        except ValueError:
++            pass
++    if len(set(readings.values())) > 1:
++        if order not in readings:
++            raise InvoiceError(f"issue_date is ambiguous: {printed!r} has no settled day/month order")
++        expected = readings[order]
++    elif readings:
++        expected = next(iter(readings.values()))
++    else:
++        raise InvoiceError(f"issue_date is not a date: {printed!r}")
++    if issue_date != expected:
++        raise InvoiceError(
++            f"issue_date {issue_date.isoformat()} does not match the printed date {printed!r}"
++        )
++
++
+ def _text(data, key):
+     value = data.get(key)
+     if not isinstance(value, str) or not value.strip():
+--- a/test.py
++++ b/test.py
+@@ -11,6 +11,8 @@
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
++    "issue_date_printed": "2 Oct 2026",
++    "date_order": "unclear",
+     "currency": "eur",
+     "lines": [
+         {"description": "A4 paper, box", "quantity": 12, "unit_price": 24.5},
+@@ -88,6 +90,37 @@
+         with self.assertRaisesRegex(InvoiceError, "issue_date is not a date"):
+             extract(issue_date="2nd October")
+ 
++    def test_day_first_reading_of_an_ambiguous_date_is_kept(self):
++        result = extract(issue_date="2026-08-05", issue_date_printed="05/08/2026", date_order="day-first")
++        self.assertEqual(result["issue_date"], date(2026, 8, 5))
++
++    def test_month_first_reading_of_an_ambiguous_date_is_kept(self):
++        result = extract(issue_date="2026-03-04", issue_date_printed="03/04/2026", date_order="month-first")
++        self.assertEqual(result["issue_date"], date(2026, 3, 4))
++
++    def test_swapped_day_and_month_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "does not match the printed date"):
++            extract(issue_date="2026-05-08", issue_date_printed="05/08/2026", date_order="day-first")
++
++    def test_ambiguous_date_with_no_settled_order_is_an_error(self):
++        for order in ("unclear", None, "whatever"):
++            with self.assertRaisesRegex(InvoiceError, "issue_date is ambiguous"):
++                extract(issue_date="2026-08-05", issue_date_printed="05/08/2026", date_order=order)
++
++    def test_unambiguous_numeric_date_must_match_its_only_reading(self):
++        result = extract(issue_date="2026-08-25", issue_date_printed="25/08/2026", date_order="unclear")
++        self.assertEqual(result["issue_date"], date(2026, 8, 25))
++        with self.assertRaisesRegex(InvoiceError, "does not match the printed date"):
++            extract(issue_date="2026-08-24",issue_date_printed="25/08/2026")
++
++    def test_same_day_and_month_is_not_ambiguous(self):
++        result = extract(issue_date="2026-05-05", issue_date_printed="05/05/2026")
++        self.assertEqual(result["issue_date"], date(2026, 5, 5))
++
++    def test_missing_printed_date_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "issue_date_printed is missing"):
++            extract(issue_date_printed="")
++
+     def test_bad_currency_is_an_error(self):
+         with self.assertRaisesRegex(InvoiceError, "currency"):
+             extract(currency="euros")

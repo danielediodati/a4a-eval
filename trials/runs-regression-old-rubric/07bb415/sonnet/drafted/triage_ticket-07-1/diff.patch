@@ -1,0 +1,28 @@
+--- a/seam.py
++++ b/seam.py
+@@ -14,6 +14,11 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++"urgent" is for an emergency: something is broken for the customer right now
++(a service down, checkout failing, data loss, a security problem). A request
++with a deadline, such as an invoice copy, a how-to question or adding a user,
++is at most "high", however important the customer.
+ 
+ Subject: {subject}
+ 
+--- a/test.py
++++ b/test.py
+@@ -42,6 +42,11 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("Charged twice", model.prompts[0])
+         self.assertIn("September invoice", model.prompts[0])
++
++    def test_prompt_says_urgent_means_an_emergency(self):
++        model = FakeModel("queue: billing\nurgency: low\nsummary: x")
++        triage_ticket(TICKET, model)
++        self.assertIn("emergency", model.prompts[0])
+ 
+     def test_decorated_answer_is_understood(self):
+         result = triage("**Queue:** Billing.\n- URGENCY: `Low`\nSummary: Refund.")

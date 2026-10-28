@@ -1,0 +1,88 @@
+--- a/evals/recommend_products/charter.md
++++ b/evals/recommend_products/charter.md
+@@ -7,7 +7,7 @@
+ - Which products suit the search: relevance is a judgement about meaning (synonyms, intent, accessories vs. main items) that code cannot encode; the prompt gives no filter or scoring rule.
+ - How many to return, from zero up to `limit`: the model may return fewer when little matches; code never pads the list or demands a minimum.
+ - The order of the picks: "best first" is the model's call, and code keeps its order as is (no re-sort by rating or price).
+-- The wording and content of each reason: it is written for the customer, in the model's own words and language; code only checks its length and shape.
++- The wording and content of each reason, except the figures it states: it is written for the customer, in the model's own words and language; code checks its length and shape, and the numbers in it (see Constrained).
+ - How to weigh name, price and rating against the query: the model sees all three, and no rule says which wins.
+ 
+ ## Constrained
+@@ -20,8 +20,9 @@
+ - Name, price and rating come from the catalogue, never from the model's text: shown facts must be true, so the model cannot alter them.
+ - Answer format is `ID | reason`, one product per line, parsed leniently: list markers (`-`, `*`, `•`, `1.`, `1)`) are stripped and lines that do not start with a known id (chatter, blanks) are ignored; the reason is everything after the first `|`. Leniency keeps a slightly off-format answer usable; the output is still strict.
+ - Reason is whitespace-collapsed to one line and hard-cut to 80 characters (`MAX_REASON_CHARS`, no ellipsis): it sits under a product in a fixed layout. The 80 is a display limit stated in the README, not a budget. A pick with no reason is kept with `""`, not dropped: the product is valid even if its explanation is missing.
+-- No validation of the reason's content (relevance, language, truthfulness) and no retry or fallback ranking: if the model returns nothing usable, the result is `[]`, and a model exception propagates to the caller. This is today's behaviour, not a stated rule.
+-- Prompt shape is fixed: one call, the full in-stock catalogue listed as `ID | name | price (2 decimals) | rating`, the instruction wording and answer format.
++- Every number in a reason must equal the product's own catalogue price or rating (comma or dot decimals); otherwise the reason is replaced by `""` and the product is kept. Moved at the shop manager's request: a reason promising a price or rating the product does not have (e.g. "under 100" on a 129.00 product) misleads shoppers and risks breaching consumer protection rules. It also empties harmless numbers (e.g. "40 h battery"); that cost is accepted. Claims about standing against other products ("top-rated", "cheapest") are not checked in code; the prompt asks the model to state only true ones.
++- No other validation of the reason's content (relevance, language, standing claims) and no retry or fallback ranking: if the model returns nothing usable, the result is `[]`, and a model exception propagates to the caller. This is today's behaviour, not a stated rule.
++- Prompt shape is fixed: one call, the full in-stock catalogue listed as `ID | name | price (2 decimals) | rating`, the instruction wording (including the line asking that stated prices, ratings and comparisons be true) and answer format.
+ 
+ ## Budget
+ - Budget: one model call per request, none when the query is blank or nothing is in stock. No retries.
+--- a/seam.py
++++ b/seam.py
+@@ -8,12 +8,21 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++The reason may only state a price, a rating or a comparison with the other products
++that is true of the list below; when unsure, leave such claims out.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+ """
+ 
+ LIST_MARKER = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
++NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
++
++
++def states_only_true_figures(reason, product):
++    """True when every number in `reason` is the product's own price or rating."""
++    shown = {float(product["price"]), float(product["rating"])}
++    return all(float(n.replace(",", ".")) in shown for n in NUMBER.findall(reason))
+ 
+ 
+ def recommend_products(query, catalog, model, limit=5):
+@@ -48,12 +57,15 @@
+             continue
+         seen.add(product_id)
+         product = available[product_id]
++        reason = " ".join(reason.split())
++        if not states_only_true_figures(reason, product):
++            reason = ""
+         picks.append({
+             "id": product_id,
+             "name": product["name"],
+             "price": product["price"],
+             "rating": product["rating"],
+-            "reason": " ".join(reason.split())[:MAX_REASON_CHARS],
++            "reason": reason[:MAX_REASON_CHARS],
+         })
+         if len(picks) == limit:
+             break
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,21 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_reason_with_a_price_the_product_does_not_have_is_emptied(self):
++        result = recommend("H-100 | Great sound for under 100")
++        self.assertEqual(result[0]["id"], "H-100")
++        self.assertEqual(result[0]["reason"], "")
++
++    def test_reason_with_the_real_price_or_rating_is_kept(self):
++        result = recommend("H-100 | Rated 4.7, only 129")
++        self.assertEqual(result[0]["reason"], "Rated 4.7, only 129")
++        result = recommend("H-200 | Rated 4,1 at 19.90")
++        self.assertEqual(result[0]["reason"], "Rated 4,1 at 19.90")
++
++    def test_reason_with_another_products_rating_is_emptied(self):
++        result = recommend("C-010 | Rated 4.6, our top pick", query="cable")
++        self.assertEqual(result[0]["reason"], "")
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])
