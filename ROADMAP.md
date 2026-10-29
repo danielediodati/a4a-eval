@@ -27,6 +27,7 @@ One row per plugin milestone this repository measured for, by the plugin's numbe
 - `skills` 12.4: `edd` on the map's decisions, and `edd` loading as a skill at last (12.4.3). 12.2 runs on the text these two leave, `skills` `be50db7`.
 
 - **done** 12.1 `regression-set`: one fixed set and one command that measure a plugin commit: core then extended, read by the bars, within the caps, after free checks that the session loads the plugin's skills and nothing of the user's
+- **done** 12.5 `drift-and-stops`: each run of the regression set read for drift and for stops apart; a release decided by drift against `without`'s, judged on the same rubric, in each group; stops paired with `without`'s
 
 ### Feature 12.2 - The regression set on the final text
 
@@ -35,14 +36,6 @@ Spec: [docs/work/12.2-final-text/spec.md](docs/work/12.2-final-text/spec.md).
 The set run on the final text the plugin's map settles: whether `1.0.0` ships.
 
 1. **The set run on the final text, and read.** The judges calibrated, the bars read - [ticket](docs/work/12.2-final-text/issues/01-run.md)
-
-### Feature 12.5 - The regression set reads drift and stops apart
-
-Spec: [docs/work/12.5-drift-and-stops/spec.md](docs/work/12.5-drift-and-stops/spec.md).
-
-Each run read for drift and for stops apart; a release decided by drift against `without`, judged again on the same rubric, stops paired with `without`'s. 12.2's run reads by it.
-
-4. **done** `e339048` **The core on `be50db7` judged again and read.** Its calibration moved to 12.2, on the extended set
 
 ## Parked
 
