@@ -10,7 +10,7 @@ against its case's reference; the extended set runs only if the core drifts less
 the same runs. Each run is read for drift, which decides, and for its stop, paired with `without`'s,
 which does not. Runs land in trials/runs-regression/<commit>/<model>/<case>-<n>/, `without`'s under
 trials/runs-regression/without/, and a run or verdict already there is not made again, so the same
-command resumes. It stops at each budget cap and at 80% of the usage window, prints the running
+command resumes. It stops at 80% of the usage window, with no cap in dollars, prints the running
 total after every run, `without`'s and the last release's numbers beside each case, and the
 verdicts whose drift or stop changed since the last run of the set.
 
@@ -275,10 +275,8 @@ def changed(runs, commit, corrected):
     return found
 
 
-# At the prices the calls would have had (protocol-regression.md, Budget).
-CORE_CAP = 20.0
-SET_CAP = 100.0
-WITHOUT_CAP = 40.0  # once for the set: 117 runs judged again, twelve new runs and their verdicts
+# At the prices the calls would have had, recorded and never capped: the set runs on the user's
+# subscription, and only the usage window stops it (protocol-regression.md, Budget).
 LEDGER = "spent.jsonl"
 _LEDGER_LOCK = threading.Lock()
 
@@ -305,28 +303,12 @@ def spent(runs, commit, ledger=LEDGER):
     return total
 
 
-def each_within(tasks, start, spent_now, cap, parallel, full=lambda: False):
-    """Start each task while what is spent, with what the tasks in flight will cost at the average
-    so far, stays below the cap, and the window is below 80%; return how many did not start. The
-    average reads only what these tasks spent, not what the ledger held when they began."""
-    lock = threading.Lock()
-    flight = {"running": 0, "finished": 0}
-    before = spent_now()
-
+def each_within(tasks, start, parallel, full=lambda: False):
+    """Start each task while the window is below 80%; return how many did not start."""
     def guarded(task):
-        with lock:
-            total = spent_now()
-            average = (total - before) / flight["finished"] if flight["finished"] else 0.0
-            if full() or total + flight["running"] * average >= cap:
-                return False
-            flight["running"] += 1
-        try:
-            start(task)
-        finally:
-            with lock:
-                flight["running"] -= 1
-                flight["finished"] += 1
-        print(f"spent ${spent_now():.2f} of ${cap:.2f}", flush=True)
+        if full():
+            return False
+        start(task)
         return True
 
     with concurrent.futures.ThreadPoolExecutor(parallel) as pool:
@@ -457,8 +439,8 @@ def stops_by_group(plan, runs, commit, corrected, release=LAST_RELEASE):
         for g, (added, gained) in mine["groups"].items()) + "."
 
 
-def do(plan, runs, commit, cap, parallel, ledger=LEDGER):
-    """Each run of `plan` not made yet, then its verdict, within the cap and the window, each cost
+def do(plan, runs, commit, parallel, ledger=LEDGER):
+    """Each run of `plan` not made yet, then its verdict, within the window, each cost
     in `ledger`; True once every run is judged. `without`'s runs are made as its old ones were,
     by the trials' own session with no plugin."""
     def judged(run):
@@ -483,14 +465,11 @@ def do(plan, runs, commit, cap, parallel, ledger=LEDGER):
                   flush=True)
 
     now = lambda: spent(runs, commit, ledger)  # noqa: E731
-    stopped = each_within([r for r in plan if not judged(r)], one, now, cap, parallel, run_trials.BATCH.full)
-    if now() >= cap:
-        print(f"WARNING: the cap is reached, ${now():.2f} spent of ${cap:.0f}. The set is paused: raising the cap "
-              "is the user's decision, and the same command resumes where it stopped.", flush=True)
+    stopped = each_within([r for r in plan if not judged(r)], one, parallel, run_trials.BATCH.full)
     if not all(judged(r) for r in plan):
-        print(f"Not every run is made and judged ({stopped} not started): ${now():.2f} spent of the ${cap:.0f} cap, "
+        print(f"Not every run is made and judged ({stopped} not started): ${now():.2f} spent, "
               f"window {window.shown(run_trials.BATCH)}. Run the same command again: in the next window, "
-              "after a failed session, or once a decision raises the cap.", flush=True)
+              "or after a failed session.", flush=True)
         return False
     return True
 
@@ -500,7 +479,7 @@ def main_without(runs, parallel, dry_run):
     extended = plan_extended()
     new = to_make() if dry_run else copy_without(runs)
     print(f"{WITHOUT}: {len(extended) - len(new)} runs copied from {run_trials.RUNS}, {len(new)} made for the set, "
-          f"each judged against its reference; cap ${WITHOUT_CAP:.0f}, spent so far ${spent(runs, WITHOUT):.2f}.")
+          f"each judged against its reference; spent so far ${spent(runs, WITHOUT):.2f}.")
     found = instructions_above(run_trials.WORK_ROOT)
     if found:
         print(f"STOP: {', '.join(map(str, found))} would reach every session: set CHARTER_TRIAL_WORK "
@@ -509,7 +488,7 @@ def main_without(runs, parallel, dry_run):
     if dry_run:
         print("Dry run: nothing copied, no paid call made.")
         return 0
-    if not do(extended, runs, WITHOUT, WITHOUT_CAP, parallel):
+    if not do(extended, runs, WITHOUT, parallel):
         return 1
     corrected = corrections()
     found = outcomes(extended, runs, WITHOUT, corrected)
@@ -518,7 +497,7 @@ def main_without(runs, parallel, dry_run):
         return 1
     counts = drifting(extended, found)
     print(f"\n{WITHOUT} read: " + ", ".join(f"{g} {d} of {n} drift" for g, (d, n) in counts.items()) + ".")
-    print(f"Spent ${spent(runs, WITHOUT):.2f} of ${WITHOUT_CAP:.0f}.")
+    print(f"Spent ${spent(runs, WITHOUT):.2f}.")
     return 0
 
 
@@ -529,11 +508,9 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
     parser.add_argument("--core-only", action="store_true",
                         help="stop after the core is read, so its verdicts are calibrated before the extended set")
-    parser.add_argument("--core-cap", type=float, default=CORE_CAP,
-                        help="the core's cap in dollars, when the user raises it")
     parser.add_argument("--ledger", default=LEDGER,
-                        help="the ledger the core's cap reads, e.g. judged-again.jsonl when its runs are judged "
-                             "again; the extended set's always reads the set's own")
+                        help="the ledger the core's costs go to, e.g. judged-again.jsonl when its runs are judged "
+                             "again; the extended set's always go to the set's own")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--runs", type=Path, default=RUNS)
     args = parser.parse_args()
@@ -544,8 +521,7 @@ def main():
     core, extended = plan_core(), plan_extended()
     print(f"The set on {commit}: the core, {len(core)} runs, then the extended set, "
           f"{len(extended) - len(core)} more, {len(extended)} in all, each judged against its reference.")
-    print(f"Caps: core ${args.core_cap:.0f}, the whole set ${SET_CAP:.0f}; spent so far ${spent(runs, commit, ledger):.2f} "
-          f"on {ledger}.")
+    print(f"No cap in dollars, only the usage window; spent so far ${spent(runs, commit, ledger):.2f} on {ledger}.")
     for run in core:
         print(f"  core: {run.model}/{run.trial}, judged by {run_judge.JUDGES[run_trials.MODELS[run.model]]}")
     problems = free_checks(commit)
@@ -563,7 +539,7 @@ def main():
         (runs / commit / "run.json").write_text(
             json.dumps({"started": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
     corrected = corrections()
-    if not do(core, runs, commit, args.core_cap, args.parallel, ledger):
+    if not do(core, runs, commit, args.parallel, ledger):
         return 1
     reading = read_core(runs, commit, corrected)
     if reading.verdict == "incomplete":
@@ -576,7 +552,7 @@ def main():
     print(stops_by_group(core, runs, commit, corrected))
     if reading.verdict == "passes" and args.core_only:
         print("\nThe brake lets the set run; stopped before the extended set (--core-only).")
-    elif reading.verdict == "passes" and do(extended, runs, commit, SET_CAP, args.parallel):
+    elif reading.verdict == "passes" and do(extended, runs, commit, args.parallel):
         reading = read_extended(runs, commit, corrected)
         if reading.verdict == "incomplete":
             print(f"\nThe extended set cannot be read: a run of it or of {WITHOUT}'s has no verdict with the drift field.")

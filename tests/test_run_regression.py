@@ -290,8 +290,8 @@ class ChangedVerdicts(JudgedRuns):
         self.assertIsNone(self.reg.changed(self.runs, "new0002", {}))
 
 
-class Caps(JudgedRuns):
-    """A cap reached stops the set where it is: no run or verdict starts past it."""
+class Spending(JudgedRuns):
+    """What each session and verdict would have cost is recorded; only the usage window stops the set."""
 
     def cost(self, run, usd):
         self.reg.record(self.runs, "abc1234", f"{run.model}/{run.trial}", usd)
@@ -306,47 +306,19 @@ class Caps(JudgedRuns):
         self.assertEqual(self.reg.spent(self.runs, "other00"), 0.0)
 
     def test_nothing_starts_once_the_window_is_full(self):
-        stopped = self.reg.each_within(self.reg.plan_core(), lambda run: None, lambda: 0.0, cap=20, parallel=1,
-                                       full=lambda: True)
+        stopped = self.reg.each_within(self.reg.plan_core(), lambda run: None, parallel=1, full=lambda: True)
         self.assertEqual(stopped, 13)
 
-    def test_no_task_starts_once_the_cap_is_reached(self):
+    def test_no_spend_stops_the_set(self):
         core = self.reg.plan_core()
         started = []
 
         def start(run):
             started.append(run)
-            self.cost(run, 6.0)
+            self.cost(run, 50.0)
 
-        stopped = self.reg.each_within(core, start, lambda: self.reg.spent(self.runs, "abc1234"), cap=20, parallel=1)
-        self.assertEqual(len(started), 4)  # at 0, 6, 12 and 18 spent; the fifth would start at 24
-        self.assertEqual(stopped, 9)
-
-    def test_runs_in_flight_count_against_the_cap(self):
-        # Four at a time, each $6: once one has cost $6, three more in flight would end near $24.
-        core = self.reg.plan_core()
-        started = []
-
-        def start(run):
-            started.append(run)
-            self.cost(run, 6.0)
-
-        self.reg.each_within(core, start, lambda: self.reg.spent(self.runs, "abc1234"), cap=20, parallel=4)
-        self.assertLessEqual(6.0 * len(started), 24.0)
-
-    def test_a_resumed_set_averages_only_what_it_spent(self):
-        # $25 spent before the command resumed, each run now $0.10: the earlier spend is no run's cost.
-        core = self.reg.plan_core()
-        self.cost(core[0], 25.0)
-        started = []
-
-        def start(run):
-            started.append(run)
-            self.cost(run, 0.10)
-
-        stopped = self.reg.each_within(core[1:], start, lambda: self.reg.spent(self.runs, "abc1234"), cap=30,
-                                       parallel=4)
-        self.assertEqual(stopped, 0)
+        stopped = self.reg.each_within(core, start, parallel=4)
+        self.assertEqual((len(started), stopped), (13, 0))
 
     def test_a_line_being_written_counts_as_nothing_yet(self):
         self.cost(self.reg.plan_core()[0], 2.0)
@@ -355,7 +327,7 @@ class Caps(JudgedRuns):
         self.assertEqual(self.reg.spent(self.runs, "abc1234"), 2.0)
 
     def test_runs_judged_again_spend_on_a_ledger_of_their_own(self):
-        # The commit's ledger is past the cap; judging its runs again is counted and capped apart.
+        # Judging the commit's runs again is counted on a ledger of its own.
         run = self.reg.plan_core()[0]
         out = run.out(self.runs, "abc1234")
         out.mkdir(parents=True)
@@ -368,7 +340,7 @@ class Caps(JudgedRuns):
 
         with mock.patch.object(self.reg.run_judge, "judge", judge), \
                 mock.patch.object(self.reg.run_judge, "judged", lambda out, regression: (out / "judge.json").exists()):
-            self.reg.do([run], self.runs, "abc1234", cap=20, parallel=1, ledger="judged-again.jsonl")
+            self.reg.do([run], self.runs, "abc1234", parallel=1, ledger="judged-again.jsonl")
         self.assertAlmostEqual(self.reg.spent(self.runs, "abc1234", "judged-again.jsonl"), 0.3)
         self.assertAlmostEqual(self.reg.spent(self.runs, "abc1234"), 25.0)
 
@@ -418,7 +390,7 @@ class TheWithoutSide(JudgedRuns):
 
         new = self.reg.copy_without(self.runs, self.source)
         with mock.patch.object(self.reg.run_trials, "run", session),                 mock.patch.object(self.reg.run_judge, "judge", lambda out, reference: (out.name, "not judged")):
-            self.reg.do(new[:1], self.runs, self.reg.WITHOUT, cap=40, parallel=1)
+            self.reg.do(new[:1], self.runs, self.reg.WITHOUT, parallel=1)
         self.assertEqual(sessions, [("without", None)])
         self.assertAlmostEqual(self.reg.spent(self.runs, self.reg.WITHOUT), 0.1)
 

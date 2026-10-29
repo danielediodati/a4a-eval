@@ -12,7 +12,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 
 ## Usage window
 
-Trials, judges and screenings run on the user's subscription and spend the same usage window the user works in. No batch takes the window past 80%: it stops there and resumes in the next window. A run that would start above 80% does not start. The mistake behind it: in session 3 the judge's calls ran into the account's usage limit and 17 failed at once.
+Trials, judges and screenings run on the user's subscription and spend the same usage window the user works in. No batch takes the window past 80%: it stops there and resumes in the next window. A run that would start above 80% does not start. The window is the only limit: no cap in dollars, since the subscription pays for the calls; what they would have cost at their prices is still recorded and reported. The mistake behind it: in session 3 the judge's calls ran into the account's usage limit and 17 failed at once.
 
 ## Calibration is blind
 
