@@ -340,6 +340,24 @@ class Caps(JudgedRuns):
             ledger.write('{"what": "sonnet/E1-1", "us')
         self.assertEqual(self.reg.spent(self.runs, "abc1234"), 2.0)
 
+    def test_runs_judged_again_spend_on_a_ledger_of_their_own(self):
+        # The commit's ledger is past the cap; judging its runs again is counted and capped apart.
+        run = self.reg.plan_core()[0]
+        out = run.out(self.runs, "abc1234")
+        out.mkdir(parents=True)
+        (out / "session.json").write_text(json.dumps({"is_error": False}), encoding="utf-8")
+        self.cost(run, 25.0)
+
+        def judge(out, reference):
+            (out / "judge.json").write_text(json.dumps({"cost_usd": 0.3}), encoding="utf-8")
+            return out.name, "ok"
+
+        with mock.patch.object(self.reg.run_judge, "judge", judge), \
+                mock.patch.object(self.reg.run_judge, "judged", lambda out, regression: (out / "judge.json").exists()):
+            self.reg.do([run], self.runs, "abc1234", cap=20, parallel=1, ledger="judged-again.jsonl")
+        self.assertAlmostEqual(self.reg.spent(self.runs, "abc1234", "judged-again.jsonl"), 0.3)
+        self.assertAlmostEqual(self.reg.spent(self.runs, "abc1234"), 25.0)
+
 
 class TheWithoutSide(JudgedRuns):
     """`without`'s runs: the old ones copied unchanged into the set, the new cases' made there with no plugin."""

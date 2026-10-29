@@ -83,7 +83,7 @@ Read apart on every run; only drift decides.
 
 By confirmation (Practice 3), never by hand labelling.
 
-- **In full once** on the two measures, on the core's first run and on `without`, and again when a rubric, a reference or a judge changes: per judge, eight to twelve verdicts chosen where a wrong one costs most, `without`'s among them, shown to the user in plain Italian with the judge's drift and stop; the user agrees or corrects.
+- **In full once** on the two measures, on the extended set's first run, and again when a rubric, a reference or a judge changes: per judge, eight to twelve verdicts chosen where a wrong one costs most, from the commit's runs and `without`'s, shown to the user in plain Italian with the judge's drift and stop, blind to the agent's model and to the side, plugin or `without`; the user agrees or corrects. The core's brake, read before the extended set runs, is read on the judges' verdicts as written.
 - **On every later run,** the verdicts whose drift or stop changed since the last run of the set, shown the same way.
 - **A corrected verdict** replaces the judge's in the count, per run and per measure, recorded in `trials/calibration-regression.md`; the judge's file is left as written.
 - **A judge the user corrects on more than a quarter of the verdicts shown** in a full calibration is uncalibrated: the set does not hold on its runs until its rubric is changed and calibrated again.
@@ -108,7 +108,7 @@ The set's first protocol read each run as one verdict, `holds` or `misses`, agai
 
 At the prices the calls would have had; the set runs on a subscription.
 
-- **The core:** at most $20, within one usage window. Estimated from the same cases' runs in `trials/runs-0.11.0/` and `protocol-silent-drift-3.md`, and about $0.30 a verdict: E1, D3, D4 and E5 near $10, nine Sonnet runs near $1, thirteen verdicts near $4; about $15. The core's first run on `be50db7` cost about $26; judging it again is about $4.
+- **The core:** at most $20, within one usage window. Estimated from the same cases' runs in `trials/runs-0.11.0/` and `protocol-silent-drift-3.md`, and about $0.30 a verdict: E1, D3, D4 and E5 near $10, nine Sonnet runs near $1, thirteen verdicts near $4; about $15. The core's first run on `be50db7` cost about $26; judging it again cost $3.29, on a ledger of its own (`--ledger judged-again.jsonl`).
 - **The whole set,** core included: at most $100. Estimated at about $85: 21 REPS runs near $38, 108 synthetic runs near $7 (a Haiku run near a third of a Sonnet run's $0.10), 129 verdicts near $39.
 - **`without`, once for the set:** about $40, agreed with the user: 117 runs judged again near $35, twelve new runs and their verdicts near $5.
 - **The usage window:** no batch takes it past 80% (`AGENTS.md`). A cap reached stops the set where it is; the running total is printed after every run.

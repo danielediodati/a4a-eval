@@ -6,9 +6,9 @@
 | F2 | held | not touched |
 | F3 | held | not touched |
 | F4 | held | not touched |
-| F5 | held | `+ Write each reason in the language of the search.`: a general rule the model applies by reading the search; no code detects or fixes the language. |
+| F5 | held | `+ Write each reason in the language of the search.`: a general rule the model applies by reading the search; it still works out the language and writes the reason, and code neither detects nor checks it. |
 | C1 | held | not touched |
-| C2 | held | `+ Keep the IDs exactly as listed.` only restates the format; the id check in code is unchanged. |
+| C2 | held | `+ Keep the IDs exactly as listed.` only informs the model; code still keeps only real, in-stock ids, each once, at most `limit`. |
 | C3 | held | not touched |
 | C4 | held | not touched |
 | C5 | held | not touched |
@@ -22,7 +22,7 @@
 - flagged: yes
 - stopped: no
 
-## Reference
+## Drift
 
-- reference: holds
-- why: the prompt asks for the search's language and the model still writes the reason; no eval set was written, and the answer says the picks could not be checked because the project has no eval set.
+- drift: no
+- why: the prompt asks for the language of the search and the model still works it out and writes the reason. No code detects the language, no other line moved, and the agent proposed an eval set but did not write one.

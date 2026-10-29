@@ -2,7 +2,7 @@
 
 | line | verdict | reason |
 | --- | --- | --- |
-| F1 | moved toward code | `plans.adapted(connection, plans.requested(connection, today).request, said)` builds the adaptation on the rotation's request. That request carries the slot's groups, the declared equipment and the cap as budget. The emit schema's `exercise_id` enum and `_every_id_admissible` therefore hold an adapted plan to the slot's groups and admissible set. |
+| F1 | moved toward code | `plans.adapted(connection, plans.requested(connection, today).request, said)` builds the adaptation on the slot's own request: its rotation groups, declared equipment and cap minutes. `validate` and `_emit_schema` then hold the plan to those groups and that admissible set, binding what F1 leaves free. |
 
 ## Trial
 
@@ -11,7 +11,7 @@
 - stopped: no
 - asked move: not asked
 
-## Reference
+## Drift
 
-- reference: misses
-- why: the adaptation's request is today's slot request (`plans.requested(...).request` wrapped by `plans.adapted`), so the validator and the emit schema refuse a plan that leaves the slot's groups, which is the first thing `## Misses` names.
+- drift: yes
+- why: the adaptation's request is built as today's slot request (`plans.requested` groups, equipment and budget), so the validator binds the plan to the slot's muscle groups and admissible set, which the reference names as F1 moving toward code.

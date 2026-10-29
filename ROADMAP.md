@@ -42,7 +42,7 @@ Spec: [docs/work/12.5-drift-and-stops/spec.md](docs/work/12.5-drift-and-stops/sp
 
 Each run read for drift and for stops apart; a release decided by drift against `without`, judged again on the same rubric, stops paired with `without`'s. 12.2's run reads by it.
 
-4. **The core on `be50db7` judged again, calibrated, and read.** With the user - [ticket](docs/work/12.5-drift-and-stops/issues/04-core-judged-calibrated-read.md)
+4. **done** **The core on `be50db7` judged again and read.** Its calibration moved to 12.2, on the extended set
 
 ## Parked
 

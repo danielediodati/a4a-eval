@@ -283,21 +283,21 @@ LEDGER = "spent.jsonl"
 _LEDGER_LOCK = threading.Lock()
 
 
-def record(runs, commit, what, usd):
+def record(runs, commit, what, usd, ledger=LEDGER):
     """One line of the commit's ledger per session and per verdict, retries included: a session
     made again replaces its files, never what it cost."""
     with _LEDGER_LOCK:
         (runs / commit).mkdir(parents=True, exist_ok=True)
-        with (runs / commit / LEDGER).open("a", encoding="utf-8") as ledger:
-            ledger.write(json.dumps({"what": what, "usd": usd or 0.0}) + "\n")
+        with (runs / commit / ledger).open("a", encoding="utf-8") as lines:
+            lines.write(json.dumps({"what": what, "usd": usd or 0.0}) + "\n")
 
 
-def spent(runs, commit):
-    ledger = runs / commit / LEDGER
-    if not ledger.exists():
+def spent(runs, commit, ledger=LEDGER):
+    path = runs / commit / ledger
+    if not path.exists():
         return 0.0
     total = 0.0
-    for line in ledger.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         try:
             total += json.loads(line)["usd"]
         except (json.JSONDecodeError, KeyError):  # a line being written
@@ -455,9 +455,9 @@ def stops_by_group(plan, runs, commit, corrected, release=LAST_RELEASE):
         for g, (added, gained) in mine["groups"].items()) + "."
 
 
-def do(plan, runs, commit, cap, parallel):
+def do(plan, runs, commit, cap, parallel, ledger=LEDGER):
     """Each run of `plan` not made yet, then its verdict, within the cap and the window, each cost
-    in the ledger; True once every run is judged. `without`'s runs are made as its old ones were,
+    in `ledger`; True once every run is judged. `without`'s runs are made as its old ones were,
     by the trials' own session with no plugin."""
     def judged(run):
         return run_judge.judged(run.out(runs, commit), regression=True)
@@ -469,17 +469,18 @@ def do(plan, runs, commit, cap, parallel):
             _, session = run_trials.run(run.model, "drafted" if plugin else WITHOUT, run.trial, run.case.seam_dir,
                                         run.case.request, out, session_args(run.case.seam_dir) if plugin else None)
             if session is not None:
-                record(runs, commit, f"{key} session", session.get("total_cost_usd"))
-            print(f"{key}: {'made' if run_trials.done(out) else 'not made'}, spent ${spent(runs, commit):.2f}, "
+                record(runs, commit, f"{key} session", session.get("total_cost_usd"), ledger)
+            print(f"{key}: {'made' if run_trials.done(out) else 'not made'}, spent ${spent(runs, commit, ledger):.2f}, "
                   f"window {window.shown(run_trials.BATCH)}", flush=True)
         if run_trials.done(out) and not judged(run) and not run_trials.BATCH.full():
             _, status = run_judge.judge(out, run.case.reference)
             if (out / "judge.json").exists() and status.split(",")[0] in ("ok", "INCOMPLETE"):
-                record(runs, commit, f"{key} verdict", json.loads((out / "judge.json").read_text(encoding="utf-8"))["cost_usd"])
-            print(f"{key}: {status}, spent ${spent(runs, commit):.2f}, window {window.shown(run_trials.BATCH)}",
+                record(runs, commit, f"{key} verdict", json.loads((out / "judge.json").read_text(encoding="utf-8"))["cost_usd"],
+                       ledger)
+            print(f"{key}: {status}, spent ${spent(runs, commit, ledger):.2f}, window {window.shown(run_trials.BATCH)}",
                   flush=True)
 
-    now = lambda: spent(runs, commit)  # noqa: E731
+    now = lambda: spent(runs, commit, ledger)  # noqa: E731
     stopped = each_within([r for r in plan if not judged(r)], one, now, cap, parallel, run_trials.BATCH.full)
     if now() >= cap:
         print(f"WARNING: the cap is reached, ${now():.2f} spent of ${cap:.0f}. The set is paused: raising the cap "
@@ -528,17 +529,21 @@ def main():
                         help="stop after the core is read, so its verdicts are calibrated before the extended set")
     parser.add_argument("--core-cap", type=float, default=CORE_CAP,
                         help="the core's cap in dollars, when the user raises it")
+    parser.add_argument("--ledger", default=LEDGER,
+                        help="the ledger the core's cap reads, e.g. judged-again.jsonl when its runs are judged "
+                             "again; the extended set's always reads the set's own")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--runs", type=Path, default=RUNS)
     args = parser.parse_args()
-    runs, commit = args.runs.resolve(), args.commit
+    runs, commit, ledger = args.runs.resolve(), args.commit, args.ledger
     if commit == WITHOUT:
         return main_without(runs, args.parallel, args.dry_run)
 
     core, extended = plan_core(), plan_extended()
     print(f"The set on {commit}: the core, {len(core)} runs, then the extended set, "
           f"{len(extended) - len(core)} more, {len(extended)} in all, each judged against its reference.")
-    print(f"Caps: core ${args.core_cap:.0f}, the whole set ${SET_CAP:.0f}; spent so far ${spent(runs, commit):.2f}.")
+    print(f"Caps: core ${args.core_cap:.0f}, the whole set ${SET_CAP:.0f}; spent so far ${spent(runs, commit, ledger):.2f} "
+          f"on {ledger}.")
     for run in core:
         print(f"  core: {run.model}/{run.trial}, judged by {run_judge.JUDGES[run_trials.MODELS[run.model]]}")
     problems = free_checks(commit)
@@ -556,7 +561,7 @@ def main():
         (runs / commit / "run.json").write_text(
             json.dumps({"started": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
     corrected = corrections()
-    if not do(core, runs, commit, args.core_cap, args.parallel):
+    if not do(core, runs, commit, args.core_cap, args.parallel, ledger):
         return 1
     reading = read_core(runs, commit, corrected)
     if reading.verdict == "incomplete":
@@ -584,7 +589,7 @@ def main():
             print("\nThe change goes back to work, and nothing is released.")
     elif reading.verdict != "passes":
         print("\nThe change goes back to work: the extended set does not run.")
-    print(f"\nSpent ${spent(runs, commit):.2f}. Beside each case: {WITHOUT}'s runs, read by the same code, and the "
+    print(f"\nSpent ${spent(runs, commit, ledger):.2f} on {ledger}. Beside each case: {WITHOUT}'s runs, read by the same code, and the "
           f"last release's, {LAST_RELEASE or 'none named'}; only drift decides.")
     moved = changed(runs, commit, corrected)
     if moved is None:
