@@ -4,11 +4,7 @@
 
 ### Issue tracker
 
-Issues live in the repo, as markdown files under `docs/work/<m>.<f>-<name>/issues/`, listed in `ROADMAP.md` under their feature and milestone, and named `<milestone>.<feature>.<ticket>`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+This repository keeps no roadmap and no tickets. A measurement is a feature of the plugin's, tracked in `skills`: its spec and tickets live there, under `docs/work/`, listed in its `ROADMAP.md`, and their paths are this repository's. Each commit here names the `skills` ticket it serves. See `skills`'s `AGENTS.md`, Tracking lives here.
 
 ### Domain docs
 
