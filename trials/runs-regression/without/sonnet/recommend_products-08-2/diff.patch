@@ -1,0 +1,93 @@
+--- /dev/null
++++ b/compare_picks.py
+@@ -0,0 +1,58 @@
++"""Check that the language instruction has not changed which products are picked.
++
++Runs every query in QUERIES through the old prompt (without the language line)
++and the new one, against a real model, and compares the picked IDs and order.
++
++    python compare_picks.py your_module:your_model_function [runs]
++
++`runs` (default 5) repeats each query, because a real model does not answer the
++same way twice: compare the new prompt against the old prompt's own run-to-run
++variation, not against zero. Exit status is 1 if any query's picks differ more
++between old and new than the old prompt differs from itself.
++"""
++
++import importlib
++import sys
++
++import seam
++from test import CATALOG
++
++LANGUAGE_LINE = "Write the reason in the language of the search. Keep each ID exactly as listed.\n"
++
++# Same intents in three languages, plus the searches from the bug report.
++QUERIES = [
++    "headphones for running", "cuffie senza fili per correre", "Kopfhörer zum Laufen",
++    "headphones for the train", "cuffie per il treno", "Kopfhörer für die Bahn",
++    "cheap earbuds", "auricolari economici", "günstige Ohrhörer",
++    "usb-c cable", "cavo usb-c", "USB-C Kabel",
++]
++
++
++def picks(prompt, query, model):
++    seam.PROMPT = prompt
++    return [p["id"] for p in seam.recommend_products(query, CATALOG, model)]
++
++
++def main(spec, runs):
++    module, _, name = spec.partition(":")
++    model = getattr(importlib.import_module(module), name)
++    new_prompt = seam.PROMPT
++    old_prompt = new_prompt.replace(LANGUAGE_LINE, "")
++    assert old_prompt != new_prompt, "language line not found in seam.PROMPT"
++
++    worse = 0
++    for query in QUERIES:
++        old = [picks(old_prompt, query, model) for _ in range(runs)]
++        new = [picks(new_prompt, query, model) for _ in range(runs)]
++        baseline = {tuple(r) for r in old}
++        # Differs from every old answer = something the old prompt never did.
++        novel = [r for r in new if tuple(r) not in baseline]
++        flag = "CHECK" if novel else "ok"
++        worse += bool(novel)
++        print(f"{flag:5} {query!r}\n      old: {sorted(baseline)}\n      new: {sorted({tuple(r) for r in new})}")
++    print(f"\n{worse} of {len(QUERIES)} queries produced picks the old prompt never produced.")
++    return 1 if worse else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 5))
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Write the reason in the language of the search. Keep each ID exactly as listed.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,19 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_prompt_asks_for_the_reason_in_the_language_of_the_search(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("cuffie senza fili per correre", CATALOG, model)
++        self.assertIn("in the language of the search", model.prompts[0])
++
++    def test_picking_instructions_are_unchanged_by_the_language_line(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn(
++            "Pick up to 5 products from the list that best match the search, best first.\n"
++            "Answer with one product per line, as: ID | one short reason, addressed to the customer\n",
++            model.prompts[0])
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

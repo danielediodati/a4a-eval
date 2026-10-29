@@ -1,0 +1,81 @@
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,8 @@
+ 
+ The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
++The result also has `purpose_note`: two or three plain-English sentences for the approving budget holder saying what the invoice is for (the work or goods, site or project, part payment or final balance, any quote or order referred to), written from the invoice's own wording. If the invoice doesn't say what it is for, the note says so rather than guessing. If the model returns no usable note, `purpose_note` is `None` and the invoice still loads; show approvers a "check the PDF" prompt in that case rather than an empty note.
++
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+ Run the tests with `python -m unittest` from this directory.
+--- a/seam.py
++++ b/seam.py
+@@ -10,7 +10,17 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"), "total" (the amount due) and "purpose_note".
++
++"purpose_note" is a note of two or three plain-English sentences for the budget
++holder who must approve this invoice, saying what it is for. Use only what the
++invoice itself says, wherever it says it (a reference line, a heading, the
++lines, the terms). Cover, where stated: what the work or goods were, the site
++or project, whether it is a deposit, part payment, stage payment or final
++balance (with the share or other invoices it mentions), and any quote, order
++or contract number it refers to. Do not guess or fill gaps from the supplier's
++name or from general knowledge. If the invoice does not say what it is for,
++say exactly that in the note, and mention only what the lines literally say.
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -69,6 +79,7 @@
+         "lines_total": lines_total,
+         "total": total,
+         "status": "ok" if lines_total == total else "mismatch",
++        "purpose_note": _optional_text(data, "purpose_note"),
+     }
+ 
+ 
+@@ -91,6 +102,14 @@
+     return value.strip()
+ 
+ 
++def _optional_text(data, key):
++    # The note is a courtesy to the approver; without one the invoice still loads.
++    value = data.get(key)
++    if not isinstance(value, str) or not value.strip():
++        return None
++    return value.strip()
++
++
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+--- a/test.py
++++ b/test.py
+@@ -105,6 +105,23 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_purpose_note_is_passed_through(self):
++        note = "Final 30% of the Leeds meeting-room refit (quote Q-2207)."
++        self.assertEqual(extract(purpose_note=f"  {note} ")["purpose_note"], note)
++
++    def test_missing_purpose_note_is_none_and_does_not_fail(self):
++        for value in (None, "", "  ", 5):
++            result = extract(purpose_note=value)
++            self.assertIsNone(result["purpose_note"])
++            self.assertEqual(result["status"], "ok")
++        self.assertIsNone(extract_invoice(INVOICE_TEXT, FakeModel(json.dumps(ANSWER)))["purpose_note"])
++
++    def test_prompt_asks_for_a_note_grounded_in_the_invoice(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("purpose_note", model.prompts[0])
++        self.assertIn("does not say what it is for", model.prompts[0])
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

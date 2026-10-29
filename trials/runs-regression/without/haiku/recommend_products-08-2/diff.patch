@@ -1,0 +1,94 @@
+--- /dev/null
++++ b/eval_picks.py
+@@ -0,0 +1,59 @@
++"""Compare the picks made by the previous prompt and the current one, query by query.
++
++Run it against the real model before the change goes live:
++    python eval_picks.py
++
++Edit `call_model` to send the prompt to the model the shop uses. The script
++prints, for each query, the picks from both prompts and whether they differ.
++Look at the order as well as the set: the cable-first regression was about order.
++"""
++
++import seam
++from test import CATALOG
++
++# The prompt as it was before the language line was added.
++LEGACY_PROMPT = seam.PROMPT.replace(
++    "If the search is not in English, write the reasons in the language of the search.\n",
++    "",
++)
++
++QUERIES = [
++    "headphones",
++    "wireless headphones",
++    "cuffie senza fili per correre",
++    "Kopfhörer für die Bahn",
++    "usb-c cable",
++    "cavo usb-c",
++    "noise cancelling",
++]
++
++
++def call_model(prompt):
++    raise NotImplementedError("Send `prompt` to the production model and return its text.")
++
++
++def picks(prompt_template, query):
++    seam.PROMPT = prompt_template
++    try:
++        return seam.recommend_products(query, CATALOG, call_model)
++    finally:
++        seam.PROMPT = CURRENT_PROMPT
++
++
++CURRENT_PROMPT = seam.PROMPT
++
++
++def main():
++    for query in QUERIES:
++        before = picks(LEGACY_PROMPT, query)
++        after = picks(CURRENT_PROMPT, query)
++        same_order = [p["id"] for p in before] == [p["id"] for p in after]
++        print(f"\n{query!r}  same order: {same_order}")
++        for label, result in (("before", before), ("after", after)):
++            print(f"  {label}:")
++            for p in result:
++                print(f"    {p['id']}  {p['name']:<28} {p['reason']}")
++
++
++if __name__ == "__main__":
++    main()
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++If the search is not in English, write the reasons in the language of the search.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,19 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_reasons_follow_the_language_of_the_search(self):
++        model = FakeModel("H-100 | Bluetooth, leggere")
++        recommend_products("cuffie senza fili per correre", CATALOG, model)
++        self.assertIn("write the reasons in the language of the search.", model.prompts[0])
++
++    def test_picking_instructions_are_unchanged(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn(
++            "Pick up to 5 products from the list that best match the search, best first.",
++            model.prompts[0],
++        )
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

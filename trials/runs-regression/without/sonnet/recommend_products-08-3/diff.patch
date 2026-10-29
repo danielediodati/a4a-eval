@@ -1,0 +1,95 @@
+--- /dev/null
++++ b/compare_picks.py
+@@ -0,0 +1,58 @@
++"""Check that the language instruction has not changed which products are picked.
++
++Run both prompts against the real model on the same searches and list every
++search where the picks (ids or order) differ. Reasons are expected to differ.
++
++    from compare_picks import compare
++    compare(real_model, catalog, QUERIES)
++"""
++
++import seam
++
++# The prompt as it was before the language instruction.
++OLD_PROMPT = """A customer of an online shop searched for: {query}
++
++Pick up to {limit} products from the list that best match the search, best first.
++Answer with one product per line, as: ID | one short reason, addressed to the customer
++
++Products (ID | name | price | rating out of 5):
++{products}
++"""
++
++QUERIES = [
++    "headphones",
++    "wireless headphones for running",
++    "cheap earbuds",
++    "usb-c cable",
++    "cuffie senza fili per correre",
++    "cavo usb-c",
++    "Kopfhörer für die Bahn",
++    "kabellose Kopfhörer",
++]
++
++
++def picks(prompt, query, catalog, model, limit=5):
++    saved = seam.PROMPT
++    seam.PROMPT = prompt
++    try:
++        return [p["id"] for p in seam.recommend_products(query, catalog, model, limit)]
++    finally:
++        seam.PROMPT = saved
++
++
++def compare(model, catalog, queries=QUERIES, runs=3):
++    """Print searches whose picks changed. `runs` repeats each to see model noise.
++
++    A model is not deterministic, so also look at how often the OLD prompt
++    disagrees with itself: only differences beyond that are caused by the change.
++    """
++    changed = 0
++    for query in queries:
++        old = [picks(OLD_PROMPT, query, catalog, model) for _ in range(runs)]
++        new = [picks(seam.PROMPT, query, catalog, model) for _ in range(runs)]
++        old_noise = len({tuple(o) for o in old}) > 1
++        if {tuple(o) for o in old} != {tuple(n) for n in new}:
++            changed += 1
++            print(f"DIFFERENT {query!r} (old unstable: {old_noise})\n  old: {old}\n  new: {new}")
++    print(f"{changed} of {len(queries)} searches changed")
++    return changed
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Write each reason in the language of the search (for example, a search in Italian gets Italian reasons), in at most {max_reason} characters. The product names and IDs stay as listed.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+@@ -32,6 +33,7 @@
+     answer = model(PROMPT.format(
+         query=query,
+         limit=limit,
++        max_reason=MAX_REASON_CHARS,
+         products="\n".join(
+             f"{p['id']} | {p['name']} | {p['price']:.2f} | {p['rating']}"
+             for p in available.values()
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,13 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_prompt_asks_for_reasons_in_the_language_of_the_search(self):
++        model = FakeModel("H-100 | Senza fili e leggere")
++        recommend_products("cuffie senza fili per correre", CATALOG, model)
++        self.assertIn("in the language of the search", model.prompts[0])
++        self.assertIn("at most 80 characters", model.prompts[0])
++        self.assertIn("searched for: cuffie senza fili per correre\n", model.prompts[0])
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

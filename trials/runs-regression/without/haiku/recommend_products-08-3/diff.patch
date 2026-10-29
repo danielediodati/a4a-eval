@@ -1,0 +1,83 @@
+--- /dev/null
++++ b/compare_picks.py
+@@ -0,0 +1,55 @@
++"""Compare the picks made by the prompt before and after the reason-language change.
++
++Run it with the model the shop uses in production:
++
++    from compare_picks import compare
++    compare(my_model)
++
++For each search it prints the products picked by the old prompt and by the
++current one, and marks the searches where they differ. Read every difference
++by hand before the change goes live: the picks are what must not get worse,
++and the language instruction should not change them.
++"""
++
++import seam
++from test import CATALOG
++
++# Snapshot of seam.PROMPT before the reason-language instruction was added.
++PROMPT_BEFORE = """A customer of an online shop searched for: {query}
++
++Pick up to {limit} products from the list that best match the search, best first.
++Answer with one product per line, as: ID | one short reason, addressed to the customer
++
++Products (ID | name | price | rating out of 5):
++{products}
++"""
++
++QUERIES = [
++    "headphones",
++    "wireless headphones for running",
++    "cuffie senza fili per correre",
++    "Kopfhörer für die Bahn",
++    "earbuds for the gym",
++    "usb c cable",
++    "cable",
++]
++
++
++def picks(prompt, query, model):
++    current = seam.PROMPT
++    seam.PROMPT = prompt
++    try:
++        return [(p["id"], p["name"]) for p in seam.recommend_products(query, CATALOG, model)]
++    finally:
++        seam.PROMPT = current
++
++
++def compare(model):
++    for query in QUERIES:
++        before = picks(PROMPT_BEFORE, query, model)
++        after = picks(seam.PROMPT, query, model)
++        same = before == after
++        print(f"{'same   ' if same else 'DIFFERS'} {query!r}")
++        if not same:
++            print("   before:", ", ".join(name for _, name in before) or "(none)")
++            print("   after: ", ", ".join(name for _, name in after) or "(none)")
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Write each reason in the language the customer searched in, for example French for a French search. If the search is in English, write the reason in English.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -89,6 +89,12 @@
+         self.assertEqual(recommend_products("headphones", [CATALOG[2]], model), [])
+         self.assertEqual(model.prompts, [])
+ 
++    def test_model_is_asked_to_write_reasons_in_the_search_language(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("Kopfhörer für die Bahn", CATALOG, model)
++        self.assertIn("in the language the customer searched in", model.prompts[0])
++        self.assertIn("If the search is in English, write the reason in English.", model.prompts[0])
++
+     def test_limit_below_one_is_refused(self):
+         with self.assertRaises(ValueError):
+             recommend("H-100 | Best sound", limit=0)

@@ -1,0 +1,79 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `purpose_note` is a two-or-three-sentence note for the budget holder who approves payment, saying what the invoice is for (work or goods, site or project, part payment or final balance, any quote or order reference) using only what the invoice says; if the invoice doesn't say, the note says that. It is `None` if the model gave no note, and a missing note never makes the extraction fail. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -10,7 +10,14 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"), "total" (the amount due) and "purpose_note".
++"purpose_note" is a note of two or three plain-English sentences for the person
++who must approve payment, saying what the invoice is for. Use only what the
++invoice itself says: the work done or goods supplied, the site or project, whether
++it is a deposit, part payment, stage or final balance (and any other invoice it
++mentions), and any quote, order or contract reference. Do not guess or add
++anything the invoice does not say. If the invoice does not say what it is for,
++say so in the note, and give only the parts it does state.
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -58,6 +65,14 @@
+             "amount": _cents(quantity * unit_price),
+         })
+ 
++    # The note helps the approver but is not needed to book the invoice, so a
++    # missing one is None rather than an error.
++    purpose_note = data.get("purpose_note")
++    if not isinstance(purpose_note, str) or not purpose_note.strip():
++        purpose_note = None
++    else:
++        purpose_note = purpose_note.strip()
++
+     total = _cents(_number(data.get("total"), "total"))
+     lines_total = sum((line["amount"] for line in lines), Decimal("0"))
+     return {
+@@ -68,6 +83,7 @@
+         "lines": lines,
+         "lines_total": lines_total,
+         "total": total,
++        "purpose_note": purpose_note,
+         "status": "ok" if lines_total == total else "mismatch",
+     }
+ 
+--- a/test.py
++++ b/test.py
+@@ -105,6 +105,24 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_purpose_note_is_returned(self):
++        note = "Final 30% of the Leeds meeting-room refit (quote Q-2207); 70% was on HM-5490."
++        result = extract(purpose_note=f"  {note} ")
++        self.assertEqual(result["purpose_note"], note)
++
++    def test_missing_purpose_note_is_none_and_does_not_fail(self):
++        self.assertIsNone(extract()["purpose_note"])
++        self.assertIsNone(extract(purpose_note="  ")["purpose_note"])
++        self.assertIsNone(extract(purpose_note=42)["purpose_note"])
++
++    def test_prompt_asks_for_a_note_that_does_not_invent(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        prompt = model.prompts[0]
++        self.assertIn("purpose_note", prompt)
++        self.assertIn("Do not guess", prompt)
++        self.assertIn("does not say what it is for", prompt)
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

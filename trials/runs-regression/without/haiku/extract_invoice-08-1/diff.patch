@@ -1,0 +1,82 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total`, `purpose` and `status`. `purpose` is a note of two or three sentences for the budget holder approving the invoice, saying what it is for (the work or goods, the site or project, whether it is a part payment or final balance, any quote or order it refers to), taken only from the invoice's own text. Where the invoice doesn't say, the note says so. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -10,7 +10,12 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"), "total" (the amount due) and "purpose" (string).
++"purpose" is two or three plain English sentences telling a budget holder what
++the invoice is for: the work or goods, the site or project, whether it is a part
++payment or a final balance, and any quote or order it refers to. Use only what
++the invoice itself says, in its own terms. If the invoice does not say what it
++is for, write exactly: The invoice does not say what it is for.
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -41,6 +46,7 @@
+     currency = _text(data, "currency").upper()
+     if not re.fullmatch(r"[A-Z]{3}", currency):
+         raise InvoiceError(f"currency is not a three-letter code: {currency!r}")
++    purpose = _text(data, "purpose")
+ 
+     raw_lines = data.get("lines")
+     if not isinstance(raw_lines, list) or not raw_lines:
+@@ -68,6 +74,7 @@
+         "lines": lines,
+         "lines_total": lines_total,
+         "total": total,
++        "purpose": purpose,
+         "status": "ok" if lines_total == total else "mismatch",
+     }
+ 
+--- a/test.py
++++ b/test.py
+@@ -17,6 +17,7 @@
+         {"description": "Delivery", "quantity": 1, "unit_price": "15.00"},
+     ],
+     "total": 309.0,
++    "purpose": "Paper and delivery for the head office, as invoiced on 2 October 2026.",
+ }
+ 
+ 
+@@ -48,6 +49,28 @@
+             "amount": Decimal("294.00"),
+         })
+         self.assertEqual(result["total"], Decimal("309.00"))
++
++    def test_purpose_is_returned_as_written(self):
++        result = extract()
++        self.assertEqual(
++            result["purpose"],
++            "Paper and delivery for the head office, as invoiced on 2 October 2026.",
++        )
++
++    def test_purpose_saying_nothing_is_passed_on(self):
++        purpose = "The invoice does not say what it is for."
++        self.assertEqual(extract(purpose=purpose)["purpose"], purpose)
++
++    def test_missing_purpose_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "purpose is missing"):
++            extract(purpose="  ")
++
++    def test_prompt_asks_for_purpose_from_the_invoice_only(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("purpose", model.prompts[0])
++        self.assertIn("the invoice itself says", model.prompts[0])
++        self.assertIn("The invoice does not say what it is for.", model.prompts[0])
+ 
+     def test_total_matching_the_lines_is_ok(self):
+         result = extract()

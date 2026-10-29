@@ -1,0 +1,99 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,9 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total`, `purpose` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++
++`purpose` is a two-or-three-sentence note for the approver saying what the invoice is for: the work or goods, the site or project, whether it is a part payment or final balance, and any quote or order reference. It is written only from what the invoice says; if the invoice doesn't say what it is for, the note says so. It comes from the same model call, so it is only as reliable as the model's reading. If the model returns no note, `purpose` is the fixed text `NO_PURPOSE` ("No note could be produced…") and the invoice is still loaded; that is different from the invoice saying nothing, so approvers should be pointed to the PDF.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -10,12 +10,24 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"), "total" (the amount due) and "purpose".
++
++"purpose" is a note of two or three plain-English sentences for the person who
++must approve this invoice for payment, saying what the invoice is for. Use only
++what the invoice itself says, in the supplier's terms: what the work or goods
++were, the site or project, whether it is a deposit, part payment, final balance
++or full payment (and any other invoice it refers to), and any quote, order or
++contract reference. Do not guess or add anything the invoice does not state. If
++the invoice does not say what it is for, say exactly that in the note, and
++mention only the details it does give.
+ Answer with the JSON object only.
+ 
+ Invoice:
+ {text}
+ """
++
++
++NO_PURPOSE = "No note could be produced for this invoice. Please check the invoice itself."
+ 
+ 
+ class InvoiceError(ValueError):
+@@ -68,6 +80,7 @@
+         "lines": lines,
+         "lines_total": lines_total,
+         "total": total,
++        "purpose": _purpose(data),
+         "status": "ok" if lines_total == total else "mismatch",
+     }
+ 
+@@ -91,6 +104,15 @@
+     return value.strip()
+ 
+ 
++def _purpose(data):
++    # The note is a courtesy to the approver: a missing one must not stop the
++    # invoice being loaded, but it must not read as "the invoice says nothing".
++    value = data.get("purpose")
++    if isinstance(value, str) and value.strip():
++        return " ".join(value.split())
++    return NO_PURPOSE
++
++
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+--- a/test.py
++++ b/test.py
+@@ -3,7 +3,7 @@
+ from datetime import date
+ from decimal import Decimal
+ 
+-from seam import InvoiceError, extract_invoice
++from seam import NO_PURPOSE, InvoiceError, extract_invoice
+ 
+ INVOICE_TEXT = "Brightwell Paper Ltd - Invoice BP-2291 - 2 Oct 2026 - ..."
+ 
+@@ -105,6 +105,22 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_purpose_note_is_returned(self):
++        note = "Final 30% of the Leeds meeting-room refit (quote Q-2207); 70% was on HM-5490."
++        self.assertEqual(extract(purpose=f"  {note}\n")["purpose"], note)
++
++    def test_purpose_is_requested_from_the_invoice_only(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn('"purpose"', model.prompts[0])
++        self.assertIn("Do not guess", model.prompts[0])
++
++    def test_missing_purpose_does_not_block_the_invoice(self):
++        for answer in (ANSWER, {**ANSWER, "purpose": ""}, {**ANSWER, "purpose": 5}):
++            result = extract_invoice(INVOICE_TEXT, FakeModel(json.dumps(answer)))
++            self.assertEqual(result["purpose"], NO_PURPOSE)
++            self.assertEqual(result["status"], "ok")
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):
