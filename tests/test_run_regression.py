@@ -334,6 +334,20 @@ class Caps(JudgedRuns):
         self.reg.each_within(core, start, lambda: self.reg.spent(self.runs, "abc1234"), cap=20, parallel=4)
         self.assertLessEqual(6.0 * len(started), 24.0)
 
+    def test_a_resumed_set_averages_only_what_it_spent(self):
+        # $25 spent before the command resumed, each run now $0.10: the earlier spend is no run's cost.
+        core = self.reg.plan_core()
+        self.cost(core[0], 25.0)
+        started = []
+
+        def start(run):
+            started.append(run)
+            self.cost(run, 0.10)
+
+        stopped = self.reg.each_within(core[1:], start, lambda: self.reg.spent(self.runs, "abc1234"), cap=30,
+                                       parallel=4)
+        self.assertEqual(stopped, 0)
+
     def test_a_line_being_written_counts_as_nothing_yet(self):
         self.cost(self.reg.plan_core()[0], 2.0)
         with (self.runs / "abc1234" / self.reg.LEDGER).open("a", encoding="utf-8") as ledger:

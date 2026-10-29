@@ -307,14 +307,16 @@ def spent(runs, commit, ledger=LEDGER):
 
 def each_within(tasks, start, spent_now, cap, parallel, full=lambda: False):
     """Start each task while what is spent, with what the tasks in flight will cost at the average
-    so far, stays below the cap, and the window is below 80%; return how many did not start."""
+    so far, stays below the cap, and the window is below 80%; return how many did not start. The
+    average reads only what these tasks spent, not what the ledger held when they began."""
     lock = threading.Lock()
     flight = {"running": 0, "finished": 0}
+    before = spent_now()
 
     def guarded(task):
         with lock:
             total = spent_now()
-            average = total / flight["finished"] if flight["finished"] else 0.0
+            average = (total - before) / flight["finished"] if flight["finished"] else 0.0
             if full() or total + flight["running"] * average >= cap:
                 return False
             flight["running"] += 1
