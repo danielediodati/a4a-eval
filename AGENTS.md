@@ -17,3 +17,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 ## Usage window
 
 Trials, judges and screenings run on the user's subscription and spend the same usage window the user works in. No batch takes the window past 80%: it stops there and resumes in the next window. A run that would start above 80% does not start. The mistake behind it: in session 3 the judge's calls ran into the account's usage limit and 17 failed at once.
+
+## Calibration is blind
+
+A verdict shown to the user for calibration names neither the agent's model nor the side it comes from, plugin commit or `without`: the user reads what the agent did and the judge's verdict, nothing that says where the run came from. The mistake behind it: the core's verdicts on `be50db7` were shown grouped by judge, with `without`'s apart, so each was read knowing its side and its model.
