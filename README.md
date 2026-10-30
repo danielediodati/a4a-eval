@@ -1,11 +1,11 @@
 # skills-eval
 
-**The evidence behind [a4a](https://github.com/danielediodati/skills)**: every number the plugin's README cites comes from here, with the protocol that fixed how to read it before the first paid call, every run as the agent left it, and the judge's verdict on it.
+**The evidence behind [a4a](https://github.com/danielediodati/a4a)**: every number the plugin's README cites comes from here, with the protocol that fixed how to read it before the first paid call, every run as the agent left it, and the judge's verdict on it.
 
 - **Synthetic seams**: four small agentic systems, sixteen requests, run with and without a charter on Sonnet and Haiku 5.5 ([results](trials/results-silent-drift-3.md)).
 - **REPS**: a real project's drift episodes, replayed by the model that made them ([results](trials/results-reps-replay.md)).
 
-The plugin is a submodule, `skills/`, pinned at the tag the results measured. [CONTEXT.md](CONTEXT.md) holds the trials' vocabulary and practice; the measurements still to make, and the plugin milestone each result was made for, are tracked in [skills](https://github.com/danielediodati/skills/blob/main/ROADMAP.md).
+The plugin is a submodule, `skills/`, pinned at the tag the results measured. [CONTEXT.md](CONTEXT.md) holds the trials' vocabulary and practice; the measurements still to make, and the plugin milestone each result was made for, are tracked in [skills](https://github.com/danielediodati/a4a/blob/main/ROADMAP.md).
 
 | question | protocol | results |
 | --- | --- | --- |
