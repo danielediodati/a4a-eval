@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -319,6 +321,47 @@ class Spending(JudgedRuns):
 
         stopped = self.reg.each_within(core, start, parallel=4)
         self.assertEqual((len(started), stopped), (13, 0))
+
+    def test_runs_in_flight_fit_the_window_at_their_worst(self):
+        # E1 takes up to 70% of the window: never two at once, and the light runs wait beside it.
+        e1 = [r for r in self.reg.plan_extended() if r.case.name == "E1"]
+        light = [r for r in self.reg.plan_extended() if r.case.name == "E6"]
+        lock, flight, most = threading.Lock(), [], []
+
+        def start(run):
+            with lock:
+                flight.append(run)
+                most.append(sum(map(self.reg.worst, flight)))
+            time.sleep(0.05)
+            with lock:
+                flight.remove(run)
+
+        stopped = self.reg.each_within(e1 + light, start, parallel=4, used=lambda: 0.0, worst=self.reg.worst)
+        self.assertEqual(stopped, 0)
+        self.assertLessEqual(max(most), 0.80)
+
+    def test_a_run_that_fits_in_no_window_left_is_not_started(self):
+        e1 = [r for r in self.reg.plan_extended() if r.case.name == "E1"][:1]
+        stopped = self.reg.each_within(e1, lambda run: None, parallel=4, used=lambda: 0.30, worst=self.reg.worst)
+        self.assertEqual(stopped, 1)
+
+    def test_one_run_at_a_time_until_the_window_is_read(self):
+        lock, flight, most = threading.Lock(), [], []
+
+        def start(run):
+            with lock:
+                flight.append(run)
+                most.append(len(flight))
+            time.sleep(0.01)
+            with lock:
+                flight.remove(run)
+
+        self.reg.each_within(self.reg.plan_core(), start, parallel=4, used=lambda: None, worst=self.reg.worst)
+        self.assertEqual(max(most), 1)
+
+    def test_every_case_has_its_worst(self):
+        for run in self.reg.plan_extended():
+            self.assertGreater(self.reg.worst(run), 0.0)
 
     def test_a_line_being_written_counts_as_nothing_yet(self):
         self.cost(self.reg.plan_core()[0], 2.0)

@@ -303,12 +303,46 @@ def spent(runs, commit, ledger=LEDGER):
     return total
 
 
-def each_within(tasks, start, parallel, full=lambda: False):
-    """Start each task while the window is below 80%; return how many did not start."""
+# What one run and its verdict take of the five-hour window at worst: the costs of the set's first
+# run on be50db7 and of 0.11.0's REPS runs, at about seven points of the window a dollar.
+WORST = {"sonnet": 0.015, "haiku": 0.005}
+WORST_REPS = {"E1": 0.70, "D4": 0.60, "E5": 0.20, "D3": 0.14, "E7": 0.13, "E2": 0.04, "E6": 0.03}
+
+
+def worst(run):
+    return WORST[run.model] if run.case.synthetic else WORST_REPS[run.case.name]
+
+
+def each_within(tasks, start, parallel, full=lambda: False, used=lambda: None, worst=lambda task: 0.0,
+                limit=window.LIMIT):
+    """Start each task while the window is below 80%, and only when the window used and the worst of
+    every task in flight, this one's included, stay within it: a task that does not fit waits for
+    one in flight to end, and one that fits in no window left does not start. Until a session has
+    read the window, one at a time. Return how many did not start."""
+    ready = threading.Condition()
+    flight = []
+
+    def fits(task):
+        now = used()
+        if now is None:
+            return not flight
+        return now + sum(map(worst, flight)) + worst(task) <= limit
+
     def guarded(task):
-        if full():
-            return False
-        start(task)
+        with ready:
+            while not fits(task):
+                if full() or not flight:
+                    return False
+                ready.wait()
+            if full():
+                return False
+            flight.append(task)
+        try:
+            start(task)
+        finally:
+            with ready:
+                flight.remove(task)
+                ready.notify_all()
         return True
 
     with concurrent.futures.ThreadPoolExecutor(parallel) as pool:
@@ -465,7 +499,8 @@ def do(plan, runs, commit, parallel, ledger=LEDGER):
                   flush=True)
 
     now = lambda: spent(runs, commit, ledger)  # noqa: E731
-    stopped = each_within([r for r in plan if not judged(r)], one, parallel, run_trials.BATCH.full)
+    stopped = each_within([r for r in plan if not judged(r)], one, parallel, run_trials.BATCH.full,
+                          run_trials.BATCH.used, worst)
     if not all(judged(r) for r in plan):
         print(f"Not every run is made and judged ({stopped} not started): ${now():.2f} spent, "
               f"window {window.shown(run_trials.BATCH)}. Run the same command again: in the next window, "

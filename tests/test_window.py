@@ -53,6 +53,14 @@ class Reading(unittest.TestCase):
         self.window.observe({"type": "rate_limit_event", "rate_limit_info": {"status": "rejected"}})
         self.assertTrue(self.window.full())
 
+    def test_full_when_the_week_is_at_80_percent(self):
+        event = rate_limit(0.10)
+        event["rate_limit_info"]["unifiedWindows"]["seven_day"] = {
+            "utilization": 0.85, "resetsAt": int(time.time()) + 3600}
+        self.window.observe(event)
+        self.assertEqual((self.window.used(), self.window.week()), (0.10, 0.85))
+        self.assertTrue(self.window.full())
+
     def test_a_reading_past_its_reset_is_forgotten(self):
         self.window.observe(rate_limit(0.95, resets_in=-1))
         self.assertIsNone(self.window.used())

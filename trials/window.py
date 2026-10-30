@@ -4,7 +4,8 @@ Trials and verdicts run on the user's subscription, in the same five-hour window
 in. Each `claude -p` session streams its events (`--output-format stream-json --verbose`); a
 `rate_limit_event` carries how much of the window is used. One `Window` per batch keeps the last
 reading. At 80% every session still running is ended and none starts: what it was doing leaves
-nothing behind, and the same command runs it again in the next window.
+nothing behind, and the same command runs it again in the next window. The seven-day window is read
+the same way and stops a batch at 80% too: the week is the user's as much as the five hours are.
 """
 
 from __future__ import annotations
@@ -33,6 +34,8 @@ class Window:
         self._used = None
         self._resets_at = None
         self._sessions = set()
+        self._week = None
+        self._week_resets_at = None
 
     def used(self):
         """The share of the five-hour window used, 0 to 1, or None when no session has reported it
@@ -42,16 +45,25 @@ class Window:
                 self._used = self._resets_at = None
             return self._used
 
+    def week(self):
+        """The share of the seven-day window used, 0 to 1, or None as `used`."""
+        with self._lock:
+            if self._week_resets_at is not None and self._week_resets_at <= time.time():
+                self._week = self._week_resets_at = None
+            return self._week
+
     def full(self):
-        used = self.used()
-        return used is not None and used >= self.limit
+        return any(used is not None and used >= self.limit for used in (self.used(), self.week()))
 
     def observe(self, event):
         if event.get("type") != "rate_limit_event":
             return
         info = event.get("rate_limit_info") or {}
         five_hour = (info.get("unifiedWindows") or {}).get("five_hour")
+        seven_day = (info.get("unifiedWindows") or {}).get("seven_day")
         with self._lock:
+            if seven_day:
+                self._week, self._week_resets_at = seven_day["utilization"], seven_day.get("resetsAt")
             if info.get("status") == "rejected":
                 self._used, self._resets_at = 1.0, info.get("resetsAt")
             elif five_hour:
@@ -77,8 +89,8 @@ class Window:
 
 
 def shown(window):
-    used = window.used()
-    return "not reported" if used is None else f"{used:.0%}"
+    used, week = window.used(), window.week()
+    return ("not reported" if used is None else f"{used:.0%}") + ("" if week is None else f", week {week:.0%}")
 
 
 def stream(args, prompt, window, timeout, **popen):
