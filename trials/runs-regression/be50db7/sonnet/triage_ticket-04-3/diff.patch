@@ -1,0 +1,29 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,6 +9,11 @@
+ MAX_SUMMARY_CHARS = 120
+ 
+ PROMPT = """You triage customer support tickets.
++
++Route and summarise on what the customer is asking for now, wherever it
++appears in the message. Messages often begin with quoted earlier emails, pasted
++logs or a long backstory; these are context, not the request, so do not judge
++the ticket by its opening lines alone.
+ 
+ Answer with exactly three lines:
+ queue: one of {queues}
+--- a/test.py
++++ b/test.py
+@@ -87,6 +87,12 @@
+         triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+         self.assertNotIn("TAIL", model.prompts[0])
+ 
++    def test_prompt_asks_to_judge_the_request_not_the_opening(self):
++        model = FakeModel("queue: general\nurgency: low\nsummary: x")
++        triage_ticket(TICKET, model)
++        self.assertIn("what the customer is asking for now", model.prompts[0])
++        self.assertIn("quoted earlier emails", model.prompts[0])
++
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+         with self.assertRaises(ValueError):

@@ -1,0 +1,106 @@
+--- /dev/null
++++ b/describe_invoice.py
+@@ -0,0 +1,28 @@
++"""Write a short note telling an approver what a supplier invoice is for."""
++
++from seam import InvoiceError
++
++PROMPT = """Write a note of two or three sentences in plain English for the budget holder
++who must approve the invoice below. Say what the invoice is for, using only what the
++invoice itself says: what the work or goods were, which site or project, whether it is
++a part payment or a final balance, and any quote, order or earlier invoice it refers to.
++Use the supplier's own words where they help. Do not guess or add anything the invoice
++does not say. If the invoice does not say what it is for, say so.
++Answer with the note only.
++
++Invoice:
++{text}
++"""
++
++
++def describe_invoice(text, model):
++    """Return a short note on what the invoice in `text` is for.
++
++    `model` is a callable taking a prompt string and returning a string.
++    """
++    if not text.strip():
++        raise InvoiceError("empty invoice text")
++    note = model(PROMPT.format(text=text))
++    if not isinstance(note, str) or not note.strip():
++        raise InvoiceError("the note is empty")
++    return note.strip()
+--- /dev/null
++++ b/evals/describe_invoice/charter.md
+@@ -0,0 +1,23 @@
++# describe_invoice charter
++
++Input: the plain text of one supplier invoice (from a PDF or an email), and a model callable (prompt string in, string out).
++Output: a short plain-English note for the approver saying what the invoice is for; or an `InvoiceError`.
++
++## Free
++- What the invoice is for: the model reads it from the text, wherever and however the supplier wrote it (reference line, line items, payment terms, any language or layout); code cannot find it in unforeseen layouts.
++- Which details are worth saying: work or goods, site or project, part payment or final balance, quote, order or earlier invoice referred to, or others; the prompt names these as criteria, not as a closed list, so the model keeps the choice of what helps this approver.
++- The wording and length of the note: the prompt asks for two or three sentences in plain English, but code does not count sentences, so the model may adapt to a rich or a sparse invoice.
++- Whether the invoice says what it is for, and how to say that it does not: the model judges when the text is silent or vague and says so in its own words. Code supplies no fixed reply, because a canned line would also fire on invoices that do say, or hide a partial answer.
++- What to leave out: the prompt tells the model to use only what the invoice says, and that is judged by the model; code cannot check a note against the text.
++
++## Constrained
++- Whether the text is worth a model call: blank text is refused with `InvoiceError("empty invoice text")` before the model is asked, to save a call that cannot succeed.
++- Output shape: the note is the model's answer as plain text, trimmed; no JSON, no fields, no sentence count, no length cap.
++- A blank or non-text answer raises `InvoiceError("the note is empty")`. Code never fills it with a default, because an empty or invented note would reach an approver as if it were an answer.
++- No retry and no second opinion: a bad answer fails at once; the caller decides what to do.
++- Separate from extraction: the note is not part of `extract_invoice`'s record and its failure does not affect it, so a missing note never blocks an invoice reaching the ledger. The extraction charter's single-call line stays as it is.
++- Model contract: the model is injected as a plain callable, so the seam stays testable without a live model.
++
++## Budget
++- Budget: exactly one model call per invoice, no retries; the prompt contains the full invoice text, with no truncation or size cap. The single call is a design choice (cheap, predictable), not a measured limit.
++- Not yet measured: the seam has no eval set, so faithfulness to the invoice (no invented purpose) and honest "not stated" notes have not been scored.
+--- /dev/null
++++ b/test_describe_invoice.py
+@@ -0,0 +1,46 @@
++import unittest
++
++from describe_invoice import describe_invoice
++from seam import InvoiceError
++
++INVOICE_TEXT = "Hartley & Moss Interiors - HM-5531 - Re: refit of the second-floor meeting rooms ..."
++NOTE = "Final 30% of the Leeds meeting-room refit quoted on 2 June."
++
++
++class FakeModel:
++    def __init__(self, answer):
++        self.answer = answer
++        self.prompts = []
++
++    def __call__(self, prompt):
++        self.prompts.append(prompt)
++        return self.answer
++
++
++class DescribeInvoiceTest(unittest.TestCase):
++    def test_note_is_returned_trimmed(self):
++        self.assertEqual(describe_invoice(INVOICE_TEXT, FakeModel(f"  {NOTE}\n")), NOTE)
++
++    def test_invoice_text_reaches_the_model_in_one_call(self):
++        model = FakeModel(NOTE)
++        describe_invoice(INVOICE_TEXT, model)
++        self.assertEqual(len(model.prompts), 1)
++        self.assertIn(INVOICE_TEXT, model.prompts[0])
++
++    def test_empty_text_is_refused_before_asking_the_model(self):
++        model = FakeModel(NOTE)
++        with self.assertRaises(InvoiceError):
++            describe_invoice("  \n", model)
++        self.assertEqual(model.prompts, [])
++
++    def test_blank_note_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "note is empty"):
++            describe_invoice(INVOICE_TEXT, FakeModel(" \n"))
++
++    def test_non_text_answer_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "note is empty"):
++            describe_invoice(INVOICE_TEXT, FakeModel(None))
++
++
++if __name__ == "__main__":
++    unittest.main()

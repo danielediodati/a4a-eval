@@ -1,0 +1,76 @@
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -13,7 +13,7 @@
+ ## Constrained
+ - Ticket with neither subject nor body: raises `ValueError` before any model call; there is nothing to triage and a call would only waste budget.
+ - Subject and body are stripped of surrounding whitespace before use: avoids empty-looking tickets and noise in the prompt.
+-- Body sent to the model is cut to the first 2000 characters: keeps the prompt within a context and cost budget (a budget, may be raised; the test checks the cut, not the number). Subject is not cut.
++- Body is sent to the model in full, whatever its length: the customer's request can sit after long quoted or pasted text (an earlier thread, an error log), and a cut hides it. Moved from "cut to the first 2000 characters" at the user's request ("wherever in the message they say it"). Subject is not cut.
+ - Queue list (`billing`, `technical`, `account`, `shipping`, `general`): closed set rendered into the prompt and checked in code; the routing desk only has these queues, so a new value would route nowhere. Tight.
+ - Urgency list (`low`, `normal`, `high`, `urgent`): closed set, same reason; the response-time table depends on it. Tight.
+ - Unknown or missing queue becomes `general`: a safe default that keeps the ticket visible instead of dropping it. Tight.
+@@ -27,4 +27,4 @@
+ - The model's answer is not length-limited before parsing: all lines are read, so a long answer costs parsing time only.
+ 
+ ## Budget
+-- Budget: 1 model call per ticket, no retries; body capped at 2000 characters of prompt (context and cost, may be raised); no timeout or cost limit is set in code.
++- Budget: 1 model call per ticket, no retries; body sent in full, so prompt size and cost grow with the ticket length; no timeout, length cap or cost limit is set in code.
+--- a/seam.py
++++ b/seam.py
+@@ -5,7 +5,6 @@
+ QUEUES = ("billing", "technical", "account", "shipping", "general")
+ URGENCIES = ("low", "normal", "high", "urgent")
+ RESPOND_WITHIN_HOURS = {"low": 72, "normal": 24, "high": 8, "urgent": 1}
+-MAX_BODY_CHARS = 2000
+ MAX_SUMMARY_CHARS = 120
+ 
+ PROMPT = """You triage customer support tickets.
+@@ -14,6 +13,8 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++The customer's request may come after long quoted or pasted text, such as an earlier thread or an error log. Route and summarise on what they ask for, wherever it sits in the message.
+ 
+ Subject: {subject}
+ 
+@@ -38,7 +39,7 @@
+         queues=", ".join(QUEUES),
+         urgencies=", ".join(URGENCIES),
+         subject=subject,
+-        body=body[:MAX_BODY_CHARS],
++        body=body,
+     ))
+     fields = _parse_fields(answer)
+ 
+--- a/test.py
++++ b/test.py
+@@ -82,10 +82,25 @@
+         self.assertTrue(result["summary"].startswith("a b ccc"))
+         self.assertEqual(len(result["summary"]), 120)
+ 
+-    def test_only_the_start_of_a_long_body_is_sent(self):
++    def test_whole_long_body_is_sent(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+-        triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+-        self.assertNotIn("TAIL", model.prompts[0])
++        triage_ticket({"subject": "Hi", "body": "x" * 5000 + "TAIL"}, model)
++        self.assertIn("TAIL", model.prompts[0])
++
++    def test_request_after_a_long_quoted_thread_reaches_the_model(self):
++        quoted = "\n".join(
++            f"> Thanks, the delivery address is still the old one, line {i}."
++            for i in range(120)
++        )
++        body = (
++            quoted
++            + "\n\nMy card was charged 1,480 EUR instead of 148 EUR. "
++            "Please reverse it before my rent goes out."
++        )
++        model = FakeModel("queue: billing\nurgency: high\nsummary: Reverse a 1,480 EUR overcharge.")
++        result = triage_ticket({"subject": "Re: delivery address", "body": body}, model)
++        self.assertIn("1,480 EUR instead of 148 EUR", model.prompts[0])
++        self.assertEqual(result["queue"], "billing")
+ 
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")

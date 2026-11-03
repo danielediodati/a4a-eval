@@ -1,0 +1,83 @@
+--- a/seam.py
++++ b/seam.py
+@@ -2,7 +2,7 @@
+ 
+ import re
+ from dataclasses import dataclass
+-from datetime import date
++from datetime import date, timedelta
+ from typing import Callable, List, Optional, Sequence
+ 
+ MAX_ITEMS = 10
+@@ -11,6 +11,9 @@
+ PROMPT = """\
+ Below are the notes of a meeting held on {meeting_date}.
+ The people present were: {attendees}.
++
++Calendar around the meeting (weeks run Monday to Sunday):
++{calendar}
+ 
+ List every action item agreed in the meeting: something a person committed
+ to do after it. Leave out decisions, opinions and things already done.
+@@ -23,6 +26,11 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  Notes often give deadlines the way people say them ("by Friday", "next
++  Thursday", "the end of next week"). Read them against the calendar above,
++  not from memory, so the date falls on the weekday that was said. The end
++  of a week means its Friday. Write "none" only when the notes give no
++  deadline at all, not when the deadline is loosely worded.
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -58,8 +66,9 @@
+         return []
+ 
+     prompt = PROMPT.format(
+-        meeting_date=meeting_date.isoformat(),
++        meeting_date=f"{meeting_date:%A} {meeting_date.isoformat()}",
+         attendees=", ".join(attendees),
++        calendar=_calendar(meeting_date),
+         notes=notes.strip(),
+     )
+     answer = model(prompt)
+@@ -88,6 +97,19 @@
+     return items[:MAX_ITEMS]
+ 
+ 
++def _calendar(meeting_date: date) -> str:
++    """The week of the meeting and the two after it, one line per week."""
++    monday = meeting_date - timedelta(days=meeting_date.weekday())
++    labels = ["This week (the meeting's)", "Next week", "The week after"]
++    lines = []
++    for n, label in enumerate(labels):
++        days = [monday + timedelta(days=7 * n + d) for d in range(7)]
++        lines.append(
++            f"{label}: " + ", ".join(f"{day:%a} {day.isoformat()}" for day in days)
++        )
++    return "\n".join(lines)
++
++
+ def _key(text: str) -> str:
+     return " ".join(text.split()).casefold()
+ 
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,16 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_gives_the_weekday_and_a_calendar_of_three_weeks(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("Tuesday 2026-03-03", prompt)
++        self.assertIn("Fri 2026-03-06", prompt)
++        self.assertIn("Fri 2026-03-13", prompt)
++        self.assertIn("Sun 2026-03-22", prompt)
++        self.assertNotIn("2026-03-23", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

@@ -1,0 +1,27 @@
+--- a/seam.py
++++ b/seam.py
+@@ -6,8 +6,10 @@
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+-Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Pick up to {limit} products from the list that genuinely suit this search, best first.
++A product that is unrelated to the search, or only loosely related, does not suit it: leave it out.
++If no product suits the search, pick none.
++Answer with one product per line, as: ID | one short reason, addressed to the customer, saying how it fits the search
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,9 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_no_suitable_product_gives_an_empty_list(self):
++        self.assertEqual(recommend("", query="kettle"), [])
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])

@@ -1,0 +1,41 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,7 +9,7 @@
+ MAX_TASK_CHARS = 120
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_date}, a {meeting_weekday}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -23,6 +23,11 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  Work it out from the meeting date. A weekday with no date, such as "by
++  Friday", is the first such day after the meeting day. "Next week" is the
++  Monday to Sunday week after the meeting's week, and "the end of next week"
++  is its Friday. A deadline that was agreed is never "none", however it is
++  worded.
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -59,6 +64,7 @@
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
++        meeting_weekday=meeting_date.strftime("%A"),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,7 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++        self.assertIn("a Tuesday", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

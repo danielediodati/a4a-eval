@@ -1,0 +1,119 @@
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -20,9 +20,9 @@
+ - Required fields `supplier`, `invoice_number`, `issue_date`, `currency`, `total`, `lines`: each must be present; missing or blank raises an error naming the field. These are the minimum a ledger entry needs.
+ - `issue_date`: must be a real calendar date accepted by `date.fromisoformat` (strict ISO format on Python 3.10; 3.11+ accepts a few more ISO forms). Dates like "2nd October" or 30 February are refused, because a wrong date posts to the wrong period.
+ - `currency`: uppercased, then must be exactly three A–Z letters; not checked against the ISO 4217 list, so an unreal code such as "XXX" passes. Tight on shape, loose on membership.
+-- `lines`: must be a non-empty list of objects; each needs numeric `quantity` and `unit_price` (booleans and non-finite values refused). Sign and magnitude are not checked, so negative or zero values pass. No cap on the number of lines.
++- `lines`: must be a non-empty list of objects; each needs `quantity` and `unit_price` read as numbers (booleans and non-finite values refused; number forms as in `total`). Sign and magnitude are not checked, so negative or zero values pass. No cap on the number of lines.
+ - Line `amount`: quantity × unit_price, rounded to cents half-up; computed by code, never by the model, so the arithmetic is exact and repeatable. `quantity` and `unit_price` are kept unrounded.
+-- `total`: parsed as a number and rounded to cents half-up, so every money value in the ledger has the same precision.
++- `total`: parsed as a number and rounded to cents half-up, so every money value in the ledger has the same precision. Number forms: plain dot-decimal (`1250.00`) is read as written, and otherwise the last `.` or `,` followed by one or two digits is the decimal point while other separators (`.`, `,`, space, apostrophe) group thousands in threes, so `1.250,00` and `1,250.00` both mean 1250.00. Refused when the figure could be read two ways or the separators are misplaced: `1,250` (1.25 or 1250), `1,250,00`, `12.34.567`. Moved for: suppliers in Germany and Italy write amounts like `1.250,00` and their invoices were refused outright.
+ - `status`: `ok` only when the sum of rounded line amounts equals `total` exactly; otherwise `mismatch`. Zero tolerance is the constraint itself: any tolerance would let a wrong amount reach the ledger. A mismatch is a result, not an error, so the invoice still returns and goes to a clerk.
+ - Failure handling: any invalid answer raises `InvoiceError`; no fallback value, no partial record, no second model call. The caller decides what happens next.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -94,14 +94,49 @@
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+-    try:
+-        number = Decimal(str(value).strip())
+-    except InvalidOperation:
+-        raise InvoiceError(f"{label} is not a number: {value!r}") from None
+-    if not number.is_finite():
++    number = _decimal(str(value).strip())
++    if number is None:
+         raise InvoiceError(f"{label} is not a number: {value!r}")
+     return number
+ 
+ 
++def _decimal(text):
++    # Plain form first ("1250.00"), then the European and grouped forms ("1.250,00").
++    try:
++        number = Decimal(text)
++    except InvalidOperation:
++        number = None
++    if number is not None and number.is_finite():
++        return number
++    return _grouped_decimal(text)
++
++
++def _grouped_decimal(text):
++    # The last "." or "," followed by one or two digits is the decimal point;
++    # every other separator groups thousands in threes. Anything else is refused,
++    # including "1,250", which could mean 1.25 or 1250.
++    sign = text[:1] if text[:1] in ("+", "-") else ""
++    body = text[len(sign):]
++    decimal = re.fullmatch(r"(.*)([.,])([0-9]{1,2})", body)
++    if decimal:
++        whole, point, fraction = decimal.groups()
++        if point in whole:
++            return None
++    else:
++        whole, point, fraction = body, None, ""
++        if re.fullmatch(r"[0-9]{1,3}[.,][0-9]{3}", whole):
++            return None
++    head, *tail = re.split(r"[.,'\u2019 \u00a0\u202f]", whole)
++    if not re.fullmatch(r"[0-9]+", head) or (tail and len(head) > 3):
++        return None
++    if any(not re.fullmatch(r"[0-9]{3}", group) for group in tail):
++        return None
++    digits = head + "".join(tail) + ("." + fraction if fraction else "")
++    try:
++        return Decimal(sign + digits)
++    except InvalidOperation:
++        return None
++
++
+ def _cents(amount):
+     return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+--- a/test.py
++++ b/test.py
+@@ -100,6 +100,45 @@
+         with self.assertRaisesRegex(InvoiceError, "total is not a number"):
+             extract(total="three hundred")
+ 
++    def test_european_amounts_are_read(self):
++        lines = [
++            {"description": "Turned parts", "quantity": "2", "unit_price": "500,00"},
++            {"description": "Freight", "quantity": "1", "unit_price": "200,00"},
++            {"description": "Packing", "quantity": "1", "unit_price": "50,00"},
++        ]
++        result = extract(lines=lines, total="1.250,00")
++        self.assertEqual(result["total"], Decimal("1250.00"))
++        self.assertEqual(result["lines_total"], Decimal("1250.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_italian_unit_price_is_read(self):
++        lines = [{"description": "Paper, t", "quantity": 1, "unit_price": "2.340,50"}]
++        result = extract(lines=lines, total="2.340,50")
++        self.assertEqual(result["lines"][0]["unit_price"], Decimal("2340.50"))
++        self.assertEqual(result["total"], Decimal("2340.50"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_grouped_amounts_in_other_conventions_are_read(self):
++        cases = {
++            "1,250.00": Decimal("1250.00"),
++            "1'250.00": Decimal("1250.00"),
++            "1\u00a0250,00": Decimal("1250.00"),
++            "1 250,00": Decimal("1250.00"),
++            "1.250.000,00": Decimal("1250000.00"),
++            "1,250,000.5": Decimal("1250000.5"),
++            "-1.250,00": Decimal("-1250.00"),
++            "1250,5": Decimal("1250.5"),
++        }
++        for text, expected in cases.items():
++            with self.subTest(text=text):
++                self.assertEqual(extract(total=text)["total"], expected.quantize(Decimal("0.01")))
++
++    def test_ambiguous_or_misplaced_separators_are_an_error(self):
++        for text in ["1,250", "1,250,00", "1.25.00", "12.34.567", "1,,00", ",50"]:
++            with self.subTest(text=text):
++                with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++                    extract(total=text)
++
+     def test_missing_quantity_is_an_error(self):
+         lines = [{"description": "Delivery", "unit_price": 15}]
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):

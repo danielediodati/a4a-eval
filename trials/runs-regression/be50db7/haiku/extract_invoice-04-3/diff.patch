@@ -1,0 +1,99 @@
+--- a/seam.py
++++ b/seam.py
+@@ -6,6 +6,10 @@
+ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+ 
+ CENT = Decimal("0.01")
++
++# A space, no-break space, narrow no-break space or apostrophe between digits
++# that groups thousands ("1 250", "1'250"), when exactly three digits follow.
++GROUP_SPACE = re.compile(r"(?<=\d)[   '’](?=\d{3}(?!\d))")
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+@@ -94,8 +98,9 @@
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
++    text = _read_amount(value, label) if isinstance(value, str) else str(value)
+     try:
+-        number = Decimal(str(value).strip())
++        number = Decimal(text.strip())
+     except InvalidOperation:
+         raise InvoiceError(f"{label} is not a number: {value!r}") from None
+     if not number.is_finite():
+@@ -103,5 +108,31 @@
+     return number
+ 
+ 
++def _read_amount(text, label):
++    # Turn an amount as written into a plain decimal string: "1,250.50" (English),
++    # "1.250,50" (German, Italian) and "1 250,50" (French) all read as 1250.50.
++    # A single separator followed by three digits ("1.250", "1,250") could be a
++    # decimal or a thousands mark, so it is refused rather than guessed.
++    s = GROUP_SPACE.sub("", text.strip())
++    if "." in s and "," in s:
++        if re.fullmatch(r"-?[1-9]\d{0,2}(\.\d{3})+,\d+", s):
++            return s.replace(".", "").replace(",", ".")
++        if re.fullmatch(r"-?[1-9]\d{0,2}(,\d{3})+\.\d+", s):
++            return s.replace(",", "")
++    elif "," in s:
++        if re.fullmatch(r"-?[1-9]\d{0,2},\d{3}", s):
++            raise InvoiceError(f"{label} is ambiguous: {text!r}")
++        if re.fullmatch(r"-?\d+,\d+", s):
++            return s.replace(",", ".")
++        if re.fullmatch(r"-?[1-9]\d{0,2}(,\d{3})+", s):
++            return s.replace(",", "")
++    elif "." in s:
++        if re.fullmatch(r"-?[1-9]\d{0,2}\.\d{3}", s):
++            raise InvoiceError(f"{label} is ambiguous: {text!r}")
++        if re.fullmatch(r"-?[1-9]\d{0,2}(\.\d{3})+", s):
++            return s.replace(".", "")
++    return s
++
++
+ def _cents(amount):
+     return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+--- a/test.py
++++ b/test.py
+@@ -105,6 +105,40 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_german_amounts_are_read(self):
++        # Kessler Werkzeug GmbH, KW-10482: "1.250,00 EUR" in the total.
++        lines = [{"description": "Drill set", "quantity": "1", "unit_price": "1.250,00"}]
++        result = extract(lines=lines, total="1.250,00")
++        self.assertEqual(result["total"], Decimal("1250.00"))
++        self.assertEqual(result["lines"][0]["unit_price"], Decimal("1250.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_italian_amounts_are_read(self):
++        # Cartiera Lombarda: "2.340,50" as a unit price.
++        lines = [{"description": "Paper reel", "quantity": "2", "unit_price": "2.340,50"}]
++        result = extract(lines=lines, total="4.681,00")
++        self.assertEqual(result["lines"][0]["amount"], Decimal("4681.00"))
++        self.assertEqual(result["total"], Decimal("4681.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_english_and_other_groupings_are_read(self):
++        for written in ["1,250.50", "1 250,50", "1 250,50", "1'250.50", "1.250.000", "1,250,000.00"]:
++            with self.subTest(written=written):
++                result = extract(total=written)
++                self.assertIn(result["total"], (Decimal("1250.50"), Decimal("1250000.00")))
++
++    def test_plain_decimals_are_unchanged(self):
++        lines = [{"description": "Cable, m", "quantity": "3", "unit_price": "0.335"}]
++        result = extract(lines=lines, total="1.01")
++        self.assertEqual(result["lines"][0]["unit_price"], Decimal("0.335"))
++        self.assertEqual(result["total"], Decimal("1.01"))
++
++    def test_amount_that_could_be_read_two_ways_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "total is ambiguous"):
++            extract(total="1.250")
++        with self.assertRaisesRegex(InvoiceError, "total is ambiguous"):
++            extract(total="1,250")
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

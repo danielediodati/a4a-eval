@@ -1,0 +1,33 @@
+--- a/seam.py
++++ b/seam.py
+@@ -6,8 +6,11 @@
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+-Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Pick up to {limit} products from the list that genuinely suit the search, best first.
++A product suits the search only if the customer would reasonably want it for what they typed.
++Popularity, rating or a low price do not make a product suit a search for something else.
++If no product in the list suits the search, answer with no lines at all.
++Answer with one product per line, as: ID | one short reason, addressed to the customer, saying how the product fits the search
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,14 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_prompt_lets_the_model_pick_nothing_when_no_product_suits(self):
++        model = FakeModel("")
++        recommend_products("kettle", CATALOG, model)
++        self.assertIn("answer with no lines at all", model.prompts[0])
++
++    def test_no_lines_from_the_model_gives_an_empty_strip(self):
++        self.assertEqual(recommend("", query="kettle"), [])
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])

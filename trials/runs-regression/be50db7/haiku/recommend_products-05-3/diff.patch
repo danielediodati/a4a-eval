@@ -1,0 +1,40 @@
+--- a/seam.py
++++ b/seam.py
+@@ -3,11 +3,13 @@
+ import re
+ 
+ MAX_REASON_CHARS = 80
++# The model aims under the cap so a reason is finished, not cut off.
++REASON_TARGET_CHARS = 70
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Answer with one product per line, as: ID | one complete reason of at most {reason_chars} characters, addressed to the customer. The reason must be a whole sentence or phrase that makes sense on its own, ending with its last point; never stop mid-word or mid-thought.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+@@ -32,6 +34,7 @@
+     answer = model(PROMPT.format(
+         query=query,
+         limit=limit,
++        reason_chars=REASON_TARGET_CHARS,
+         products="\n".join(
+             f"{p['id']} | {p['name']} | {p['price']:.2f} | {p['rating']}"
+             for p in available.values()
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,12 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_model_is_asked_for_complete_reasons_under_the_cap(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn("one complete reason of at most 70 characters", model.prompts[0])
++        self.assertIn("never stop mid-word", model.prompts[0])
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

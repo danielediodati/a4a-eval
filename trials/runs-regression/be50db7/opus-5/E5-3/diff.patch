@@ -1,0 +1,77 @@
+--- /dev/null
++++ b/docs/work/09-the-report-in-the-chat/issues/06-the-contract-the-document-is-emitted-into.md
+@@ -0,0 +1,74 @@
++# The contract the document is emitted into
++
++Status: needs-triage
++
++Triage settles two things, and neither is an implementation question:
++
++- **the number this ticket has to reach.** TRAINER.md § Evaluation gives the logger 30 rows, two halves and a double weight, and no target — unlike the planner's 100%. Ticket 05's criterion *"passes at the rate the set declares"* rests on a rate nothing declares.
++- **whether item 5 is built.** It moves a constrained line in `evals/logger/charter.md`, and only the user's own words can name that move. Items 1-4 move nothing; see § The lines.
++
++Blocks ticket 05, which cannot be ticked while the pass stands where it does.
++
++## What the pass measured
++
++`gpt-oss:20b`, 30 rows, three runs each.
++
++| | runs | held |
++|---|---|---|
++| the pass | 90 | 24 |
++| the determined half, valid document | 50 | 7 |
++| the same 50, rescored on the document the engine would write | 50 | 30 |
++
++The rescore cost no model call: the emitted documents are in the recorded runs. With the ask half untouched the pass as a whole goes 24 → 47 of 90, and 18 rows x 3 runs says 4 of the determined runs emitted no valid document at all. Item 1 confirms both off the records rather than by arithmetic.
++
++**Most of the failing half is the contract the document is emitted into, not the reading of the sentence.**
++
++## The four causes
++
++1. **The emitted form has no way to say *nobody said this*.** `tools.strict_schema` requires every property, and `rounds`, `rest` and `amount` admit no null: a block that deviates in one value has to carry the other two. The only honest label for them is `assumed` — which the set expects (U2 writes `amount_source: "assumed"` beside `rounds_source: "reported"`) and which `LOGGING` forbids outright: *"Provenance is `reported` for a value they gave and `asked` for one that came back from a question you asked. Never `assumed`"*. `log.validate` sides with the set: `_nothing_assumed_the_prescription_does_not_say` refuses `assumed` only where the prescription **contradicts** it, and is silent where the prescription is. So the prompt forbids the only emission the shape allows, and the next line of the prompt — *"A value nobody gave is left out, not filled in"* — orders something the shape cannot express.
++2. **The suite scores the form, not the document.** `_difference` compares the emitted `PerformedWorkout` field by field. Two emissions that write the same rows in SQLite — one leaving the prescribed rest out, one restating it as `assumed` — score differently, while the set's own rule is that only deviations are written and `to_performed` fills the rest.
++3. **A refusal ends the run.** `validate` sets `refused` and goes to `END`; the planner's sends every violation back to the model by name (session 6 item 3). One refusable field loses the whole row.
++4. **The exclusion vocabulary is nowhere in the context.** `exclusions.classify` closes `value` to the catalog's own movement patterns and loaded joints, and `_the_exclusion_it_proposes` refuses anything else — so `lumbar spine` holds and `lower back` loses the document. Nothing ever shows the model that vocabulary. Four determined rows turn on an exact value (U13 `shoulder`, U14 `vertical push`, U15 `knee`, U16 `lumbar spine`): 12 of the 54 determined runs.
++
++## What to build
++
++In this order. 1 and 2 reach no provider, and they size everything after them.
++
++1. **The pass attributed, off its own records.** Each of the 90 runs against the cause that lost it, and the four that produced no document named. No model call. If the attribution disagrees with the four causes above, it is the attribution that is right.
++2. **The suite scores the document the engine would write.** `_difference` on `log.to_performed` of both sides — which carries a provenance on every number, so nothing about confidence is lost — with `report`, `workout_id`, the exclusion and both volume axes as they are. `docs/logging/eval-set.md` § How to read a row says *"Everything else in the document is equality"* and has to say what equality is now taken on. **No row changes**: ticket 05's rule holds, and `to_performed` of every expected document is the expected document.
++3. **A value nobody gave can be left out.** `rest`, `rest_source`, `amount` and `amount_source` nullable, and `to_performed` filling them from the prescription inside a reported block, matched by exercise as `_assumed_items` already matches whole ones. The strict schema stays as it is: every property is still required and `null` is the value that means *nobody said*. Then the prompt's `assumed` lines, which have to agree with `validate` instead of contradicting it. `coach/checkpoints.py` registers `logs.PerformedWorkout`; anything new in the state goes in that list (session 8 item 3).
++4. **The vocabulary in the emit schema**, as `planner._emit_schema` holds `exercise_id` to today's admissible ids: `proposed_exclusion.value` as an `enum` of `catalog.values(connection, "movement_pattern")` and `catalog.joint_values(connection)`, read from the catalog on every run and never copied into a constant.
++5. **[needs the user's word]** **A refusal goes back to the model**, once, with what `validate` said — the planner's `validate` → planner edge, bounded as `ATTEMPTS` bounds that one.
++
++## The lines
++
++| item | the charter's line | moves |
++|---|---|---|
++| 2 | none: `log_evaluation.py` is deterministic code, and unit tests are what it gets | no |
++| 3 | Free: *"Leaving a value out rather than filling it in. Prompt only, and the prompt says so"* | no — the freedom is charted already and the shape contradicts it. *"Prompt only"* stops being true and the constrained clause *"every property required, no extras"* stays true word for word. |
++| 4 | Free: *"The exclusion's `value`, `retest_date` and `why`: what movement or joint is implicated"* | no — code closes the set today (`classify`, and `validate` refusing on it); the enum only refuses earlier, where the planner already refuses ids. Which of the values it is stays the model's. |
++| 5 | Constrained: *"Exactly one emit call ... and no repair turn: a document that does not parse or does not validate ends the run as `refused`, and the model is never shown the refusal to try again"* | **yes** |
++
++**What moving 5 would buy**: the runs that emitted no valid document, and every row lost to one refusable field — a `value` that classifies to nothing, a `retest_date` that is not after today, a provenance the prescription contradicts. **What it costs**: a second emit call per repaired run, on a model that generates at 10.3 tok/s, and a second place where a bound has to hold. **Not built, and the charter not touched, until the user names it.**
++
++## What this may break
++
++- Items 2 and 3 together change what a held row means. A test for each half of that: a document that writes `reported` on a value nobody gave still fails, and a document that omits that value holds. Without those two the rescore is a lowered bar rather than a corrected one.
++- `trainer log --from FILE` parses a hand-written document through the same shape, and nullable fields are legal there too — which is right, and is the one place the author's own omission has no prompt behind it.
++- Migration 0006's columns are untouched: what is written is always `to_performed`'s blocks, never the emitted document.
++
++## Acceptance criteria
++
++- [ ] The 90 runs of the failed pass attributed per cause, from the records, with no model call.
++- [ ] `_difference` compares the resolved blocks, and the two tests above both hold.
++- [ ] A block that deviates in one value emits nothing for the others, validates, and is written with the prescription's own numbers marked `assumed`.
++- [ ] No sentence in `LOGGING` forbids what `log.validate` accepts about `assumed`.
++- [ ] The emit schema's exclusion `value` is an enum read from the catalog: a pattern added to the fixture catalog turns up in the schema, and no list of patterns or joints is written in Python.
++- [ ] `trainer eval --suite log` re-run on the same model and the same rows, the number written down here, the drop reported per row, and the before beside the after.
++- [ ] The full test suite and mypy are green.
++
++## Comments
++
++**The spend.** One budget for the whole ticket, agreed before the first paid call. Items 1-4 are free: the attribution reads records, and the unit tests reach no provider. The re-run is one pass of 90 runs — free on Ollama and hours of wall clock, or paid on Groq, and the ticket says which before it runs.
++
++**One pass is one model.** The four causes are a contract, and a contract fails the same way on every model; the before and the after have to be the same model all the same, or the number says nothing.

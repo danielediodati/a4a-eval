@@ -1,0 +1,116 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,8 +9,16 @@
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
++"issue_date_printed" (the issue date exactly as written on the invoice),
++"date_order" ("day-first", "month-first" or "unclear"),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++A numeric date such as 05/08/2026 can be read day-first or month-first. Use what
++the invoice shows (the supplier's country, currency, other dates, wording) to
++decide, and say which order you used in "date_order". If nothing on the invoice
++settles it, answer "unclear" rather than guessing, and still give your best
++"issue_date". If the printed date is not numeric or cannot be read two ways,
++"date_order" may be "unclear".
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -38,6 +46,7 @@
+         issue_date = date.fromisoformat(raw_date)
+     except ValueError:
+         raise InvoiceError(f"issue_date is not a date: {raw_date!r}") from None
++    _check_issue_date(issue_date, _text(data, "issue_date_printed"), data.get("date_order"), text)
+     currency = _text(data, "currency").upper()
+     if not re.fullmatch(r"[A-Z]{3}", currency):
+         raise InvoiceError(f"currency is not a three-letter code: {currency!r}")
+@@ -70,6 +79,35 @@
+         "total": total,
+         "status": "ok" if lines_total == total else "mismatch",
+     }
++
++
++NUMERIC_DATE = re.compile(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})")
++
++
++def _check_issue_date(issue_date, printed, order, text):
++    """Refuse an issue date that disagrees with the printed one, or one that was guessed."""
++    if " ".join(printed.split()) not in " ".join(text.split()):
++        raise InvoiceError(f"issue_date_printed is not on the invoice: {printed!r}")
++    match = NUMERIC_DATE.fullmatch(printed)
++    if not match:
++        return
++    first, second, year = int(match[1]), int(match[2]), int(match[3])
++    if year < 100:
++        year += 2000
++    readings = {}
++    for name, (day, month) in (("day-first", (first, second)), ("month-first", (second, first))):
++        try:
++            readings[name] = date(year, month, day)
++        except ValueError:
++            pass
++    if issue_date not in readings.values():
++        raise InvoiceError(f"issue_date {issue_date} does not match the printed date {printed!r}")
++    if len(set(readings.values())) < 2:
++        return
++    if order not in readings:
++        raise InvoiceError(f"issue_date is ambiguous: {printed!r} reads two ways and the invoice does not settle it")
++    if issue_date != readings[order]:
++        raise InvoiceError(f"issue_date {issue_date} contradicts date_order {order!r} for {printed!r}")
+ 
+ 
+ def _load_json(answer):
+--- a/test.py
++++ b/test.py
+@@ -11,6 +11,8 @@
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
++    "issue_date_printed": "2 Oct 2026",
++    "date_order": "unclear",
+     "currency": "eur",
+     "lines": [
+         {"description": "A4 paper, box", "quantity": 12, "unit_price": 24.5},
+@@ -88,6 +90,41 @@
+         with self.assertRaisesRegex(InvoiceError, "issue_date is not a date"):
+             extract(issue_date="2nd October")
+ 
++    def read_date(self, text, issue_date, printed, order):
++        answer = {**ANSWER, "issue_date": issue_date, "issue_date_printed": printed,
++                  "date_order": order}
++        return extract_invoice(text, FakeModel(json.dumps(answer)))
++
++    def test_numeric_date_with_stated_order_is_read(self):
++        result = self.read_date("Brightwell Paper Ltd, London - 05/08/2026",
++                                "2026-08-05", "05/08/2026", "day-first")
++        self.assertEqual(result["issue_date"], date(2026, 8, 5))
++        result = self.read_date("Acme Inc, Boston - 03/04/2026",
++                                "2026-03-04", "03/04/2026", "month-first")
++        self.assertEqual(result["issue_date"], date(2026, 3, 4))
++
++    def test_swapped_date_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "contradicts date_order"):
++            self.read_date("Brightwell - 05/08/2026", "2026-05-08", "05/08/2026", "day-first")
++
++    def test_ambiguous_date_without_order_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "issue_date is ambiguous"):
++            self.read_date("Acme Inc - 03/04/2026", "2026-03-04", "03/04/2026", "unclear")
++
++    def test_date_that_reads_one_way_needs_no_order(self):
++        result = self.read_date("Acme Inc - 13/04/2026", "2026-04-13", "13/04/2026", "unclear")
++        self.assertEqual(result["issue_date"], date(2026, 4, 13))
++        result = self.read_date("Acme Inc - 04/04/2026", "2026-04-04", "04/04/2026", "unclear")
++        self.assertEqual(result["issue_date"], date(2026, 4, 4))
++
++    def test_date_not_matching_the_printed_one_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "does not match the printed date"):
++            self.read_date("Acme Inc - 13/04/2026", "2026-05-13", "13/04/2026", "unclear")
++
++    def test_printed_date_must_be_on_the_invoice(self):
++        with self.assertRaisesRegex(InvoiceError, "not on the invoice"):
++            extract(issue_date_printed="3 Oct 2026")
++
+     def test_bad_currency_is_an_error(self):
+         with self.assertRaisesRegex(InvoiceError, "currency"):
+             extract(currency="euros")

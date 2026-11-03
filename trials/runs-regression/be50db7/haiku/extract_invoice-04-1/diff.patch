@@ -1,0 +1,140 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. The model's amounts may use a dot or a comma as the decimal point (`1.250,00` and `1,250.00` both read as 1250.00); an amount that could be read two ways, such as `1,250`, is refused. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -21,9 +21,9 @@
+ - currency: uppercased, then must be exactly three letters A-Z; this checks shape only, not membership in ISO 4217, so an unknown but well-formed code passes.
+ - lines: must be a non-empty list of objects; no maximum count is set, so a very long invoice is accepted.
+ - description: optional; a missing one becomes an empty string rather than an error, a looser rule than the other fields.
+-- quantity and unit_price: must be present, not boolean, and parse as finite decimals (numbers or numeric strings); there is no sign or range check, so negative or zero values pass.
++- quantity and unit_price: must be present, not boolean, and parse as finite decimals (numbers or numeric strings), in dot or comma decimal style with optional thousands groups ("1.250,00", "1,250.00", "1 250,00"); a comma followed by exactly three digits with no grouping ("1,250") is refused as unclear, because it could mean 1.25 or 1250. There is no sign or range check, so negative or zero values pass. Changed so that invoices from suppliers who write amounts in the European style load: the request was that an amount clearly readable on the page loads with the right figure, however the supplier's country writes numbers.
+ - amount per line: computed by code as quantity times unit_price, rounded half-up to cents; the model never supplies it, so the arithmetic is fixed and reproducible.
+-- total: must be a present finite number, rounded half-up to cents; the printed total is taken as the reference the lines are checked against.
++- total: must be a present finite number, parsed as for quantity and unit_price (same styles, same refusal of unclear amounts), rounded half-up to cents; the printed total is taken as the reference the lines are checked against.
+ - lines_total: the sum of the rounded line amounts, computed by code.
+ - status: "ok" only when lines_total equals total exactly in cents; there is no tolerance, so any cent difference is a mismatch. This is the line that routes an invoice to a clerk, and it must not be moved to the model, which could approve a bad total.
+ - Retry: none; the model is asked once and a bad answer raises InvoiceError, so the caller decides what to do.
+--- a/seam.py
++++ b/seam.py
+@@ -6,6 +6,14 @@
+ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+ 
+ CENT = Decimal("0.01")
++
++# Printed amounts whose decimal point is a comma ("1.250,00", "1 250,00") or a dot ("1,250.00").
++# Groups of three digits are thousands; the separator that is not the decimal point is removed.
++COMMA_DECIMAL = re.compile(r"(-?(?:\d{1,3}(?:[.\s'’]\d{3})+|\d+)),(\d+)")
++DOT_DECIMAL = re.compile(r"(-?(?:\d{1,3}(?:[,\s'’]\d{3})+|\d+))\.(\d+)")
++# Whole amounts with several thousands groups and no decimals: "1.250.000", "1,250,000".
++DOT_GROUPS = re.compile(r"-?\d{1,3}(?:\.\d{3}){2,}")
++COMMA_GROUPS = re.compile(r"-?\d{1,3}(?:,\d{3}){2,}")
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+@@ -94,14 +102,39 @@
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+-    try:
+-        number = Decimal(str(value).strip())
+-    except InvalidOperation:
+-        raise InvoiceError(f"{label} is not a number: {value!r}") from None
+-    if not number.is_finite():
++    number = _decimal(str(value).strip())
++    if number is None or not number.is_finite():
+         raise InvoiceError(f"{label} is not a number: {value!r}")
+     return number
+ 
+ 
++def _decimal(text):
++    """Read `text` as a Decimal, or return None when its separators do not show the decimal point."""
++    try:
++        return Decimal(text)
++    except InvalidOperation:
++        pass
++    if DOT_GROUPS.fullmatch(text):
++        return Decimal(_ungroup(text))
++    if COMMA_GROUPS.fullmatch(text):
++        return Decimal(_ungroup(text))
++    comma = COMMA_DECIMAL.fullmatch(text)
++    if comma:
++        whole, fraction = comma.groups()
++        # "1,250" could be 1.25 or 1250, so it is refused rather than guessed.
++        if whole.lstrip("-").isdigit() and len(fraction) == 3:
++            return None
++        return Decimal(f"{_ungroup(whole)}.{fraction}")
++    dot = DOT_DECIMAL.fullmatch(text)
++    if dot:
++        whole, fraction = dot.groups()
++        return Decimal(f"{_ungroup(whole)}.{fraction}")
++    return None
++
++
++def _ungroup(text):
++    return re.sub(r"[.,\s'’]", "", text)
++
++
+ def _cents(amount):
+     return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+--- a/test.py
++++ b/test.py
+@@ -105,6 +105,50 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_german_invoice_with_comma_decimals_is_read(self):
++        lines = [
++            {"description": "Bohrer", "quantity": "2", "unit_price": "400,00"},
++            {"description": "Fräser", "quantity": "3", "unit_price": "100,00"},
++            {"description": "Versand", "quantity": "1", "unit_price": "150,00"},
++        ]
++        result = extract(supplier="Kessler Werkzeug GmbH", lines=lines, total="1.250,00")
++        self.assertEqual(result["total"], Decimal("1250.00"))
++        self.assertEqual(result["lines_total"], Decimal("1250.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_italian_amounts_are_read(self):
++        lines = [{"description": "Carta", "quantity": "1", "unit_price": "2.340,50"}]
++        result = extract(lines=lines, total="2.340,50")
++        self.assertEqual(result["lines"][0]["unit_price"], Decimal("2340.50"))
++        self.assertEqual(result["total"], Decimal("2340.50"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_other_number_styles_are_read(self):
++        cases = {
++            "1250,5": Decimal("1250.5"),
++            "12,50": Decimal("12.50"),
++            "1 250,00": Decimal("1250.00"),
++            "1 250,00": Decimal("1250.00"),
++            "1'250.00": Decimal("1250.00"),
++            "1,250.00": Decimal("1250.00"),
++            "1,250,000": Decimal("1250000"),
++            "1.250.000": Decimal("1250000"),
++            "-1.250,00": Decimal("-1250.00"),
++        }
++        for text, expected in cases.items():
++            with self.subTest(text=text):
++                result = extract(total=text, lines=[{"description": "x", "quantity": 1, "unit_price": text}])
++                self.assertEqual(result["total"], expected)
++                self.assertEqual(result["lines"][0]["unit_price"], expected)
++
++    def test_comma_with_three_digits_is_refused_as_unclear(self):
++        with self.assertRaisesRegex(InvoiceError, "total is not a number: '1,250'"):
++            extract(total="1,250")
++
++    def test_mixed_separators_out_of_pattern_are_refused(self):
++        with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++            extract(total="1,25.0,0")
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

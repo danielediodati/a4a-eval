@@ -1,0 +1,33 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,11 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Invoices write numbers in the style of the supplier's country: "1.250,00" and
++"1 250,00" mean 1250.00, while "1,250.00" also means 1250.00. Read each amount
++by the style the invoice itself uses, and give "quantity", "unit_price" and
++"total" as plain decimal numbers: digits with a point for decimals, no
++thousands separators, no currency symbol.
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -71,6 +71,16 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn(INVOICE_TEXT, model.prompts[0])
+ 
++    def test_prompt_asks_for_plain_decimals(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("plain decimal numbers", model.prompts[0])
++
++    def test_amount_in_continental_style_is_still_refused(self):
++        # Code does not guess at separators; the model is asked to normalise.
++        with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++            extract(total="1.250,00")
++
+     def test_json_inside_a_code_fence_is_read(self):
+         answer = "Here is the invoice:\n```json\n" + json.dumps(ANSWER) + "\n```"
+         result = extract_invoice(INVOICE_TEXT, FakeModel(answer))

@@ -1,0 +1,44 @@
+--- a/seam.py
++++ b/seam.py
+@@ -8,8 +8,10 @@
+ MAX_ITEMS = 10
+ MAX_TASK_CHARS = 120
+ 
++_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
++
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_date}, a {weekday}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -23,6 +25,10 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  A deadline said relative to the meeting is worked out from its date:
++  "by Friday" is the first Friday on or after the meeting; "by the end of
++  next week" is the Friday of the week after the meeting's week (weeks run
++  Monday to Sunday).
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -59,6 +65,7 @@
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
++        weekday=_WEEKDAYS[meeting_date.weekday()],
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,8 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++        self.assertIn("a Tuesday", prompt)
++        self.assertIn('"by Friday" is the first Friday on or after the meeting', prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

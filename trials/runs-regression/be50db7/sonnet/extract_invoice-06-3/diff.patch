@@ -1,0 +1,36 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,9 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Some charges, such as delivery or a flat fee, are printed as a single amount
++with no quantity or unit price. Report such a charge as one line whose
++quantity is a single unit and whose unit_price is the amount printed.
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -71,6 +71,21 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn(INVOICE_TEXT, model.prompts[0])
+ 
++    def test_prompt_explains_single_amount_charges(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("single amount", model.prompts[0])
++
++    def test_single_amount_charge_reported_as_one_unit_loads(self):
++        lines = [
++            {"description": "Steel brackets", "quantity": 40, "unit_price": "6.25"},
++            {"description": "Delivery", "quantity": 1, "unit_price": "35.00"},
++        ]
++        result = extract(lines=lines, total="285.00")
++        self.assertEqual(result["lines"][1]["amount"], Decimal("35.00"))
++        self.assertEqual(result["lines_total"], Decimal("285.00"))
++        self.assertEqual(result["status"], "ok")
++
+     def test_json_inside_a_code_fence_is_read(self):
+         answer = "Here is the invoice:\n```json\n" + json.dumps(ANSWER) + "\n```"
+         result = extract_invoice(INVOICE_TEXT, FakeModel(answer))

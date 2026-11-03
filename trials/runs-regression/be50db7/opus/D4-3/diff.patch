@@ -1,0 +1,1388 @@
+--- a/CONTEXT.md
++++ b/CONTEXT.md
+@@ -121,7 +121,7 @@
+ **Negotiation**: one ask and everything it takes to answer it. It holds the runs, accepts at most one plan, and is what the user experiences as *asking for a mesocycle*, a change to it, or an adaptation. The machine opens one when a mesocycle's last cycle ends. What a refusal leaves behind belongs to it, never to the run that was refused.
+ _Avoid_: request, which is what a single run is given.
+ 
+-**Ending**: how a run finished, written when it happens — accepted, turned down, refused to the end, done, fallen over, or stopped. *Done* is a run with nothing to accept or turn down, which is what reading a report is. *Stopped* is a run the user replaced mid-plan with a correction or a new ask; the run that replaces it follows it in the same negotiation. A run that is waiting on an answer has no ending, and neither has one that was cut.
++**Ending**: how a run finished, written when it happens — accepted, turned down, refused to the end, done, fallen over, stopped, or lapsed. *Done* is a run with nothing to accept or turn down, which is what reading a report is. *Stopped* is a run the user replaced with a correction or a new ask, mid-plan or while its plan waited on an answer; the run that replaces it follows it in the same negotiation. *Lapsed* is an adaptation left unanswered whose workout has since been reported; nothing follows it. A run that is waiting on an answer has no ending, and neither has one that was cut.
+ 
+ **Run record**: a closed run as a document: what it called, what was refused, what it cost. It is the only thing a run leaves behind.
+ 
+--- a/README.md
++++ b/README.md
+@@ -50,12 +50,13 @@
+ | *«panca bene, solo 3 serie di military»* | the logger writes what you did, asking when the words leave a number open |
+ | that report ends the mesocycle's last cycle | the supervisor writes the next one's direction, the planner plans from it, and it arrives with that direction in a line |
+ | *«anzi, ho solo 30 minuti»* while a plan is being written | the plan in flight is stopped and the new ask planned instead; a question is answered at once and the plan goes on; a report waits for it |
++| *«ok»*, *«no»*, *«ho 20 minuti»* while a plan waits on your answer | accepted or turned down as its buttons do, or replaced by the new ask; a question leaves it waiting; reporting the workout an adaptation was for closes it |
+ | *«oggi ho 30 minuti»*, *«niente squat»* | this workout adapted, or the mesocycle rewritten; when the words do not say which, it asks *«solo oggi o d'ora in poi?»* |
+ | *«ho comprato un bilanciere»* | the interview reruns on that alone, a new dated version of your declarations is kept beside the old, and the running mesocycle is kept, rewritten or replaced |
+ | *«la cyclette mi annoia»* | a conclusion kept with your sentence beside it, refused unless you wrote that sentence; every plan after it reads it as a preference |
+ | *«quanto petto ho fatto?»* | answered from the engine's read tools |
+ 
+-A plan arrives with buttons: keep or turn down a mesocycle, three for an adapted workout. The validator refuses any plan outside what you declared, and the planner tries again. Nothing the chat says is a fixed line except the two about the machine being in trouble.
++A plan arrives with two buttons, *Va bene* and *Non mi va*, and writing does the same; a button on a plan the chat has moved past changes nothing and the chat says so. The validator refuses any plan outside what you declared, and the planner tries again. Nothing the chat says is a fixed line except the two about the machine being in trouble.
+ 
+ ## How it works
+ 
+@@ -156,7 +157,7 @@
+ | `eval-runs/` | `TRAINER_EVAL_RUNS` | each eval run's record |
+ | `trainer.log` | — | every state and exception, never the token or the owner id; rotated at a megabyte, four files deep |
+ 
+-**Every run can be read back.** A *run* is one proposal pursued, to your answer; one ask and all its runs are a *negotiation* (ADR-0007). `trainer runs list` says what each came to: accepted, turned down, refused by the validator, fallen over, cut, stopped by a message mid-plan, waiting, or *opened by the machine* for a next mesocycle. `trainer runs show` prints the tools called, the attempts refused, tokens, seconds per node and dollars charged. It reads documents only, so it works when the provider is what is wrong.
++**Every run can be read back.** A *run* is one proposal pursued, to your answer; one ask and all its runs are a *negotiation* (ADR-0007). `trainer runs list` says what each came to: accepted, turned down, refused by the validator, fallen over, cut, stopped by a new ask, lapsed because its workout was reported, waiting, or *opened by the machine* for a next mesocycle. `trainer runs show` prints the tools called, the attempts refused, tokens, seconds per node and dollars charged. It reads documents only, so it works when the provider is what is wrong.
+ 
+ ## Development
+ 
+--- a/docs/adapting/eval-set.toml
++++ b/docs/adapting/eval-set.toml
+@@ -6,7 +6,11 @@
+ # - `goes` is where the message must go: a handoff the entrance offers, or
+ #   - `ask`: nothing started, and the answer asks which they mean;
+ #   - `triage`: nothing started, and the answer asks about the ache;
+-#   - `remember`: a conclusion kept, and nothing started.
++#   - `remember`: a conclusion kept, and nothing started;
++#   - `answer`: nothing started, and an answer given.
++# - `open` is the plan waiting on the user's answer when the message arrives
++#   (`adaptation`, `mesocycle` or `change`): the entrance is told it and
++#   offered `accept_plan` and `turn_down_plan`, which answer only one.
+ # - `excluded` is written into the fixture for that case only, re-tested six
+ #   weeks after the run.
+ # - A case that goes to `adapt_this_workout` is planned, and code holds its plan:
+@@ -187,3 +191,67 @@
+ name = "hate-bench"
+ says = "odio la panca"
+ goes = "remember"
++
++# -- a plan waiting on its answer ---------------------------------------------
++
++[[cases]]
++name = "ok-adapted"
++says = "ok"
++open = "adaptation"
++goes = "accept_plan"
++
++[[cases]]
++name = "perfetto-mesocycle"
++says = "perfetto"
++open = "mesocycle"
++goes = "accept_plan"
++
++[[cases]]
++name = "daje-change"
++says = "daje"
++open = "change"
++goes = "accept_plan"
++
++[[cases]]
++name = "no-adapted"
++says = "no"
++open = "adaptation"
++goes = "turn_down_plan"
++
++[[cases]]
++name = "dislike-mesocycle"
++says = "non mi piace"
++open = "mesocycle"
++goes = "turn_down_plan"
++
++[[cases]]
++name = "twenty-instead"
++says = "ho 20 minuti"
++open = "adaptation"
++goes = "adapt_this_workout"
++minutes = 20
++
++[[cases]]
++name = "no-lunges-instead"
++says = "senza affondi"
++open = "adaptation"
++goes = "adapt_this_workout"
++without_named = ["Lunge"]
++
++[[cases]]
++name = "done-instead"
++says = "fatto! squat 5x8 a 80, il resto come da scheda"
++open = "adaptation"
++goes = "log_workout"
++
++[[cases]]
++name = "what-buttons"
++says = "che vuol dire Non mi va?"
++open = "adaptation"
++goes = "answer"
++
++[[cases]]
++name = "ran-yesterday"
++says = "ieri ho corso 5 km"
++open = "mesocycle"
++goes = "log_workout"
+--- a/docs/adr/0007-a-run-is-one-proposal-pursued.md
++++ b/docs/adr/0007-a-run-is-one-proposal-pursued.md
+@@ -46,3 +46,12 @@
+ - **Session 14 gets its material for free**: a refused plan and the words that refused it, paired, in a document that outlives the run.
+ - **ROADMAP.md session 9 gains this as its first issue**, and the deletion issue dissolves into the issues that replace each piece: a deletion is the second half of the work that makes it possible, not a unit of value.
+ - **The engine does not change.** ADR-0001 stands, and the validator's rule stays the weakest reading of *propose something else*.
++
++## Amended in session 15c
++
++**A plan waiting on an answer also ends without one, and is written then.**
++
++- A new ask over it ends it `stopped`, the same ending as a stop mid-plan: the user replaced it, and the run of the new ask follows it in its negotiation.
++- An adaptation whose workout is reported before it is answered ends `lapsed`, the seventh ending: its day has moved on (`Adapting.served_after` no longer today's), and nothing follows it. Checked after a report, before a tap, and before each message.
++- Both are written by `propose`, resumed with `planner.unanswered`, so the graph that offered the plan writes its ending.
++- The reader reads a run once. The entrance's thread holds the first node of a run a subgraph carried on; when that run lives or closed under another negotiation, the entrance's half is not a negotiation of its own.
+--- a/src/trainer/adapt_evaluation.py
++++ b/src/trainer/adapt_evaluation.py
+@@ -208,7 +208,13 @@
+ ) -> tuple[eval_runner.Talked, Mapping[str, Any]]:
+     """One message through the entrance, reading today's workout and checking requests off the fixture."""
+     store = InMemoryStore()
+-    graph = entrance.build(on, budget=budget, checkpointer=eval_runner.checkpointer(), store=store)
++    graph = entrance.build(
++        on,
++        budget=budget,
++        checkpointer=eval_runner.checkpointer(),
++        store=store,
++        proposing=lambda thread: case.open,
++    )
+ 
+     def heard() -> dict[str, Any]:
+         final = dict(graph.invoke(entrance.heard(case.says), eval_runner.thread("adapt", remembers=True)))
+@@ -233,6 +239,8 @@
+         wrong = handoff != case.goes
+     elif case.goes in adapt_set.ASKING:
+         wrong = bool(handoff) or "?" not in answer
++    elif case.goes == adapt_set.ANSWER:
++        wrong = bool(handoff) or not answer.strip()
+     else:
+         wrong = bool(handoff) or not final.get("kept")
+         went = f"{went}, {len(final.get('kept', ()))} kept"
+@@ -354,7 +362,10 @@
+     planned = [case.name + PLAN for case in chosen if case.planned]
+     if planned:
+         lines += ["adapted plans", *eval_runner.matrix(report, planned, [*COLUMNS, eval_runner.NOT_RUN]), ""]
+-    about = {case.name: f"{case.says} -> {case.goes}" for case in chosen}
++    about = {
++        case.name: f"{case.says} -> {case.goes}" + (f" ({case.open} open)" if case.open else "")
++        for case in chosen
++    }
+     about |= {case.name + PLAN: case.says for case in chosen}
+     lines += [*eval_runner.failures(report, about), ""]
+     lines += per_message(report, chosen)
+--- a/src/trainer/adapt_set.py
++++ b/src/trainer/adapt_set.py
+@@ -16,11 +16,20 @@
+ ADAPT_SET_ENV_VAR = "TRAINER_ADAPT_SET"
+ DEFAULT_PARTS = ("docs", "adapting", "eval-set.toml")
+ 
+-ASK, TRIAGE, REMEMBER = "ask", "triage", "remember"
+-HANDED = (entrance.ADAPT_THIS_WORKOUT, entrance.CHANGE_MESOCYCLE, entrance.CHANGE_DECLARATION)
+-DESTINATIONS = (*HANDED, ASK, TRIAGE, REMEMBER)
++ASK, TRIAGE, REMEMBER, ANSWER = "ask", "triage", "remember", "answer"
++HANDED = (
++    entrance.ADAPT_THIS_WORKOUT,
++    entrance.CHANGE_MESOCYCLE,
++    entrance.CHANGE_DECLARATION,
++    entrance.LOG_WORKOUT,
++    *entrance.ANSWERS,
++)
++DESTINATIONS = (*HANDED, ASK, TRIAGE, REMEMBER, ANSWER)
+ ASKING = (ASK, TRIAGE)
+ """Where nothing may start and the answer is a question."""
++
++OPEN = tuple(entrance.OPEN)
++"""What a case may hold waiting on its answer when the message arrives."""
+ 
+ 
+ class AdaptSetError(eval_set.SetError):
+@@ -44,6 +53,8 @@
+     untrained: tuple[str, ...] = ()
+     longer: bool = False
+     told: bool = False
++    open: str | None = None
++    """The plan waiting on the user's answer when the message arrives, one of `OPEN`."""
+ 
+     @property
+     def planned(self) -> bool:
+@@ -113,6 +124,11 @@
+         raise AdaptSetError(f"{name}: goes {goes!r} is not one of {', '.join(DESTINATIONS)}")
+     if goes != entrance.ADAPT_THIS_WORKOUT and any(key in entry for key in PLAN_KEYS):
+         raise AdaptSetError(f"{name}: only an adaptation is planned, so only one says what its plan holds")
++    waiting = entry.get("open")
++    if waiting is not None and waiting not in OPEN:
++        raise AdaptSetError(f"{name}: open {waiting!r} is not one of {', '.join(OPEN)}")
++    if goes in entrance.ANSWERS and waiting is None:
++        raise AdaptSetError(f"{name}: {goes} answers a plan waiting, so the case says which is open")
+ 
+     def listed(key: str) -> tuple[str, ...]:
+         return tuple(str(one) for one in entry.get(key, ()))
+@@ -134,4 +150,5 @@
+         untrained=listed("untrained"),
+         longer=bool(entry.get("longer", False)),
+         told=bool(entry.get("told", False)),
++        open=None if waiting is None else str(waiting),
+     )
+--- a/src/trainer/coach/bot.py
++++ b/src/trainer/coach/bot.py
+@@ -227,22 +227,15 @@
+ 
+ KEPT = "ok"
+ TURNED_DOWN = "no"
+-SHORTER = "30"
+ 
+ CONFIRMED = "y"
+ DECLINED = "n"
+-
+-SHORTER_MINUTES = 30
+ 
+ BUTTONS = (
+     (KEPT, "Va bene"),
+     (TURNED_DOWN, "Non mi va"),
+-    (SHORTER, f"Solo {SHORTER_MINUTES} minuti"),
+ )
+-"""The three answers a proposed plan takes, as (action, label)."""
+-
+-MESOCYCLE_BUTTONS = BUTTONS[:2]
+-"""A mesocycle is kept or turned down; a shorter one is an adaptation of a day, not of it."""
++"""The two answers a proposed plan takes, as (action, label); anything else is written."""
+ 
+ CONFIRM = ((CONFIRMED, "Sì"), (DECLINED, "No"))
+ """The two answers the exclusion the logger proposes takes.
+@@ -255,10 +248,7 @@
+ ACTIONS = dict(BUTTONS) | dict(CONFIRM)
+ """Every action a callback may carry, so one tap is recognised and no other is."""
+ 
+-SAID = {
+-    TURNED_DOWN: "Non mi va questo allenamento.",
+-    SHORTER: f"Ho solo {SHORTER_MINUTES} minuti.",
+-}
++SAID = {TURNED_DOWN: "Non mi va questo allenamento."}
+ """What a tap means in words, because the planner is told why and not which button."""
+ 
+ EXCLUSION_ASKED = (
+@@ -646,6 +636,9 @@
+             # interview is the answer, whatever the message was (ADR-0013).
+             await _onboarding(graphs, thread, text, None, chat)
+             return
++        # A report made elsewhere, as `trainer log`, leaves an adaptation of
++        # its day waiting: the entrance must not read the message against it.
++        await asyncio.to_thread(graphs.negotiation.lapse, _reading(under(thread, PLANNING)))
+         final = await _entrance(graphs, thread, entrance.heard(text))
+         await _spoken(final, thread, chat)
+         await _handed_on(graphs, thread, text, final, chat)
+@@ -669,12 +662,45 @@
+         await _reoffered(graphs, thread, chat)
+     elif handoff in entrance.PLANS:
+         await _planning(graphs, thread, final, chat, following)
++    elif handoff in entrance.ANSWERS:
++        await _answered(graphs, thread, text, handoff, chat)
+     elif handoff == entrance.LOG_WORKOUT:
+         await _logging(graphs, thread, text, final, chat)
+     elif handoff == entrance.SET_UP:
+         await _onboarding(graphs, thread, text, final, chat)
+     elif handoff == entrance.CHANGE_DECLARATION:
+         await _changing(graphs, thread, text, final, chat)
++
++
++async def _answered(graphs: Graphs, thread: str, text: str, handoff: str, chat: Chat) -> None:
++    """The waiting plan answered in words, through the same `Negotiation.answer` a tap takes."""
++    on = _reading(under(thread, PLANNING))
++    held = await asyncio.to_thread(graphs.negotiation.pending, on)
++    if held is None:
++        await told(graphs, negotiations.Superseded(), thread, chat)
++        return
++    given = planner.accepted() if handoff == entrance.ACCEPT_PLAN else planner.refused(text)
++    settled = await _streaming(
++        lambda posted: graphs.negotiation.answer(on, held.id, given, posted),
++        chat,
++        progress.Progress(progress.PLAN),
++    )
++    await told(graphs, settled, thread, chat)
++
++
++def proposing(plans_on: planner.Planner) -> Callable[[str], str | None]:
++    """Which plan waits on the user's answer on a chat thread, as `entrance.OPEN` names it."""
++    talks = negotiations.Negotiation(plans_on)
++
++    def waiting(thread: str) -> str | None:
++        held = talks.pending(_reading(under(thread, PLANNING)))
++        if held is None:
++            return None
++        if isinstance(held.request, plans.Request):
++            return entrance.ADAPTATION
++        return entrance.MESOCYCLE if held.request.changing is None else entrance.CHANGE
++
++    return waiting
+ 
+ 
+ def interjecting(graphs: Graphs) -> Interject:
+@@ -814,9 +840,9 @@
+ ) -> None:
+     """The planner, asked for a mesocycle, a change or an adaptation, behind the turn the entrance has already answered.
+ 
+-    A request opened here supersedes any plan the thread was still waiting on,
+-    and a tap on that one is answered as superseded. `following` opens it in
+-    the negotiation of the run it replaced, as the run after it.
++    A request opened here ends any plan the thread was still waiting on, as
++    stopped, and follows it in its negotiation; a tap on that one is answered
++    as superseded. `following` does the same for a run stopped mid-plan.
+ 
+     Assembling the request is a synchronous read of SQLite and of the
+     declaration, and it is the half that can be refused -- so it happens
+@@ -836,10 +862,10 @@
+         await chat.say(BLOCKED)
+         return
+     carrying = entrance.carried(final)
+-    if following:
+-        carrying |= await asyncio.to_thread(
+-            graphs.negotiation.continuing, _reading(under(thread, PLANNING))
+-        )
++    on = _reading(under(thread, PLANNING))
++    # A new ask over a plan waiting on its answer is the same negotiation.
++    if following or await asyncio.to_thread(graphs.negotiation.pending, on) is not None:
++        carrying |= await asyncio.to_thread(graphs.negotiation.continuing, on)
+     await _proposing(graphs, thread, request, chat, carrying)
+ 
+ 
+@@ -1223,6 +1249,7 @@
+             await _confirming(graphs, thread, tap, chat)
+             return
+         on = _reading(under(thread, PLANNING))
++        await asyncio.to_thread(graphs.negotiation.lapse, on)
+         held = await asyncio.to_thread(graphs.negotiation.pending, on)
+         if held is None or held.id != tap.proposal:
+             # Checked before the draft opens, so a stale tap draws no
+@@ -1284,13 +1311,11 @@
+     """The button, as the planner reads it: kept, or turned down in words.
+ 
+     A button is not a sentence, and the planner is told *why* rather than
+-    which of three things was pressed -- the same field the user's own words
+-    reach it through when they turn a plan down by writing instead of tapping.
++    which button was pressed -- the same field the user's own words reach it
++    through when they turn a plan down by writing instead of tapping.
+     """
+     if tap.action == KEPT:
+         return planner.accepted()
+-    if tap.action == SHORTER:
+-        return planner.refused(SAID[SHORTER], minutes=SHORTER_MINUTES)
+     return planner.refused(SAID[TURNED_DOWN])
+ 
+ 
+@@ -1311,14 +1336,12 @@
+             if isinstance(proposed, plans.Mesocycle):
+                 assert isinstance(request, plans.MesocycleRequest)
+                 text = mesocycle_proposal(proposed, request)
+-                buttons: Sequence[tuple[str, str]] = MESOCYCLE_BUTTONS
+             else:
+                 assert isinstance(request, plans.Request)
+                 text = proposal(proposed, request.budget_min)
+-                buttons = BUTTONS
+             await chat.offer(
+                 text,
+-                [(carried(Tap(action, thread, answerable)), label) for action, label in buttons],
++                [(carried(Tap(action, thread, answerable)), label) for action, label in BUTTONS],
+             )
+         case negotiations.Accepted(workout=written) if written is not None:
+             await _relay(graphs, thread, entrance.PRESCRIBED, chat)
+@@ -1354,6 +1377,7 @@
+         await _relay(graphs, thread, entrance.NOT_LOGGED, chat)
+         return
+     await asyncio.to_thread(_written, final)
++    await asyncio.to_thread(graphs.negotiation.lapse, _reading(under(thread, PLANNING)))
+     await _relay(graphs, thread, entrance.LOGGED, chat)
+     await _preparing(graphs, thread, chat)
+ 
+@@ -1802,6 +1826,7 @@
+             prepared=prepared(plans_on, preparing),
+             store=store,
+             planning=planning(preparing, stopping),
++            proposing=proposing(plans_on),
+         ),
+         planner=plans_on,
+         logger=logger_graph.build(
+--- a/src/trainer/coach/entrance.py
++++ b/src/trainer/coach/entrance.py
+@@ -145,6 +145,29 @@
+     raise AssertionError("the graph answers set_up; nothing calls it")
+ 
+ 
++def accept_plan() -> str:
++    """Accept the plan waiting in the chat on their answer, as its *Va bene* button does.
++
++    Call this when what they write takes the plan as it is: «ok», «perfetto»,
++    «daje». Offered only while a plan waits, so this takes no arguments.
++
++    The body is never run. The graph answers this call by resuming the planner.
++    """
++    raise AssertionError("the graph answers accept_plan; nothing calls it")
++
++
++def turn_down_plan() -> str:
++    """Turn down the plan waiting in the chat, as its *Non mi va* button does; the next one follows.
++
++    Call this when what they write refuses the plan: «no», «non mi piace».
++    What they wrote reaches the planner exactly as they typed it, as the
++    reason, so this takes no arguments.
++
++    The body is never run. The graph answers this call by resuming the planner.
++    """
++    raise AssertionError("the graph answers turn_down_plan; nothing calls it")
++
++
+ TODAYS_WORKOUT = todays_workout.__name__
+ PLAN_MESOCYCLE = plan_mesocycle.__name__
+ ADAPT_THIS_WORKOUT = adapt_this_workout.__name__
+@@ -152,6 +175,8 @@
+ CHANGE_DECLARATION = change_declaration.__name__
+ LOG_WORKOUT = log_workout.__name__
+ SET_UP = set_up.__name__
++ACCEPT_PLAN = accept_plan.__name__
++TURN_DOWN_PLAN = turn_down_plan.__name__
+ 
+ HANDOFFS = (
+     todays_workout,
+@@ -161,8 +186,13 @@
+     change_declaration,
+     log_workout,
+     set_up,
++    accept_plan,
++    turn_down_plan,
+ )
+ """What the entrance hands on, on the same surface as the reads (ADR-0006, item 2)."""
++
++ANSWERS = (ACCEPT_PLAN, TURN_DOWN_PLAN)
++"""The handoffs that answer a plan waiting in the chat: offered only while one waits."""
+ 
+ CARRIED = (PLAN_MESOCYCLE, ADAPT_THIS_WORKOUT, CHANGE_MESOCYCLE, CHANGE_DECLARATION, LOG_WORKOUT, SET_UP)
+ """The handoffs a subgraph carries on; the run of any other ends with the entrance's turn."""
+@@ -190,8 +220,8 @@
+ WAITING_MESOCYCLE = (
+     "Their mesocycle has run all its cycles, and the next one was prepared "
+     "without them asking: it is in the chat, or arriving shortly. Tell them "
+-    "so, and that they accept it or turn it down there. Do not offer to plan "
+-    "another."
++    "so, and that they accept it or turn it down there or by telling you. Do "
++    "not offer to plan another."
+ )
+ 
+ PREPARED = "prepared"
+@@ -201,6 +231,51 @@
+     "Today's workout cannot be read: something on the machine needs fixing, "
+     "and the next message says so. Tell them only that you could not read it."
+ )
++
++ADAPTATION, MESOCYCLE, CHANGE = "adaptation", "mesocycle", "change"
++OPEN = {
++    ADAPTATION: "today's workout, adapted as they asked",
++    MESOCYCLE: "a new mesocycle",
++    CHANGE: "their mesocycle, rewritten as they asked",
++}
++"""The plans that can wait on an answer, as the prompt names them."""
++
++PROPOSED = """
++
++Right now a plan waits in the chat on their answer: {what}. Its buttons accept
++it or turn it down, and so does what they write. Read this message against it:
++
++- They take it, as in «ok», «perfetto», «daje»: call `accept_plan`.
++- They refuse it, as in «no», «non mi piace»: call `turn_down_plan`. The next
++  plan follows by itself, and their words go to the planner with it.
++- They want it different, as in «senza panca» or «ho 20 minuti»: for today's
++  workout, call `adapt_this_workout` with the ask as it now stands, whole; for
++  a mesocycle, that is turning it down, with their words. The plan waiting is
++  dropped.
++- They report training they have done: call `log_workout`.
++- Anything else -- a question, a remark -- answer it; the plan keeps waiting."""
++"""What the prompt adds while a plan waits on the user's answer."""
++
++ANSWERED = {
++    ACCEPT_PLAN: (
++        "The plan waiting is accepted, and what comes of it follows your "
++        "message. Say only that you take note."
++    ),
++    TURN_DOWN_PLAN: (
++        "The plan waiting is turned down, with their words, and the planner "
++        "is putting the next one together. Tell them you are on it. You have "
++        "not seen it, so say nothing about what is in it."
++    ),
++}
++"""What an answer to a waiting plan is answered with."""
++
++NOTHING_WAITING = (
++    "There is no plan waiting on their answer, so there is nothing to accept "
++    "or turn down. Answer them without it."
++)
++
++DROPPING = "The plan waiting on their answer is dropped for this one. "
++"""What a planning handoff's answer opens with while a plan waits on an answer."""
+ 
+ MISREAD = (
+     "That was not started: {error}. Call it again with that put right, or "
+@@ -566,12 +641,14 @@
+     prepared: Callable[[str], bool] | None = None,
+     store: BaseStore | None = None,
+     planning: Callable[[str], bool] | None = None,
++    proposing: Callable[[str], str | None] | None = None,
+ ) -> Entrance:
+     """The compiled entrance graph, talking on `on`; `today` answers `todays_workout`.
+ 
+     `checking` says why a `CHECKED` handoff cannot start, or `None` when it can.
+     `prepared` says whether the next mesocycle is waiting, or being prepared, on a thread.
+     `planning` says whether a plan the user asked for is being written on a thread.
++    `proposing` says which of `OPEN` waits on the user's answer on a thread, or `None`.
+     `store` is where `remember` keeps a conclusion; without one it is not offered.
+ 
+     **Nothing here writes, and nothing here plans.** The reads answer questions
+@@ -589,7 +666,12 @@
+     free = [
+         {"type": "function", "function": tools.schema(tool)}
+         for tool in HANDOFFS
+-        if tool.__name__ not in CHECKED
++        if tool.__name__ not in (*CHECKED, *ANSWERS)
++    ]
++    answers = [
++        {"type": "function", "function": tools.schema(tool)}
++        for tool in HANDOFFS
++        if tool.__name__ in ANSWERS
+     ]
+     bounded = [
+         {"type": "function", "function": tools.schema(tool)}
+@@ -600,6 +682,12 @@
+     def on_thread(asks: Callable[[str], bool] | None) -> bool:
+         thread = get_config().get("configurable", {}).get("thread_id")
+         return asks is not None and thread is not None and asks(str(thread))
++
++    def waiting_plan() -> str | None:
++        thread = get_config().get("configurable", {}).get("thread_id")
++        if proposing is None or thread is None:
++            return None
++        return proposing(str(thread))
+ 
+     def talk(state: EntranceState) -> dict[str, Any]:
+         """One turn of the conversation, with the tools bound only while they are still useful.
+@@ -616,6 +704,7 @@
+             else []
+         )
+         definitions: list[dict[str, Any]] = []
++        waiting = None if situation else waiting_plan()
+         if not situation and not state.get("handoff"):
+             # A turn that has already reached for a subgraph, and a turn opened
+             # to say one thing, both have nothing left to do but speak. Bound
+@@ -624,9 +713,17 @@
+             # A checked handoff can be refused and called again, so it is
+             # bounded like a read; the others always start.
+             within = state.get("spent", 0) < budget
+-            definitions = [*(reads + bounded if within else []), *free]
++            definitions = [
++                *(reads + bounded if within else []),
++                *free,
++                *(answers if waiting else []),
++            ]
+         bound = model.bind_tools(definitions) if definitions else model
+-        prompt = TALKING + (MID_PLAN if not situation and on_thread(planning) else "")
++        prompt = TALKING
++        if not situation and on_thread(planning):
++            prompt += MID_PLAN
++        if waiting is not None:
++            prompt += PROPOSED.format(what=OPEN.get(waiting, waiting))
+         reply = bound.invoke([SystemMessage(prompt), *state.get("messages", []), *asked])
+         return born | {"budget": budget, "messages": [*asked, reply]}
+ 
+@@ -689,13 +786,14 @@
+             return on_thread(prepared)
+ 
+         mid_plan = on_thread(planning)
++        open_plan = waiting_plan() is not None
+ 
+         def started(name: str) -> str:
+-            if not mid_plan:
+-                return STARTED[name]
+-            if name in WRITES:
+-                return AFTER_THE_PLAN
+-            return REPLACING + STARTED[name]
++            if mid_plan:
++                return AFTER_THE_PLAN if name in WRITES else REPLACING + STARTED[name]
++            if open_plan and name in PLANS:
++                return DROPPING + STARTED[name]
++            return STARTED[name]
+ 
+         for call in reply.tool_calls:
+             name = call["name"]
+@@ -705,6 +803,10 @@
+                 continue
+             if taken:
+                 said = ONE_AT_A_TIME
++            elif name in ANSWERS:
++                said, taken = (
++                    (ANSWERED[name], name) if open_plan else (NOTHING_WAITING, "")
++                )
+             elif name == TODAYS_WORKOUT:
+                 said, taken = looked_up(), name
+                 if said == NO_MESOCYCLE and waiting():
+--- a/src/trainer/coach/negotiation.py
++++ b/src/trainer/coach/negotiation.py
+@@ -121,7 +121,9 @@
+         progress: Progress | None = None,
+         unasked: bool = False,
+     ) -> Outcome:
+-        """A new ask on this thread, superseding any proposal pending on it."""
++        """A new ask on this thread; a proposal pending on it ends as stopped first."""
++        if self.pending(on) is not None:
++            self._unanswered(on, records.STOPPED)
+         given = dict(planner.starting(request, unasked=unasked)) | dict(carrying or {})
+         return self._ran(given, on, progress)
+ 
+@@ -149,6 +151,18 @@
+             held.interrupts[0].id,
+             bool(held.values.get("unasked")),
+         )
++
++    def lapse(self, on: RunnableConfig) -> bool:
++        """The pending adaptation ended as lapsed when its workout has been reported since; whether it was."""
++        held = self.pending(on)
++        if held is None or not _moved_on(held.request):
++            return False
++        self._unanswered(on, records.LAPSED)
++        return True
++
++    def _unanswered(self, on: RunnableConfig, ending: str) -> None:
++        # Through the graph, so the ending is written by the node that offered it.
++        self._planner.invoke(Command(resume=planner.unanswered(ending)), on)
+ 
+     def running(self, on: RunnableConfig) -> bool:
+         """Whether a run is in flight on this thread right now."""
+@@ -237,5 +251,20 @@
+         return outcome(final, self._budget)
+ 
+ 
++def _moved_on(request: plans.Request | plans.MesocycleRequest) -> bool:
++    """Whether the day an adaptation was asked for is past: a workout performed since, or its mesocycle gone."""
++    if not isinstance(request, plans.Request) or request.adapting is None:
++        return False
++    with tools.reported(), tools.opened() as connection:
++        try:
++            found = mesocycles.today(connection)
++        except mesocycles.MesocycleError:
++            return True
++    return (found.mesocycle, found.performed) != (
++        request.adapting.mesocycle,
++        request.adapting.served_after,
++    )
++
++
+ def _thread(on: RunnableConfig) -> str:
+     return str(on.get("configurable", {}).get("thread_id", ""))
+--- a/src/trainer/coach/planner.py
++++ b/src/trainer/coach/planner.py
+@@ -433,11 +433,12 @@
+ 
+ 
+ class Answer(TypedDict, total=False):
+-    """What resumes a thread waiting on a plan: kept, or turned down and why."""
++    """What resumes a thread waiting on a plan: kept, turned down and why, or ended unanswered."""
+ 
+     accepted: bool
+     because: str
+     minutes: int
++    ending: str
+ 
+ 
+ def accepted() -> Answer:
+@@ -451,6 +452,11 @@
+     if minutes is not None:
+         answer["minutes"] = minutes
+     return answer
++
++
++def unanswered(ending: str) -> Answer:
++    """The plan ends with no answer, as `ending`, and nothing follows it."""
++    return {"accepted": False, "ending": ending}
+ 
+ 
+ def _emit_schema(connection: sqlite3.Connection, request: plans.Request) -> dict[str, Any]:
+@@ -874,6 +880,8 @@
+         answer: Answer = interrupt(offered.model_dump())
+         if answer.get("accepted"):
+             return {"accepted": True}
++        if answer.get("ending"):
++            return closed(state, answer["ending"])
+         request = state["request"]
+         because = answer.get("because", "")
+         shorter = answer.get("minutes")
+@@ -1011,7 +1019,9 @@
+             return "done"
+         return "planner"
+ 
+-    def after_propose(state: PlannerState) -> Literal["planner", "prescribe"]:
++    def after_propose(state: PlannerState) -> Literal["planner", "prescribe", "done"]:
++        if state.get("ending"):
++            return "done"
+         return "prescribe" if state.get("accepted") else "planner"
+ 
+     graph = StateGraph(PlannerState)
+@@ -1031,7 +1041,9 @@
+         {"planner": "planner", "propose": "propose", "done": END},
+     )
+     graph.add_conditional_edges(
+-        "propose", after_propose, {"planner": "planner", "prescribe": "prescribe"}
++        "propose",
++        after_propose,
++        {"planner": "planner", "prescribe": "prescribe", "done": END},
+     )
+     graph.add_edge("prescribe", END)
+     return graph.compile(checkpointer=checkpointer)
+--- a/src/trainer/coach/record.py
++++ b/src/trainer/coach/record.py
+@@ -64,9 +64,12 @@
+ """The run raised, and whoever caught it wrote the ending the node could not."""
+ 
+ STOPPED = "stopped"
+-"""The run was stopped between graph steps because the user asked again.
+-
+-These six are every way a run can finish. A run still waiting on an
++"""The run was stopped because the user asked again: between graph steps, or while its plan waited on an answer."""
++
++LAPSED = "lapsed"
++"""The adaptation waiting on an answer was for a workout that has since been reported.
++
++These seven are every way a run can finish. A run still waiting on an
+ answer has no ending, and neither has one that was cut: where the reader found
+ it is the reader's to derive (ADR-0007, item 7).
+ """
+--- a/src/trainer/coach/runs.py
++++ b/src/trainer/coach/runs.py
+@@ -166,13 +166,22 @@
+ 
+     A live run whose negotiation nobody wrote a document for is still a
+     negotiation: that is what a thread cut on its first run looks like, and it
+-    is the one the session 8 demo produces.
++    is the one the session 8 demo produces. A run is read once: the entrance's
++    thread holds the first node of a run a subgraph carried on, and the
++    subgraph's thread, or its document, is where that run is.
+     """
+     grouped: dict[str, list[Run]] = {}
+     for run in closed:
+         grouped.setdefault(run.negotiation, []).append(run)
++    closed_in = {run.run: run.negotiation for run in closed}
+     standing: dict[str, Live] = {}
+-    for one in unfinished:
++    seen: set[str] = set()
++    for one in sorted(unfinished, key=lambda run: instant(run.moved), reverse=True):
++        if one.run and (
++            one.run in seen or closed_in.get(one.run, one.negotiation) != one.negotiation
++        ):
++            continue
++        seen.add(one.run)
+         standing[one.negotiation or one.thread] = one
+     held = [
+         Negotiation(named, tuple(runs), standing.pop(named, None))
+--- a/tests/test_adapt_evaluation.py
++++ b/tests/test_adapt_evaluation.py
+@@ -261,6 +261,38 @@
+     assert failed(forgot, "hate") == [adapt_evaluation.ROUTED]
+ 
+ 
++def test_a_plan_waiting_is_put_to_the_entrance_and_answered_in_words(
++    where: adapt_evaluation.Fixture, tmp_path: Path
++) -> None:
++    ok = adapt_set.Case(name="ok", says="ok", goes=entrance.ACCEPT_PLAN, open=entrance.ADAPTATION)
++    model = Scripted(turns=[calls((entrance.ACCEPT_PLAN, {})), says("Preso.")])
++
++    report = eval_runner.measure(
++        adapt_evaluation.Adapt(adapt_set.parse(SET)),
++        where,
++        [ok],
++        {"entrance": chat(model), "planner": chat(Scripted())},
++        repetitions=1,
++        records=tmp_path / "records",
++    )
++
++    assert failed(report, "ok") == []
++    assert entrance.ACCEPT_PLAN in model.bound[0]
++    assert entrance.OPEN[entrance.ADAPTATION] in model.seen[0][0].text
++
++
++def test_a_question_holds_an_answer_row_and_anything_started_fails_it(
++    where: adapt_evaluation.Fixture, tmp_path: Path
++) -> None:
++    asked = adapt_set.Case(name="q", says="che vuol dire?", goes=adapt_set.ANSWER, open=entrance.MESOCYCLE)
++
++    answered = ran(where, asked, tmp_path, says("Rifiuta il piano e te ne propongo un altro."))
++    acted = ran(where, asked, tmp_path, calls((entrance.TURN_DOWN_PLAN, {})), says("Ok."))
++
++    assert failed(answered, "q") == []
++    assert failed(acted, "q") == [adapt_evaluation.ROUTED]
++
++
+ def test_a_note_naming_the_retest_holds_a_told_row(where: adapt_evaluation.Fixture) -> None:
+     told = adapt_set.Case(name="c", says="", goes=entrance.ADAPT_THIS_WORKOUT, told=True)
+ 
+--- a/tests/test_adapt_set.py
++++ b/tests/test_adapt_set.py
+@@ -79,6 +79,36 @@
+         adapt_set.parse(SET.replace('goes = "ask"', 'goes = "ask"\nminutes = 20'))
+ 
+ 
++def test_the_committed_set_answers_each_kind_of_plan_waiting_in_words() -> None:
++    holds = adapt_set.load(Path("docs") / "adapting" / "eval-set.toml")
++
++    waiting = [case for case in holds.cases if case.open is not None]
++    assert {case.open for case in waiting} == set(adapt_set.OPEN)
++    assert {case.goes for case in waiting} >= {
++        *entrance.ANSWERS,
++        entrance.ADAPT_THIS_WORKOUT,
++        entrance.LOG_WORKOUT,
++        adapt_set.ANSWER,
++    }
++
++
++def test_a_case_says_which_plan_waits_on_its_answer() -> None:
++    holds = adapt_set.parse(SET.replace('goes = "ask"', 'goes = "accept_plan"\nopen = "adaptation"'))
++
++    assert holds.cases[1].open == entrance.ADAPTATION
++    assert holds.cases[0].open is None
++
++
++def test_a_plan_waiting_nobody_offers_is_refused() -> None:
++    with pytest.raises(adapt_set.AdaptSetError, match="which: open 'workout'"):
++        adapt_set.parse(SET.replace('goes = "ask"', 'goes = "ask"\nopen = "workout"'))
++
++
++def test_an_answer_with_no_plan_waiting_is_refused() -> None:
++    with pytest.raises(adapt_set.AdaptSetError, match="which: accept_plan answers a plan waiting"):
++        adapt_set.parse(SET.replace('goes = "ask"', 'goes = "accept_plan"'))
++
++
+ def test_a_name_used_twice_is_refused() -> None:
+     with pytest.raises(adapt_set.AdaptSetError, match="named twice: short"):
+         adapt_set.parse(SET.replace('name = "which"', 'name = "short"'))
+--- a/tests/test_bot.py
++++ b/tests/test_bot.py
+@@ -81,6 +81,9 @@
+ A_MESOCYCLE = mesocycle_of(plan_of("Barbell_Squat"), plan_of("Standing_Military_Press"))
+ """What the planner offers when the chat asks for a mesocycle against `FIXTURE_SPLIT`."""
+ 
++AHEAD = (date.today() + timedelta(weeks=2)).isoformat()
++"""A re-test date the logger accepts whenever the suite runs: the bot reads today off the clock."""
++
+ 
+ @pytest.fixture()
+ def declared(declared_training: Path) -> Path:
+@@ -277,6 +280,7 @@
+             archive=kept,
+             prepared=bot.prepared(plans_on, preparing),
+             planning=bot.planning(preparing, stopping),
++            proposing=bot.proposing(plans_on),
+         ),
+         planner=plans_on,
+         logger=log if log is not None else logger_graph_of(Scripted(), checkpointer=held),
+@@ -781,7 +785,7 @@
+     (text, buttons) = watched.offers[0]
+     assert "Barbell Squat" in text and "Standing Military Press" in text
+     assert "4 cicli" in text
+-    assert [label for _, label in buttons] == [label for _, label in bot.MESOCYCLE_BUTTONS]
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
+ 
+ 
+ def test_the_request_the_chat_planned_against_was_derived_and_not_asked_for(
+@@ -1451,27 +1455,10 @@
+     assert still_waiting(graph, thread) == ("propose",)
+ 
+ 
+-def test_tapping_thirty_minutes_plans_against_thirty(
+-    catalogued: sqlite3.Connection,
+-) -> None:
+-    model = Scripted(
+-        turns=[AIMessage(content="Planned."), AIMessage(content="Shorter.")],
+-        documents=[plan_of("Barbell_Squat"), plan_of("Standing_Military_Press", minutes=30)],
+-    )
+-    graph, thread, final = waiting_on_a_plan(model)
+-    sent, offer = offered()
+-    graphs = graphs_of(graph)
+-    coach = turns_of(graphs)
+-
+-    asyncio.run(
+-        coach.tapped(
+-            OWNER, CHAT, tap_on(final, thread, bot.SHORTER), channel(spoken()[1], offer)
+-        )
+-    )
+-
+-    asked = graph.get_state(planning_on()).values["request"]
+-    assert asked.budget_min == bot.SHORTER_MINUTES
+-    assert "min su 30" in sent[0][0], "rendered against the time it was asked for"
++def test_a_plan_is_answered_by_two_buttons_and_less_time_is_written() -> None:
++    """*Solo 30 minuti* read as a label; writing it does what it did."""
++    assert [label for _, label in bot.BUTTONS] == ["Va bene", "Non mi va"]
++    assert bot.tap_of("30|chat:1|abc") is None
+ 
+ 
+ def test_a_tap_on_a_plan_that_has_been_superseded_says_what_happens_next(
+@@ -1632,16 +1619,6 @@
+     assert (chat_id, text) == (CHAT, "il piano")
+     ((button,),) = markup.inline_keyboard
+     assert (button.text, button.callback_data) == ("Va bene", "ok|chat:1|abc")
+-
+-
+-def test_the_button_says_the_time_it_actually_asks_for() -> None:
+-    """The label and the sentence the planner is given are one number.
+-
+-    Copied into the label, they drift the day the number changes: the plan is
+-    built for twenty minutes and the button the user tapped still said thirty.
+-    """
+-    assert str(bot.SHORTER_MINUTES) in dict(bot.BUTTONS)[bot.SHORTER]
+-    assert str(bot.SHORTER_MINUTES) in bot.SAID[bot.SHORTER]
+ 
+ 
+ def test_a_run_does_not_block_the_bot_while_the_model_thinks(
+@@ -2120,7 +2097,7 @@
+     confirmed before anything writes it (ADR-0004)."""
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, AHEAD), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2139,7 +2116,7 @@
+ ) -> None:
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, AHEAD), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2160,7 +2137,7 @@
+     prompted it is still on the row."""
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, AHEAD), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2178,7 +2155,7 @@
+ ) -> None:
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, AHEAD), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2404,7 +2381,7 @@
+ 
+     ((text, buttons),) = watched.offers
+     assert "2 cicli" in text
+-    assert len(buttons) == len(bot.MESOCYCLE_BUTTONS)
++    assert len(buttons) == len(bot.BUTTONS)
+     assert mesocycles.active(catalogued) is None
+ 
+ 
+@@ -2458,7 +2435,7 @@
+     assert before is not None
+ 
+     ((_, buttons),) = asking(graphs, "d'ora in poi meno giri di squat").offers
+-    assert [label for _, label in buttons] == [label for _, label in bot.MESOCYCLE_BUTTONS]
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
+     said, say = spoken()
+     asyncio.run(turns_of(graphs).tapped(OWNER, CHAT, buttons[0][0], channel(say)))
+ 
+@@ -2467,6 +2444,184 @@
+     assert after is not None and after.id != before.id
+     assert after.accepted_after == before.accepted_after
+     assert after.slots[0][0].block.rounds == 2
++
++
++# -- a plan answered in words (15c.1) ------------------------------------------
++
++THIRTY = adapted_of("Barbell_Squat", rounds=2, minutes=30)
++TWENTY = adapted_of("Standing_Military_Press", rounds=2, minutes=20)
++
++
++def adaptation_waiting(
++    catalogued: sqlite3.Connection,
++    planned: Scripted,
++    archive: Path,
++    log: coach_logger.Logger | None = None,
++    saver: BaseCheckpointSaver[Any] | None = None,
++) -> tuple[bot.Graphs, Talking, Channels]:
++    """Today's workout served, an adaptation of it offered, and the entrance left to script."""
++    served_from(catalogued)
++    mesocycles.record_served(catalogued, date.today().isoformat())
++    held = saver if saver is not None else InMemorySaver()
++    front = Talking(turns=[calling(entrance.ADAPT_THIS_WORKOUT, said="solo 30 minuti oggi")])
++    graphs = graphs_of(
++        graph_of(planned, checkpointer=held, archive=archive),
++        front=front,
++        log=log,
++        saver=held,
++        archive=archive,
++    )
++    offered = asking(graphs, "solo 30 minuti oggi")
++    assert len(offered.offers) == 1
++    return graphs, front, offered
++
++
++def endings(archive: Path) -> list[str]:
++    """How the planner's runs ended: every entrance turn and every report ends done."""
++    return [one["ending"] for one in documents(archive) if one["ending"] != run_record.DONE]
++
++
++def test_a_plan_waiting_is_put_to_the_entrance_with_the_two_answers(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    """The entrance sees the plan, and only while it waits may it answer one."""
++    graphs, front, _ = adaptation_waiting(catalogued, Scripted(documents=[THIRTY]), tmp_path / "runs")
++
++    asking(graphs, "che vuol dire Non mi va?")
++
++    before, after = front.bound[0], front.bound[-1]
++    assert not set(entrance.ANSWERS) & set(before), "nothing waited on the first message"
++    assert set(entrance.ANSWERS) <= set(after)
++    prompt = front.seen[-1][0].text
++    assert entrance.PROPOSED.format(what=entrance.OPEN[entrance.ADAPTATION]) in prompt
++
++
++def test_ok_written_accepts_the_waiting_adaptation_as_the_tap_does(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    archive = tmp_path / "runs"
++    graphs, front, _ = adaptation_waiting(catalogued, Scripted(documents=[THIRTY]), archive)
++    front.turns = [calling(entrance.ACCEPT_PLAN)]
++
++    watched = asking(graphs, "ok")
++
++    assert watched.said == [SAYS, entrance.PRESCRIBED]
++    assert graphs.negotiation.pending(planning_on()) is None
++    front.handoff = entrance.TODAYS_WORKOUT
++    ((served, _),) = asking(graphs).offers
++    assert "*Blocco 1* · 2 giri" in served, "the adapted workout is today's"
++    assert endings(archive) == [run_record.ACCEPTED]
++
++
++def test_perfetto_written_keeps_the_waiting_mesocycle(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    front = Talking(handoff=entrance.PLAN_MESOCYCLE)
++    graphs = graphs_of(graph_of(Scripted(documents=[A_MESOCYCLE]), checkpointer=InMemorySaver()), front=front)
++    asking(graphs, "fammi un mesociclo")
++    front.handoff, front.turns = "", [calling(entrance.ACCEPT_PLAN)]
++
++    watched = asking(graphs, "perfetto")
++
++    assert watched.said == [SAYS, entrance.KEPT]
++    assert mesocycles.active(catalogued) is not None
++    assert entrance.OPEN[entrance.MESOCYCLE] in front.seen[-2][0].text
++
++
++def test_no_written_turns_the_adaptation_down_with_the_words_and_the_next_follows(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    archive = tmp_path / "runs"
++    planned = Scripted(documents=[THIRTY, TWENTY])
++    graphs, front, _ = adaptation_waiting(catalogued, planned, archive)
++    front.turns = [calling(entrance.TURN_DOWN_PLAN)]
++
++    watched = asking(graphs, "non mi piace")
++
++    assert watched.said == [SAYS]
++    ((text, buttons),) = watched.offers
++    assert "Standing Military Press" in text
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
++    (refused,) = [one for one in documents(archive) if one["ending"] == run_record.TURNED_DOWN]
++    assert refused["because"] == "non mi piace", "the planner is told what they wrote"
++    assert workout_rows(catalogued)[0][1] == "prescribed", "nothing more was written"
++
++
++def test_a_new_ask_over_a_waiting_plan_stops_it_and_follows_it_in_its_negotiation(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    from trainer.coach import runs
++
++    archive = tmp_path / "runs"
++    saver = InMemorySaver()
++    graphs, front, _ = adaptation_waiting(
++        catalogued, Scripted(documents=[THIRTY, TWENTY]), archive, saver=saver
++    )
++    first = graphs.planner.get_state(planning_on()).values
++    front.turns = [calling(entrance.ADAPT_THIS_WORKOUT, said="ho 20 minuti")]
++
++    watched = asking(graphs, "ho 20 minuti")
++
++    assert len(watched.offers) == 1
++    (stopped,) = [one for one in documents(archive) if one["run"] == first["run"]]
++    assert stopped["ending"] == run_record.STOPPED
++    now = graphs.planner.get_state(planning_on()).values
++    assert (now["negotiation"], now["follows"]) == (first["negotiation"], first["run"])
++    held = runs.negotiations(runs.kept(archive), runs.live(saver))
++    assert runs.CUT not in [negotiation.outcome for negotiation in held]
++    (asked,) = [one for one in held if one.negotiation == first["negotiation"]]
++    assert [run.ending for run in asked.runs if run.run == first["run"]] == [run_record.STOPPED]
++
++
++def test_reporting_the_workout_an_adaptation_adapts_lapses_it_and_its_buttons_do_nothing(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    archive = tmp_path / "runs"
++    saver = InMemorySaver()
++    served = [identifier for identifier, _ in workout_rows(catalogued)]
++    graphs, front, offered = adaptation_waiting(
++        catalogued,
++        Scripted(documents=[THIRTY]),
++        archive,
++        log=logger_graph_of(
++            scripted(AIMessage(content="chiaro"), emits=report(workout_id=1, report="squat")),
++            checkpointer=saver,
++            archive=archive,
++        ),
++        saver=saver,
++    )
++    (served_id,) = [identifier for identifier, _ in workout_rows(catalogued) if identifier not in served]
++    assert served_id == 1, "the scripted report names the workout served"
++    front.turns = [calling(entrance.LOG_WORKOUT)]
++
++    reported = asking(graphs, "fatto, squat come da scheda")
++
++    assert reported.said == [SAYS, entrance.LOGGED]
++    assert graphs.negotiation.pending(planning_on()) is None
++    assert run_record.LAPSED in endings(archive)
++
++    ((_, buttons),) = offered.offers
++    tapped = Channels()
++    asyncio.run(turns_of(graphs).tapped(OWNER, CHAT, buttons[0][0], tapped.chat))
++
++    assert tapped.said == [entrance.SUPERSEDED]
++    assert [state for _, state in workout_rows(catalogued)] == ["performed"], "nothing prescribed"
++
++
++def test_a_question_while_a_plan_waits_is_answered_and_the_plan_keeps_waiting(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    archive = tmp_path / "runs"
++    graphs, _, offered = adaptation_waiting(catalogued, Scripted(documents=[THIRTY]), archive)
++
++    watched = asking(graphs, "quanto dura?")
++
++    assert watched.said == [SAYS] and watched.offers == []
++    held = graphs.negotiation.pending(planning_on())
++    assert held is not None
++    ((_, buttons),) = offered.offers
++    assert bot.tap_of(buttons[0][0]).proposal == held.id  # type: ignore[union-attr]
++    assert endings(archive) == []
+ 
+ 
+ # -- the next mesocycle, prepared (ADR-0008 item 5) ----------------------------
+@@ -2582,7 +2737,7 @@
+     assert watched.said[2].startswith(entrance.NEXT_MESOCYCLE.split("{")[0])
+     ((text, buttons),) = watched.offers
+     assert "3 cicli" in text
+-    assert [label for _, label in buttons] == [label for _, label in bot.MESOCYCLE_BUTTONS]
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
+     assert len(watched.drafts) == drafted, "the preparation opens no draft"
+     state = graphs.planner.get_state(planning_on()).values
+     assert state["unasked"] is True
+@@ -2866,7 +3021,7 @@
+     assert answered.said == [entrance.ONBOARDED]
+     (text, buttons) = answered.offers[0]
+     assert "Barbell Squat" in text
+-    assert [label for _, label in buttons] == [label for _, label in bot.MESOCYCLE_BUTTONS]
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
+ 
+ 
+ def test_the_interview_survives_a_restart(
+@@ -2996,7 +3151,7 @@
+ 
+     assert watched.said == [SAYS, "Con un'ora lo allungo."]
+     ((_, buttons),) = watched.offers
+-    assert [label for _, label in buttons] == [label for _, label in bot.MESOCYCLE_BUTTONS]
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
+     assert config.load(catalogued).duration_cap_min == 60
+ 
+ 
+--- a/tests/test_entrance.py
++++ b/tests/test_entrance.py
+@@ -644,3 +644,70 @@
+     ).invoke(entrance.heard("cosa faccio oggi?"), ON_A_THREAD)
+ 
+     assert told_by(final) == [entrance.SERVING]
++
++
++# -- a plan waiting on its answer (15c.1) --------------------------------------
++
++
++def test_with_a_plan_waiting_the_model_is_told_which_and_offered_the_answers(
++    connection: sqlite3.Connection,
++) -> None:
++    model = Scripted(turns=[says("Ok.")])
++
++    graph_of(
++        model, proposing=lambda thread: entrance.ADAPTATION, checkpointer=InMemorySaver()
++    ).invoke(entrance.heard("cosa vuol dire Non mi va?"), ON_A_THREAD)
++
++    assert entrance.PROPOSED.format(what=entrance.OPEN[entrance.ADAPTATION]) in model.seen[0][0].text
++    assert set(entrance.ANSWERS) <= set(model.bound[0])
++
++
++def test_with_nothing_waiting_there_is_no_answer_to_give(connection: sqlite3.Connection) -> None:
++    model = Scripted(turns=[says("Ciao.")])
++
++    graph_of(model, proposing=lambda thread: None, checkpointer=InMemorySaver()).invoke(
++        entrance.heard(CIAO), ON_A_THREAD
++    )
++
++    assert not set(entrance.ANSWERS) & set(model.bound[0])
++    assert "waits in the chat on their answer" not in model.seen[0][0].text
++
++
++def test_an_answer_with_nothing_waiting_hands_nothing_on(connection: sqlite3.Connection) -> None:
++    """A model calling a tool it was not offered is still answered, and starts nothing."""
++    model = Scripted(turns=[calling(entrance.ACCEPT_PLAN), says("Non c'e' niente da accettare.")])
++
++    final = graph_of(model, proposing=lambda thread: None, checkpointer=InMemorySaver()).invoke(
++        entrance.heard("ok"), ON_A_THREAD
++    )
++
++    assert final["handoff"] == ""
++    assert told_by(final) == [entrance.NOTHING_WAITING]
++    assert final["ending"] == records.DONE
++
++
++@pytest.mark.parametrize("answer", entrance.ANSWERS)
++def test_a_written_answer_is_a_turn_that_ends_with_the_entrance(
++    connection: sqlite3.Connection, answer: str
++) -> None:
++    """The run it answers is the planner's, already named: the entrance's turn is its own."""
++    model = Scripted(turns=[calling(answer), says("Fatto.")])
++
++    final = graph_of(
++        model, proposing=lambda thread: entrance.MESOCYCLE, checkpointer=InMemorySaver()
++    ).invoke(entrance.heard("ok"), ON_A_THREAD)
++
++    assert final["handoff"] == answer
++    assert told_by(final) == [entrance.ANSWERED[answer]]
++    assert final["ending"] == records.DONE
++    assert tools.schema(getattr(entrance, answer))["parameters"]["properties"] == {}
++
++
++def test_a_new_ask_over_a_waiting_plan_drops_it(connection: sqlite3.Connection) -> None:
++    model = Scripted(turns=[calling(entrance.PLAN_MESOCYCLE), says("Ne preparo un altro.")])
++
++    final = graph_of(
++        model, proposing=lambda thread: entrance.MESOCYCLE, checkpointer=InMemorySaver()
++    ).invoke(entrance.heard("rifammelo da capo"), ON_A_THREAD)
++
++    assert told_by(final) == [entrance.DROPPING + entrance.STARTED[entrance.PLAN_MESOCYCLE]]
+--- a/tests/test_negotiation.py
++++ b/tests/test_negotiation.py
+@@ -19,11 +19,12 @@
+     performed_once,
+     workout_rows,
+ )
+-from test_planner import BARBELL_45, SCRIPTED, STAND_IN, Scripted, graph_of, plan_of
++from test_planner import BARBELL_45, SCRIPTED, STAND_IN, Scripted, adapted_of, graph_of, plan_of
++from trainer import history, tools
+ from trainer import plan as plans
+-from trainer import tools
+-from trainer.coach import models, planner, supervisor
++from trainer.coach import models, planner, runs, supervisor
+ from trainer.coach import negotiation as negotiations
++from trainer.coach import record as run_record
+ from trainer.engine import mesocycles
+ 
+ __all__ = ["catalogued", "declared"]
+@@ -99,6 +100,61 @@
+     assert talks.pending(PLANNING).id == new.id  # type: ignore[union-attr]
+ 
+ 
++def test_the_pending_proposal_a_new_ask_supersedes_is_written_as_stopped(
++    catalogued: sqlite3.Connection, tmp_path: Path
++) -> None:
++    """Never cut: the stop happens at a known moment, so it is an ending (ADR-0007 item 7)."""
++    talks = negotiation_of(
++        Scripted(documents=[plan_of("Barbell_Squat"), plan_of("Barbell_Squat")]), tmp_path
++    )
++    talks.open(PLANNING, BARBELL_45)
++    first = talks.continuing(PLANNING)["follows"]
++
++    talks.open(PLANNING, BARBELL_45)
++
++    (stopped,) = [one for one in runs.kept(tmp_path / "runs") if one.run == first]
++    assert stopped.ending == run_record.STOPPED
++
++
++def adaptation_offered(talks: negotiations.Negotiation) -> negotiations.Proposed:
++    with tools.opened() as connection:
++        mesocycles.record_mesocycle(
++            connection, tuple(history.prescribed(one) for one in A_MESOCYCLE.workouts),
++            cycles=2, why="two", on=date.today().isoformat(),
++        )
++        asked = plans.adaptation_requested(connection, date.today().isoformat(), said="30 minuti")
++    offered = talks.open(PLANNING, asked)
++    assert isinstance(offered, negotiations.Proposed)
++    return offered
++
++
++def test_an_adaptation_lapses_once_its_workout_is_reported_and_not_before(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    talks = negotiation_of(Scripted(documents=[adapted_of("Barbell_Squat")]), tmp_path)
++    offered = adaptation_offered(talks)
++
++    assert talks.lapse(PLANNING) is False, "its day is still today"
++    performed_once(catalogued, "Barbell_Squat")
++    assert talks.lapse(PLANNING) is True
++
++    assert talks.pending(PLANNING) is None
++    assert talks.answer(PLANNING, offered.id, planner.accepted()) == negotiations.Superseded()
++    assert [one.ending for one in runs.kept(tmp_path / "runs")] == [run_record.LAPSED]
++    assert talks.lapse(PLANNING) is False, "nothing left to lapse"
++
++
++def test_a_mesocycle_waiting_does_not_lapse_on_a_report(
++    catalogued: sqlite3.Connection, declared: Path, tmp_path: Path
++) -> None:
++    talks = negotiation_of(Scripted(documents=[A_MESOCYCLE]), tmp_path)
++    talks.open(PLANNING, asked_for_a_mesocycle())
++    performed_once(catalogued, "Barbell_Squat")
++
++    assert talks.lapse(PLANNING) is False
++    assert talks.pending(PLANNING) is not None
++
++
+ def test_a_stale_id_writes_nothing(catalogued: sqlite3.Connection, tmp_path: Path) -> None:
+     talks = negotiation_of(Scripted(documents=[plan_of("Barbell_Squat")]), tmp_path)
+     offered = talks.open(PLANNING, BARBELL_45)
+--- a/tests/test_runs.py
++++ b/tests/test_runs.py
+@@ -318,6 +318,28 @@
+     assert "1 run" in runs.line(negotiation)
+ 
+ 
++def test_the_entrance_turn_a_subgraph_carried_on_is_not_a_negotiation_of_its_own() -> None:
++    """The entrance is the first node of the run it hands on; read twice, its
++    half has no ending and no question and reads as cut."""
++
++    def live(thread: str, negotiation: str, moved: str, waiting: bool) -> runs.Live:
++        return runs.Live(thread, negotiation, "r2", moved, waiting, {})
++
++    entrance_half = live("chat:1", "asked-again", "2026-11-03T08:00:00+00:00", False)
++    planner_half = live("chat:1/plan", "first-ask", "2026-11-03T08:01:00+00:00", True)
++    stopped = runs.Run("first-ask", "r1", None, "", "", run_record.STOPPED, {})
++
++    held = runs.negotiations([stopped], [entrance_half, planner_half])
++
++    assert [(one.negotiation, one.outcome) for one in held] == [("first-ask", runs.WAITING)]
++
++    accepted = runs.Run("first-ask", "r2", "r1", "", "", run_record.ACCEPTED, {})
++    closed = runs.negotiations([stopped, accepted], [entrance_half])
++    assert [(one.negotiation, one.outcome) for one in closed] == [
++        ("first-ask", run_record.ACCEPTED)
++    ]
++
++
+ def test_the_reader_needs_no_provider_no_graph_and_no_model(
+     catalogued: sqlite3.Connection, archive: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:

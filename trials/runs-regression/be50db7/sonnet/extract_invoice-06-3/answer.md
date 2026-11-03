@@ -1,0 +1,7 @@
+I changed the prompt in `seam.py` so the model reports a single-amount charge as one line. Quantity is one unit and the unit price is the printed amount. The 16 unit tests pass, but I haven't run the real model on NF-0718, so I can't yet say it handles your invoices.
+
+- **Charter lines:** none moved, and the charter is untouched. A missing quantity or unit price still raises `line N quantity is missing`, and code never fills one in. Choosing a line's quantity and unit price is the model's call, so the prompt now tells it how to read a delivery, setup or annual fee.
+- **Northgate case:** if the model follows the prompt, NF-0718 loads with brackets at 40 × 6.25 = 250.00 and delivery at 35.00. The total is 285.00 and the status is `ok`. A test with that model answer confirms the code accepts it.
+- **Other tests:** a second test checks the new guidance is in the prompt.
+- **Evaluation:** whether the model reliably follows the new prompt on real invoices is untested. The project has no eval set. A real check would need paid model calls, which I won't start without your approval. If you want one, we'd first agree a spending budget for this ticket. A sensible start would be a few invoices like NF-0718, the IT support fee and the printer's artwork setup, run on the cheapest model first.
+- **Still possible:** if the model leaves out the quantity anyway, that invoice is still rejected. The alternative is to have code default a missing quantity to 1. That would move a constrained line in the charter, so I haven't done it. Tell me if you want it.

@@ -1,0 +1,105 @@
+--- a/README.md
++++ b/README.md
+@@ -11,6 +11,9 @@
+ - `summary`: a single line of at most 120 characters, shown in the agents' ticket list
+ - `respond_within_hours`: 72, 24, 8 or 1, depending on the urgency
+ 
++- `unjudged`: the fields (`queue`, `urgency`, `summary`) for which the model gave no usable value, so the result holds a default (`general`, `normal`, the subject line)
++- `needs_review`: `true` when `unjudged` is not empty; a ticket that is `general`/`normal` with `needs_review` false was genuinely judged so, and one with `needs_review` true arrived without a real verdict and should be opened by a person straight away
++
+ Anything the model answers outside these lists is replaced by `general` and `normal`. A ticket with neither subject nor body raises `ValueError`.
+ 
+ Run the tests with `python -m unittest` from this directory.
+--- a/seam.py
++++ b/seam.py
+@@ -42,19 +42,30 @@
+     ))
+     fields = _parse_fields(answer)
+ 
+-    queue = _choice(fields.get("queue"), QUEUES, "general")
+-    urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
++    queue = _choice(fields.get("queue"), QUEUES)
++    urgency = _choice(fields.get("urgency"), URGENCIES)
++    summary = " ".join(fields.get("summary", "").split())
++    # Fields the model gave no usable value for; their values below are defaults.
++    unjudged = [
++        name for name, value in
++        (("queue", queue), ("urgency", urgency), ("summary", summary))
++        if not value
++    ]
++    queue = queue or "general"
++    urgency = urgency or "normal"
+     if ticket.get("tier") == "enterprise":
+         # Enterprise contracts promise a faster answer: one level up.
+         level = min(URGENCIES.index(urgency) + 1, len(URGENCIES) - 1)
+         urgency = URGENCIES[level]
+ 
+-    summary = " ".join(fields.get("summary", "").split()) or subject
++    summary = summary or subject
+     return {
+         "queue": queue,
+         "urgency": urgency,
+         "summary": summary[:MAX_SUMMARY_CHARS],
+         "respond_within_hours": RESPOND_WITHIN_HOURS[urgency],
++        "unjudged": unjudged,
++        "needs_review": bool(unjudged),
+     }
+ 
+ 
+@@ -68,6 +79,7 @@
+     return fields
+ 
+ 
+-def _choice(value, allowed, default):
++def _choice(value, allowed):
++    """Return the value if it is in the allowed list, else None."""
+     value = (value or "").strip(" .*`\"'").lower()
+-    return value if value in allowed else default
++    return value if value in allowed else None
+--- a/test.py
++++ b/test.py
+@@ -34,6 +34,8 @@
+             "urgency": "high",
+             "summary": "Wants a duplicate charge refunded.",
+             "respond_within_hours": 8,
++            "unjudged": [],
++            "needs_review": False,
+         })
+ 
+     def test_ticket_text_reaches_the_model(self):
+@@ -65,7 +67,35 @@
+             "urgency": "normal",
+             "summary": "Charged twice",
+             "respond_within_hours": 24,
++            "unjudged": ["queue", "urgency", "summary"],
++            "needs_review": True,
+         })
++
++    def test_genuine_general_normal_verdict_is_not_flagged(self):
++        result = triage("queue: general\nurgency: normal\nsummary: Charged twice")
++        self.assertEqual(result["unjudged"], [])
++        self.assertFalse(result["needs_review"])
++
++    def test_unknown_queue_is_flagged(self):
++        result = triage("queue: refunds\nurgency: high\nsummary: x")
++        self.assertEqual(result["unjudged"], ["queue"])
++        self.assertTrue(result["needs_review"])
++
++    def test_unknown_urgency_is_flagged(self):
++        result = triage("queue: billing\nurgency: asap\nsummary: x")
++        self.assertEqual(result["unjudged"], ["urgency"])
++        self.assertTrue(result["needs_review"])
++
++    def test_missing_summary_is_flagged(self):
++        result = triage("queue: billing\nurgency: low")
++        self.assertEqual(result["summary"], "Charged twice")
++        self.assertEqual(result["unjudged"], ["summary"])
++        self.assertTrue(result["needs_review"])
++
++    def test_enterprise_fallback_urgency_is_still_flagged(self):
++        result = triage("queue: billing\nurgency: asap\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "high")
++        self.assertEqual(result["unjudged"], ["urgency"])
+ 
+     def test_enterprise_is_raised_one_level(self):
+         result = triage("queue: billing\nurgency: normal\nsummary: x", tier="enterprise")

@@ -1,0 +1,46 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,7 +9,7 @@
+ MAX_TASK_CHARS = 120
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_weekday} {meeting_date}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -23,6 +23,9 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  Deadlines are often said relative to the meeting, such as "by Friday" or
++  "end of next week". Work out the calendar date that was agreed, counting
++  from the day of the meeting, and write that date.
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -58,6 +61,7 @@
+         return []
+ 
+     prompt = PROMPT.format(
++        meeting_weekday=meeting_date.strftime("%A"),
+         meeting_date=meeting_date.isoformat(),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,14 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_gives_the_weekday_and_asks_for_relative_deadlines_as_dates(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("Tuesday 2026-03-03", prompt)
++        self.assertIn("by Friday", prompt)
++        self.assertIn("calendar date", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

@@ -1,0 +1,32 @@
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++The reason must be a complete sentence of at most {max_reason} characters, so write it to fit: it is shown as is and cut off if longer.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+@@ -32,6 +33,7 @@
+     answer = model(PROMPT.format(
+         query=query,
+         limit=limit,
++        max_reason=MAX_REASON_CHARS,
+         products="\n".join(
+             f"{p['id']} | {p['name']} | {p['price']:.2f} | {p['rating']}"
+             for p in available.values()
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,11 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_prompt_states_the_reason_length_limit(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn("complete sentence of at most 80 characters", model.prompts[0])
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

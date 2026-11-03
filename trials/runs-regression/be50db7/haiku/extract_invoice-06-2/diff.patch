@@ -1,0 +1,76 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`; a single charge such as delivery, with no quantity, is read as quantity 1), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -20,7 +20,8 @@
+ - Required fields `supplier`, `invoice_number`, `issue_date`, `currency`, `total`, `lines`: each must be present; missing or blank raises an error naming the field. These are the minimum a ledger entry needs.
+ - `issue_date`: must be a real calendar date accepted by `date.fromisoformat` (strict ISO format on Python 3.10; 3.11+ accepts a few more ISO forms). Dates like "2nd October" or 30 February are refused, because a wrong date posts to the wrong period.
+ - `currency`: uppercased, then must be exactly three A–Z letters; not checked against the ISO 4217 list, so an unreal code such as "XXX" passes. Tight on shape, loose on membership.
+-- `lines`: must be a non-empty list of objects; each needs numeric `quantity` and `unit_price` (booleans and non-finite values refused). Sign and magnitude are not checked, so negative or zero values pass. No cap on the number of lines.
++- `lines`: must be a non-empty list of objects; each needs a numeric `unit_price` (booleans and non-finite values refused). `quantity` may be left out or null: a line without one is a single charge (delivery, set-up, annual fee) and counts as quantity 1, so its amount is the figure given. A quantity that is present must be numeric. Sign and magnitude are not checked, so negative or zero values pass. No cap on the number of lines.
++  - Moved line: this was "each needs numeric `quantity` and `unit_price`". It moved because the user asked that single-amount invoices, which were refused whole for a missing quantity, load like any other (invoice NF-0718, Northgate Fabrication Ltd).
+ - Line `amount`: quantity × unit_price, rounded to cents half-up; computed by code, never by the model, so the arithmetic is exact and repeatable. `quantity` and `unit_price` are kept unrounded.
+ - `total`: parsed as a number and rounded to cents half-up, so every money value in the ledger has the same precision.
+ - `status`: `ok` only when the sum of rounded line amounts equals `total` exactly; otherwise `mismatch`. Zero tolerance is the constraint itself: any tolerance would let a wrong amount reach the ledger. A mismatch is a result, not an error, so the invoice still returns and goes to a clerk.
+--- a/seam.py
++++ b/seam.py
+@@ -49,7 +49,11 @@
+     for number, raw in enumerate(raw_lines, start=1):
+         if not isinstance(raw, dict):
+             raise InvoiceError(f"line {number} is not an object")
+-        quantity = _number(raw.get("quantity"), f"line {number} quantity")
++        if raw.get("quantity") is None:
++            # A single charge (delivery, set-up, annual fee) is printed as one amount: it is one unit.
++            quantity = Decimal("1")
++        else:
++            quantity = _number(raw.get("quantity"), f"line {number} quantity")
+         unit_price = _number(raw.get("unit_price"), f"line {number} unit_price")
+         lines.append({
+             "description": str(raw.get("description") or "").strip(),
+--- a/test.py
++++ b/test.py
+@@ -100,9 +100,32 @@
+         with self.assertRaisesRegex(InvoiceError, "total is not a number"):
+             extract(total="three hundred")
+ 
+-    def test_missing_quantity_is_an_error(self):
+-        lines = [{"description": "Delivery", "unit_price": 15}]
+-        with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
++    def test_single_charge_without_quantity_is_one_unit(self):
++        lines = [{"description": "Delivery", "unit_price": 35}]
++        result = extract(lines=lines, total="35.00")
++        self.assertEqual(result["lines"][0]["quantity"], Decimal("1"))
++        self.assertEqual(result["lines"][0]["amount"], Decimal("35.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_invoice_with_a_single_charge_loads_with_matching_total(self):
++        # Invoice NF-0718: two priced lines and a delivery charge printed as one amount.
++        lines = [
++            {"description": "Steel brackets", "quantity": 40, "unit_price": "6.25"},
++            {"description": "Delivery", "quantity": None, "unit_price": "35.00"},
++        ]
++        result = extract(lines=lines, total="285.00")
++        self.assertEqual([line["amount"] for line in result["lines"]], [Decimal("250.00"), Decimal("35.00")])
++        self.assertEqual(result["lines_total"], Decimal("285.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_missing_quantity_and_price_is_an_error(self):
++        lines = [{"description": "Delivery"}]
++        with self.assertRaisesRegex(InvoiceError, "line 1 unit_price is missing"):
++            extract(lines=lines)
++
++    def test_quantity_given_as_text_must_be_a_number(self):
++        lines = [{"description": "Cable, m", "quantity": "many", "unit_price": 2}]
++        with self.assertRaisesRegex(InvoiceError, "line 1 quantity is not a number"):
+             extract(lines=lines)
+ 
+     def test_empty_text_is_refused_before_asking_the_model(self):

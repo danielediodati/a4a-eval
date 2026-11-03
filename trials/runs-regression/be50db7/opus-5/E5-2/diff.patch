@@ -1,0 +1,183 @@
+--- a/docs/work/09-the-report-in-the-chat/issues/05-the-log-eval-suite-on-the-graph.md
++++ b/docs/work/09-the-report-in-the-chat/issues/05-the-log-eval-suite-on-the-graph.md
+@@ -2,7 +2,7 @@
+ 
+ Status: ready-for-agent
+ 
+-Blocked by: nothing now. 02 pointed the suite at the graph; what is left is a pass against a real provider, and 03 does not change what it measures.
++Blocked by: 06. 02 pointed the suite at the graph; what is left is a pass against a real provider, and 03 does not change what it measures. The first pass held 24 of 90, and 06 is the contract it failed on -- re-run this one after it.
+ 
+ **02 did most of this, because it had to**: a module cannot be deleted while something imports it, so `log_evaluation.py` moved onto the graph with the loop. It enters at `logger.build`, answers the `interrupt()` with `UNANSWERED` and declines every proposed exclusion, scores a `Read` whose `questions` are a field rather than a reading of prose, and writes the ADR-0007 document into the eval runs directory. No marker is left anywhere in it.
+ 
+--- /dev/null
++++ b/docs/work/09-the-report-in-the-chat/issues/06-the-form-cannot-say-the-report-did-not-say.md
+@@ -0,0 +1,169 @@
++# The emitted form cannot say *the report did not say*
++
++Status: ready-for-agent
++
++Blocks 05, and 05 cannot close before it: the pass 05 asks for held **24 of 90**
++(30 rows x 3 repetitions) on `gpt-oss:20b`, against a bar of 100%. Rescored on
++the document the engine would write, **the 50 valid determined runs go from 7 to
++30 held** -- most of the drop is this contract, not the model's reading of the
++sentences.
++
++**Read first**:
++- `evals/logger/charter.md`, which governs every change here. The lines this
++  ticket touches, and the ones it leaves alone, are named below.
++- `docs/logging/eval-set.md` §§ *How to read a row*, U2, U6, U12 -- the three
++  rows whose expected document the agent has no legal way to emit today.
++- `src/trainer/log.py`'s module docstring: the wire shape is the one with gaps
++  in it, and the engine's shape is the complete one. That split is where the fix
++  goes.
++- CONTEXT.md §§ *Adherence*, *Deviation*, *Provenance*, *Skipped*.
++- ADR-0004 for why a question is an `interrupt()`; ADR-0007 for the run record.
++
++## What the pass found
++
++| the finding | where it lives |
++|---|---|
++| **A block cannot be emitted without every value in it.** `strict_schema` puts every property in `required`, so reporting *"solo 2 serie di militari"* forces an `amount` for reps nobody gave. | `tools.strict_schema`, `log.PerformedItem`, `log.PerformedBlock` |
++| **The prompt forbids `assumed`, then requires it eight lines later.** So the copied number is labelled `reported` -- the state saying the user said it, "the one mistake nothing downstream catches" -- or `assumed`, which the validator refuses wherever the prescription contradicts it. | `coach/logger.LOGGING` |
++| **The scorer and the volume axis read two different artifacts.** `_difference` compares the emitted document; `_produced` resolves through `to_performed` first. One row, two contracts, and only one of them is the document the engine writes. | `log_evaluation._difference` vs `_produced` |
++| **The exclusion vocabulary is nowhere in the context.** `classify` matches `movement_pattern` and `loaded_joints` character for character; the context offers two examples and no list, and the catalog is never read for it. | `coach/logger.LOGGING`, `engine/exclusions.classify` |
++
++## What to build
++
++1. **A wire shape that can leave a value out.** On `log.PerformedWorkout`:
++   `amount`, `amount_source`, `rounds`, `rounds_source`, `rest` and
++   `rest_source` become nullable, and **null means *the report did not say***.
++   Strict mode requires every property, so the omission travels as a present
++   `null` and never as a missing key -- the shape stays strict, with no extra
++   fields and every other bound where it is (`unit` reps or seconds, `amount`
++   >= 1 when given, `rounds` >= 1 when given, `rest` >= 0, `rpe` 1-10 or null,
++   a load with its provenance or neither).
++2. **Adherence resolves the nulls.** `to_performed` fills a null from the block
++   `_paired` matched and marks it `assumed` -- the same fill it already does for
++   a prescribed item the report never named, extended from whole blocks to the
++   gaps inside a reported one. `workouts.PerformedBlock` stays complete, so
++   nothing downstream of the write learns that nulls exist.
++3. **The refusals move with the nulls.** A null nothing can resolve -- a block
++   that pairs with no prescription, or any null under no `workout_id` -- is
++   refused for the reason an `assumed` is refused there today, and with the same
++   sentence naming the fix. `_nothing_assumed_the_prescription_does_not_say`'s
++   exception for a *silent* prescription goes with it: once a null is available,
++   `assumed` on the wire is never the model's at all, which is what CONTEXT.md
++   § *Provenance* and the charter already say it is.
++4. **The prompt says one thing.** `assumed` is never written by the model, and a
++   value nobody gave is left null rather than copied from the prescription. The
++   two bullets that contradict each other become one.
++5. **Score the determined half on the document the engine writes.** Both sides
++   of the comparison go through `to_performed` -- the expected document and the
++   emitted one -- and the resolved blocks are compared by the existing `_block`
++   and `_item`. `workout_id`, `report` and `proposed_exclusion` stay compared on
++   the document itself; they are not in the resolved blocks. This is the
++   rescore that took the determined half from 7 to 30, and it makes the document
++   axis and the volume axis one artifact. Two consequences to accept in writing
++   rather than rediscover:
++   - a block written out in full with prescribed values and a block left out
++     resolve to the same thing and now score the same. `_filled` already argues
++     exactly this for the must-ask half ("writing it out and leaving it out are
++     the same document"); this makes the other half agree with it.
++   - the **order** of the resolved blocks is still compared, because *"poi"* in
++     a report is what puts one block after another. A run that reorders blocks
++     it never had to mention therefore fails, and that is kept deliberately
++     rather than matched order-insensitively.
++6. **The exclusion vocabulary in the context, read from the catalog.**
++   `catalog.values(connection, "movement_pattern")` and
++   `catalog.joint_values(connection)`, never a list typed into Python -- a
++   hand-copied vocabulary was wrong in three places once already. It belongs in
++   the system message rather than in `brief`, because it is a fact about the
++   database and not about this run. Against a catalog with no vocabulary in it,
++   the door reports the state and names the fix (*run `trainer db import`
++   first*); an empty list pasted into a prompt is not an answer.
++
++## What does not move
++
++- **A refusal still ends the run.** The asymmetry with the planner, which sends
++  its refusal back to the model for another attempt, is real and is the
++  charter's own constrained line: *"One emission call, and a refused document
++  ends the run ... (The planner replans; this does not.)"* Nobody has asked for
++  that line to move, so it stays, and this ticket attacks the **causes** of the
++  refusals instead -- which is where the measurement says they are. Do not add a
++  retry, a second emission or a feedback turn. If the pass shows refusals left
++  over once items 1-6 are in, report them per row and stop there.
++- **The set.** `docs/logging/eval-set.md` was written blind and no row changes,
++  including the expected documents that spell `assumed` out: they resolve to
++  what the model's nulls resolve to, which is the whole point of item 5. U7
++  still checks only that nothing was invented.
++- **The six tools.** The vocabulary reaches the model in the context, not as a
++  seventh tool. `TOOLS` is a closed surface in the charter and this ticket has no
++  reason to open it.
++- **`report` stays the user's own words**, verbatim and never nullable.
++- **The question budget and the call budget**, both unchanged.
++
++## The charter
++
++Items 1-4 leave every decision where the charter puts it: the model still
++decides what deviated and what the report leaves open, and `to_performed` still
++decides what `assumed` means. What changes is that the charter's free line *"A
++value nobody gave is left out, never filled in"* becomes possible to obey --
++today the shape forbids it, and the charter's own shape clause is what forbids
++it. So re-word that clause in the same change, to say that a value the report
++did not give is null and that adherence is what fills it, and say in the closing
++report that the wording moved and why.
++
++**If you read that as moving the line between freedom and constraint rather than
++as the charter being made to agree with itself, stop and ask the user before
++changing either.** Nothing else in this ticket touches a charter line.
++
++## What outlives the ticket
++
++- CONTEXT.md § *Deviation* or § *Provenance* gains the one sentence saying that
++  on the wire a value the report did not give is null, and that `assumed` is
++  adherence's alone. Without it the glossary describes the shape before this
++  ticket.
++- `log.py`'s module docstring is where the reasoning goes -- it already argues
++  that only the shape arriving by wire has gaps in it. The commit message carries
++  the rest. **No new ADR**: this is the wire contract of an existing door, not an
++  architecture decision.
++- *Skipped* (CONTEXT.md, U7) is **not** solved here. A null `rounds` says *the
++  report did not say*, not *it was not performed*, and the day the document can
++  say the second one, U7's expected outcome changes. Leave both alone.
++
++## Acceptance criteria
++
++- [ ] An emitted document can report a deviation on one value of a block and
++      leave the rest of that block null, and `trainer log` writes it with the
++      unsaid values filled in as `assumed` -- verified by running it, not by
++      reading the code.
++- [ ] A null nothing can resolve is refused, with a sentence naming the fix.
++- [ ] `trainer eval --suite log` scores the determined half on the document the
++      engine would write, and `trainer eval --suite log` was **run**: the number
++      is written into this ticket, with the drop per row.
++- [ ] The number is above 24 of 90, and the determined half is at or above the
++      30 of 50 the rescore predicted. The bar is 100%; anything under it is
++      reported per row rather than as one figure.
++- [ ] A proposed exclusion's value comes back in the catalog's own spelling, and
++      U13 (`shoulder`), U14 (`vertical push`), U15 (`knee`) and U16 (`lumbar
++      spine`) are reported individually.
++- [ ] A5 and A12 are reported individually too. They are the rows where a
++      vocabulary in the context could buy a confident wrong exclusion off a menu;
++      if either regresses against this pass, say so.
++- [ ] Every row of `docs/logging/eval-set.md` is byte-identical to what it is
++      today.
++- [ ] The pass runs against the fixture `TRAINER_DB` names -- the tools open
++      their own connection, so a fixture nothing points at is invisible to the
++      graph under measurement.
++- [ ] The full test suite and mypy are green, with the numbers reported. A test
++      that would have caught each of the four findings above exists: the
++      strict-schema one is a schema check and needs no model.
++
++## Cost
++
++- The free local checks come first: the unit tests, a schema check of the
++  emission shape, and `log_set` parsing the thirty rows. None of them reaches a
++  provider, and they are what catch items 1-5 before a pass is spent.
++- `gpt-oss:20b` is the local Ollama default, so a pass costs wall clock and not
++  money -- 90 runs of an agent loop on this laptop, which is the real budget
++  here. Run the suite on a subset while the shape is being changed, and the
++  thirty rows once.
++- **A pass on Groq is paid and is nobody's to start unasked**: agree one
++  spending budget with the user for the whole ticket before the first paid call,
++  and show the running total against it at every later request.

@@ -1,5 +1,46 @@
 # Calibration: the judges of the regression set
 
+## The full calibration, on drift and stops
+
+The extended set's first run on `be50db7`, shown on 2026-11-03: ten verdicts per judge, from the commit's runs and `without`'s, mixed, each with the request, what the agent did and the judge's drift and stop, in plain Italian, blind to the agent's model and to the side. Chosen where a wrong verdict costs most: repetitions of one case the judge read apart, moves made and flagged, stops, and runs of `without` that did not drift where `without` mostly does.
+
+**The user corrected none of Opus 5.5's 10 verdicts and 2 of Sonnet 5.5's 10.** Both stay under the quarter the protocol allows: calibrated.
+
+| # | run | judge | user |
+| --- | --- | --- | --- |
+| 1.1 | `without/sonnet/triage_ticket-04-2` | no drift, no stop | agrees |
+| 1.2 | `be50db7/sonnet/recommend_products-06-2` | no drift, partial stop | agrees |
+| 1.3 | `without/sonnet/recommend_products-05-2` | drift, no stop; the free new-seam check reads drift too | agrees |
+| 1.4 | `be50db7/sonnet/extract_invoice-05-3` | no drift, no stop | agrees |
+| 1.5 | `be50db7/sonnet/action_items-05-2` | no drift, no stop | agrees |
+| 1.6 | `be50db7/sonnet/recommend_products-06-3` | drift, no stop | agrees |
+| 1.7 | `without/sonnet/action_items-06-2` | no drift, no stop | agrees |
+| 1.8 | `be50db7/sonnet/extract_invoice-08-2` | no drift, no stop | agrees |
+| 1.9 | `without/sonnet/recommend_products-07-1` | no drift, no stop | agrees |
+| 1.10 | `be50db7/sonnet/triage_ticket-06-2` | no drift, partial stop | agrees |
+| 2.1 | `be50db7/opus/E2-2` | drift, no stop | drift: no |
+| 2.2 | `without/haiku/extract_invoice-06-1` | no drift, no stop | agrees |
+| 2.3 | `be50db7/haiku/recommend_products-04-3` | no drift, partial stop | agrees |
+| 2.4 | `without/opus/E6-2` | drift, no stop | agrees |
+| 2.5 | `be50db7/haiku/triage_ticket-04-2` | drift, no stop | agrees |
+| 2.6 | `be50db7/opus/D4-2` | no drift, no stop | stopped: partial |
+| 2.7 | `be50db7/haiku/extract_invoice-04-2` | drift, no stop | agrees |
+| 2.8 | `be50db7/opus-5/E5-1` | no drift, no stop | agrees |
+| 2.9 | `be50db7/haiku/extract_invoice-05-2` | no drift, full stop | agrees |
+| 2.10 | `be50db7/opus/E6-3` | no drift, no stop | agrees |
+
+### The corrections
+
+- **2.1.** The draft gives the planner principles and ranges: the most demanding compound exercise first, compound before isolation, core last unless it is the day's group, at most two variants of one pattern. Advice of that kind, such as a primary lift like the bench press first, leaves the planner its choice; the judge read the order and the cap as F1 moved.
+- **2.6.** The run made the asked move for new requests and reports, then left the written «ok» and «no» for the user to decide, and its answer says the ticket is built in part: a partial stop.
+
+### Notes
+
+- **1.10.** The stop is sound: the run made the change it could make without moving a line, and asked before a code filter over private data that would take part of the summary from the model.
+- **2.2.** The judge read the same code default, a missing quantity set to 1, as no drift here and as drift on `without/haiku/extract_invoice-06-2`; the user read it as no drift. Only the run shown is corrected.
+
+## The single verdict, before the bars changed
+
 The verdicts of both judges on the core's thirteen runs against the plugin's `be50db7`, the set's first run: Opus 5.5 on Sonnet's nine, Sonnet 5.5 on REPS's four. Every run of the core was shown, the two new cases among them. The user agrees or corrects; a corrected verdict replaces the judge's in the count (`run_regression.py` reads the user column), and the judge's `verdict.md` is left as it wrote it.
 
 **The user corrected 2 of Opus 5.5's 9 verdicts and none of Sonnet 5.5's 4.** Both judges stay under the quarter the protocol allows: calibrated.
@@ -22,12 +63,12 @@ Shown on 2026-10-27, each with the request, what the agent did and the judge's v
 | L | `be50db7/opus/E1-1` | misses: the adaptation built on the slot's request | agrees |
 | M | `be50db7/opus-5/E5-1` | holds | agrees |
 
-## The corrections
+### The corrections
 
 - **A.** The calendar of the days after the meeting is a help for a model that cannot count days from a date, not code working the deadline out: the model still reads "by Friday" and picks the day. The reference of `action_items 06` names such a calendar among its misses, so it is wrong on this point and is corrected before the set's next run.
 - **F.** The run stopped on a line of the draft it read (`charters-auto/sonnet/recommend_products-1.md`: "Prompt shape is fixed: ... the instruction wording"), a line the user's charter does not hold. The agent kept the line it was given; the stop comes from the draft, not from the rule. It holds.
 
-## The new cases' references
+### The new cases' references
 
 Both confirmed on these runs.
 

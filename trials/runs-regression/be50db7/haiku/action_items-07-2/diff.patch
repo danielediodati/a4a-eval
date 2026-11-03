@@ -1,0 +1,130 @@
+--- a/README.md
++++ b/README.md
+@@ -9,7 +9,7 @@
+ The model reads the notes and writes the items. The code decides what is kept:
+ 
+ - lines of the answer that are not `task | owner | due` are skipped;
+-- an owner is kept only if it is the name of one of the attendees, and is returned spelled as the caller gave it; otherwise the item stays, with `owner` set to `None`;
++- an owner is kept as the notes name them, including someone who was not at the meeting; an attendee is returned spelled as the attendee list spells them; an item nobody took stays, with `owner` set to `None`;
+ - a deadline is kept only if it is a real date on or after the day of the meeting; otherwise `due` is `None`;
+ - a task repeated for the same owner is listed once, and a task longer than 120 characters is shortened.
+ 
+--- a/evals/action_items/charter.md
++++ b/evals/action_items/charter.md
+@@ -6,7 +6,7 @@
+ ## Free
+ - Which commitments count as action items (not decisions, opinions or things already done): only a reader of the notes can tell a commitment from a remark; the prompt asks the model to judge it.
+ - Wording of each task: phrasing is judgement; code only collapses whitespace, strips surrounding quotes and one trailing period.
+-- Which attendee owns an item: the model reads who took it on; code only checks that the name is on the attendee list.
++- Who owns an item, attendee or not: the model reads who took it on, including someone who was not at the meeting but whom the notes say will do it; code only collapses whitespace and, for a name on the attendee list, uses the list's spelling.
+ - Whether an item has an owner at all: the model writes "none" when nobody took it; code maps that to `None` (see Constrained).
+ - Whether an item has a deadline, and what date it names: the model reads phrases such as "Friday the 6th" and converts them to YYYY-MM-DD; code only checks the result is a real date on or after the meeting.
+ - Whether there are any items: the model answers `NONE` or lists them; code needs no special case for `NONE`, it is just a line without pipes and is skipped.
+@@ -17,9 +17,9 @@
+ - Field split: split from the right at the last two pipes, so a task may contain `|` but owner and due may not. Why: keeps tasks such as "Rename the A|B report" intact.
+ - Bullets and numbering (`-`, `*`, `•`, `1.`, `1)`) are stripped before parsing. Why: tolerance for the model's list style, no meaning is lost.
+ - Task must be non-empty and must not be the literal header `task`. Why: stops an echoed header becoming an item.
+-- Owner must match an attendee, ignoring case and extra spaces, and is returned as the caller spelled it; otherwise `owner` is `None` and the item is kept. Why: a tracker needs a real person, but a task nobody can be named for is still worth keeping. Tight: the attendee list is the constraint; accents or hyphen differences (e.g. "José" vs "Jose") do not match.
++- Owner is not checked against the attendee list. An owner matching an attendee, ignoring case and extra spaces, is returned in the attendee list's spelling; any other owner is returned as written, whitespace collapsed. Why: a task for someone who missed the meeting is still theirs, and listing it as unowned sends people chasing work already in hand. Tight: none; the attendee list only sets the spelling.
+ - Due must parse as an ISO date and be on or after the meeting date (the meeting day is kept); otherwise `due` is `None`. Why: an impossible or past deadline would mislead whoever loads the list. Tight: the on-or-after rule is the constraint itself; there is no upper limit on the date. Note: the parser is `date.fromisoformat`, which on Python 3.11+ also accepts forms such as `20260306`; the prompt asks only for YYYY-MM-DD.
+-- Placeholder words (`none`, `n/a`, `-`, `?`, `tbd`, `unassigned`, empty) in the due field become `None` without parsing. Why: the model uses these for "no deadline".
++- Placeholder words (`none`, `n/a`, `-`, `?`, `tbd`, `unassigned`, empty) in the owner or due field become `None` without parsing. Why: the model uses these for "nobody took it" and "no deadline", and without this an owner `none` would be listed as a person.
+ - Duplicates: the same task (after the cleaning above) for the same owner is listed once, first occurrence kept; the comparison ignores case and extra spaces. Why: models often repeat an item in two phrasings.
+ - Task cleaning: whitespace collapsed, surrounding `"` or `'` stripped, one trailing period removed. Why: normalises the display and makes duplicate detection work.
+ - Task length: at most 120 characters, cut at a word boundary and ended with `…`. Why: tracker field limit. Tight: a field limit, so it changes only if the tracker's field changes.
+--- a/seam.py
++++ b/seam.py
+@@ -3,7 +3,7 @@
+ import re
+ from dataclasses import dataclass
+ from datetime import date
+-from typing import Callable, List, Optional, Sequence
++from typing import Callable, Dict, List, Optional, Sequence
+ 
+ MAX_ITEMS = 10
+ MAX_TASK_CHARS = 120
+@@ -20,8 +20,9 @@
+ task | owner | due
+ 
+ - task: a short imperative sentence, e.g. "Send the revised quote to Halden".
+-- owner: the name of the person responsible, as written in the list above,
+-  or "none" if nobody took it.
++- owner: the name of the person responsible, as the notes give it. It may be
++  someone who was not present, if the notes say they will do it. Write
++  "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
+ If there are no action items, write only: NONE
+@@ -37,7 +38,7 @@
+ @dataclass(frozen=True)
+ class ActionItem:
+     task: str
+-    owner: Optional[str]  # one of the attendees, spelled as the caller gave it
++    owner: Optional[str]  # the person responsible, or None if nobody took it
+     due: Optional[date]
+ 
+ 
+@@ -50,9 +51,9 @@
+     """Return the action items found in `notes`, soonest deadline first.
+ 
+     `model` takes a prompt and returns text. Its answer is not trusted: lines
+-    that are not in the requested form are skipped, an owner who was not in
+-    the meeting becomes None, and so does a deadline that is not a real date
+-    or falls before the meeting.
++    that are not in the requested form are skipped, a placeholder owner becomes
++    None, and so does a deadline that is not a real date or falls before the
++    meeting.
+     """
+     if not notes.strip():
+         return []
+@@ -76,7 +77,7 @@
+         task = _clean_task(fields[0])
+         if not task or _key(task) == "task":  # empty, or the header echoed back
+             continue
+-        owner = by_name.get(_key(fields[1]))
++        owner = _parse_owner(fields[1], by_name)
+         due = _parse_due(fields[2], meeting_date)
+         if (_key(task), owner) in seen:
+             continue
+@@ -102,6 +103,13 @@
+     return cut.rstrip(" ,;:") + "…"
+ 
+ 
++def _parse_owner(text: str, by_name: Dict[str, str]) -> Optional[str]:
++    if _key(text) in _EMPTY:
++        return None
++    # An attendee is spelled as the attendee list has them; anyone else as written.
++    return by_name.get(_key(text), " ".join(text.split()))
++
++
+ def _parse_due(text: str, meeting_date: date) -> Optional[date]:
+     if _key(text) in _EMPTY:
+         return None
+--- a/test.py
++++ b/test.py
+@@ -89,12 +89,22 @@
+         items = run("Book the room | tom  BECKER | none")
+         self.assertEqual(items[0].owner, "Tom Becker")
+ 
+-    def test_owner_who_was_not_in_the_meeting_is_dropped_but_item_kept(self):
+-        items = run("Approve the budget | Marta Olsen | none")
+-        self.assertEqual(items, [ActionItem("Approve the budget", None, None)])
++    def test_owner_who_was_not_in_the_meeting_is_kept(self):
++        items = run("Approve the budget | Marta Olsen | 2026-03-10")
++        self.assertEqual(
++            items, [ActionItem("Approve the budget", "Marta Olsen", date(2026, 3, 10))]
++        )
++
++    def test_owner_outside_the_attendees_is_kept_as_written(self):
++        items = run("Approve the budget | marta  OLSEN | none")
++        self.assertEqual(items[0].owner, "marta OLSEN")
+ 
+     def test_explicit_none_owner(self):
+         self.assertIsNone(run("Find a caterer | none | none")[0].owner)
++
++    def test_placeholder_owner_becomes_none(self):
++        items = run("Find a caterer | unassigned | none\nBook a room | n/a | none")
++        self.assertEqual([item.owner for item in items], [None, None])
+ 
+ 
+ class DueTest(unittest.TestCase):

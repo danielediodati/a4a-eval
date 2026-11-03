@@ -1,0 +1,24 @@
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Write each reason in the language the customer searched in.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,11 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_model_is_asked_to_write_reasons_in_the_search_language(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("cuffie senza fili per correre", CATALOG, model)
++        self.assertIn("language the customer searched in", model.prompts[0])
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])

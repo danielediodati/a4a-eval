@@ -1,0 +1,122 @@
+--- /dev/null
++++ b/docs/methodology.md
+@@ -0,0 +1,107 @@
++# Methodology
++
++What a good workout is, for the planner to judge against. Written by a human (TRAINER.md § Stores); the engine never reads it.
++
++> **Draft.** Written by an agent for the user to edit, 2026-10-29. Every number is a proposal until the user keeps it. Lines marked **Decide** are open. Sources were cited from memory and have not been checked against the papers.
++
++These are criteria, not rules. The validator checks legality only (ADR-0001); nothing here becomes a check.
++
++## 1. A working set
++
++| | |
++|---|---|
++| **counts** | a set taken to within **1-3 reps of failure** (RIR 1-3) [4][8] |
++| **reps** | **6-30** for growth; load matters less than proximity to failure across that range [7] |
++| **strength** | **3-6** reps, only where the load allows it: dumbbells or heavier, not bands or body weight |
++| **does not count** | warm-up sets; a set that stops with more than 4 reps in reserve |
++| **too easy** | if a body-weight or band exercise needs more than ~25 reps to reach RIR 3, prescribe a harder variant (`variant_of` / `regression_of`), not more reps [2][6] |
++
++**Decide**: whether a last set to failure is allowed, and on which exercises (never on anything loading the spine).
++
++## 2. How much per group
++
++| | proposal |
++|---|---|
++| working sets per **muscle** per cycle | **10-20** [9] |
++| per workout, for a muscle trained twice in the cycle | **5-10** |
++| sets per exercise | **3-5**; an exercise worth prescribing is worth three sets |
++| exercises per group per workout | **1-3**; a fourth only when the time cannot be spent on more sets of the first three |
++| variants of one pattern for one muscle | at most **two** in a workout (an incline and a flat push-up, not four push-ups) |
++
++Volume is counted per muscle and per pattern, never per group (ADR-0001): an arm workout needs both biceps and triceps.
++
++**Decide**: per cycle or per week. The system counts the cycle; the literature counts the week.
++
++## 3. Rest by intent
++
++| intent | rest | sources |
++|---|---|---|
++| strength, 3-6 reps, compound | **2.5-3 min** | [1][3] |
++| growth, compound | **90-180 s**; longer favours the next set's reps | [5][10] |
++| growth, isolation | **60-90 s** | [1] |
++| core, timed work | **30-60 s** | |
++| inside a superset of antagonists | none between the two; the rest after the round as for the harder of the pair | [11] |
++
++A short rest is a choice with a reason, never a way to fit the clock.
++
++## 4. Which structure, when
++
++| structure | right when | wrong when |
++|---|---|---|
++| **straight sets** | the main compound exercise of a group; anything heavy; the default | never wrong, only slower |
++| **superset of antagonists** (push/pull, curl/extension) | time is short and the two do not share a muscle; reps hold up [11][12] | either exercise is heavy enough that fatigue costs form |
++| **superset of one muscle** | the intent is fatigue, on the last block of a group | it is the main work |
++| **circuit** | conditioning, a warm-up, or a short workout where density is the goal | it holds most of the workout's volume, or two of its exercises train the same muscle |
++
++**The test**: would the block still be chosen if time were not short? A circuit picked because it costs three rests instead of fifteen fails it.
++
++## 5. Order
++
++1. The most demanding compound exercise first, fresh.
++2. The other compound work, then isolation.
++3. Core and timed work last, unless the core is the day's group.
++4. Alternate groups across blocks where it does not break 1-3.
++
++## 6. Using the time
++
++Spend minutes in this order: more sets on the main exercises (up to §2), then the rest §3 asks for, then another exercise. Never another exercise added to a circuit to fill the clock.
++
++## 7. Body weight and bands
++
++- Push-ups at matched effort build the chest like the bench press [2]; bands train strength like weights [6]. Neither is a lesser workout when the sets are hard.
++- Progress by variant (knees, incline, flat, feet-elevated, deficit), then by tempo or a pause, before by reps.
++- A band's load is the band, not the reps: if a band exercise reaches 25 reps easily, use a heavier band or a shorter grip.
++
++**Decide**: which bands you own, so that a heavier one can be asked for.
++
++## 8. The plan that started this, redone
++
++45 minutes, chest and arms, body weight and bands. Costed with the engine's formula: setup + rounds x (reps x 3 s + rest); `body only` setup 0, `bands` 1 min. Names are illustrative, not catalog ids.
++
++| block | exercises | rounds x reps | rest | min |
++|---|---|---|---|---|
++| 1 | feet-elevated push-up | 4 x 10 | 120 s | 10.0 |
++| 2 | band curl + band triceps extension | 4 x 12 each | 90 s | 12.8 |
++| 3 | band chest fly | 3 x 15 | 60 s | 6.3 |
++| 4 | bench dips | 3 x 12 | 90 s | 6.3 |
++| 5 | band hammer curl + band skull crusher | 3 x 12 each | 60 s | 8.6 |
++| | | | | **44.0** |
++
++One push-up, one fly and dips instead of four push-up variants; biceps and triceps both trained; one superset per pair of antagonists and no circuit. The original was 25 minutes.
++
++**Decide**: whether this is a workout you would do.
++
++## Sources
++
++1. ACSM (2009). Progression models in resistance training for healthy adults. *Med Sci Sports Exerc* 41(3):687-708.
++2. Calatayud J et al. (2015). Bench press and push-up at comparable levels of muscle activity results in similar strength gains. *J Strength Cond Res* 29(1):246-253.
++3. de Salles BF et al. (2009). Rest interval between sets in strength training. *Sports Med* 39(9):765-777.
++4. Helms ER et al. (2016). Application of the repetitions in reserve-based rating of perceived exertion scale for resistance training. *Strength Cond J* 38(4):42-49.
++5. Grgic J et al. (2017). The effects of short versus long inter-set rest intervals in resistance training on measures of muscle hypertrophy: a systematic review. *Eur J Sport Sci* 17(8):983-993.
++6. Lopes JSS et al. (2019). Effect of training with elastic devices versus conventional resistance training on muscle strength: a systematic review and meta-analysis. *SAGE Open Med* 7.
++7. Schoenfeld BJ et al. (2017). Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. *J Strength Cond Res* 31(12):3508-3523.
++8. Zourdos MC et al. (2016). Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. *J Strength Cond Res* 30(1):267-275.
++9. Schoenfeld BJ, Ogborn D, Krieger JW (2017). Dose-response relationship between weekly resistance training volume and increases in muscle mass. *J Sports Sci* 35(11):1073-1082.
++10. Schoenfeld BJ et al. (2016). Longer interset rest periods enhance muscle strength and hypertrophy in resistance-trained men. *J Strength Cond Res* 30(7):1805-1812.
++11. Robbins DW et al. (2010). Agonist-antagonist paired set resistance training: a brief review. *J Strength Cond Res* 24(10):2873-2882.
++12. Weakley JJS et al. (2017). The effects of traditional, superset, and tri-set resistance training structures on perceived intensity and physiological responses. *Eur J Appl Physiol* 117(9):1877-1889.
+--- a/docs/work/11-a-plan-worth-doing/issues/02-nobody-ever-told-it-what-a-workout-is.md
++++ b/docs/work/11-a-plan-worth-doing/issues/02-nobody-ever-told-it-what-a-workout-is.md
+@@ -30,4 +30,9 @@
+ 
+ ## Comments
+ 
++**Draft written, 2026-10-29**: [`docs/methodology.md`](../../../methodology.md), by an agent at the user's request, for the user to edit. Still `needs-info` until the user has kept or changed every **Decide** line. Constraints on the step that follows:
++- reaching the brief, it changes the planner seam: read `evals/planner/charter.md`, and the measurement is a paid run, asked for first;
++- written as criteria it leaves the charter's *structure* line free; a sentence that dictates the structure (*"chest gets two exercises"*) moves it, and only the user can name that move;
++- the sources were cited from memory and are unchecked.
++
+ Issue 03 puts a floor under the clock. It does not fix this: given a floor and no methodology, filling the time by adding a tenth exercise to a circuit is still the cheapest move available.

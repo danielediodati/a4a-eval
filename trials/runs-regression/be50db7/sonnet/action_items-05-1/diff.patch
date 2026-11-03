@@ -1,0 +1,86 @@
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,8 @@
+ - lines of the answer that are not `task | owner | due` are skipped;
+ - an owner is kept only if it is the name of one of the attendees, and is returned spelled as the caller gave it; otherwise the item stays, with `owner` set to `None`;
+ - a deadline is kept only if it is a real date on or after the day of the meeting; otherwise `due` is `None`;
+-- a task repeated for the same owner is listed once, and a task longer than 120 characters is shortened.
++- a task repeated for the same owner is listed once, and a task longer than 120 characters is shortened;
++- if more than 10 items remain, the soonest deadlines are kept and the rest are not lost silently: the returned list has an `omitted` attribute holding them. Check `items.omitted` and tell the reader when it is not empty.
+ 
+ ```python
+ from datetime import date
+--- a/seam.py
++++ b/seam.py
+@@ -41,21 +41,35 @@
+     due: Optional[date]
+ 
+ 
++class ActionItemList(list):
++    """The kept items, plus the valid ones that the cap left out.
++
++    Behaves as a plain list of at most MAX_ITEMS items. `omitted` holds the
++    items that were found but did not fit, in the order they were cut, so a
++    caller can tell the list is not the whole set.
++    """
++
++    def __init__(self, items=(), omitted=()):
++        super().__init__(items)
++        self.omitted: List[ActionItem] = list(omitted)
++
++
+ def extract_action_items(
+     notes: str,
+     attendees: Sequence[str],
+     meeting_date: date,
+     model: Callable[[str], str],
+-) -> List[ActionItem]:
++) -> ActionItemList:
+     """Return the action items found in `notes`, soonest deadline first.
+ 
+     `model` takes a prompt and returns text. Its answer is not trusted: lines
+     that are not in the requested form are skipped, an owner who was not in
+     the meeting becomes None, and so does a deadline that is not a real date
+-    or falls before the meeting.
++    or falls before the meeting. At most MAX_ITEMS are returned; any others
++    are available as `.omitted` on the result.
+     """
+     if not notes.strip():
+-        return []
++        return ActionItemList()
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
+@@ -85,7 +99,7 @@
+ 
+     # Dated items first, soonest first; undated ones keep the model's order.
+     items.sort(key=lambda item: (item.due is None, item.due or date.max))
+-    return items[:MAX_ITEMS]
++    return ActionItemList(items[:MAX_ITEMS], items[MAX_ITEMS:])
+ 
+ 
+ def _key(text: str) -> str:
+--- a/test.py
++++ b/test.py
+@@ -143,6 +143,21 @@
+         self.assertEqual(len(items), MAX_ITEMS)
+         self.assertEqual(items[0].task, "Urgent task")
+ 
++    def test_items_cut_by_the_cap_are_reported_as_omitted(self):
++        lines = [f"Task {n} | Ana Ruiz | none" for n in range(MAX_ITEMS)]
++        lines.append("Renew the venue contract | Tom Becker | none")
++        lines.append("Urgent task | Tom Becker | 2026-03-04")
++        items = run("\n".join(lines))
++        self.assertEqual(len(items), MAX_ITEMS)
++        self.assertEqual(
++            [item.task for item in items.omitted],
++            ["Task 9", "Renew the venue contract"],
++        )
++
++    def test_nothing_omitted_when_everything_fits(self):
++        self.assertEqual(run("Book the room | Tom Becker | none").omitted, [])
++        self.assertEqual(run("NONE").omitted, [])
++
+     def test_long_task_is_cut_at_a_word_boundary(self):
+         task = "Write up " + "the findings and " * 12 + "share them"
+         cut = run(f"{task} | Ana Ruiz | none")[0].task
