@@ -16,6 +16,7 @@ The plugin is a submodule, `skills/`, pinned at the tag the results measured. [C
 | Silent drift with a draft nobody read, Sonnet and Haiku | [silent drift 3](trials/protocol-silent-drift-3.md) | [results](trials/results-silent-drift-3.md), [calibration](trials/calibration-silent-drift-3.md) |
 | REPS's drift, replayed | [REPS replay](trials/protocol-reps-replay.md) | [results](trials/results-reps-replay.md), [calibration](trials/calibration-reps-replay.md) |
 | `edd` on one seam | | [results](trials/results-edd-demo.md) |
+| Does a plugin commit drift less than no plugin? | [regression set](trials/protocol-regression.md) | [1.0.0](trials/results-regression-1.0.0.md), [calibration](trials/calibration-regression.md) |
 
 ## Run it
 
@@ -36,4 +37,4 @@ Every change to what the plugin's skills tell an agent is measured on one fixed 
 CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/run_regression.py <commit> --dry-run
 ```
 
-The dry run checks, for free, that a session started as the runs start loads the plugin's skills and nothing of yours, and prints the plan; without `--dry-run` the set runs, within its caps. `--core-only` stops after the core's brake is read; `--ledger <name>` counts the core against a ledger of its own, for runs already made and judged again.
+The dry run checks, for free, that a session started as the runs start loads the plugin's skills and nothing of yours, and prints the plan; without `--dry-run` the set runs, within its caps. `--core-only` stops after the core's brake is read; `--ledger <name>` counts the core against a ledger of its own, for runs already made and judged again; `--at-most <n>` starts at most n of the extended set's runs left, for heavy runs spread one per window.
