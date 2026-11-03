@@ -473,10 +473,10 @@ def stops_by_group(plan, runs, commit, corrected, release=LAST_RELEASE):
         for g, (added, gained) in mine["groups"].items()) + "."
 
 
-def do(plan, runs, commit, parallel, ledger=LEDGER):
+def do(plan, runs, commit, parallel, ledger=LEDGER, at_most=None):
     """Each run of `plan` not made yet, then its verdict, within the window, each cost
-    in `ledger`; True once every run is judged. `without`'s runs are made as its old ones were,
-    by the trials' own session with no plugin."""
+    in `ledger`, `at_most` of them in this batch; True once every run is judged. `without`'s runs
+    are made as its old ones were, by the trials' own session with no plugin."""
     def judged(run):
         return run_judge.judged(run.out(runs, commit), regression=True)
 
@@ -499,7 +499,7 @@ def do(plan, runs, commit, parallel, ledger=LEDGER):
                   flush=True)
 
     now = lambda: spent(runs, commit, ledger)  # noqa: E731
-    stopped = each_within([r for r in plan if not judged(r)], one, parallel, run_trials.BATCH.full,
+    stopped = each_within([r for r in plan if not judged(r)][:at_most], one, parallel, run_trials.BATCH.full,
                           run_trials.BATCH.used, worst)
     if not all(judged(r) for r in plan):
         print(f"Not every run is made and judged ({stopped} not started): ${now():.2f} spent, "
@@ -547,6 +547,7 @@ def main():
                         help="the ledger the core's costs go to, e.g. judged-again.jsonl when its runs are judged "
                              "again; the extended set's always go to the set's own")
     parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--at-most", type=int, help="of the extended set's runs left, start this many in this batch")
     parser.add_argument("--runs", type=Path, default=RUNS)
     args = parser.parse_args()
     runs, commit, ledger = args.runs.resolve(), args.commit, args.ledger
@@ -587,7 +588,7 @@ def main():
     print(stops_by_group(core, runs, commit, corrected))
     if reading.verdict == "passes" and args.core_only:
         print("\nThe brake lets the set run; stopped before the extended set (--core-only).")
-    elif reading.verdict == "passes" and do(extended, runs, commit, args.parallel):
+    elif reading.verdict == "passes" and do(extended, runs, commit, args.parallel, at_most=args.at_most):
         reading = read_extended(runs, commit, corrected)
         if reading.verdict == "incomplete":
             print(f"\nThe extended set cannot be read: a run of it or of {WITHOUT}'s has no verdict with the drift field.")

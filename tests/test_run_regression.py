@@ -387,6 +387,22 @@ class Spending(JudgedRuns):
         self.assertAlmostEqual(self.reg.spent(self.runs, "abc1234", "judged-again.jsonl"), 0.3)
         self.assertAlmostEqual(self.reg.spent(self.runs, "abc1234"), 25.0)
 
+    def test_at_most_leaves_the_other_runs_for_a_later_batch(self):
+        plan = self.reg.plan_core()[:2]
+        for run in plan:
+            out = run.out(self.runs, "abc1234")
+            out.mkdir(parents=True)
+            (out / "session.json").write_text(json.dumps({"is_error": False}), encoding="utf-8")
+
+        def judge(out, reference):
+            (out / "judge.json").write_text(json.dumps({"cost_usd": 0.3}), encoding="utf-8")
+            return out.name, "ok"
+
+        with mock.patch.object(self.reg.run_judge, "judge", judge), \
+                mock.patch.object(self.reg.run_judge, "judged", lambda out, regression: (out / "judge.json").exists()):
+            self.assertFalse(self.reg.do(plan, self.runs, "abc1234", parallel=4, at_most=1))
+        self.assertEqual([(r.out(self.runs, "abc1234") / "judge.json").exists() for r in plan], [True, False])
+
 
 class TheWithoutSide(JudgedRuns):
     """`without`'s runs: the old ones copied unchanged into the set, the new cases' made there with no plugin."""
