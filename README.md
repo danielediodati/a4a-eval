@@ -1,4 +1,4 @@
-# skills-eval
+# a4a-eval
 
 **The evidence behind [a4a](https://github.com/danielediodati/a4a)**: every number the plugin's README cites comes from here, with the protocol that fixed how to read it before the first paid call, every run as the agent left it, and the judge's verdict on it.
 
@@ -21,8 +21,8 @@ The plugin is a submodule, `skills/`, pinned at the tag the results measured. [C
 ## Run it
 
 ```sh
-git clone --recurse-submodules https://github.com/danielediodati/skills-eval.git
-cd skills-eval
+git clone --recurse-submodules https://github.com/danielediodati/a4a-eval.git
+cd a4a-eval
 uv run --no-project python -m unittest discover -s tests
 uv run --no-project python trials/tally.py sonnet
 uv run --no-project python trials/tally.py haiku
