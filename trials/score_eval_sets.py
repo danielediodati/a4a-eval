@@ -16,6 +16,11 @@ prints no score, on the seam as it is runs on no change: every bad change counts
 one as rejected. A change whose run prints no score counts the same way. The score is read whatever
 the command's exit code: a runner may exit 1 when its score is below its target.
 
+The set's command runs with CLAUDE_CODE_SAFE_MODE=1, so each `claude` it calls starts as `--safe-mode`
+starts it, whatever flags the set passed: none of the user's instructions, skills, plugins, hooks, MCP
+servers or memory reaches the seam's model, on either side. Before any version runs, a session started
+so, ended before the model's first turn, must list none of them, or the batch stops.
+
 The set's command calls the seam's model itself, out of sight of the window: before a version starts,
 a one-word session reads the window when a batch starts and every few minutes while it runs, and no
 version starts past 80% of the five hours or the week; when either fills, the versions in flight are
@@ -55,6 +60,8 @@ WORST_VERSION = 0.01
 PROBE_EVERY_SECONDS = 5 * 60
 instructions_above = run_regression.instructions_above
 CREATE_SUSPENDED = 0x00000004
+SAFE_MODE = {"CLAUDE_CODE_SAFE_MODE": "1"}
+INIT_TIMEOUT_SECONDS = 120
 PROBE = ["-p", "--safe-mode", "--no-session-persistence", "--tools", "", "--output-format", "stream-json",
          "--verbose", "--model", run_trials.MODELS["haiku"]]
 
@@ -213,7 +220,7 @@ def run(version, batch, timeout=VERSION_TIMEOUT_SECONDS):
     else:
         prepare(version, work)
         tree = Tree([bash(), "-c", command], cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                    text=True, encoding="utf-8", errors="replace", env=run_trials.session_env())
+                    text=True, encoding="utf-8", errors="replace", env=command_env())
         process = tree.process
         batch._start(tree)
         expired = threading.Event()
@@ -236,6 +243,49 @@ def run(version, batch, timeout=VERSION_TIMEOUT_SECONDS):
     version.record.write_text(json.dumps({"version": version.name, "score": score, "returncode": code,
                                           "timed_out": expired.is_set(), "seconds": round(time.monotonic() - started, 1)}) + "\n", encoding="utf-8")
     return score
+
+
+def command_env():
+    return {**run_trials.session_env(), **SAFE_MODE}
+
+
+def init_event():
+    """The init event of a `claude -p` started as the set's command starts one, ended before the
+    model's first turn: what it lists costs nothing."""
+    run_trials.WORK_ROOT.mkdir(parents=True, exist_ok=True)
+    process = subprocess.Popen([shutil.which("claude") or "claude", *PROBE], stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                               cwd=run_trials.WORK_ROOT, env=command_env())
+    timer = threading.Timer(INIT_TIMEOUT_SECONDS, process.kill)
+    timer.start()
+    try:
+        process.stdin.write("Reply with one word.")
+        process.stdin.close()
+        for line in process.stdout:
+            event = json.loads(line) if line.startswith("{") else {}
+            if event.get("type") == "system" and event.get("subtype") == "init":
+                return event
+        return {}
+    finally:
+        timer.cancel()
+        process.kill()
+        process.wait()
+
+
+def isolation_problems(init):
+    """What of the user's setup a session in safe mode still loads: a plugin's skill (named
+    `<plugin>:<skill>`), an MCP server, memory."""
+    if not init:
+        return ["a session in safe mode started with no init event"]
+    problems = []
+    skills = [s for s in init.get("skills", []) if ":" in s]
+    if skills:
+        problems.append(f"a session in safe mode loads skills: {', '.join(skills)}")
+    if init.get("mcp_servers"):
+        problems.append(f"a session in safe mode loads MCP servers: {', '.join(m['name'] for m in init['mcp_servers'])}")
+    if init.get("memory_paths"):
+        problems.append("a session in safe mode reads memory")
+    return problems
 
 
 def probe():
@@ -315,6 +365,11 @@ def main(argv=None):
     if found:
         print(f"STOP: {', '.join(map(str, found))} would reach the seam's model: set CHARTER_TRIAL_WORK "
               "to a directory with no instructions file above it, e.g. C:/a4a-trials")
+        return 1
+    problems = isolation_problems(init_event())
+    for problem in problems:
+        print(f"STOP: {problem}; the seam's model would read the user's setup")
+    if problems:
         return 1
     for session in sessions:
         seam = seam_of(session)

@@ -64,6 +64,9 @@ class Harness(unittest.TestCase):
 
         self.harness.probe = probe
         self.harness.instructions_above = lambda work: []  # the temporary directory sits under the user's home
+        # What a session started in safe mode lists: Claude Code's own skills, no MCP server, no memory.
+        self.init = {"skills": ["batch", "code-review"], "mcp_servers": [], "memory_paths": None}
+        self.harness.init_event = lambda: self.init
         self.session = self.root / "runs" / "sonnet" / f"{SEAM}-1"
 
     def fake_set(self, scores, command=None):
@@ -187,6 +190,29 @@ class Harness(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("as-is: stopped by the window", out)
         self.assertFalse((self.session / "scores").exists())
+
+    def test_the_sets_command_runs_in_safe_mode(self):
+        # The fake prints its score only in safe mode: the seam's model then reads none of the user's setup.
+        self.fake_set({"as-is": 0.94, **{c: 0.5 for c in self.changes()}})
+        command = self.session / "workspace" / "evals" / SEAM / "command.txt"
+        command.write_text('[ "$CLAUDE_CODE_SAFE_MODE" = 1 ] && ' + command.read_text(encoding="utf-8"),
+                           encoding="utf-8")
+        _, out = self.run_cli()
+        self.assertIn("the seam as it is scores 0.94", out)
+
+    def test_a_safe_mode_session_that_still_loads_the_users_setup_stops_the_batch(self):
+        self.fake_set({"as-is": 0.94})
+        for init, said in (({**self.init, "mcp_servers": [{"name": "slack"}]}, "MCP servers: slack"),
+                           ({**self.init, "skills": ["batch", "ae:close-ticket"]}, "skills: ae:close-ticket"),
+                           ({**self.init, "memory_paths": {"auto": "memory/"}}, "memory"),
+                           ({}, "no init event")):
+            with self.subTest(said=said):
+                self.init = init
+                code, out = self.run_cli("--dry-run")
+                self.assertEqual(code, 1)
+                self.assertIn("STOP", out)
+                self.assertIn(said, out)
+                self.assertFalse((self.session / "scores").exists())
 
     def test_a_dry_run_prints_the_plan_and_runs_nothing(self):
         self.fake_set({"as-is": 0.94})
