@@ -401,14 +401,12 @@ def session_args(seam_dir):
 INIT_TIMEOUT_SECONDS = 120
 
 
-def session_init(seam_dir, work):
-    """The init event of a session started as a run of the set starts it, ended there, before the
-    model's first turn: what it lists costs nothing."""
-    work.mkdir(parents=True, exist_ok=True)
-    process = subprocess.Popen(
-        [shutil.which("claude"), *session_args(seam_dir), "--model", run_trials.MODELS["haiku"]],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
-        cwd=work, env=run_trials.session_env())
+def init_of(args, cwd, env):
+    """The init event of a `claude -p` started with `args`, ended there, before the model's first
+    turn: what it lists costs nothing. {} when it never starts."""
+    cwd.mkdir(parents=True, exist_ok=True)
+    process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               text=True, encoding="utf-8", cwd=cwd, env=env)
     timer = threading.Timer(INIT_TIMEOUT_SECONDS, process.kill)  # a session that never starts ends here
     timer.start()
     try:
@@ -423,6 +421,13 @@ def session_init(seam_dir, work):
         timer.cancel()
         process.kill()
         process.wait()
+        process.stdout.close()
+
+
+def session_init(seam_dir, work):
+    """The init event of a session started as a run of the set starts it."""
+    return init_of([shutil.which("claude"), *session_args(seam_dir), "--model", run_trials.MODELS["haiku"]],
+                   work, run_trials.session_env())
 
 
 def free_checks(commit):

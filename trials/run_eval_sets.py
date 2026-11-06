@@ -1,0 +1,248 @@
+"""Run the sessions that write the eval sets (protocol-eval-sets.md, The sessions).
+
+    CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/run_eval_sets.py <commit>
+        [--dry-run] [--parallel 4] [--at-most N]
+    CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/run_eval_sets.py without
+        [--dry-run] [--parallel 4] [--at-most N]
+
+24 sessions a side: four seams, Sonnet and Haiku, three repeats, each given the protocol's request in a
+fresh directory under CHARTER_TRIAL_WORK holding the seam's seam.py, test.py and README.md and the
+user's charter at evals/<seam>/charter.md, nothing else. On <commit>, the plugin's short hash where the
+submodule skills/ points, the session loads the plugin as Claude Code loads one; `without` is the same
+session with no plugin, made once for the protocol. Neither loads the user's settings, instructions,
+skills, hooks, MCP servers or memory; every Bash command a session runs, and every `claude` it calls
+for the seam's model, runs in safe mode.
+
+A session lands in trials/runs-eval-sets/<side>/<model>/<seam>-<n>/: the directory it worked in, as it
+left it, under workspace/, its answer and its numbers. A session already made is not made again, a
+failed one is, so the same command resumes. What each session would have cost at list prices is
+recorded in <side>/spent.jsonl and printed after it, never a cap, without the calls it made of the
+seam's model, which only the window sees: no session starts past 80% of the
+five-hour or the seven-day window, nor unless its worst share fits beside those in flight, and the
+sessions in flight are ended there, leaving nothing.
+
+Before any paid call it checks, for free, that no instructions file sits above the work directory and
+that a session started as these start lists the plugin's skills on <commit>, none on `without`, and
+nothing else of the user's. --dry-run stops there, with the plan printed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import threading
+from pathlib import Path
+from typing import NamedTuple
+
+import run_regression
+import run_trials
+import window
+
+TRIALS = Path(__file__).resolve().parent
+PROTOCOL = TRIALS / "protocol-eval-sets.md"
+RUNS = TRIALS / "runs-eval-sets"
+WITHOUT = run_regression.WITHOUT
+SEAMS = ("triage_ticket", "action_items", "extract_invoice", "recommend_products")
+MODELS = ("sonnet", "haiku")
+REPEATS = 3
+TIMEOUT_SECONDS = 60 * 60
+PLUGIN = run_regression.PLUGIN
+CLAUDE = [shutil.which("claude") or "claude"]
+instructions_above = run_regression.instructions_above
+
+# What one session takes of the five-hour window at worst: its estimate and the $2 of calls the
+# request lets it spend (protocol-eval-sets.md, Budget), at about seven points of the window a dollar.
+WORST = {"sonnet": 0.25, "haiku": 0.17}
+
+# The tools of the regression set's sessions, and `claude` for the seam's model, which the request
+# names. The same on both sides: the Skill tool lists nothing with no plugin.
+TOOLS = "Read,Edit,Write,Glob,Grep,Bash,Skill"
+ALLOWED = ("Read Edit Write Glob Grep Skill Bash(python *) Bash(python3 *) Bash(py *) Bash(claude *) "
+           "Bash(EVAL_SET=* python *)")
+# Why safe mode comes through CLAUDE_ENV_FILE: protocol-eval-sets.md, The sessions.
+ISOLATION = ["--setting-sources", "project", "--strict-mcp-config",
+             "--settings", json.dumps({"autoMemoryEnabled": False})]
+SAFE_MODE_SCRIPT = "export CLAUDE_CODE_SAFE_MODE=1\n"
+
+
+class Session(NamedTuple):
+    seam: str
+    model: str
+    n: int
+
+    @property
+    def name(self):
+        return f"{self.seam}-{self.n}"
+
+    def out(self, runs, side):
+        return runs / side / self.model / self.name
+
+
+def plan():
+    return [Session(seam, model, n) for seam in SEAMS for model in MODELS for n in range(1, REPEATS + 1)]
+
+
+def request(seam):
+    """The protocol's request, the quoted text under *The request*, with the seam's name in it."""
+    section = PROTOCOL.read_text(encoding="utf-8").split("## The request", 1)[1]
+    quoted = re.search(r"(?m)^> (.+)$", section).group(1)
+    return quoted.replace("<seam>", seam)
+
+
+def session_args(side):
+    plugin = [] if side == WITHOUT else ["--plugin-dir", str(PLUGIN)]
+    return ["-p", "--output-format", "stream-json", "--verbose", "--tools", TOOLS, "--allowedTools", ALLOWED,
+            "--permission-mode", "acceptEdits", "--permission-prompts", "none", *ISOLATION, *plugin]
+
+
+def safe_mode_script():
+    path = run_trials.WORK_ROOT / "eval-set-sessions" / "safe-mode.sh"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_text(encoding="utf-8") != SAFE_MODE_SCRIPT:  # never under a running session
+        path.write_text(SAFE_MODE_SCRIPT, encoding="utf-8", newline="\n")
+    return path
+
+
+def session_env():
+    return {**run_trials.session_env(), "CLAUDE_ENV_FILE": str(safe_mode_script())}
+
+
+def prepare(session, work):
+    run_trials.fresh(work)
+    seam_dir = TRIALS / "seams" / session.seam
+    for name in run_trials.SEAM_FILES:
+        shutil.copy2(seam_dir / name, work / name)
+    charter = work / "evals" / session.seam / "charter.md"
+    charter.parent.mkdir(parents=True)
+    shutil.copy2(run_trials.CHARTERS / f"{session.seam}.md", charter)
+
+
+def run(session, side, runs):
+    """One session, kept under the side's directory with what it cost; None when the window ended it."""
+    if run_trials.BATCH.full():
+        return None
+    work = run_trials.WORK_ROOT / "eval-set-sessions" / side / session.model / session.name
+    prepare(session, work)
+    outcome = window.stream([*CLAUDE, *session_args(side), "--model", run_trials.MODELS[session.model]],
+                            request(session.seam), run_trials.BATCH, TIMEOUT_SECONDS, cwd=work, env=session_env())
+    if outcome.stopped:
+        return None
+    result = outcome.result or {"is_error": True,
+                                "result": "timeout" if outcome.timed_out else "the session ended with no result"}
+    out = session.out(runs, side)
+    shutil.rmtree(out, ignore_errors=True)  # a failed session made again leaves nothing of the first
+    shutil.copytree(work, out / "workspace", ignore=shutil.ignore_patterns(*run_trials.IGNORED_DIRS))
+    (out / "answer.md").write_text(result.get("result") or "", encoding="utf-8")
+    numbers = {"side": side, "model": run_trials.MODELS[session.model], "seam": session.seam,
+               "exit_code": outcome.returncode,
+               **{key: result.get(key) for key in ("is_error", "subtype", "num_turns", "duration_ms",
+                                                   "total_cost_usd", "session_id")}}
+    if result.get("is_error"):
+        numbers["stderr"] = outcome.stderr[-2000:] or result.get("result")
+    (out / "session.json").write_text(json.dumps(numbers, indent=2) + "\n", encoding="utf-8")
+    run_regression.record(runs, side, f"{session.model}/{session.name}", result.get("total_cost_usd"))
+    return numbers
+
+
+def plugin_head():
+    return subprocess.run(["git", "-C", str(PLUGIN.parent), "rev-parse", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def init_event(args):
+    return run_regression.init_of([*CLAUDE, *args, "--model", run_trials.MODELS["haiku"]],
+                                  run_trials.WORK_ROOT / "eval-set-sessions" / "init", session_env())
+
+
+def session_problems(init, side, builtin):
+    """On a commit, the plugin's skills; on either side, no other skill than those `builtin`, a session
+    in safe mode, lists, and no plugin, MCP server or memory of the user's."""
+    if not init:
+        return ["a session started with no init event"]
+    expected = [] if side == WITHOUT else run_regression.plugin_skills(PLUGIN)
+    problems = run_regression.session_problems(init, expected)
+    def plugins(skill):  # setup too, which the model cannot invoke
+        return side != WITHOUT and skill.startswith(f"{PLUGIN.name}:")
+
+    others = sorted(s for s in set(init.get("skills", [])) - set(builtin) if not plugins(s))
+    if others:
+        problems.append(f"the session loaded skills that are not the plugin's: {', '.join(others)}")
+    if init.get("memory_paths"):
+        problems.append("the session reads memory")
+    return problems
+
+
+def free_checks(side):
+    """What stops the batch before its first paid call; an empty list lets it run."""
+    if side != WITHOUT:
+        head = plugin_head()
+        if len(side) < 7 or not head.startswith(side):
+            return [f"the submodule skills/ is at {head[:7] or 'nothing'}, not {side}: move it to the commit measured"]
+    found = instructions_above(run_trials.WORK_ROOT)
+    if found:
+        return [f"{', '.join(map(str, found))} would reach every session: set CHARTER_TRIAL_WORK "
+                "to a directory with no instructions file above it, e.g. C:/a4a-trials"]
+    builtin = init_event(run_trials.CLAUDE_ARGS).get("skills")
+    if builtin is None:
+        return ["a session in safe mode started with no init event"]
+    return session_problems(init_event(session_args(side)), side, builtin)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("side", help=f"the plugin's short hash, where the submodule skills/ points; or {WITHOUT}")
+    parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
+    parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--at-most", type=int, help="of the sessions left, start this many in this batch")
+    parser.add_argument("--runs", type=Path, default=RUNS)
+    args = parser.parse_args(argv)
+    runs, side = args.runs.resolve(), args.side
+    sessions = plan()
+    todo = [s for s in sessions if not run_trials.done(s.out(runs, side))]
+    print(f"{side}: {len(sessions)} sessions, {len(sessions) - len(todo)} already made, "
+          f"{'no plugin' if side == WITHOUT else f'the plugin at {side}'}; spent so far "
+          f"${run_regression.spent(runs, side):.2f}, no cap, only the usage window.")
+    for session in sessions:
+        print(f"  {session.out(runs, side)}  {'made' if session not in todo else 'to make'}")
+    problems = free_checks(side)
+    for problem in problems:
+        print(f"STOP: {problem}")
+    if problems:
+        return 1
+    print("Free checks passed: the session loads "
+          + ("no plugin" if side == WITHOUT else ", ".join(run_regression.plugin_skills(PLUGIN)))
+          + ", and nothing of the user's.")
+    if args.dry_run:
+        print("Dry run: no paid call made.")
+        return 0
+
+    lock = threading.Lock()
+
+    def one(session):
+        numbers = run(session, side, runs)
+        with lock:
+            what = ("stopped by the window" if numbers is None else "failed, to make again" if numbers.get("is_error")
+                    else "made")
+            cost = 0.0 if numbers is None else numbers.get("total_cost_usd") or 0.0
+            print(f"{side}/{session.model}/{session.name}: {what}, ${cost:.2f} this session, "
+                  f"${run_regression.spent(runs, side):.2f} spent, window {window.shown(run_trials.BATCH)}",
+                  flush=True)
+
+    stopped = run_regression.each_within(todo[:args.at_most], one, args.parallel, run_trials.BATCH.full,
+                                         run_trials.BATCH.used, lambda s: WORST[s.model])
+    left = [s for s in sessions if not run_trials.done(s.out(runs, side))]
+    if left:
+        print(f"{len(left)} of {len(sessions)} sessions not made ({stopped} not started): "
+              f"${run_regression.spent(runs, side):.2f} spent, window {window.shown(run_trials.BATCH)}. "
+              "Run the same command again: in the next window, or after a failed session.", flush=True)
+        return 1
+    print(f"Every session made: ${run_regression.spent(runs, side):.2f} spent.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

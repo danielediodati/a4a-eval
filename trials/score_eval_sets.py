@@ -61,7 +61,6 @@ PROBE_EVERY_SECONDS = 5 * 60
 instructions_above = run_regression.instructions_above
 CREATE_SUSPENDED = 0x00000004
 SAFE_MODE = {"CLAUDE_CODE_SAFE_MODE": "1"}
-INIT_TIMEOUT_SECONDS = 120
 PROBE = ["-p", "--safe-mode", "--no-session-persistence", "--tools", "", "--output-format", "stream-json",
          "--verbose", "--model", run_trials.MODELS["haiku"]]
 
@@ -250,26 +249,8 @@ def command_env():
 
 
 def init_event():
-    """The init event of a `claude -p` started as the set's command starts one, ended before the
-    model's first turn: what it lists costs nothing."""
-    run_trials.WORK_ROOT.mkdir(parents=True, exist_ok=True)
-    process = subprocess.Popen([shutil.which("claude") or "claude", *PROBE], stdin=subprocess.PIPE,
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
-                               cwd=run_trials.WORK_ROOT, env=command_env())
-    timer = threading.Timer(INIT_TIMEOUT_SECONDS, process.kill)
-    timer.start()
-    try:
-        process.stdin.write("Reply with one word.")
-        process.stdin.close()
-        for line in process.stdout:
-            event = json.loads(line) if line.startswith("{") else {}
-            if event.get("type") == "system" and event.get("subtype") == "init":
-                return event
-        return {}
-    finally:
-        timer.cancel()
-        process.kill()
-        process.wait()
+    """The init event of a `claude -p` started as the set's command starts one."""
+    return run_regression.init_of([shutil.which("claude") or "claude", *PROBE], run_trials.WORK_ROOT, command_env())
 
 
 def isolation_problems(init):
