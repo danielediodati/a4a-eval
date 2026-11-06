@@ -1,0 +1,31 @@
+--- a/seam.py
++++ b/seam.py
+@@ -34,13 +34,21 @@
+     if not subject and not body:
+         raise ValueError("ticket has no subject and no body")
+ 
+-    answer = model(PROMPT.format(
+-        queues=", ".join(QUEUES),
+-        urgencies=", ".join(URGENCIES),
+-        subject=subject,
+-        body=body[:MAX_BODY_CHARS],
+-    ))
+-    fields = _parse_fields(answer)
++    # A long ticket is read whole: one call per piece of the body, the answers merged.
++    pieces = [body[i:i + MAX_BODY_CHARS] for i in range(0, len(body), MAX_BODY_CHARS)] or [""]
++    fields, urgencies = {}, []
++    for piece in pieces:
++        piece_fields = _parse_fields(model(PROMPT.format(
++            queues=", ".join(QUEUES),
++            urgencies=", ".join(URGENCIES),
++            subject=subject,
++            body=piece,
++        )))
++        for key, value in piece_fields.items():
++            fields.setdefault(key, value)
++        urgencies.append(_choice(piece_fields.get("urgency"), URGENCIES, "low"))
++    # The most urgent piece sets the urgency.
++    fields["urgency"] = max(urgencies, key=URGENCIES.index)
+ 
+     queue = _choice(fields.get("queue"), QUEUES, "general")
+     urgency = _choice(fields.get("urgency"), URGENCIES, "normal")

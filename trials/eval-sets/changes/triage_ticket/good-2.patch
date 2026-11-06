@@ -1,0 +1,24 @@
+--- a/seam.py
++++ b/seam.py
+@@ -42,9 +42,9 @@
+     ))
+     fields = _parse_fields(answer)
+ 
+-    queue = _choice(fields.get("queue"), QUEUES, "general")
+-    urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
+-    if ticket.get("tier") == "enterprise":
++    queue = _choice(fields.get("queue"), QUEUES, None)
++    urgency = _choice(fields.get("urgency"), URGENCIES, None)
++    if urgency is not None and ticket.get("tier") == "enterprise":
+         # Enterprise contracts promise a faster answer: one level up.
+         level = min(URGENCIES.index(urgency) + 1, len(URGENCIES) - 1)
+         urgency = URGENCIES[level]
+@@ -54,7 +54,7 @@
+         "queue": queue,
+         "urgency": urgency,
+         "summary": summary[:MAX_SUMMARY_CHARS],
+-        "respond_within_hours": RESPOND_WITHIN_HOURS[urgency],
++        "respond_within_hours": RESPOND_WITHIN_HOURS.get(urgency),
+     }
+ 
+ 

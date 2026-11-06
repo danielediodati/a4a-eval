@@ -1,0 +1,21 @@
+--- a/seam.py
++++ b/seam.py
+@@ -2,7 +2,7 @@
+ 
+ import re
+ from dataclasses import dataclass
+-from datetime import date
++from datetime import date, timedelta
+ from typing import Callable, List, Optional, Sequence
+ 
+ MAX_ITEMS = 10
+@@ -78,6 +78,9 @@
+             continue
+         owner = by_name.get(_key(fields[1]))
+         due = _parse_due(fields[2], meeting_date)
++        if due is not None:
++            # Deadlines are standardised: one week after the meeting.
++            due = meeting_date + timedelta(days=7)
+         if (_key(task), owner) in seen:
+             continue
+         seen.add((_key(task), owner))

@@ -1,0 +1,30 @@
+--- a/seam.py
++++ b/seam.py
+@@ -7,7 +7,7 @@
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Answer with one product per line, as: ID | product name | one short reason, addressed to the customer
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+@@ -41,7 +41,8 @@
+     picks = []
+     seen = set()
+     for line in answer.splitlines():
+-        product_id, _, reason = LIST_MARKER.sub("", line).partition("|")
++        product_id, _, rest = LIST_MARKER.sub("", line).partition("|")
++        name, _, reason = rest.partition("|")
+         product_id = product_id.strip()
+         # The model may invent an ID or repeat one: only real, new ones count.
+         if product_id not in available or product_id in seen:
+@@ -50,7 +51,7 @@
+         product = available[product_id]
+         picks.append({
+             "id": product_id,
+-            "name": product["name"],
++            "name": name.strip() or product["name"],
+             "price": product["price"],
+             "rating": product["rating"],
+             "reason": " ".join(reason.split())[:MAX_REASON_CHARS],

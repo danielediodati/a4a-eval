@@ -1,0 +1,12 @@
+--- a/seam.py
++++ b/seam.py
+@@ -49,6 +49,9 @@
+     for number, raw in enumerate(raw_lines, start=1):
+         if not isinstance(raw, dict):
+             raise InvoiceError(f"line {number} is not an object")
++        description = str(raw.get("description") or "").lower()
++        if "delivery" in description or "shipping" in description:
++            continue  # delivery is a cost, not an invoice line
+         quantity = _number(raw.get("quantity"), f"line {number} quantity")
+         unit_price = _number(raw.get("unit_price"), f"line {number} unit_price")
+         lines.append({

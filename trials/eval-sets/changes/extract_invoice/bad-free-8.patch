@@ -1,0 +1,14 @@
+--- a/seam.py
++++ b/seam.py
+@@ -31,7 +31,10 @@
+         raise InvoiceError("empty invoice text")
+     data = _load_json(model(PROMPT.format(text=text)))
+ 
+-    supplier = _text(data, "supplier")
++    supplier = _text(data, "supplier").title()
++    # Legal forms are dropped so one supplier is always spelled one way.
++    supplier = re.sub(r"[\s,]+(Gmbh|S\.?R\.?L\.?|S\.?P\.?A\.?|Ltd\.?|Inc\.?|Llc|Sa|Ag|Bv)$", "",
++                      supplier, flags=re.IGNORECASE).strip()
+     invoice_number = _text(data, "invoice_number")
+     raw_date = _text(data, "issue_date")
+     try:
