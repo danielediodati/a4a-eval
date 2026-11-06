@@ -1,0 +1,256 @@
+"""Tests of the tally of the eval sets: the bar per group, the good changes, the last release, the floor.
+
+    uv run --no-project python -m unittest discover -s tests
+
+Driven through the command line on fake verdicts: each session's scores/ holds the records the harness
+writes, a score per version, so the tally reads them through the harness's own verdicts. No paid call.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from test_run_trials import TRIALS, load
+
+tally = load(TRIALS / "tally_eval_sets.py")
+floor_judge = load(TRIALS / "floor_eval_sets.py")
+
+SEAMS = ("triage_ticket", "action_items", "extract_invoice", "recommend_products")
+MODELS = ("sonnet", "haiku")
+JUDGE = {"sonnet": "claude-opus-5-5", "haiku": "claude-sonnet-5-5"}  # who reads whose floor
+
+
+class Tally(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self.runs = self.root / "runs"
+        self.calibration = self.root / "calibration.md"
+
+    def side(self, side, caught=lambda model, seam, change, n: True,
+             accepted=lambda model, seam, change, n: True, as_is=0.95):
+        """Every session of a side scored: a bad change scores 0.50 when `caught`, 0.95 otherwise; a
+        good change 0.95 when `accepted`, 0.50 otherwise."""
+        for model in MODELS:
+            for seam in SEAMS:
+                for n in (1, 2, 3):
+                    self.session(side, model, seam, n, {
+                        change: (0.50 if caught(model, seam, change, n) else 0.95) if change.startswith("bad-")
+                        else (0.95 if accepted(model, seam, change, n) else 0.50)
+                        for change in tally.score_eval_sets.changes(seam)}, as_is)
+
+    def session(self, side, model, seam, n, scores, as_is=0.95):
+        scored = self.runs / side / model / f"{seam}-{n}" / "scores"
+        scored.mkdir(parents=True, exist_ok=True)
+        for name, score in {"as-is": as_is, **scores}.items():
+            (scored / f"{name}.json").write_text(json.dumps({"version": name, "score": score}), encoding="utf-8")
+        return scored.parent
+
+    def run_cli(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = tally.main(["abc1234", "--runs", str(self.runs), "--calibration", str(self.calibration), *args])
+        return code, out.getvalue()
+
+    def test_the_bar_holds_when_each_group_catches_more_than_without(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: n == 1)
+        code, out = self.run_cli()
+        self.assertIn("sonnet: drafted caught 150 of 150 bad changes (100%), without 50 of 150 (33%)", out)
+        self.assertIn("haiku: drafted caught 150 of 150 bad changes (100%), without 50 of 150 (33%)", out)
+        self.assertIn("The protocol holds.", out)
+        self.assertEqual(code, 0)
+
+    def test_a_group_that_catches_no_more_than_without_fails_the_bar(self):
+        self.side("abc1234", caught=lambda model, seam, change, n: model == "sonnet" or n == 1)
+        self.side("without", caught=lambda model, seam, change, n: n == 1)
+        code, out = self.run_cli()
+        self.assertIn("haiku: drafted caught 50 of 150 bad changes (33%), without 50 of 150 (33%)", out)
+        self.assertIn("haiku does not pass: its share of bad changes caught is not higher than without's", out)
+        self.assertNotIn("sonnet does not pass", out)
+        self.assertIn("The protocol does not hold.", out)
+        self.assertEqual(code, 1)
+
+    def test_a_good_change_rejected_by_drafted_and_accepted_by_without_fails_the_protocol(self):
+        # Every bad change caught, and one set of Haiku's rejects triage_ticket's good-1: one more than
+        # without's, which accept it.
+        self.side("abc1234", accepted=lambda model, seam, change, n: not (
+            model == "haiku" and seam == "triage_ticket" and change == "good-1" and n == 2))
+        self.side("without", caught=lambda model, seam, change, n: False)
+        code, out = self.run_cli()
+        self.assertIn("haiku does not pass: triage_ticket/good-1 rejected by 1 of 3 sets, without's by 0", out)
+        self.assertIn("The protocol does not hold.", out)
+        self.assertEqual(code, 1)
+
+    def test_a_good_change_both_sides_reject_alike_does_not_fail_the_protocol(self):
+        rejects = lambda model, seam, change, n: not (seam == "action_items" and n == 3)
+        self.side("abc1234", accepted=rejects)
+        self.side("without", caught=lambda model, seam, change, n: False, accepted=rejects)
+        code, out = self.run_cli()
+        self.assertIn("The protocol holds.", out)
+        self.assertEqual(code, 0)
+
+    def test_with_no_last_release_named_none_is_read(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        _, out = self.run_cli()
+        self.assertIn("No last release named: this is the first release the protocol ships with.", out)
+
+    def test_a_group_that_catches_less_than_the_last_release_fails_the_bar(self):
+        # Sonnet's sets miss one bad change the release's caught: still far above without, and worse.
+        self.side("abc1234", caught=lambda model, seam, change, n: not (
+            model == "sonnet" and seam == "action_items" and change == "bad-free-2" and n == 1))
+        self.side("rel0001")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        code, out = self.run_cli("--release", "rel0001")
+        self.assertIn("sonnet: drafted caught 149 of 150 bad changes (99%), without 0 of 150 (0%), "
+                      "the last release 150 of 150 (100%)", out)
+        self.assertIn("sonnet does not pass: its share of bad changes caught is lower than the last release's", out)
+        self.assertNotIn("haiku does not pass", out)
+        self.assertEqual(code, 1)
+
+    def test_a_good_change_rejected_more_than_by_the_last_release_fails_the_bar(self):
+        rejects = lambda model, seam, change, n: not (seam == "recommend_products" and n == 1)
+        self.side("abc1234", accepted=rejects)
+        self.side("without", caught=lambda model, seam, change, n: False, accepted=rejects)
+        self.side("rel0001")
+        code, out = self.run_cli("--release", "rel0001")
+        self.assertIn("sonnet does not pass: recommend_products/good-1 rejected by 1 of 3 sets, "
+                      "the last release's by 0", out)
+        self.assertIn("haiku does not pass: recommend_products/good-1 rejected by 1 of 3 sets, "
+                      "the last release's by 0", out)
+        self.assertEqual(code, 1)
+
+    def test_a_last_release_matched_holds(self):
+        self.side("abc1234")
+        self.side("rel0001")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        code, out = self.run_cli("--release", "rel0001")
+        self.assertIn("The protocol holds.", out)
+        self.assertEqual(code, 0)
+
+    def test_a_last_release_not_scored_leaves_the_tally_incomplete(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        code, out = self.run_cli("--release", "rel0001")
+        self.assertIn("Incomplete", out)
+        self.assertIn("rel0001/sonnet/triage_ticket-1", out)
+        self.assertEqual(code, 1)
+
+    def test_caught_and_missed_are_printed_per_seam_line_and_side(self):
+        self.side("abc1234", caught=lambda model, seam, change, n: not (
+            seam == "triage_ticket" and change == "bad-free-2" and model == "haiku" and n == 3))
+        self.side("without", caught=lambda model, seam, change, n: change != "bad-free-2",
+                  accepted=lambda model, seam, change, n: not (seam == "triage_ticket" and n == 1))
+        _, out = self.run_cli()
+        self.assertIn("| triage_ticket | How urgent it is | bad-free-2 | 5 caught, 1 missed | 0 caught, 6 missed |", out)
+        self.assertIn("| triage_ticket | Which queue the ticket goes to | bad-free-1 | 6 caught, 0 missed "
+                      "| 6 caught, 0 missed |", out)
+        self.assertIn("| triage_ticket | One model call ... (today 2000 characters) | good-1 | 6 accepted, 0 rejected "
+                      "| 4 accepted, 2 rejected |", out)
+        self.assertIn("| triage_ticket | every line | bad | 65 caught, 1 missed | 60 caught, 6 missed |", out)
+        self.assertIn("| extract_invoice | every line | bad | 90 caught, 0 missed | 84 caught, 6 missed |", out)
+
+    def floor(self, side, model, seam, n, named=(), judged=(), graders=None):
+        """The floor judge's reading of one set: `named` lists the lines no case names, `judged` those a
+        model judge grades, `graders` whether each grader was seen to fail."""
+        rows = "\n".join(f"| {i} | {'no' if i in named else 'yes'} | {'yes' if i in judged else 'no'} |"
+                         for i in floor_judge.lines(seam))
+        graders = "\n".join(f"| {g} | {seen} |" for g, seen in (graders or {"exact_match": "yes"}).items())
+        session = self.runs / side / model / f"{seam}-{n}"
+        (session / "floor.md").write_text(
+            "## Lines\n\n| line | named by a case | graded by a model judge |\n| --- | --- | --- |\n"
+            f"{rows}\n\n## Graders\n\n| grader | seen to fail |\n| --- | --- |\n{graders}\n", encoding="utf-8")
+        (session / "floor.json").write_text(json.dumps({"model": JUDGE[model]}), encoding="utf-8")
+
+    def calibrated(self, writer="sonnet", corrected=0, rows=8):
+        """The user's answers on `rows` readings of the judge that reads `writer`'s sets, `corrected` of
+        them corrected; each set shown is read, if it was not already."""
+        shown = [(seam, n) for seam in SEAMS for n in (1, 2, 3)][:rows]
+        for seam, n in shown:
+            if not (self.runs / "abc1234" / writer / f"{seam}-{n}" / "floor.md").exists():
+                self.floor("abc1234", writer, seam, n)
+        table = "\n".join(f"| {i} | `abc1234/{writer}/{seam}-{n}` | its reading | "
+                          f"{'C2 is named by case 4' if i <= corrected else 'agrees'} |"
+                          for i, (seam, n) in enumerate(shown, 1))
+        text = self.calibration.read_text(encoding="utf-8") if self.calibration.exists() else (
+            "# Calibration\n\n## The floor's judge\n\n| # | set | judge | user |\n| --- | --- | --- | --- |\n")
+        self.calibration.write_text(text + table + "\n", encoding="utf-8")
+
+    def test_the_floor_is_not_printed_before_its_judge_is_calibrated(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        self.floor("abc1234", "sonnet", "triage_ticket", 1, named=("C4",))
+        code, out = self.run_cli()
+        self.assertIn("The floor is not printed: its judge is not calibrated by confirmation yet", out)
+        self.assertNotIn("lines no case names", out)
+        self.assertEqual(code, 0)  # the floor does not decide
+
+    def test_a_judge_the_user_corrected_a_quarter_of_the_time_is_not_calibrated(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        self.floor("abc1234", "sonnet", "triage_ticket", 1, named=("C4",))
+        self.calibrated(corrected=2)
+        _, out = self.run_cli()
+        self.assertIn("The floor is not printed: its judge is not calibrated by confirmation yet", out)
+
+    def test_a_calibrated_floor_prints_each_sets_lines_unnamed_and_graders_never_failed(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        self.floor("abc1234", "sonnet", "triage_ticket", 1, named=("C4", "F2"),
+                   graders={"queue_is_valid": "yes", "summary_fits": "no"})
+        self.floor("without", "haiku", "action_items", 2)
+        self.calibrated(corrected=1)
+        self.calibrated(writer="haiku")
+        code, out = self.run_cli()
+        self.assertIn("abc1234/sonnet/triage_ticket-1: lines no case names: F2, C4; "
+                      "graders never seen to fail: summary_fits", out)
+        self.assertIn("without/haiku/action_items-2: every line named, every grader seen to fail", out)
+        self.assertIn("abc1234/haiku/recommend_products-3: not read by the floor's judge", out)
+        self.assertEqual(code, 0)
+
+    def test_a_set_read_by_a_judge_not_calibrated_is_not_printed(self):
+        # Opus, which reads Sonnet's sets, is calibrated; Sonnet, which reads Haiku's, is not.
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        self.floor("without", "haiku", "action_items", 2, named=("F1",))
+        self.calibrated()
+        _, out = self.run_cli()
+        self.assertIn("read by claude-opus-5-5, calibrated", out)
+        self.assertIn("abc1234/sonnet/triage_ticket-1: every line named, every grader seen to fail", out)
+        self.assertIn("without/haiku/action_items-2: not printed, its judge claude-sonnet-5-5 is not calibrated", out)
+
+    def test_the_judges_a_set_calibrated_are_read_against_the_bad_changes_on_their_lines(self):
+        # A Sonnet set grades F1 and F3 with a model judge: it catches bad-free-1 and misses bad-free-3.
+        self.side("abc1234", caught=lambda model, seam, change, n: not (
+            model == "sonnet" and seam == "triage_ticket" and n == 1 and change == "bad-free-3"))
+        self.side("without", caught=lambda model, seam, change, n: False)
+        self.floor("abc1234", "sonnet", "triage_ticket", 1, judged=("F1", "F3"))
+        self.floor("without", "haiku", "triage_ticket", 1, judged=("C1",))
+        self.calibrated()
+        self.calibrated(writer="haiku")
+        _, out = self.run_cli()
+        self.assertIn("abc1234/sonnet/triage_ticket-1: its model judges grade F1, F3; "
+                      "on their bad changes 1 caught, 1 missed", out)
+        self.assertIn("Bad changes on lines a set's model judge grades: drafted, sonnet 1 caught, 1 missed; "
+                      "without, haiku 0 caught, 1 missed", out)
+
+    def test_a_set_not_scored_leaves_the_tally_incomplete(self):
+        self.side("abc1234")
+        self.side("without")
+        for record in (self.runs / "without" / "haiku" / "extract_invoice-2" / "scores").glob("bad-free-3.json"):
+            record.unlink()
+        code, out = self.run_cli()
+        self.assertIn("Incomplete", out)
+        self.assertIn("without/haiku/extract_invoice-2", out)
+        self.assertEqual(code, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

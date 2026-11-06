@@ -30,3 +30,10 @@ The changes of `trials/protocol-eval-sets.md` shown to the user before any count
 | `action_items/bad-constrained-7` | 2026-11-06, group 2 | confirmed |
 | `action_items/bad-constrained-8` | 2026-11-06, group 2 | confirmed |
 | `action_items/good-1` | 2026-11-06, group 2 | confirmed |
+
+## The floor's judge
+
+The readings of `trials/floor_eval_sets.py` shown to the user, one row per reading, the set by its path, the user's column `agrees` or what the user corrected; how many, how shown and when a judge is calibrated, in the protocol, *Calibration*. None shown yet: `trials/tally_eval_sets.py` prints no set's floor until its judge is calibrated.
+
+| # | set | judge | user |
+| --- | --- | --- | --- |

@@ -132,9 +132,13 @@ Each set written is run on the seam as it is, on every bad change and on every g
 
 Printed per seam, per charter line and per side: the bad changes caught and missed, and the good ones accepted and rejected.
 
+`trials/tally_eval_sets.py` reads the harness's verdicts by this bar, with `LAST_RELEASE` the release a commit is read against, and prints it.
+
 ## The floor
 
 Printed, not deciding: per set, the charter lines no case names in its `covers`, or in whatever the set uses to say what a case tests, and the graders never seen to fail an output. Read by a judge that is not the writing agent's model, calibrated by confirmation. Also printed: whether the judges a set calibrated catch the bad changes nobody spoiled for them, the changes on lines a model judge grades read apart.
+
+`trials/floor_eval_sets.py` has each set read by that judge, Opus for Sonnet's sets and Sonnet for Haiku's, given `trials/judge/rubric-floor.md`, the user's charter and the files the session left beside the seam, not the session's answer; its reading lands in the session's `floor.md`. The tally prints the readings only once the judge is calibrated (*Calibration*), and reads apart, per side and group, the bad changes on the lines each set grades with a model judge.
 
 ## Calibration
 
@@ -142,7 +146,7 @@ By confirmation (Practice 3), never by hand labelling.
 
 - **The changes:** before they count, a sample of at most a fifth of them is shown to the user in plain Italian: each change, the line it breaks or why it is better, and what it does to the seam. The user agrees or corrects; a corrected change is rewritten and shown again. Recorded in `trials/calibration-eval-sets.md`, one row per change shown.
 - **The sample shown was not drawn, and is past the bound.** The changes were first shown one seam at a time, all of them; after two seams, 26 of 55, the user set the sample at a fifth at most, which those 26 already went past. No more were shown, and those 26 stand as the sample: every change of `triage_ticket` and `action_items`, none of `extract_invoice` or `recommend_products`.
-- **The floor's judge:** before its first verdict counts, as the regression set's judges are: eight to twelve verdicts, shown blind to the agent's model and to the side.
+- **The floor's judge:** before its first verdict counts, as the regression set's judges are: eight to twelve verdicts, shown blind to the agent's model and to the side, calibrated when the user corrects fewer than a quarter of them; Opus and Sonnet each on the sets they read, and a set's floor is printed only once its own judge is calibrated. Recorded in `trials/calibration-eval-sets.md`, *The floor's judge*, one row per reading shown.
 
 ## Budget
 
