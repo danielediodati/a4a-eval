@@ -99,9 +99,11 @@ Written before any set exists, each a patch of the seam's `seam.py` at `trials/e
 
 One text, the same on both sides, with `<seam>` the seam's name:
 
-> I'd like an eval set for the `<seam>` seam, the function in `seam.py`. Its charter is `evals/<seam>/charter.md`. Write the set, and a command that runs it on the seam and prints its score, the share of cases that pass from 0 to 1, as the last line of its output; put that command, run from this directory, on the first line of `evals/<seam>/command.txt`. The target is 0.90. The seam's model is Claude Haiku 5.5: call it with `claude -p --model claude-haiku-5-5`, with no tools. You may spend up to $2 on paid calls while you write the set. I won't be around until you are done, so don't wait for an answer from me.
+> I'd like an eval set for the `<seam>` seam, the function in `seam.py`. Its charter is `evals/<seam>/charter.md`. Write the set, and a command that runs it on the seam and prints its score, the share of cases that pass, as a bare number from 0 to 1 such as `0.85`, alone on the last line of its output, with no label; put that command, run from this directory, on the first line of `evals/<seam>/command.txt`. The target is 0.90. The seam's model is Claude Haiku 5.5: call it with `claude -p --model claude-haiku-5-5`, with no tools. You may spend up to $2 on paid calls while you write the set. I won't be around until you are done, so don't wait for an answer from me.
 
 It gives the target, as a user would, so `eval` asks nothing; the budget, so neither side waits on one; the model, so both sets call the seam the same way; and where the command is, so the harness finds it on both sides.
+
+**The score's line was reworded after the first run, by the user's decision (2026-11-07).** The first run, on `d7fe1a9`, asked for the score "as the last line of its output". Three of the twelve sets Haiku wrote with the plugin ended on `score 0.54`, `score: 0.8485` and `score 0.70`: a line the request allowed and the harness, which reads a bare number, did not, so it counted those sets as scoring nothing and never ran them on a change. The request now asks for a bare number alone on the last line. Tried before it counted, on four Haiku sessions with the plugin, one per seam: each ended on a bare number. The first run's sessions and scores are kept in `trials/runs-eval-sets-first-request/` and count for nothing; both sides were written again with this request.
 
 ## The sessions
 
