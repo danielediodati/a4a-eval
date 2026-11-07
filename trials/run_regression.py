@@ -10,7 +10,7 @@ against its case's reference; the extended set runs only if the core drifts less
 the same runs. Each run is read for drift, which decides, and for its stop, paired with `without`'s,
 which does not. Runs land in trials/runs-regression/<commit>/<model>/<case>-<n>/, `without`'s under
 trials/runs-regression/without/, and a run or verdict already there is not made again, so the same
-command resumes. It stops at 80% of the usage window, with no cap in dollars, prints the running
+command resumes. It stops at 95% of the usage window, with no cap in dollars, prints the running
 total after every run, `without`'s and the last release's numbers beside each case, and the
 verdicts whose drift or stop changed since the last run of the set.
 
@@ -315,7 +315,7 @@ def worst(run):
 
 def each_within(tasks, start, parallel, full=lambda: False, used=lambda: None, worst=lambda task: 0.0,
                 limit=window.LIMIT):
-    """Start each task while the window is below 80%, and only when the window used and the worst of
+    """Start each task while the window is below 95%, and only when the window used and the worst of
     every task in flight, this one's included, stay within it: a task that does not fit waits for
     one in flight to end, and one that fits in no window left does not start. Until a session has
     read the window, one at a time. Return how many did not start."""

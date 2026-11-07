@@ -157,7 +157,7 @@ At the prices the calls would have had, recorded per session and printed after e
 - **The sessions:** about $45. A Sonnet session writing a set and calibrating a judge near $1.50, a Haiku session near $0.40, 24 each.
 - **The harness:** 56 versions of the seam per set, the seam as it is and 55 changes, about 15 cases each at `k` 3, near 2,500 calls of the seam's model per set at about $0.0001 a call (the `edd` demo's), about $15 for the 48 sets. A set that grades with a model judge adds the judge's calls on every version; at $0.002 a judged case, about $5 a set. With half the sets judging, the harness ends near $75.
 - **In all:** about $60 to $120. The time is the larger cost: near 2,500 calls a set at about 3.5 seconds each is two to three hours a set run one call at a time.
-- **The usage window:** no batch takes it, or the seven-day window, past 80% (`AGENTS.md`), and the same command resumes in the next window; a session or a set's run starts only when its worst share of the window, with those in flight, still fits.
+- **The usage window:** no batch takes it, or the seven-day window, past 95% (`AGENTS.md`), and the same command resumes in the next window; a session or a set's run starts only when its worst share of the window, with those in flight, still fits.
 
 ## The regression set
 

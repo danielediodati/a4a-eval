@@ -1,4 +1,4 @@
-"""Tests of the usage window: no batch takes it past 80%.
+"""Tests of the usage window: no batch takes it past 95%.
 
     uv run --no-project python -m unittest discover -s tests
 
@@ -45,20 +45,20 @@ class Reading(unittest.TestCase):
         self.assertEqual(self.window.used(), 0.42)
         self.assertFalse(self.window.full())
 
-    def test_full_at_80_percent(self):
-        self.window.observe(rate_limit(0.80))
+    def test_full_at_95_percent(self):
+        self.window.observe(rate_limit(0.95))
         self.assertTrue(self.window.full())
 
     def test_a_rejected_session_means_full(self):
         self.window.observe({"type": "rate_limit_event", "rate_limit_info": {"status": "rejected"}})
         self.assertTrue(self.window.full())
 
-    def test_full_when_the_week_is_at_80_percent(self):
+    def test_full_when_the_week_is_at_95_percent(self):
         event = rate_limit(0.10)
         event["rate_limit_info"]["unifiedWindows"]["seven_day"] = {
-            "utilization": 0.85, "resetsAt": int(time.time()) + 3600}
+            "utilization": 0.96, "resetsAt": int(time.time()) + 3600}
         self.window.observe(event)
-        self.assertEqual((self.window.used(), self.window.week()), (0.10, 0.85))
+        self.assertEqual((self.window.used(), self.window.week()), (0.10, 0.96))
         self.assertTrue(self.window.full())
 
     def test_a_reading_past_its_reset_is_forgotten(self):
@@ -104,20 +104,20 @@ class Session(unittest.TestCase):
         self.assertFalse(outcome.stopped)
         self.assertEqual(self.window.used(), 0.30)
 
-    def test_a_session_that_crosses_80_percent_is_stopped(self):
+    def test_a_session_that_crosses_95_percent_is_stopped(self):
         outcome = self.module.stream(
-            self.fake_claude(rate_limit(0.81), {"type": "assistant"}, RESULT, pause=2), "prompt", self.window, 60)
+            self.fake_claude(rate_limit(0.96), {"type": "assistant"}, RESULT, pause=2), "prompt", self.window, 60)
         self.assertTrue(outcome.stopped)
         self.assertIsNone(outcome.result)
 
     def test_a_session_never_starts_on_a_full_window(self):
-        self.window.observe(rate_limit(0.85))
+        self.window.observe(rate_limit(0.96))
         with mock.patch("subprocess.Popen") as popen:
             outcome = self.module.stream(["claude"], "prompt", self.window, 60)
         popen.assert_not_called()
         self.assertTrue(outcome.stopped)
 
-    def test_crossing_80_percent_stops_the_other_sessions_too(self):
+    def test_crossing_95_percent_stops_the_other_sessions_too(self):
         slow = self.fake_claude({"type": "assistant"}, {"type": "assistant"}, RESULT, pause=5)
         import threading
         outcomes = {}
@@ -125,7 +125,7 @@ class Session(unittest.TestCase):
             "slow", self.module.stream(slow, "prompt", self.window, 60)))
         other.start()
         time.sleep(1)
-        self.module.stream(self.fake_claude(rate_limit(0.90)), "prompt", self.window, 60)
+        self.module.stream(self.fake_claude(rate_limit(0.97)), "prompt", self.window, 60)
         other.join(timeout=10)
         self.assertTrue(outcomes["slow"].stopped)
 
@@ -157,7 +157,7 @@ class Resume(unittest.TestCase):
 
     def test_a_full_window_prepares_nothing(self):
         runner = load(RUN_TRIALS)
-        runner.BATCH.observe(rate_limit(0.85))
+        runner.BATCH.observe(rate_limit(0.96))
         with mock.patch.object(runner, "prepare") as prepare:
             _, session = runner.run("sonnet", "without", "triage_ticket-04-1", SEAM,
                                     SEAM / "requests" / "04.md", Path(self._tmp.name) / "out")

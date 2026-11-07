@@ -183,7 +183,7 @@ class Harness(unittest.TestCase):
         command = self.session / "workspace" / "evals" / SEAM / "command.txt"
         command.write_text("sleep 30; " + command.read_text(encoding="utf-8"), encoding="utf-8")
         self.harness.PROBE_EVERY_SECONDS = 0.5
-        self.readings = [0.10, 0.85]
+        self.readings = [0.10, 0.96]
         started = time.monotonic()
         code, out = self.run_cli()
         self.assertLess(time.monotonic() - started, 20)

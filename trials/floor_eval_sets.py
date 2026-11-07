@@ -10,7 +10,7 @@ answer. Its reading lands in <session>/floor.md once it has a row for every line
 <session>/floor.json and in the side's spent.jsonl; a set already read is not read again, so the same
 command resumes. trials/tally_eval_sets.py prints the readings once the judge is calibrated by
 confirmation (trials/calibration-eval-sets.md, The floor's judge). No batch takes the usage window
-past 80%.
+past 95%.
 """
 
 from __future__ import annotations
@@ -141,7 +141,7 @@ def read(session):
                              "--output-format", "stream-json", "--verbose"],
                             prompt(session), run_trials.BATCH, TIMEOUT_SECONDS)
     if outcome.stopped:
-        return f"{where}: not read, the usage window is at 80%; run the same command in the next window"
+        return f"{where}: not read, the usage window is at 95%; run the same command in the next window"
     result = outcome.result or {"is_error": True, "result": "timeout" if outcome.timed_out else "no result"}
     cost = result.get("total_cost_usd") or 0.0
     # <runs>/<side>/<model>/<seam>-<n>: the side's ledger

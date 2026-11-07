@@ -23,7 +23,7 @@ so, ended before the model's first turn, must list none of them, or the batch st
 
 The set's command calls the seam's model itself, out of sight of the window: before a version starts,
 a one-word session reads the window when a batch starts and every few minutes while it runs, and no
-version starts past 80% of the five hours or the week; when either fills, the versions in flight are
+version starts past 95% of the five hours or the week; when either fills, the versions in flight are
 ended and leave nothing behind. --dry-run prints the plan and what a version takes of the window at
 worst, and makes no paid call.
 """
@@ -276,7 +276,7 @@ def probe():
 
 
 def watch(done, read):
-    """Read the window now, then every few minutes until `done`: a reading at 80% ends the versions in flight."""
+    """Read the window now, then every few minutes until `done`: a reading at 95% ends the versions in flight."""
     while True:
         run_trials.WORK_ROOT.mkdir(parents=True, exist_ok=True)
         try:

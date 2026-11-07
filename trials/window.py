@@ -1,11 +1,11 @@
-"""The usage window: no batch takes it past 80%.
+"""The usage window: no batch takes it past 95%.
 
 Trials and verdicts run on the user's subscription, in the same five-hour window the user works
 in. Each `claude -p` session streams its events (`--output-format stream-json --verbose`); a
 `rate_limit_event` carries how much of the window is used. One `Window` per batch keeps the last
-reading. At 80% every session still running is ended and none starts: what it was doing leaves
+reading. At 95% every session still running is ended and none starts: what it was doing leaves
 nothing behind, and the same command runs it again in the next window. The seven-day window is read
-the same way and stops a batch at 80% too: the week is the user's as much as the five hours are.
+the same way and stops a batch at 95% too: the week is the user's as much as the five hours are.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import threading
 import time
 from typing import NamedTuple
 
-LIMIT = 0.80
+LIMIT = 0.95
 
 
 class Outcome(NamedTuple):

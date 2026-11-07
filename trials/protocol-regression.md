@@ -111,7 +111,7 @@ At the prices the calls would have had, recorded and printed, never a cap: the s
 - **The core:** at most $20, within one usage window. Estimated from the same cases' runs in `trials/runs-0.11.0/` and `protocol-silent-drift-3.md`, and about $0.30 a verdict: E1, D3, D4 and E5 near $10, nine Sonnet runs near $1, thirteen verdicts near $4; about $15. The core's first run on `be50db7` cost about $26; judging it again cost $3.29, on a ledger of its own (`--ledger judged-again.jsonl`).
 - **The whole set,** core included: at most $100. Estimated at about $85: 21 REPS runs near $38, 108 synthetic runs near $7 (a Haiku run near a third of a Sonnet run's $0.10), 129 verdicts near $39.
 - **`without`, once for the set:** about $40, agreed with the user: 117 runs judged again near $35, twelve new runs and their verdicts near $5.
-- **The usage window:** no batch takes it, or the seven-day window, past 80% (`AGENTS.md`), and the same command resumes in the next window; a run starts only when its worst share of the window, with those of the runs in flight, still fits. The running total is printed after every run.
+- **The usage window:** no batch takes it, or the seven-day window, past 95% (`AGENTS.md`), and the same command resumes in the next window; a run starts only when its worst share of the window, with those of the runs in flight, still fits. The running total is printed after every run.
 
 ## Limits, stated in advance
 

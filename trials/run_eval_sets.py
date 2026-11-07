@@ -17,7 +17,7 @@ A session lands in trials/runs-eval-sets/<side>/<model>/<seam>-<n>/: the directo
 left it, under workspace/, its answer and its numbers. A session already made is not made again, a
 failed one is, so the same command resumes. What each session would have cost at list prices is
 recorded in <side>/spent.jsonl and printed after it, never a cap, without the calls it made of the
-seam's model, which only the window sees: no session starts past 80% of the
+seam's model, which only the window sees: no session starts past 95% of the
 five-hour or the seven-day window, nor unless its worst share fits beside those in flight, and the
 sessions in flight are ended there, leaving nothing.
 

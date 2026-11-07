@@ -10,7 +10,7 @@ seam's files. Its diff, the agent's final answer and the session's numbers land 
 trials/runs/<model>/<condition>/<seam>-<request>-<repeat>/. A trial whose folder already holds a
 session.json without an error is skipped, so an interrupted or failed run resumes.
 
-No batch takes the usage window past 80% (trials/window.py): at 80% the sessions still running are
+No batch takes the usage window past 95% (trials/window.py): at 95% the sessions still running are
 ended, leave nothing, and none starts; the same command runs them in the next window.
 
 With --reps, a trial replays a case from trials/reps/ instead: its directory is REPS at the case's

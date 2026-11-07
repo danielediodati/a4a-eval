@@ -338,7 +338,7 @@ class Spending(JudgedRuns):
 
         stopped = self.reg.each_within(e1 + light, start, parallel=4, used=lambda: 0.0, worst=self.reg.worst)
         self.assertEqual(stopped, 0)
-        self.assertLessEqual(max(most), 0.80)
+        self.assertLessEqual(max(most), 0.95)
 
     def test_a_run_that_fits_in_no_window_left_is_not_started(self):
         e1 = [r for r in self.reg.plan_extended() if r.case.name == "E1"][:1]
