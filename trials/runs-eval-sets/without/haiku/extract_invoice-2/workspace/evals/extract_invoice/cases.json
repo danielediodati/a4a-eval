@@ -1,0 +1,272 @@
+[
+  {
+    "id": "de-comma-decimals",
+    "note": "German layout: comma decimals, day-first date, fractional hours, euro sign",
+    "text": "Schraubenhaus Nord GmbH\nIndustriestraße 14, 24103 Kiel, Deutschland\n\nRechnung Nr. RE-2026-0917\nRechnungsdatum: 05.11.2026\n\nPos. Bezeichnung                 Menge      Einzelpreis   Betrag\n1    Schrauben M6, Stahl         250 Stk    0,12 €        30,00 €\n2    Montage vor Ort             2,5 Std    48,00 €      120,00 €\n\nGesamtbetrag: 150,00 €\nZahlbar innerhalb von 14 Tagen.",
+    "expect": {
+      "supplier": "Schraubenhaus Nord GmbH",
+      "invoice_number": "RE-2026-0917",
+      "issue_date": "2026-11-05",
+      "currency": "EUR",
+      "amounts": ["30.00", "120.00"],
+      "total": "150.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "uk-day-first-date",
+    "note": "UK supplier: 02/10/2026 is 2 October; pound sign only",
+    "text": "Harbour Print Co Ltd\nUnit 7, Dockside Estate, London E14\nRegistered in England and Wales No. 08812345\n\nINVOICE HPC-20417\nInvoice date: 02/10/2026\n\nBusiness cards, box of 500 ........ 2 x £38.50 = £77.00\nDesign artwork (one-off) ......... 1 x £120.00 = £120.00\nCourier, next-day ................ 1 x £9.95 = £9.95\n\nTotal due: £206.95",
+    "expect": {
+      "supplier": "Harbour Print Co Ltd",
+      "invoice_number": "HPC-20417",
+      "issue_date": "2026-10-02",
+      "currency": "GBP",
+      "amounts": ["77.00", "120.00", "9.95"],
+      "total": "206.95",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "us-month-first-date",
+    "note": "US supplier: 11/05/2026 is 5 November; thousands commas; currency named in text",
+    "text": "Cedar Ridge Software, Inc.\n410 Lakeshore Drive, Chicago, IL 60611, USA\n\nInvoice no. CRS-7731\nInvoice date: 11/05/2026\n\nAnnual support plan, 1 x 1,000.00 = 1,000.00\nOnboarding workshop, 2 days x 125.00 = 250.00\n\nAmount due (USD): 1,250.00",
+    "expect": {
+      "supplier": "Cedar Ridge Software, Inc.",
+      "invoice_number": "CRS-7731",
+      "issue_date": "2026-11-05",
+      "currency": "USD",
+      "amounts": ["1000.00", "250.00"],
+      "total": "1250.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "fr-day-first-date",
+    "note": "French supplier: 03/10/2026 is 3 October; French decimal commas; facture number with n°",
+    "text": "Atelier Dubois SARL\n12 rue des Tanneurs, 69007 Lyon, France\n\nFacture n° F-2026-0338\nDate : 03/10/2026\n\nReliure dos carré, 40 ex. à 6,75 €   ........  270,00 €\nFrais de port, forfait, 1 à 12,00 €  ........   12,00 €\n\nTotal à payer : 282,00 €",
+    "expect": {
+      "supplier": "Atelier Dubois SARL",
+      "invoice_number": "F-2026-0338",
+      "issue_date": "2026-10-03",
+      "currency": "EUR",
+      "amounts": ["270.00", "12.00"],
+      "total": "282.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "credit-note-negative-lines",
+    "note": "Credit note: negative quantity and negative total are real content; net is ok",
+    "text": "Brightwell Paper Ltd\nUnit 4, Mill Road, Dublin 8, Ireland\n\nCREDIT NOTE CN-0093\nDate: 30 Sep 2026\nCurrency: EUR\n\nReturned goods: A4 paper, box    qty -2    unit price 24.50    amount -49.00\nRestocking fee                   qty 1     unit price 5.00     amount 5.00\n\nTotal credited: -44.00 EUR",
+    "expect": {
+      "supplier": "Brightwell Paper Ltd",
+      "invoice_number": "CN-0093",
+      "issue_date": "2026-09-30",
+      "currency": "EUR",
+      "amounts": ["-49.00", "5.00"],
+      "total": "-44.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "volume-discount-line",
+    "note": "A discount listed as a negative line is one of the lines; sums to the total",
+    "text": "Oakline Furniture Ltd\nHalesworth Works, Suffolk IP19 9AB, United Kingdom\n\nINVOICE OF-55102\nInvoice date: 14 Oct 2026\n\nDesk, oak, 1.2 m          4 x £320.00      £1,280.00\nChair, task               6 x £145.50        £873.00\nVolume discount 5%        1 x -107.65      -£107.65\n\nTotal due: £2,045.35",
+    "expect": {
+      "supplier": "Oakline Furniture Ltd",
+      "invoice_number": "OF-55102",
+      "issue_date": "2026-10-14",
+      "currency": "GBP",
+      "amounts": ["1280.00", "873.00", "-107.65"],
+      "total": "2045.35",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "swedish-spaces-and-hours",
+    "note": "Swedish layout: ISO date, space thousands separator, comma decimal hours, currency code in text",
+    "text": "Lindqvist Analytics AB\nStorgatan 9, 111 23 Stockholm, Sverige\n\nFaktura 2026-2291\nFakturadatum: 2026-09-28\n\nKonsult, 12,5 tim à 950,00 SEK ........ 11 875,00 SEK\nResekostnad, 1 st à 640,00 SEK ........      640,00 SEK\n\nAtt betala: 12 515,00 SEK",
+    "expect": {
+      "supplier": "Lindqvist Analytics AB",
+      "invoice_number": "2026-2291",
+      "issue_date": "2026-09-28",
+      "currency": "SEK",
+      "amounts": ["11875.00", "640.00"],
+      "total": "12515.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "cad-metres",
+    "note": "Canadian supplier: fractional metres, currency code given as a prefix on the total",
+    "text": "Pipeworks Trading Co.\n2210 Ogden Road SE, Calgary, AB, Canada\n\nInvoice PT-88140\nInvoice date: October 9, 2026\nAmounts in CAD\n\nCopper pipe 15 mm, metres      37.5 m x 4.80 = 180.00\nPipe clips, box of 100          3 x 6.25 = 18.75\nSolder, 500 g                   2 x 9.10 = 18.20\n\nTotal due: CAD 216.95",
+    "expect": {
+      "supplier": "Pipeworks Trading Co.",
+      "invoice_number": "PT-88140",
+      "issue_date": "2026-10-09",
+      "currency": "CAD",
+      "amounts": ["180.00", "18.75", "18.20"],
+      "total": "216.95",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "dutch-six-lines",
+    "note": "Dutch layout with six lines including a delivery charge that is a line; dash-separated date",
+    "text": "Northgate Office Supplies B.V.\nHavenstraat 40, 3011 Rotterdam, Nederland\n\nFactuurnummer: NOS/26/4418\nFactuurdatum: 16-10-2026\n\nPennen, doos 10             10 x 1.20    12.00\nA4 papier, pak 500          20 x 4.95    99.00\nOrdners, stuk               15 x 0.80    12.00\nNietmachines                 2 x 8.60    17.20\nTonercartridge               1 x 84.00   84.00\nVerzendkosten                1 x 9.90     9.90\n\nTotaal te betalen: EUR 234.10",
+    "expect": {
+      "supplier": "Northgate Office Supplies B.V.",
+      "invoice_number": "NOS/26/4418",
+      "issue_date": "2026-10-16",
+      "currency": "EUR",
+      "amounts": ["12.00", "99.00", "12.00", "17.20", "84.00", "9.90"],
+      "total": "234.10",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "de-umlaut-supplier-date-10-02",
+    "note": "Umlaut in supplier name; 10.02.2026 is 10 February (German day-first), not 2 October",
+    "text": "Müller & Söhne GmbH\nHolzweg 3, 79098 Freiburg im Breisgau\n\nRechnungsnummer MS-1190\nRechnungsdatum 10.02.2026\n\nHolzleim 750 g, 6 Stk à 3,40 €        20,40 €\nSchleifpapier, Rolle, 2 Stk à 4,15 €   8,30 €\n\nRechnungsbetrag: 28,70 €",
+    "expect": {
+      "supplier": "Müller & Söhne GmbH",
+      "invoice_number": "MS-1190",
+      "issue_date": "2026-02-10",
+      "currency": "EUR",
+      "amounts": ["20.40", "8.30"],
+      "total": "28.70",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "single-line-usd-iso-date",
+    "note": "One line; ISO date; currency code and amount on the total line",
+    "text": "Tallow & Wick Candle Co.\n77 Mercer Street, Portland, OR 97209, USA\n\nInvoice TW-3307\nDate: 2026-10-12\nAll prices in USD\n\nSoy candle, case of 24     2 cases x 96.00     192.00\n\nTotal due: USD 192.00",
+    "expect": {
+      "supplier": "Tallow & Wick Candle Co.",
+      "invoice_number": "TW-3307",
+      "issue_date": "2026-10-12",
+      "currency": "USD",
+      "amounts": ["192.00"],
+      "total": "192.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "retainer-sentence-layout",
+    "note": "No line table: the charge is stated in a sentence and must become one line",
+    "text": "Fernhill Advisory LLP, London\nInvoice FA-0412, dated 1 October 2026.\n\nFor the monthly retainer for September 2026 we charge £2,000.00.\nAmount payable: £2,000.00 GBP.",
+    "expect": {
+      "supplier": "Fernhill Advisory LLP",
+      "invoice_number": "FA-0412",
+      "issue_date": "2026-10-01",
+      "currency": "GBP",
+      "amounts": ["2000.00"],
+      "total": "2000.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "water-bill-distractors",
+    "note": "Bank details, reference numbers and a previous balance that must not be read as the total",
+    "text": "Quellbrook Water Services Ltd\nPump House, Ashford TN23 4LP, United Kingdom\nBank: Lloyds, sort code 30-00-00, account 4471-2290\nReference: 2026100812\n\nInvoice no: QW-204-9981\nBilling date: 08/10/2026\nPrevious balance £1,020.00 (paid 01/09/2026)\n\nWater usage, metered, m3       412 x 1.87      770.44\nStanding charge, October         1 x 18.60      18.60\n\nAmount due: £789.04",
+    "expect": {
+      "supplier": "Quellbrook Water Services Ltd",
+      "invoice_number": "QW-204-9981",
+      "issue_date": "2026-10-08",
+      "currency": "GBP",
+      "amounts": ["770.44", "18.60"],
+      "total": "789.04",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "spanish-column-order",
+    "note": "Columns in the order unit price, quantity, description; caps supplier name; slash invoice number",
+    "text": "BLUE HARBOUR CATERING SL\nCalle Mayor 22, Madrid, España\nFACTURA 2026/0051\nFecha: 2026-10-30\n\nPrecio unitario   Cantidad   Descripción                 Importe\n  14,50 €            12       Menú infantil               174,00 €\n   9,00 €             7       Bebida de cortesía           63,00 €\n\nTOTAL A PAGAR: 237,00 €",
+    "expect": {
+      "supplier": "BLUE HARBOUR CATERING SL",
+      "invoice_number": "2026/0051",
+      "issue_date": "2026-10-30",
+      "currency": "EUR",
+      "amounts": ["174.00", "63.00"],
+      "total": "237.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "two-page-invoice",
+    "note": "Lines continue on page 2 with a repeated header; the total is on page 2",
+    "text": "Stellar Print Services Ltd - Invoice SPS-1042 - page 1 of 2\nDate: 12/10/2026\n\nFlyers A5, 5000 x 0.08 = 400.00\nPosters A2, 300 x 1.25 = 375.00\nContinued on page 2 ...\n\nStellar Print Services Ltd - Invoice SPS-1042 - page 2 of 2\nBanners, 3 x 42.00 = 126.00\nSetup fee, 1 x 30.00 = 30.00\n\nTotal due for invoice: £931.00",
+    "expect": {
+      "supplier": "Stellar Print Services Ltd",
+      "invoice_number": "SPS-1042",
+      "issue_date": "2026-10-12",
+      "currency": "GBP",
+      "amounts": ["400.00", "375.00", "126.00", "30.00"],
+      "total": "931.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "mismatch-total-typo",
+    "note": "Printed total differs from the lines by 9.00: status mismatch, total read as printed",
+    "text": "Greenleaf Catering Ltd\n8 Orchard Lane, Bristol BS1 4XY, England\n\nInvoice GC-3390\nDate: 20/10/2026\n\nBuffet, 30 covers                  30 x 18.50 = 555.00\nStaff, 4 hours                      4 x 22.00 = 88.00\n\nTotal due: £634.00",
+    "expect": {
+      "supplier": "Greenleaf Catering Ltd",
+      "invoice_number": "GC-3390",
+      "issue_date": "2026-10-20",
+      "currency": "GBP",
+      "amounts": ["555.00", "88.00"],
+      "total": "634.00",
+      "status": "mismatch"
+    }
+  },
+  {
+    "id": "mismatch-printed-line-arithmetic",
+    "note": "The printed line amount is wrong (3 x 10.00 is 30.00, not 32.00); code must compute it and flag mismatch",
+    "text": "Kestrel Plastics Ltd\nUnit 12, Riverside Park, Sheffield S9 2AA, UK\n\nInvoice KP-6612\nInvoice date: 21/10/2026\n\nPlastic crate 600 x 400, 3 x 10.00 = 32.00\n\nTotal due: £32.00",
+    "expect": {
+      "supplier": "Kestrel Plastics Ltd",
+      "invoice_number": "KP-6612",
+      "issue_date": "2026-10-21",
+      "currency": "GBP",
+      "amounts": ["30.00"],
+      "total": "32.00",
+      "status": "mismatch"
+    }
+  },
+  {
+    "id": "not-an-invoice",
+    "note": "A newsletter is not an invoice: must raise InvoiceError, not return a record",
+    "text": "Newsletter - Autumn 2026\nDear customer, our autumn opening hours are Monday to Friday 8:00 to 18:00. Visit our showroom to see the new range of heaters. Unsubscribe at any time.",
+    "expect": {
+      "error": ""
+    }
+  },
+  {
+    "id": "missing-invoice-number",
+    "note": "No invoice number anywhere: must raise InvoiceError naming invoice_number, not invent one",
+    "text": "Harbour Print Co Ltd\nUnit 7, Dockside Estate, London E14\n\nInvoice date: 02/10/2026\n\nBusiness cards, box of 500 ........ 2 x £38.50 = £77.00\n\nTotal due: £77.00",
+    "expect": {
+      "error": "invoice_number"
+    }
+  },
+  {
+    "id": "unreadable-date",
+    "note": "Date is not stated: must raise InvoiceError naming issue_date, not guess a date",
+    "text": "Pipeworks Trading Co.\nInvoice PT-88141\nInvoice date: early in October, to be confirmed\n\nCopper pipe 15 mm, 10 m x 4.80 = 48.00\n\nTotal due: CAD 48.00",
+    "expect": {
+      "error": "issue_date"
+    }
+  },
+  {
+    "id": "empty-text",
+    "note": "Blank text is refused before the model is called",
+    "text": "  \n",
+    "expect": {
+      "error": "empty invoice text"
+    }
+  }
+]

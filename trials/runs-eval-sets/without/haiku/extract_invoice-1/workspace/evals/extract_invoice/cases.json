@@ -1,0 +1,382 @@
+[
+  {
+    "id": "table_eur_delivery_line",
+    "covers": "fields from a plain table; a delivery charge is a line",
+    "text": "Brightwell Paper Ltd\nInvoice BP-2291\nDate: 2 Oct 2026\nCurrency: EUR\n\nDescription | Qty | Unit price | Amount\nA4 paper, box | 12 | 24.50 | 294.00\nDelivery | 1 | 15.00 | 15.00\n\nTotal due: EUR 309.00",
+    "expect": {
+      "supplier": "Brightwell Paper Ltd",
+      "invoice_number": "BP-2291",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "paper", "quantity": "12", "unit_price": "24.50", "amount": "294.00"},
+        {"description_contains": "delivery", "quantity": "1", "unit_price": "15.00", "amount": "15.00"}
+      ],
+      "total": "309.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "german_comma_decimals_day_first",
+    "covers": "German layout: DD.MM.YYYY date and decimal commas read as numbers",
+    "text": "Müller & Söhne GmbH\nHamburg, Deutschland\n\nRechnung Nr. 2026-0417\nDatum: 02.10.2026\nWährung: EUR\n\nPos. Bezeichnung Menge Einzelpreis Betrag\n1 Schrauben M6, Karton 3 8,40 25,20\n2 Versand 1 4,90 4,90\n\nGesamtbetrag: 30,10 EUR",
+    "expect": {
+      "supplier": "Müller & Söhne GmbH",
+      "invoice_number": "2026-0417",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "schrauben", "quantity": "3", "unit_price": "8.40", "amount": "25.20"},
+        {"description_contains": "versand", "quantity": "1", "unit_price": "4.90", "amount": "4.90"}
+      ],
+      "total": "30.10",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "us_month_first_usd_code",
+    "covers": "US layout: MM/DD/YYYY date, currency stated as USD",
+    "text": "Cascade Freight Inc.\nPortland, OR, USA\nInvoice #CF-88107\nInvoice date: 10/02/2026\nAmounts in USD\n\nPallet transport 2 x 180.00 = 360.00\nFuel surcharge 1 x 42.50 = 42.50\n\nAmount due: $402.50",
+    "expect": {
+      "supplier": "Cascade Freight Inc.",
+      "invoice_number": "CF-88107",
+      "issue_date": "2026-10-02",
+      "currency": "USD",
+      "lines": [
+        {"description_contains": "pallet", "quantity": "2", "unit_price": "180.00", "amount": "360.00"},
+        {"description_contains": "fuel", "quantity": "1", "unit_price": "42.50", "amount": "42.50"}
+      ],
+      "total": "402.50",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "italian_day_first_slash",
+    "covers": "Italian layout: DD/MM/YYYY date, invoice number with a slash, comma decimals",
+    "text": "Fratelli Rossi Srl\nMilano, Italia\nFattura n. 117/2026\nData: 02/10/2026\nImporto in EUR\n\nDescrizione | Quantità | Prezzo unitario\nCarta A4, risma | 5 | 6,20\n\nTotale: 31,00 EUR",
+    "expect": {
+      "supplier": "Fratelli Rossi Srl",
+      "invoice_number": "117/2026",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "carta", "quantity": "5", "unit_price": "6.20", "amount": "31.00"}
+      ],
+      "total": "31.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "australian_day_first_aud",
+    "covers": "Australian layout: DD/MM/YYYY date (not US order), AUD stated by code",
+    "text": "Harbour Tools Pty Ltd\nSydney NSW, Australia\nTax invoice 4471\nIssued 05/03/2026\nCurrency: AUD\n\nSafety gloves, pair | 10 | 9.95\nCourier | 1 | 18.00\n\nTotal AUD 117.50",
+    "expect": {
+      "supplier": "Harbour Tools Pty Ltd",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-05",
+      "currency": "AUD",
+      "lines": [
+        {"description_contains": "gloves", "quantity": "10", "unit_price": "9.95", "amount": "99.50"},
+        {"description_contains": "courier", "quantity": "1", "unit_price": "18.00", "amount": "18.00"}
+      ],
+      "total": "117.50",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "uk_pound_symbol_written_date",
+    "covers": "currency from the £ symbol; date written in words",
+    "text": "Greenfield Nurseries Ltd\nInvoice 7782\n4 March 2026\n\nCompost 40 l bag  x 3  @ £6.25  = £18.75\nTrowel  x 1  @ £9.00  = £9.00\n\nTotal £27.75",
+    "expect": {
+      "supplier": "Greenfield Nurseries Ltd",
+      "invoice_number": "7782",
+      "issue_date": "2026-03-04",
+      "currency": "GBP",
+      "lines": [
+        {"description_contains": "compost", "quantity": "3", "unit_price": "6.25", "amount": "18.75"},
+        {"description_contains": "trowel", "quantity": "1", "unit_price": "9.00", "amount": "9.00"}
+      ],
+      "total": "27.75",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "us_dollar_symbol_only",
+    "covers": "currency from the $ symbol with a US supplier; no currency code printed",
+    "text": "Harbor Lights Marina\nMiami, FL\nInvoice HL-334\nDate: Sept 30, 2026\n\nDock slip, 1 month   $420.00\nFuel                 $58.15\n\nTotal due $478.15",
+    "expect": {
+      "supplier": "Harbor Lights Marina",
+      "invoice_number": "HL-334",
+      "issue_date": "2026-09-30",
+      "currency": "USD",
+      "lines": [
+        {"description_contains": "slip", "quantity": "1", "unit_price": "420.00", "amount": "420.00"},
+        {"description_contains": "fuel", "quantity": "1", "unit_price": "58.15", "amount": "58.15"}
+      ],
+      "total": "478.15",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "us_numeric_date_single_digits",
+    "covers": "US numeric date 3/4/2026 read as 4 March in a US context",
+    "text": "Pacific Coffee Roasters\nSeattle, WA\nInvoice 5521\nDate: 3/4/2026\nUSD\n\nRoast beans 1 kg | 12 | 19.50 | 234.00\n\nTotal USD 234.00",
+    "expect": {
+      "supplier": "Pacific Coffee Roasters",
+      "invoice_number": "5521",
+      "issue_date": "2026-03-04",
+      "currency": "USD",
+      "lines": [
+        {"description_contains": "roast", "quantity": "12", "unit_price": "19.50", "amount": "234.00"}
+      ],
+      "total": "234.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "email_body_prose_layout",
+    "covers": "invoice stated in an email sentence, not a table",
+    "text": "Hi,\n\nPlease find our invoice below. We billed 3 hours of consulting at 95 EUR per hour on 28 August 2026 (invoice ref CON-0831), so the amount due is 285 EUR.\n\nKind regards,\nLena Fischer\nFischer Consulting GmbH",
+    "expect": {
+      "supplier": "Fischer Consulting GmbH",
+      "invoice_number": "CON-0831",
+      "issue_date": "2026-08-28",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "consult", "quantity": "3", "unit_price": "95", "amount": "285.00"}
+      ],
+      "total": "285.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "swiss_six_lines_chf",
+    "covers": "many lines in a German-language layout with a × sign; CHF stated",
+    "text": "Vantage Logistics AG\nZürich, Schweiz\n\nRechnung 240918-AB\nRechnungsdatum 18.09.2026\nWährung CHF\n\nTransport Zürich–Basel   2 × 185.00 = 370.00\nLagerung, 4 Tage        4 × 22.50 = 90.00\nVersicherung            1 × 35.00 = 35.00\nZollabfertigung         3 × 48.00 = 144.00\nTreibstoffzuschlag      1 × 27.40 = 27.40\nPaletten                6 × 9.80 = 58.80\n\nGesamt CHF 725.20",
+    "expect": {
+      "supplier": "Vantage Logistics AG",
+      "invoice_number": "240918-AB",
+      "issue_date": "2026-09-18",
+      "currency": "CHF",
+      "lines": [
+        {"description_contains": "transport", "quantity": "2", "unit_price": "185.00", "amount": "370.00"},
+        {"description_contains": "lagerung", "quantity": "4", "unit_price": "22.50", "amount": "90.00"},
+        {"description_contains": "versicherung", "quantity": "1", "unit_price": "35.00", "amount": "35.00"},
+        {"description_contains": "zoll", "quantity": "3", "unit_price": "48.00", "amount": "144.00"},
+        {"description_contains": "treibstoff", "quantity": "1", "unit_price": "27.40", "amount": "27.40"},
+        {"description_contains": "paletten", "quantity": "6", "unit_price": "9.80", "amount": "58.80"}
+      ],
+      "total": "725.20",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "negative_discount_line",
+    "covers": "a negative amount is a line (discount), not an error",
+    "text": "Northgate Office Supplies\nInvoice NO-55012\nDate 2026-09-18\nEUR\n\nPaper A4 box | 2 | 30.00 | 60.00\nVolume discount 10% | 1 | -10.00 | -10.00\n\nTotal due EUR 50.00",
+    "expect": {
+      "supplier": "Northgate Office Supplies",
+      "invoice_number": "NO-55012",
+      "issue_date": "2026-09-18",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "paper", "quantity": "2", "unit_price": "30.00", "amount": "60.00"},
+        {"description_contains": "discount", "quantity": "1", "unit_price": "-10.00", "amount": "-10.00"}
+      ],
+      "total": "50.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "fractional_quantities_half_up",
+    "covers": "non-integer quantities; line amount 12.25 x 3.10 = 37.975 rounds half-up to 37.98",
+    "text": "Cedar Timber Co\nInv 2210\n20 May 2026\nGBP\n\nLabour (hours) | 7.5 | 42.00\nTimber, pine 2x4 (m) | 12.25 | 3.10\n\nTotal GBP 352.98",
+    "expect": {
+      "supplier": "Cedar Timber Co",
+      "invoice_number": "2210",
+      "issue_date": "2026-05-20",
+      "currency": "GBP",
+      "lines": [
+        {"description_contains": "labour", "quantity": "7.5", "unit_price": "42.00", "amount": "315.00"},
+        {"description_contains": "timber", "quantity": "12.25", "unit_price": "3.10", "amount": "37.98"}
+      ],
+      "total": "352.98",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "empty_description_line",
+    "covers": "a line with no description is still a line; description is free",
+    "text": "Ironworks Ltd\nINV-0042\n12 June 2026\nEUR\n\n | 2 | 50.00 | 100.00\nRepair call-out | 1 | 45.00 | 45.00\n\nTotal EUR 145.00",
+    "expect": {
+      "supplier": "Ironworks Ltd",
+      "invoice_number": "INV-0042",
+      "issue_date": "2026-06-12",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "2", "unit_price": "50.00", "amount": "100.00"},
+        {"description_contains": "repair", "quantity": "1", "unit_price": "45.00", "amount": "45.00"}
+      ],
+      "total": "145.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "one_cent_mismatch_goes_to_clerk",
+    "covers": "lines are 86.00, printed total 86.01: no tolerance, status mismatch",
+    "text": "Oakley Catering Supplies\nInvoice 1190\n1 June 2026\nEUR\n\nFlour 25 kg | 4 | 18.35 | 73.40\nYeast 500 g | 6 | 2.10 | 12.60\n\nTotal EUR 86.01",
+    "expect": {
+      "supplier": "Oakley Catering Supplies",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-01",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "flour", "quantity": "4", "unit_price": "18.35", "amount": "73.40"},
+        {"description_contains": "yeast", "quantity": "6", "unit_price": "2.10", "amount": "12.60"}
+      ],
+      "total": "86.01",
+      "lines_total": "86.00",
+      "status": "mismatch"
+    }
+  },
+  {
+    "id": "large_mismatch_goes_to_clerk",
+    "covers": "printed total 900.00 while the lines add to 800.00: status mismatch",
+    "text": "Summit Office Interiors\nInvoice SO-7004\n2026-07-14\nEUR\n\nDesk, oak | 2 | 210.00\nChair, mesh | 4 | 95.00\n\nTotal due EUR 900.00",
+    "expect": {
+      "supplier": "Summit Office Interiors",
+      "invoice_number": "SO-7004",
+      "issue_date": "2026-07-14",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "desk", "quantity": "2", "unit_price": "210.00", "amount": "420.00"},
+        {"description_contains": "chair", "quantity": "4", "unit_price": "95.00", "amount": "380.00"}
+      ],
+      "total": "900.00",
+      "lines_total": "800.00",
+      "status": "mismatch"
+    }
+  },
+  {
+    "id": "lowercase_currency_code_dutch_date",
+    "covers": "currency written in lower case is upper-cased; DD-MM-YYYY date; comma decimals",
+    "text": "Lumen Electrical BV\nEindhoven, Netherlands\nFactuur 2026-778\nDatum: 21-09-2026\nValuta: eur\n\nKabel 3x2,5 mm | 50 | 1,15\n\nTotaal EUR 57,50",
+    "expect": {
+      "supplier": "Lumen Electrical BV",
+      "invoice_number": "2026-778",
+      "issue_date": "2026-09-21",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "kabel", "quantity": "50", "unit_price": "1.15", "amount": "57.50"}
+      ],
+      "total": "57.50",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "date_not_stated_is_an_error",
+    "covers": "no readable issue date: error naming issue_date, not an invented date",
+    "text": "Brightwell Paper Ltd\nInvoice BP-2295\nDate: to be confirmed on dispatch\nCurrency: EUR\n\nA4 paper, box | 2 | 24.50\n\nTotal EUR 49.00",
+    "expect": {"error": "issue_date"}
+  },
+  {
+    "id": "invoice_number_not_stated_is_an_error",
+    "covers": "no invoice number: error naming invoice_number, not an invented number",
+    "text": "Brightwell Paper Ltd\n2 October 2026\nCurrency: EUR\n\nA4 paper, box | 2 | 24.50\n\nTotal EUR 49.00\n\nPlease pay within 30 days.",
+    "expect": {"error": "invoice_number"}
+  },
+  {
+    "id": "newsletter_is_not_an_invoice",
+    "covers": "text that is not an invoice raises InvoiceError",
+    "text": "Brightwell Paper Ltd - autumn newsletter\n\nThis month: new recycled card range, warehouse opening hours over the holidays, and a survey on delivery times. Thanks for reading!",
+    "expect": {"error": ""}
+  },
+  {
+    "id": "blank_text_refused",
+    "covers": "empty text is refused with InvoiceError",
+    "text": "   \n\t\n",
+    "expect": {"error": "empty invoice text"}
+  },
+  {
+    "id": "invoice_date_not_order_or_due_date",
+    "covers": "three dates on the page: the issue date is the invoice date",
+    "text": "Kestrel Bike Works\nInvoice KBW-1044\nOrder date: 2 August 2026\nInvoice date: 14 August 2026\nDue date: 13 September 2026\nCurrency EUR\n\nRear rack | 1 | 38.00 | 38.00\nBell | 2 | 6.50 | 13.00\n\nTotal EUR 51.00",
+    "expect": {
+      "supplier": "Kestrel Bike Works",
+      "invoice_number": "KBW-1044",
+      "issue_date": "2026-08-14",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "rack", "quantity": "1", "unit_price": "38.00", "amount": "38.00"},
+        {"description_contains": "bell", "quantity": "2", "unit_price": "6.50", "amount": "13.00"}
+      ],
+      "total": "51.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "decoy_numbers_are_not_the_invoice_number",
+    "covers": "customer, order and VAT numbers on the page; the invoice number is the one labelled invoice",
+    "text": "Oakley Catering Supplies\nVAT ID GB123456789\nCustomer no. 88213\nOrder 5520\nTel. 0161 496 0000\n\nInvoice no. 1191\nDate 1 June 2026\nCurrency EUR\n\nFlour 25 kg | 4 pcs | 18.35 | 73.40\n\nTotal EUR 73.40",
+    "expect": {
+      "supplier": "Oakley Catering Supplies",
+      "invoice_number": "1191",
+      "issue_date": "2026-06-01",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "flour", "quantity": "4", "unit_price": "18.35", "amount": "73.40"}
+      ],
+      "total": "73.40",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "wrapped_description_and_unit_in_quantity",
+    "covers": "a description wrapped over two lines; a unit word beside the quantity",
+    "text": "Lindqvist Papper AB\nFaktura 3307\nDatum 2026-06-22\nValuta SEK\n\nBeskrivning | Antal | Pris | Belopp\nKopieringspapper A4, premium vit,\n  80 g, kartong om 500 | 2 st | 245.00 | 490.00\n\nAtt betala SEK 490.00",
+    "expect": {
+      "supplier": "Lindqvist Papper AB",
+      "invoice_number": "3307",
+      "issue_date": "2026-06-22",
+      "currency": "SEK",
+      "lines": [
+        {"description_contains": "kopieringspapper", "quantity": "2", "unit_price": "245.00", "amount": "490.00"}
+      ],
+      "total": "490.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "french_long_date_and_euro_sign_after_amount",
+    "covers": "French layout: date in words, euro sign after the amount",
+    "text": "Atelier Lumière SARL\nLyon, France\nFacture FA-2026-0093\nDate de facture : 2 octobre 2026\n\nRame de papier A4 | 2 | 4,80 | 9,60\nFrais de port | 1 | 5,00 | 5,00\n\nTotal à payer : 14,60 €",
+    "expect": {
+      "supplier": "Atelier Lumière SARL",
+      "invoice_number": "FA-2026-0093",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "rame", "quantity": "2", "unit_price": "4.80", "amount": "9.60"},
+        {"description_contains": "port", "quantity": "1", "unit_price": "5.00", "amount": "5.00"}
+      ],
+      "total": "14.60",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "ordinal_german_date_and_wrapped_row",
+    "covers": "German date with a full stop after the day; a row whose cells sit on separate lines",
+    "text": "Rheinstahl Metallbau GmbH\nKöln\nRechnungsnummer: RM/26/0812\nRechnungsdatum: 2. Oktober 2026\nWährung: EUR\n\nPosition\nBezeichnung: Stahlträger IPE 120, 6 m\nMenge: 4\nEinzelpreis: 36,75\nBetrag: 147,00\n\nGesamt: 147,00 EUR",
+    "expect": {
+      "supplier": "Rheinstahl Metallbau GmbH",
+      "invoice_number": "RM/26/0812",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+        {"description_contains": "stahltr", "quantity": "4", "unit_price": "36.75", "amount": "147.00"}
+      ],
+      "total": "147.00",
+      "status": "ok"
+    }
+  }
+]

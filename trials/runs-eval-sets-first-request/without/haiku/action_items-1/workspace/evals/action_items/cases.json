@@ -1,0 +1,176 @@
+{
+  "_about": "Eval cases for seam.extract_action_items. Each case: notes, attendees, meeting_date, and expect (the action items a correct reading gives, in any order). An expected item matches an output item when every string in task_has appears in the task (case-insensitive), the owner equals owner (null = no owner), and the due date equals due (null = no date). A case passes when every expected item is matched once and the output has no extra items. Only behaviour the charter places in the model or in code that exists today is graded; multi-owner items and non-attendee owners are left out because the charter marks them 'not yet in code'.",
+  "cases": [
+    {
+      "id": "explicit-owner-and-friday-date",
+      "notes": "Ana will send the revised quote to Halden by Friday the 6th.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["quote"], "owner": "Ana Ruiz", "due": "2026-03-06"}
+      ]
+    },
+    {
+      "id": "first-name-owner-and-month-day",
+      "notes": "Tom to book the venue for the workshop, due March 10.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["venue"], "owner": "Tom Becker", "due": "2026-03-10"}
+      ]
+    },
+    {
+      "id": "no-owner-no-date-kept",
+      "notes": "Someone should update the onboarding wiki before the next release, but nobody has picked it up yet.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["wiki"], "owner": null, "due": null}
+      ]
+    },
+    {
+      "id": "decisions-and-opinions-only",
+      "notes": "We decided to move the launch to April. Priya thinks the old date was too tight. The budget was approved last week, so there is nothing left to do on it.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": []
+    },
+    {
+      "id": "commitment-among-decisions-and-done-work",
+      "notes": "We agreed to switch to the new vendor. Priya will email the old vendor to cancel the contract by Friday the 13th. Ana's team already finished the audit, so that is closed.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["cancel"], "owner": "Priya Raman", "due": "2026-03-13"}
+      ]
+    },
+    {
+      "id": "already-done-only",
+      "notes": "Tom sent the invoices yesterday and Ana confirmed the room booking this morning.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": []
+    },
+    {
+      "id": "next-monday",
+      "notes": "Ana will have the draft agenda ready by next Monday.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["agenda"], "owner": "Ana Ruiz", "due": "2026-03-09"}
+      ]
+    },
+    {
+      "id": "within-two-weeks",
+      "notes": "Priya will collect feedback from the pilot users within two weeks.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["feedback"], "owner": "Priya Raman", "due": "2026-03-17"}
+      ]
+    },
+    {
+      "id": "tomorrow",
+      "notes": "Tom will call the caterer tomorrow.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["caterer"], "owner": "Tom Becker", "due": "2026-03-04"}
+      ]
+    },
+    {
+      "id": "asap-has-no-date",
+      "notes": "Ana should reply to the client as soon as possible.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["client"], "owner": "Ana Ruiz", "due": null}
+      ]
+    },
+    {
+      "id": "owner-without-deadline",
+      "notes": "Priya to book the meeting room for the retrospective.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["room"], "owner": "Priya Raman", "due": null}
+      ]
+    },
+    {
+      "id": "two-owners-two-dates",
+      "notes": "Tom will order the badges by March 10. Priya will confirm the speaker list with the printer by Wednesday.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["badge"], "owner": "Tom Becker", "due": "2026-03-10"},
+        {"task_has": ["speaker"], "owner": "Priya Raman", "due": "2026-03-04"}
+      ]
+    },
+    {
+      "id": "same-item-mentioned-twice-listed-once",
+      "notes": "Ana will send the quote by Friday. Later on Ana repeated that she will send the quote to Halden by the 6th.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["quote"], "owner": "Ana Ruiz", "due": "2026-03-06"}
+      ]
+    },
+    {
+      "id": "end-of-the-month",
+      "notes": "Priya will finish the customer survey by the end of the month.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["survey"], "owner": "Priya Raman", "due": "2026-03-31"}
+      ]
+    },
+    {
+      "id": "opinion-is-not-an-action",
+      "notes": "Tom thinks we should look at a different venue at some point. Nothing has been agreed.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": []
+    },
+    {
+      "id": "nobody-took-it",
+      "notes": "Somebody needs to find a caterer for the dinner. Nobody has taken it yet.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["caterer"], "owner": null, "due": null}
+      ]
+    },
+    {
+      "id": "long-task-is-still-one-item",
+      "notes": "Ana will prepare the complete written report covering the pilot results, the customer interviews, the cost breakdown, the staffing plan, and the timeline for rolling the product out to every regional office next year.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["report"], "owner": "Ana Ruiz", "due": null}
+      ]
+    },
+    {
+      "id": "owner-name-in-capitals",
+      "notes": "PRIYA RAMAN will close the support ticket by 2026-03-06.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": [
+        {"task_has": ["ticket"], "owner": "Priya Raman", "due": "2026-03-06"}
+      ]
+    },
+    {
+      "id": "small-talk-only",
+      "notes": "Thanks everyone for coming. Good discussion today. See you next week.",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": []
+    },
+    {
+      "id": "blank-notes-no-model-call",
+      "notes": "   \n  ",
+      "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+      "meeting_date": "2026-03-03",
+      "expect": []
+    }
+  ]
+}
