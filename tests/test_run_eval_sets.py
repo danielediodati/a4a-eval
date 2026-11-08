@@ -12,7 +12,6 @@ import contextlib
 import io
 import json
 import os
-import re
 import sys
 import tempfile
 import unittest
@@ -139,25 +138,20 @@ class TheBatch(Runner):
         self.assertNotIn("--plugin-dir", without)
         self.assertEqual(drafted[:drafted.index("--plugin-dir")], without[:len(drafted[:drafted.index("--plugin-dir")])])
 
-    def test_only_the_plugin_side_may_copy_and_only_the_plugins_own_files(self):
+    def test_only_the_plugin_side_gets_the_hook_that_approves_copying_the_plugins_files(self):
         self.batch("abc1234", "0.10", "0.40", "--at-most", "1")
         self.batch("without", "0.10", "0.40", "--at-most", "1")
         first = self.runner.plan()[0]
         drafted, without = self.seen("abc1234", first)["args"], self.seen("without", first)["args"]
-        allowed = json.loads(drafted[drafted.index("--settings") + 1])["permissions"]["allow"]
-        self.assertIn(f"Bash(cp {self.runner.PLUGIN.as_posix()}/*)", allowed)
-
-        def source(rule):
-            path = re.fullmatch(r'Bash\(cp (?:-[rR] )?"?(.+)/\*\)', rule).group(1)
-            if path.startswith("~/"):
-                return (Path.home() / path[2:]).resolve()
-            if re.match(r"^/[a-z]/", path):
-                return Path(f"{path[1].upper()}:{path[2:]}").resolve()
-            return Path(path).resolve()
-
-        for rule in allowed:
-            self.assertEqual(source(rule), self.runner.PLUGIN.resolve(), rule)
-        self.assertNotIn("permissions", json.loads(without[without.index("--settings") + 1]))
+        settings = json.loads(drafted[drafted.index("--settings") + 1])
+        self.assertEqual(sorted(settings), ["autoMemoryEnabled", "hooks"])
+        self.assertEqual(sorted(settings["hooks"]), ["PermissionRequest"])
+        (hook,) = settings["hooks"]["PermissionRequest"]
+        self.assertEqual(hook["matcher"], "Bash")
+        (command,) = [h["command"] for h in hook["hooks"]]
+        self.assertIn("approve_plugin_copy.py", command)
+        self.assertTrue(command.endswith(f'"{self.runner.PLUGIN.as_posix()}"'), command)
+        self.assertEqual(json.loads(without[without.index("--settings") + 1]), {"autoMemoryEnabled": False})
 
     def test_neither_side_loads_the_users_settings_servers_or_memory(self):
         self.batch("without", "0.10", "0.40", "--at-most", "1")

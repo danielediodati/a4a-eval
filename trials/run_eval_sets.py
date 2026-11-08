@@ -69,20 +69,14 @@ SETTINGS = {"autoMemoryEnabled": False}
 SAFE_MODE_SCRIPT = "export CLAUDE_CODE_SAFE_MODE=1\n"
 
 
-def plugin_copies():
-    """The plugin side may copy the plugin's own files, as a user would let `eval` bring its scripts
-    into the project, and nothing else (protocol-eval-sets.md, The sessions). Each rule names the
-    plugin's directory as the copy's source, in the spellings the first run's sessions wrote it in."""
-    posix = PLUGIN.as_posix()
-    spellings = [posix]
-    if re.match(r"^[A-Za-z]:/", posix):
-        spellings.append(f"/{posix[0].lower()}{posix[2:]}")  # as Git Bash writes C:/...
-    try:
-        spellings.append(f"~/{PLUGIN.resolve().relative_to(Path.home().resolve()).as_posix()}")
-    except ValueError:
-        pass  # outside the home directory: no ~ spelling
-    return [f"Bash(cp {flag}{quote}{spelling}/*)"
-            for spelling in spellings for flag in ("", "-r ", "-R ") for quote in ("", '"')]
+def approve_plugin_copy():
+    """The plugin side's one hook. Claude Code asks before a Bash command copies from the directory it
+    loaded a plugin from, and nobody is there to answer: the hook answers as a user would when `eval`
+    brings its scripts into the project, for a copy of the plugin's own files into the session's
+    directory, and for nothing else (protocol-eval-sets.md, The sessions; trials/approve_plugin_copy.py)."""
+    command = (f'"{Path(sys.executable).as_posix()}" "{(TRIALS / "approve_plugin_copy.py").as_posix()}" '
+               f'"{PLUGIN.as_posix()}"')
+    return {"PermissionRequest": [{"matcher": "Bash", "hooks": [{"type": "command", "command": command}]}]}
 
 
 class Session(NamedTuple):
@@ -113,7 +107,7 @@ def session_args(side):
     plugin, settings = [], dict(SETTINGS)
     if side != WITHOUT:
         plugin = ["--plugin-dir", str(PLUGIN)]
-        settings["permissions"] = {"allow": plugin_copies()}
+        settings["hooks"] = approve_plugin_copy()
     return ["-p", "--output-format", "stream-json", "--verbose", "--tools", TOOLS, "--allowedTools", ALLOWED,
             "--permission-mode", "acceptEdits", "--permission-prompts", "none", *ISOLATION, *plugin,
             "--settings", json.dumps(settings)]
