@@ -92,6 +92,6 @@ What the run says about `eval`, to weigh in the rewrite:
 
 ## For the measurement
 
-- The bar needs a verdict relative to the seam as it is, and a reading of the 90% the user asked for (above, open).
+- The bar needs a verdict relative to the seam as it is, and a reading of the 90% the user asked for (above, open). Settled since in the protocol, *The verdict per change* and *The bar* (user, 2026-11-08): reading B, at least 90% of the bad changes caught in each group, beside the rest of the bar.
 - A verdict that tells a one-case catch from the model's noise: each set's spread on the seam as it is (several runs), or verdicts per case.
 - From the next release, each plugin version read beside the last one in one table, and the user decides from it whether to release (user, 2026-11-08).

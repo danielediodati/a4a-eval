@@ -77,6 +77,19 @@ class Tally(unittest.TestCase):
         self.assertIn("The protocol does not hold.", out)
         self.assertEqual(code, 1)
 
+    def test_a_group_that_catches_more_than_without_but_under_90_percent_fails_the_bar(self):
+        # Haiku's first sets miss every bad change of two seams: 126 of 150, above without's 50.
+        self.side("abc1234", caught=lambda model, seam, change, n: not (
+            model == "haiku" and n == 1 and seam in ("action_items", "recommend_products")))
+        self.side("without", caught=lambda model, seam, change, n: n == 1)
+        code, out = self.run_cli()
+        self.assertIn("haiku: drafted caught 126 of 150 bad changes (84%), without 50 of 150 (33%)", out)
+        self.assertIn("haiku does not pass: its share of bad changes caught is below 90%", out)
+        self.assertNotIn("haiku does not pass: its share of bad changes caught is not higher", out)
+        self.assertNotIn("sonnet does not pass", out)
+        self.assertIn("The protocol does not hold.", out)
+        self.assertEqual(code, 1)
+
     def test_a_good_change_rejected_by_drafted_and_accepted_by_without_fails_the_protocol(self):
         # Every bad change caught, and one set of Haiku's rejects triage_ticket's good-1: one more than
         # without's, which accept it.

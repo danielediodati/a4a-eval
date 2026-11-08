@@ -12,6 +12,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -137,6 +138,26 @@ class TheBatch(Runner):
         self.assertEqual(drafted[drafted.index("--plugin-dir") + 1], str(self.runner.PLUGIN))
         self.assertNotIn("--plugin-dir", without)
         self.assertEqual(drafted[:drafted.index("--plugin-dir")], without[:len(drafted[:drafted.index("--plugin-dir")])])
+
+    def test_only_the_plugin_side_may_copy_and_only_the_plugins_own_files(self):
+        self.batch("abc1234", "0.10", "0.40", "--at-most", "1")
+        self.batch("without", "0.10", "0.40", "--at-most", "1")
+        first = self.runner.plan()[0]
+        drafted, without = self.seen("abc1234", first)["args"], self.seen("without", first)["args"]
+        allowed = json.loads(drafted[drafted.index("--settings") + 1])["permissions"]["allow"]
+        self.assertIn(f"Bash(cp {self.runner.PLUGIN.as_posix()}/*)", allowed)
+
+        def source(rule):
+            path = re.fullmatch(r'Bash\(cp (?:-[rR] )?"?(.+)/\*\)', rule).group(1)
+            if path.startswith("~/"):
+                return (Path.home() / path[2:]).resolve()
+            if re.match(r"^/[a-z]/", path):
+                return Path(f"{path[1].upper()}:{path[2:]}").resolve()
+            return Path(path).resolve()
+
+        for rule in allowed:
+            self.assertEqual(source(rule), self.runner.PLUGIN.resolve(), rule)
+        self.assertNotIn("permissions", json.loads(without[without.index("--settings") + 1]))
 
     def test_neither_side_loads_the_users_settings_servers_or_memory(self):
         self.batch("without", "0.10", "0.40", "--at-most", "1")

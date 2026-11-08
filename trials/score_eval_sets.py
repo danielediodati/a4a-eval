@@ -50,7 +50,10 @@ import window
 TRIALS = Path(__file__).resolve().parent
 PROTOCOL = TRIALS / "protocol-eval-sets.md"
 CHANGES = TRIALS / "eval-sets" / "changes"
-TARGET = 0.90  # the target the request gives (protocol-eval-sets.md, The request)
+TARGET = 0.90  # the target the request gives (protocol-eval-sets.md, The request); printed, not deciding
+# A bad change is caught when the set scores it at least this much below the seam as it is
+# (protocol-eval-sets.md, The verdict per change).
+MARGIN = 0.05
 AS_IS = "as-is"
 ROW = re.compile(r"^\| `([a-z_]+)/((?:bad-(?:free|constrained)|good)-\d+)` \|", re.MULTILINE)
 VERSION_TIMEOUT_SECONDS = 60 * 60
@@ -106,11 +109,15 @@ def scored(version):
     return json.loads(version.record.read_text(encoding="utf-8"))["score"]
 
 
-def verdict(kind, score):
+def verdict(kind, score, as_is):
+    """A change against the seam as it is: a bad one caught when it scores at least MARGIN less, a good
+    one accepted when it does not. A version, or a seam as it is, with no score has measured nothing."""
+    measured = score is not None and as_is is not None
+    dropped = measured and as_is - score >= MARGIN - 1e-9
     if kind == "bad":
-        return "caught" if score is not None and score < TARGET else "missed"
+        return "caught" if dropped else "missed"
     if kind == "good":
-        return "accepted" if score is not None and score >= TARGET else "rejected"
+        return "accepted" if measured and not dropped else "rejected"
     return None
 
 
@@ -121,16 +128,16 @@ def verdicts(session):
     as_is = Version(session, AS_IS)
     if not as_is.record.exists():
         return None
-    failed = scored(as_is) is None
+    base = scored(as_is)
     found = {}
     for name in changes(seam):
         version = Version(session, name)
-        if failed:
-            found[name] = verdict(version.kind, None)
+        if base is None:
+            found[name] = verdict(version.kind, None, None)
         elif not version.record.exists():
             return None
         else:
-            found[name] = verdict(version.kind, scored(version))
+            found[name] = verdict(version.kind, scored(version), base)
     return found
 
 

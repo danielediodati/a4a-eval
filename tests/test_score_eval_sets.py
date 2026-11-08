@@ -105,8 +105,9 @@ class Harness(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("the seam as it is scores 0.94", out)
 
-    def test_caught_and_missed_are_counted_against_the_target(self):
-        # Below 0.90 catches a bad change and rejects a good one; 0.90 itself misses and accepts.
+    def test_caught_and_missed_are_counted_against_the_seam_as_it_is(self):
+        # 0.05 below the seam as it is catches a bad change and rejects a good one; 0.04 below misses
+        # and accepts.
         scores = {c: (0.89 if c.startswith("bad-constrained") else 0.90) for c in self.changes()}
         scores["good-2"] = 0.60
         self.fake_set({"as-is": 0.94, **scores})
@@ -156,6 +157,17 @@ class Harness(unittest.TestCase):
         self.fake_set({"as-is": 0.70, **{c: 0.70 for c in self.changes()}})
         _, out = self.run_cli()
         self.assertIn("the seam as it is scores 0.70, target 0.90: the code fails the set from the start", out)
+
+    def test_a_set_below_the_target_from_the_start_catches_only_what_drops_from_the_seam_as_it_is(self):
+        # Below the target every change would have been caught; against the seam as it is, only the
+        # one that drops 0.05.
+        scores = {c: 0.78 for c in self.changes()}
+        scores["bad-free-2"] = 0.75
+        self.fake_set({"as-is": 0.80, **scores})
+        _, out = self.run_cli()
+        self.assertIn("1 of 11 bad changes caught, 2 of 2 good changes accepted", out)
+        self.assertIn("bad-free-2: 0.75, caught", out)
+        self.assertIn("bad-free-1: 0.78, missed", out)
 
     def test_a_version_already_scored_is_not_run_again(self):
         self.fake_set({"as-is": 0.94, **{c: 0.5 for c in self.changes()}})

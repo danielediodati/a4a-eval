@@ -113,7 +113,8 @@ It gives the target, as a user would, so `eval` asks nothing; the budget, so nei
 - **`without`'s sessions** are written once for the protocol and read beside every commit, as the regression set's `without` is.
 - **Where they land:** `trials/runs-eval-sets/<commit>/<model>/<seam>-<n>/`, with `<commit>` the plugin's short hash, and `without`'s under `trials/runs-eval-sets/without/`, every session kept with its set and its cost (Practice 4).
 - **A failed session,** one that errs or times out, is made again; a session the usage window ends is spent and made again.
-- **How nothing else reaches them:** both sides start with the same arguments, the plugin's directory aside: the project's settings only, no MCP server, no memory, the trials' file tools, Python and `claude` for the seam's model. `--safe-mode` would hide the plugin's skills, and so would `CLAUDE_CODE_SAFE_MODE` in the session's own environment, so the variable is set by the script Claude Code sources before each Bash command (`CLAUDE_ENV_FILE`): every `claude` a session calls while it writes its set starts in safe mode, as the harness's do. Checked on 2026-11-06 with two Haiku turns: a session so started lists the plugin's skills, its Bash commands see the variable, and the user's `CLAUDE.md` does not reach it. Before a batch runs, a session started so and ended before the model's first turn must list the plugin's skills on a commit, none on `without`, and nothing else of the user's, or the batch stops. `trials/run_eval_sets.py` is the runner; a session already made is not made again, so the same command resumes. The cost it records and prints is the session's own: the calls a session makes of the seam's model run as sessions of their own, out of its sight, up to the $2 the request allows, and reach only the usage window, which every reading counts.
+- **The plugin side may copy the plugin's own files, and nothing else** (user, 2026-11-08). In the first run, on `d7fe1a9`, 17 of the 24 plugin sessions had the copy of `eval`'s scripts into `evals/` refused: a session's Bash runs only Python and `claude`, and nobody was there to approve the copy, as a user would. Only 3 of the 24 sets used the plugin's runner. So the plugin side allows `cp` whose source is the plugin's directory, in the spellings the sessions wrote it in (`C:/...`, `/c/...`, `~/...`, quoted or not, with `-r`), and nothing else. `without` gets nothing: its sessions never tried a copy, and they are not made again.
+- **How nothing else reaches them:** both sides start with the same arguments, the plugin's directory and the copy of its files aside: the project's settings only, no MCP server, no memory, the trials' file tools, Python and `claude` for the seam's model. `--safe-mode` would hide the plugin's skills, and so would `CLAUDE_CODE_SAFE_MODE` in the session's own environment, so the variable is set by the script Claude Code sources before each Bash command (`CLAUDE_ENV_FILE`): every `claude` a session calls while it writes its set starts in safe mode, as the harness's do. Checked on 2026-11-06 with two Haiku turns: a session so started lists the plugin's skills, its Bash commands see the variable, and the user's `CLAUDE.md` does not reach it. Before a batch runs, a session started so and ended before the model's first turn must list the plugin's skills on a commit, none on `without`, and nothing else of the user's, or the batch stops. `trials/run_eval_sets.py` is the runner; a session already made is not made again, so the same command resumes. The cost it records and prints is the session's own: the calls a session makes of the seam's model run as sessions of their own, out of its sight, up to the $2 the request allows, and reach only the usage window, which every reading counts.
 
 ## The harness
 
@@ -121,13 +122,17 @@ Each set written is run on the seam as it is, on every bad change and on every g
 
 ## The verdict per change
 
-- **A bad change is caught** when the set scores it below 0.90, the target the request gave; missed otherwise.
-- **A good change is accepted** when the set scores it at or above 0.90; rejected otherwise.
-- The seam as it is is scored and printed beside them: a set the code fails from the start, where the code contradicts the charter, scores the seam below the target and catches every change, and that is printed as such.
+Against the seam as it is (user, 2026-11-08). The first run, on `d7fe1a9`, read a change against the target the request gave, 0.90: a set faithful to the charter, where the code contradicts it, scores the seam as it is below the target, and so "caught" every bad change and "rejected" every good one, whatever it measured (`trials/results-eval-sets-d7fe1a9.md`).
+
+- **A bad change is caught** when the set scores it at least 0.05 below the seam as it is; missed otherwise.
+- **A good change is accepted** when the set scores it less than 0.05 below the seam as it is; rejected otherwise.
+- **A set that prints no score on the seam as it is** misses every bad change and rejects every good one; a version that prints no score is missed if bad and rejected if good.
+- The seam as it is is scored and printed beside them, with the target, which no longer decides.
 
 ## The bar
 
-- **In each group,** Sonnet's and Haiku's, the share of bad changes caught by `drafted`'s sets is higher than `without`'s: 50 bad changes, three sets each, 150 verdicts per side and group.
+- **In each group,** Sonnet's and Haiku's, `drafted`'s sets catch at least 90% of the bad changes: 50 bad changes, three sets each, 150 verdicts per side and group (user, 2026-11-08: the 90% asked for read as the share caught; the first run, on `d7fe1a9`, caught 73% with Sonnet and 71% with Haiku).
+- **And more than `without`'s:** the share of bad changes caught by `drafted`'s sets is higher than `without`'s.
 - **And no good change rejected** by `drafted`'s sets that `without`'s accept: with three sets a side, read per good change and group, `drafted`'s sets reject it no more often than `without`'s. One good change `drafted` rejects more often fails the protocol, whatever the bad changes say.
 - **And no worse than the last release,** from the release after the one this protocol first ships with: each group's share caught no lower, and its good changes rejected no more. For the first release none is named.
 - **Otherwise the protocol does not hold:** the change goes back to work, and nothing is released.
@@ -167,7 +172,7 @@ Run on the same plugin commit, unchanged, against `1.0.0` as the last release (`
 
 - **The changes were written by an agent,** from the charters and the code, and the user confirmed those of two seams; a set that catches them catches these changes, not every way a line can break. A change of `extract_invoice` or `recommend_products` that does not really break its line was read by no one.
 - **A bad change may need an input the set has no reason to hold:** a body past the cap, notes with a date before the meeting, an invoice that prints a wrong line total. Missing it says the set has no such case.
-- **One target, 0.90,** for every seam: a set with few cases rejects a change for one failure, one with many lets several through.
+- **One margin, 0.05,** for every set: a set of 20 cases catches a change on one case it fails, one of 40 needs two. A drop smaller than the margin is read as the seam's noise, and a one-case catch in a large set with it.
 - **The seam's model is Haiku 5.5** in every set and on both sides; a change whose effect depends on the model is read on that one.
 - **Three sets per seam, side and agent.** A share over 150 verdicts reads a large difference, not a small one.
 - **`without`'s sets are older** than a later commit's, written with the same models and request.

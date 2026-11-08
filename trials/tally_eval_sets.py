@@ -4,9 +4,10 @@
 
 Reads every session of <commit> and of `without` under trials/runs-eval-sets/, each set's verdict on
 every change as the harness scored it (trials/score_eval_sets.py), and says whether the protocol
-holds: in each group, Sonnet's and Haiku's, a higher share of bad changes caught than `without`'s, no
-good change rejected more often than `without` rejects it, and, once a last release is named, no
-worse than that release. Exit 0 when it holds, 1 otherwise or while a set is not scored.
+holds: in each group, Sonnet's and Haiku's, at least 90% of the bad changes caught and a higher share
+than `without`'s, no good change rejected more often than `without` rejects it, and, once a last
+release is named, no worse than that release. Exit 0 when it holds, 1 otherwise or while a set is not
+scored.
 
 It prints the bad changes caught and missed, and the good ones accepted and rejected, per seam, per
 charter line and per side; then each set's floor, as trials/floor_eval_sets.py read it, which does not
@@ -31,6 +32,8 @@ GROUPS = run_eval_sets.MODELS
 # The release a commit's sets may be no worse than (protocol-eval-sets.md, The bar): none for the
 # first release this protocol ships with.
 LAST_RELEASE = None
+# The share of bad changes each group's sets must catch (protocol-eval-sets.md, The bar).
+SHARE_CAUGHT = 0.90
 
 
 def read(runs, side):
@@ -72,6 +75,8 @@ def bar(mine, theirs, last=None):
     for group in GROUPS:
         reasons = []
         (k, n), (k_w, n_w) = caught(mine, group), caught(theirs, group)
+        if k / n < SHARE_CAUGHT - 1e-9:
+            reasons.append(f"its share of bad changes caught is below {SHARE_CAUGHT:.0%}")
         if not k / n > k_w / n_w:
             reasons.append("its share of bad changes caught is not higher than without's")
         if last is not None:

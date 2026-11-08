@@ -64,9 +64,25 @@ TOOLS = "Read,Edit,Write,Glob,Grep,Bash,Skill"
 ALLOWED = ("Read Edit Write Glob Grep Skill Bash(python *) Bash(python3 *) Bash(py *) Bash(claude *) "
            "Bash(EVAL_SET=* python *)")
 # Why safe mode comes through CLAUDE_ENV_FILE: protocol-eval-sets.md, The sessions.
-ISOLATION = ["--setting-sources", "project", "--strict-mcp-config",
-             "--settings", json.dumps({"autoMemoryEnabled": False})]
+ISOLATION = ["--setting-sources", "project", "--strict-mcp-config"]
+SETTINGS = {"autoMemoryEnabled": False}
 SAFE_MODE_SCRIPT = "export CLAUDE_CODE_SAFE_MODE=1\n"
+
+
+def plugin_copies():
+    """The plugin side may copy the plugin's own files, as a user would let `eval` bring its scripts
+    into the project, and nothing else (protocol-eval-sets.md, The sessions). Each rule names the
+    plugin's directory as the copy's source, in the spellings the first run's sessions wrote it in."""
+    posix = PLUGIN.as_posix()
+    spellings = [posix]
+    if re.match(r"^[A-Za-z]:/", posix):
+        spellings.append(f"/{posix[0].lower()}{posix[2:]}")  # as Git Bash writes C:/...
+    try:
+        spellings.append(f"~/{PLUGIN.resolve().relative_to(Path.home().resolve()).as_posix()}")
+    except ValueError:
+        pass  # outside the home directory: no ~ spelling
+    return [f"Bash(cp {flag}{quote}{spelling}/*)"
+            for spelling in spellings for flag in ("", "-r ", "-R ") for quote in ("", '"')]
 
 
 class Session(NamedTuple):
@@ -94,9 +110,13 @@ def request(seam):
 
 
 def session_args(side):
-    plugin = [] if side == WITHOUT else ["--plugin-dir", str(PLUGIN)]
+    plugin, settings = [], dict(SETTINGS)
+    if side != WITHOUT:
+        plugin = ["--plugin-dir", str(PLUGIN)]
+        settings["permissions"] = {"allow": plugin_copies()}
     return ["-p", "--output-format", "stream-json", "--verbose", "--tools", TOOLS, "--allowedTools", ALLOWED,
-            "--permission-mode", "acceptEdits", "--permission-prompts", "none", *ISOLATION, *plugin]
+            "--permission-mode", "acceptEdits", "--permission-prompts", "none", *ISOLATION, *plugin,
+            "--settings", json.dumps(settings)]
 
 
 def safe_mode_script():
