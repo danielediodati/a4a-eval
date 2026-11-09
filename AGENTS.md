@@ -21,3 +21,7 @@ Before paid runs start, the user sees what one run and its verdict take of the w
 ## Calibration is blind
 
 A verdict shown to the user for calibration names neither the agent's model nor the side it comes from, plugin commit or `without`: the user reads what the agent did and the judge's verdict, nothing that says where the run came from. The mistake behind it: the core's verdicts on `be50db7` were shown grouped by judge, with `without`'s apart, so each was read knowing its side and its model.
+
+## Branches
+
+No work on `main`. A milestone's measurement is built on a branch named as the `skills` milestone it serves, `milestone/<n>-<slug>`, and reaches `main` when that milestone ships, with its tag. The mistake behind it: milestone 13's measurement was built on `main`, 13 commits, while the `eval` it measured was sent back to work.
