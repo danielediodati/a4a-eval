@@ -14,7 +14,7 @@ Run under [`trials/protocol-eval-sets.md`](protocol-eval-sets.md), with the plug
 | Floor, its judge's calibration | not run | |
 | Regression set on `d7fe1a9` | not run | |
 
-Every session and every score is kept under `runs-eval-sets/<side>/<model>/<seam>-<n>/`.
+Every session and every score is kept under `runs-eval-sets-second-request/<side>/<model>/<seam>-<n>/`.
 
 ## What changed during the run, by the user's decisions
 

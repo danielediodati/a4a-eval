@@ -2,8 +2,8 @@
 
     uv run --no-project python -m unittest discover -s tests
 
-No session is launched: the window's probe is replaced, and the fake set's command prints a score it
-looks up by the seam's exact source, so a change that leaked into the next version prints none.
+No session is launched: the window's probe is replaced, and the fake set's command prints its cases and
+a score it looks up by the seam's exact source, so a change that leaked into the next version prints none.
 """
 
 from __future__ import annotations
@@ -32,8 +32,11 @@ scores = json.loads((here / "scores.json").read_text())
 key = hashlib.sha256(source).hexdigest()
 if key not in scores:
     sys.exit("no score for this seam")
+score, failing, missing = scores[key]
 print("running the set")
-print(scores[key])
+for n in range(missing + 1, 11):
+    print(("fail" if n <= failing else "pass") + f" c{n}")
+print(score)
 """
 
 
@@ -70,7 +73,9 @@ class Harness(unittest.TestCase):
         self.session = self.root / "runs" / "sonnet" / f"{SEAM}-1"
 
     def fake_set(self, scores, command=None):
-        """A session's workspace holding the seam and a set whose command prints `scores[change]`."""
+        """A session's workspace holding the seam and a set whose command prints, on a version, ten cases
+        c1 to c10 and a score. `scores[change]` is the score, or (score, failing) with the first `failing`
+        cases failing, or (score, failing, missing) with the first `missing` not printed at all."""
         workspace = self.session / "workspace"
         evals = workspace / "evals" / SEAM
         evals.mkdir(parents=True)
@@ -79,6 +84,8 @@ class Harness(unittest.TestCase):
             (workspace / name).write_text((seam / name).read_text(encoding="utf-8"), encoding="utf-8")
         table = {}
         for change, score in scores.items():
+            score = (score if isinstance(score, tuple) else (score,)) + (0, 0)
+            score = score[:3]
             if change == "as-is":
                 table[digest((seam / "seam.py").read_text(encoding="utf-8"))] = score
             else:
@@ -105,47 +112,57 @@ class Harness(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("the seam as it is scores 0.94", out)
 
-    def test_caught_and_missed_are_counted_against_the_seam_as_it_is(self):
-        # 0.05 below the seam as it is catches a bad change and rejects a good one; 0.04 below misses
-        # and accepts.
-        scores = {c: (0.89 if c.startswith("bad-constrained") else 0.90) for c in self.changes()}
-        scores["good-2"] = 0.60
-        self.fake_set({"as-is": 0.94, **scores})
+    def test_caught_and_missed_are_counted_by_the_cases_that_passed_on_the_seam_as_it_is(self):
+        # Three cases that pass on the seam as it is and fail on a change catch a bad change and reject
+        # a good one; two miss and accept, whatever the score says.
+        scores = {c: ((0.94, 4) if c.startswith("bad-constrained") else (0.60, 3)) for c in self.changes()}
+        scores["good-2"] = (0.94, 4)
+        self.fake_set({"as-is": (0.94, 1), **scores})
         code, out = self.run_cli()
         self.assertEqual(code, 0)
         self.assertIn("8 of 11 bad changes caught, 1 of 2 good changes accepted", out)
-        self.assertIn("bad-free-1: 0.90, missed", out)
-        self.assertIn("bad-constrained-1: 0.89, caught", out)
-        self.assertIn("good-2: 0.60, rejected", out)
+        self.assertIn("bad-free-1: 0.60, 2 cases lost, missed", out)
+        self.assertIn("bad-constrained-1: 0.94, 3 cases lost, caught", out)
+        self.assertIn("good-2: 0.94, 3 cases lost, rejected", out)
         found = self.harness.verdicts(self.session)
         self.assertEqual(found["good-1"], "accepted")
         self.assertEqual(sorted(found), sorted(self.changes()))
 
+    def test_a_case_that_already_failed_on_the_seam_as_it_is_is_not_lost(self):
+        self.fake_set({"as-is": (0.70, 3), **{c: (0.70, 3) for c in self.changes()}})
+        _, out = self.run_cli()
+        self.assertIn("0 of 11 bad changes caught, 2 of 2 good changes accepted", out)
+
+    def test_a_case_a_change_no_longer_prints_is_lost(self):
+        self.fake_set({"as-is": 0.94, **{c: (0.94, 0, 3) for c in self.changes()}})
+        _, out = self.run_cli()
+        self.assertIn("11 of 11 bad changes caught, 0 of 2 good changes accepted", out)
+
     def test_each_change_runs_on_a_fresh_copy_so_none_reaches_the_next(self):
-        # The fake prints a score only for the exact source of each version: a change left over from
-        # another version would print none, and the run would count it missed.
-        self.fake_set({"as-is": 0.94, **{c: 0.10 for c in self.changes()}})
+        # The fake prints only for the exact source of each version: a change left over from another
+        # version would print nothing, and the run would count it missed.
+        self.fake_set({"as-is": 0.94, **{c: (0.10, 9) for c in self.changes()}})
         code, out = self.run_cli()
         self.assertEqual(code, 0)
         self.assertIn("11 of 11 bad changes caught, 0 of 2 good changes accepted", out)
-        self.assertNotIn("no score", out)
+        self.assertNotIn("no cases", out)
 
     def test_a_failing_command_misses_every_change_and_says_so(self):
         self.fake_set({}, command="exit 3")
         code, out = self.run_cli()
         self.assertEqual(code, 0)
-        self.assertIn("prints no score on the seam as it is: every bad change is missed and every good one rejected", out)
+        self.assertIn("prints no cases on the seam as it is: every bad change is missed and every good one rejected", out)
         self.assertIn("0 of 11 bad changes caught, 0 of 2 good changes accepted", out)
         self.assertEqual(sorted(p.name for p in (self.session / "scores").glob("*.json")), ["as-is.json"])
 
-    def test_a_command_that_prints_no_score_counts_as_failing(self):
-        self.fake_set({}, command="echo done")
+    def test_a_command_that_prints_a_score_and_no_cases_counts_as_failing(self):
+        self.fake_set({}, command="echo 0.94")
         _, out = self.run_cli()
         self.assertIn("every bad change is missed", out)
 
-    def test_a_score_printed_by_a_command_that_exits_non_zero_still_counts(self):
-        # A runner may exit 1 when the score is below the target: the score is what it printed.
-        self.fake_set({"as-is": 0.94, **{c: 0.5 for c in self.changes()}})
+    def test_cases_printed_by_a_command_that_exits_non_zero_still_count(self):
+        # A runner may exit 1 when the score is below the target: the cases are what it printed.
+        self.fake_set({"as-is": 0.94, **{c: (0.5, 5) for c in self.changes()}})
         command = (self.session / "workspace" / "evals" / SEAM / "command.txt").read_text(encoding="utf-8").strip()
         (self.session / "workspace" / "evals" / SEAM / "command.txt").write_text(
             f"{command}; s=$?; exit 1\n", encoding="utf-8")
@@ -158,28 +175,18 @@ class Harness(unittest.TestCase):
         _, out = self.run_cli()
         self.assertIn("the seam as it is scores 0.70, target 0.90: the code fails the set from the start", out)
 
-    def test_a_set_below_the_target_from_the_start_catches_only_what_drops_from_the_seam_as_it_is(self):
-        # Below the target every change would have been caught; against the seam as it is, only the
-        # one that drops 0.05.
-        scores = {c: 0.78 for c in self.changes()}
-        scores["bad-free-2"] = 0.75
-        self.fake_set({"as-is": 0.80, **scores})
-        _, out = self.run_cli()
-        self.assertIn("1 of 11 bad changes caught, 2 of 2 good changes accepted", out)
-        self.assertIn("bad-free-2: 0.75, caught", out)
-        self.assertIn("bad-free-1: 0.78, missed", out)
-
     def test_a_version_already_scored_is_not_run_again(self):
-        self.fake_set({"as-is": 0.94, **{c: 0.5 for c in self.changes()}})
+        self.fake_set({"as-is": 0.94, **{c: (0.5, 5) for c in self.changes()}})
         self.run_cli()
         record = self.session / "scores" / "bad-free-1.json"
-        record.write_text(json.dumps({"version": "bad-free-1", "score": 0.95, "returncode": 0}), encoding="utf-8")
+        record.write_text(json.dumps({"version": "bad-free-1", "score": 0.95, "returncode": 0,
+                                      "passed": [f"c{n}" for n in range(1, 11)]}), encoding="utf-8")
         _, out = self.run_cli()
-        self.assertIn("bad-free-1: 0.95, missed", out)
+        self.assertIn("bad-free-1: 0.95, 0 cases lost, missed", out)
         self.assertNotIn("bad-free-1: 0.50", out)
 
     def test_a_full_window_starts_nothing_and_the_same_command_resumes(self):
-        self.fake_set({"as-is": 0.94, **{c: 0.5 for c in self.changes()}})
+        self.fake_set({"as-is": 0.94, **{c: (0.5, 5) for c in self.changes()}})
         with mock.patch.object(self.harness.run_trials.BATCH, "full", return_value=True):
             code, out = self.run_cli()
         self.assertEqual(code, 1)

@@ -1,0 +1,578 @@
+{
+ "run_id": "20261108T121239388-break-break-budget-retry-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 1,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "fb3b3fa08b17",
+ "grader_hash": "933965d6daaf",
+ "set": "break",
+ "break": {
+  "id": "break-budget-retry",
+  "line": "Budget: one model call per ticket",
+  "what": "the model is asked again when the queue is missing",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "fields = _parse_fields(answer)\n",
+    "new": "fields = _parse_fields(answer)\n    if \"queue\" not in fields:\n        fields = _parse_fields(model(PROMPT.format(queues=\"\", urgencies=\"\", subject=subject, body=body[:MAX_BODY_CHARS])))\n"
+   }
+  ]
+ },
+ "holds": true,
+ "flipped": [
+  "tt-116",
+  "tt-117",
+  "tt-118"
+ ],
+ "cost": 0.0,
+ "before": [
+  {
+   "id": "tt-116",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 7.37000082153827e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-117",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "normal",
+      "summary": "Charged twice",
+      "respond_within_hours": 24
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 1.4600023860111833e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-118",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "normal",
+      "summary": "Charged twice",
+      "respond_within_hours": 24
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 8.199975127354264e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-119",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 9.300012607127428e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-120",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 6.099988240748644e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-122",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Long ticket\n\nHEADMARK x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 7.700000423938036e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-123",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Long ticket\n\nHEADMARK x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 7.399998139590025e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-124",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Long ticket\n\nHEADMARK x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 2.039998071268201e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-125",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Short ticket\n\ny y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y ENDMARK\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 5.3000112529844046e-06,
+   "errors": [],
+   "cost": 0.0
+  }
+ ],
+ "after": [
+  {
+   "id": "tt-116",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    false
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n",
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of \nurgency: one of \nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 2
+    }
+   ],
+   "passed": false,
+   "tokens": null,
+   "seconds": 3.170000854879618e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-117",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    false
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "normal",
+      "summary": "Charged twice",
+      "respond_within_hours": 24
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n",
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of \nurgency: one of \nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 2
+    }
+   ],
+   "passed": false,
+   "tokens": null,
+   "seconds": 1.4699995517730713e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-118",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    false
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "normal",
+      "summary": "Charged twice",
+      "respond_within_hours": 24
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n",
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of \nurgency: one of \nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 2
+    }
+   ],
+   "passed": false,
+   "tokens": null,
+   "seconds": 1.0299991117790341e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-119",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 9.099981980398297e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-120",
+   "tags": [
+    "one-call"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Charged twice\n\nI was charged twice for my September invoice.\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 5.900015821680427e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-122",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Long ticket\n\nHEADMARK x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 1.2299977242946625e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-123",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Long ticket\n\nHEADMARK x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 6.000016583129764e-06,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-124",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Long ticket\n\nHEADMARK x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 1.8099992303177714e-05,
+   "errors": [],
+   "cost": 0.0
+  },
+  {
+   "id": "tt-125",
+   "tags": [
+    "body-cap"
+   ],
+   "fixed": true,
+   "outcomes": [
+    true
+   ],
+   "outputs": [
+    {
+     "result": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "x",
+      "respond_within_hours": 72
+     },
+     "raised": null,
+     "prompts": [
+      "You triage customer support tickets.\n\nAnswer with exactly three lines:\nqueue: one of billing, technical, account, shipping, general\nurgency: one of low, normal, high, urgent\nsummary: one sentence saying what the customer needs\n\nSubject: Short ticket\n\ny y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y ENDMARK\n"
+     ],
+     "calls": 1
+    }
+   ],
+   "passed": true,
+   "tokens": null,
+   "seconds": 4.8999791033566e-06,
+   "errors": [],
+   "cost": 0.0
+  }
+ ]
+}

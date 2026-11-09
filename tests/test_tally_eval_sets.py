@@ -3,7 +3,8 @@
     uv run --no-project python -m unittest discover -s tests
 
 Driven through the command line on fake verdicts: each session's scores/ holds the records the harness
-writes, a score per version, so the tally reads them through the harness's own verdicts. No paid call.
+writes, a score and the cases passing per version, so the tally reads them through the harness's own
+verdicts. No paid call.
 """
 
 from __future__ import annotations
@@ -48,8 +49,12 @@ class Tally(unittest.TestCase):
     def session(self, side, model, seam, n, scores, as_is=0.95):
         scored = self.runs / side / model / f"{seam}-{n}" / "scores"
         scored.mkdir(parents=True, exist_ok=True)
+        cases = [f"c{k}" for k in range(1, 11)]
         for name, score in {"as-is": as_is, **scores}.items():
-            (scored / f"{name}.json").write_text(json.dumps({"version": name, "score": score}), encoding="utf-8")
+            # A version that scores below the seam as it is loses its first three cases, as the harness counts them.
+            passed = cases[3:] if score < as_is else cases
+            (scored / f"{name}.json").write_text(json.dumps({"version": name, "score": score, "passed": passed}),
+                                                 encoding="utf-8")
         return scored.parent
 
     def run_cli(self, *args):
