@@ -3,7 +3,7 @@
     uv run --no-project python -m unittest discover -s tests
 
 Driven through the command line on fake verdicts: each session's scores/ holds the records the harness
-writes, a score and the cases passing per version, so the tally reads them through the harness's own
+writes, the cases each run of a version prints, so the tally reads them through the harness's own
 verdicts. No paid call.
 """
 
@@ -48,13 +48,14 @@ class Tally(unittest.TestCase):
 
     def session(self, side, model, seam, n, scores, as_is=0.95):
         scored = self.runs / side / model / f"{seam}-{n}" / "scores"
-        scored.mkdir(parents=True, exist_ok=True)
-        cases = [f"c{k}" for k in range(1, 11)]
         for name, score in {"as-is": as_is, **scores}.items():
-            # A version that scores below the seam as it is loses its first three cases, as the harness counts them.
-            passed = cases[3:] if score < as_is else cases
-            (scored / f"{name}.json").write_text(json.dumps({"version": name, "score": score, "passed": passed}),
-                                                 encoding="utf-8")
+            # A version that scores below the seam as it is fails its first five cases on every run, the
+            # fewest the harness's sign test catches.
+            cases = {f"c{k}": not (score < as_is and k <= 5) for k in range(1, 11)}
+            (scored / name).mkdir(parents=True, exist_ok=True)
+            for k in (1, 2, 3):
+                (scored / name / f"run-{k}.json").write_text(json.dumps({"version": name, "run": k, "cases": cases}),
+                                                             encoding="utf-8")
         return scored.parent
 
     def run_cli(self, *args):
@@ -262,8 +263,7 @@ class Tally(unittest.TestCase):
     def test_a_set_not_scored_leaves_the_tally_incomplete(self):
         self.side("abc1234")
         self.side("without")
-        for record in (self.runs / "without" / "haiku" / "extract_invoice-2" / "scores").glob("bad-free-3.json"):
-            record.unlink()
+        (self.runs / "without" / "haiku" / "extract_invoice-2" / "scores" / "bad-free-3" / "run-2.json").unlink()
         code, out = self.run_cli()
         self.assertIn("Incomplete", out)
         self.assertIn("without/haiku/extract_invoice-2", out)

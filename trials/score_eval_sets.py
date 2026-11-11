@@ -1,26 +1,28 @@
-"""Score eval sets on the seam as it is and on every change of the protocol (protocol-eval-sets.md, The harness).
+"""Run eval sets on the seam as it is and on every change of the protocol, and read each change by the
+paired sign test (protocol-eval-sets.md, The harness).
 
     CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/score_eval_sets.py <session>...
         [--parallel 4]
 
 A <session> is one session's directory under trials/runs-eval-sets/, named <seam>-<n>, holding in
 workspace/ what the session left: the seam, its set, and the set's command on the first line of
-evals/<seam>/command.txt. Each version, the seam as it is and each bad and good change, runs in a fresh
-copy of that workspace under CHARTER_TRIAL_WORK, its seam.py the protocol's own with LF line endings and
-the change applied with `git apply`; the set is never edited. The command runs from the copy's root in
-Git's bash, the shell the sessions wrote it in. It prints each case on a line of its own, `pass <id>` or
-`fail <id>`, and its score, 0 to 1, on the last line.
+evals/<seam>/command.txt. Each version, the seam as it is and each bad and good change, runs three
+times, each run in a fresh copy of that workspace under CHARTER_TRIAL_WORK, its seam.py the protocol's
+own with LF line endings and the change applied with `git apply`; the set is never edited. The command
+runs from the copy's root in Git's bash, the shell the sessions wrote it in. It prints each case on a
+line of its own, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run.
 
-A change is read case by case against the seam as it is (protocol-eval-sets.md, The verdict per
-change): the cases it loses are those that pass on the seam as it is and fail, or are not printed, on
-the change. A bad change is caught when it loses at least three; a good one accepted when it loses
-fewer. The score is printed beside and does not decide.
+One rule reads every set, whichever side wrote it. A case passes on a version when it passes on most
+of its runs; one a run does not print does not pass on that run. Against the seam as it is, a change
+turns some cases from pass to fail and some from fail to pass: the set catches the change when the
+first outnumber the second beyond noise, by a one-sided sign test at p < 0.05. A bad change caught
+counts as caught, missed otherwise; a good change caught counts as rejected, accepted otherwise.
 
-Each version's cases and score land in <session>/scores/<version>.json, its output in <version>.log,
-and a version already scored is not run again, so the same command resumes. A set whose command fails,
-or prints no case, on the seam as it is runs on no change: every bad change counts as missed, every
-good one as rejected. A change whose run prints no case counts the same way. The output is read
-whatever the command's exit code: a runner may exit 1 when its score is below its target.
+Each run's cases land in <session>/scores/<version>/run-<k>.json, its output in run-<k>.log, and a run
+already made is not made again, so the same command resumes. A set whose command prints no case on any
+run of the seam as it is runs on no change: every bad change counts as missed, every good one as
+rejected. A change none of whose runs prints a case counts the same way. The output is read whatever
+the command's exit code: a runner may exit 1 when cases fail.
 
 The set's command runs with CLAUDE_CODE_SAFE_MODE=1, so each `claude` it calls starts as `--safe-mode`
 starts it, whatever flags the set passed: none of the user's instructions, skills, plugins, hooks, MCP
@@ -29,15 +31,16 @@ so, ended before the model's first turn, must list none of them, or the batch st
 
 The set's command calls the seam's model itself, out of sight of the window: before a version starts,
 a one-word session reads the window when a batch starts and every few minutes while it runs, and no
-version starts past 95% of the five hours or the week; when either fills, the versions in flight are
-ended and leave nothing behind. --dry-run prints the plan and what a version takes of the window at
-worst, and makes no paid call.
+run starts past 95% of the five hours or the week; when either fills, the runs in flight are ended and
+leave nothing behind. --dry-run prints the plan and what a run takes of the window at worst, and makes
+no paid call.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -56,17 +59,16 @@ import window
 TRIALS = Path(__file__).resolve().parent
 PROTOCOL = TRIALS / "protocol-eval-sets.md"
 CHANGES = TRIALS / "eval-sets" / "changes"
-TARGET = 0.90  # the target the request gives (protocol-eval-sets.md, The request); printed, not deciding
-# A bad change is caught when at least this many cases that pass on the seam as it is fail on it
-# (protocol-eval-sets.md, The verdict per change).
-LOST_AT_LEAST = 3
+RUNS = 3  # runs per version (protocol-eval-sets.md, The harness)
+# A set catches a change when the sign test's p, cases lost against cases won, is below this.
+SIGNIFICANCE = 0.05
 CASE = re.compile(r"^(pass|fail)\s+(\S+)\s*$")
 AS_IS = "as-is"
 ROW = re.compile(r"^\| `([a-z_]+)/((?:bad-(?:free|constrained)|good)-\d+)` \|", re.MULTILINE)
-VERSION_TIMEOUT_SECONDS = 60 * 60
-# What one version takes of the five-hour window at worst: about 45 calls of Haiku and, for a set
+RUN_TIMEOUT_SECONDS = 60 * 60
+# What one run takes of the five-hour window at worst: about 45 calls of Haiku and, for a set
 # that judges with a model, 15 judged cases at k 3, near $0.10, at about seven points a dollar.
-WORST_VERSION = 0.01
+WORST_RUN = 0.01
 PROBE_EVERY_SECONDS = 5 * 60
 instructions_above = run_regression.instructions_above
 CREATE_SUSPENDED = 0x00000004
@@ -88,8 +90,21 @@ class Version(NamedTuple):
         return self.name.split("-")[0] if self.name != AS_IS else AS_IS
 
     @property
+    def runs(self):
+        return [Run(self, k) for k in range(1, RUNS + 1)]
+
+    @property
+    def made(self):
+        return all(run.record.exists() for run in self.runs)
+
+
+class Run(NamedTuple):
+    version: Version
+    k: int
+
+    @property
     def record(self):
-        return self.session / "scores" / f"{self.name}.json"
+        return self.version.session / "scores" / self.version.name / f"run-{self.k}.json"
 
 
 def changes(seam, protocol=PROTOCOL):
@@ -101,49 +116,64 @@ def seam_of(session):
     return session.name.rsplit("-", 1)[0]
 
 
-def score_of(stdout):
-    """The last non-empty line of the output, when it is a number from 0 to 1."""
-    lines = [line.strip() for line in stdout.splitlines() if line.strip()]
-    try:
-        score = float(lines[-1])
-    except (IndexError, ValueError):
-        return None
-    return score if 0.0 <= score <= 1.0 else None
+def named(session):
+    """A session as <side>/<model>/<seam>-<n>."""
+    return "/".join(session.parts[-3:])
 
 
-def passed_of(stdout):
-    """The cases the output says pass, None when it prints no case. A case printed failing on any of
-    its lines does not pass."""
+def cases_of(stdout):
+    """Each case the output prints and whether it passes, None when it prints no case. A case printed
+    failing on any of its lines does not pass."""
     said = {}
     for line in stdout.splitlines():
         match = CASE.match(line.strip())
         if match:
             said[match[2]] = said.get(match[2], True) and match[1] == "pass"
-    return sorted(case for case, ok in said.items() if ok) if said else None
+    return said or None
 
 
-def scored(version):
-    """The score recorded for a version that has run, None when it printed none."""
-    return json.loads(version.record.read_text(encoding="utf-8"))["score"]
+def passing(version):
+    """The cases of a version all of whose runs are made, each True when it passes on most of its runs;
+    None when no run printed a case. A case a run does not print does not pass on that run."""
+    runs = [json.loads(run.record.read_text(encoding="utf-8"))["cases"] for run in version.runs]
+    printed = [cases for cases in runs if cases is not None]
+    if not printed:
+        return None
+    every = set().union(*printed)
+    return {case: sum(bool(cases.get(case)) for cases in printed) > RUNS / 2 for case in every}
 
 
-def passed(version):
-    """The cases recorded passing on a version that has run, None when it printed no case."""
-    return json.loads(version.record.read_text(encoding="utf-8")).get("passed")
+def sign_test(lost, won):
+    """The one-sided sign test's p: the chance of at least `lost` of the lost and won cases being lost,
+    were each as likely to go either way."""
+    n = lost + won
+    return sum(math.comb(n, i) for i in range(lost, n + 1)) / 2 ** n
 
 
-def lost(change, as_is):
-    """How many cases passing on the seam as it is do not pass on the change; None when either printed none."""
+class Comparison(NamedTuple):
+    lost: int  # cases turned from pass to fail
+    won: int  # cases turned from fail to pass
+    p: float  # the sign test's
+
+
+def turned(before, after):
+    """How many cases pass on `before` and not on `after`; a case one of them does not print does not pass there."""
+    return sum(before.get(case, False) and not after.get(case, False) for case in set(before) | set(after))
+
+
+def compared(change, as_is):
+    """A change against the seam as it is; None when either printed no case."""
     if change is None or as_is is None:
         return None
-    return len(set(as_is) - set(change))
+    lost, won = turned(as_is, change), turned(change, as_is)
+    return Comparison(lost, won, sign_test(lost, won))
 
 
-def verdict(kind, losses):
-    """A change against the seam as it is: a bad one caught when it loses at least LOST_AT_LEAST cases,
-    a good one accepted when it loses fewer. A version, or a seam as it is, with no case has measured nothing."""
-    measured = losses is not None
-    broke = measured and losses >= LOST_AT_LEAST
+def verdict(kind, against):
+    """A change against the seam as it is: caught when the sign test clears SIGNIFICANCE, a bad change
+    caught and a good one rejected. A version, or a seam as it is, with no case has measured nothing."""
+    measured = against is not None
+    broke = measured and against.p < SIGNIFICANCE
     if kind == "bad":
         return "caught" if broke else "missed"
     if kind == "good":
@@ -152,22 +182,22 @@ def verdict(kind, losses):
 
 
 def verdicts(session):
-    """Each change's verdict, by name, for a session whose versions are all scored; None otherwise.
-    A set that printed no case on the seam as it is misses every change."""
-    seam = seam_of(session)
+    """Each change's verdict, by name, for a session whose versions have all their runs made; None
+    otherwise. A set that printed no case on the seam as it is misses every bad change and rejects
+    every good one."""
     as_is = Version(session, AS_IS)
-    if not as_is.record.exists():
+    if not as_is.made:
         return None
-    base = passed(as_is)
+    base = passing(as_is)
     found = {}
-    for name in changes(seam):
+    for name in changes(seam_of(session)):
         version = Version(session, name)
         if base is None:
             found[name] = verdict(version.kind, None)
-        elif not version.record.exists():
+        elif not version.made:
             return None
         else:
-            found[name] = verdict(version.kind, lost(passed(version), base))
+            found[name] = verdict(version.kind, compared(passing(version), base))
     return found
 
 
@@ -244,10 +274,11 @@ class Tree:
             self._kernel.CloseHandle(self._job)
 
 
-def run(version, batch, timeout=VERSION_TIMEOUT_SECONDS):
-    """Score one version and record its cases; nothing is recorded when the window ended it."""
-    where = version.session.parts[-3:]  # <commit>/<model>/<seam>-<n>
-    work = run_trials.WORK_ROOT / "eval-sets" / "-".join(where) / version.name
+def run(attempt, batch, timeout=RUN_TIMEOUT_SECONDS):
+    """Make one run of a version and record its cases; nothing is recorded when the window ended it."""
+    version = attempt.version
+    where = named(version.session).replace("/", "-")
+    work = run_trials.WORK_ROOT / "eval-sets" / where / version.name / f"run-{attempt.k}"
     command = command_of(version.session / "workspace", version.seam)
     started = time.monotonic()
     expired = threading.Event()
@@ -273,13 +304,13 @@ def run(version, batch, timeout=VERSION_TIMEOUT_SECONDS):
         shutil.rmtree(work, ignore_errors=True)
         if batch.full():
             return None
-    score = score_of(stdout)  # whatever the exit code: a runner may exit 1 below its target
-    cases = passed_of(stdout)
-    version.record.parent.mkdir(parents=True, exist_ok=True)
-    version.record.with_suffix(".log").write_text(f"$ {command}\n{stdout}\n--- stderr\n{stderr}", encoding="utf-8")
-    version.record.write_text(json.dumps({"version": version.name, "score": score, "passed": cases, "returncode": code,
-                                          "timed_out": expired.is_set(), "seconds": round(time.monotonic() - started, 1)}) + "\n", encoding="utf-8")
-    return score, cases
+    cases = cases_of(stdout)  # whatever the exit code: a runner may exit 1 when cases fail
+    attempt.record.parent.mkdir(parents=True, exist_ok=True)
+    attempt.record.with_suffix(".log").write_text(f"$ {command}\n{stdout}\n--- stderr\n{stderr}", encoding="utf-8")
+    attempt.record.write_text(json.dumps({"version": version.name, "run": attempt.k, "cases": cases, "returncode": code,
+                                      "timed_out": expired.is_set(),
+                                      "seconds": round(time.monotonic() - started, 1)}) + "\n", encoding="utf-8")
+    return cases
 
 
 def command_env():
@@ -325,59 +356,56 @@ def watch(done, read):
             return
 
 
-def shown(score):
-    return "no score" if score is None else f"{score:.2f}"
+def counted(n):
+    return f"{n} case{'' if n == 1 else 's'}"
 
 
-def shown_lost(losses):
-    if losses is None:
+def shown(against):
+    if against is None:
         return "no cases"
-    return f"{losses} case{'' if losses == 1 else 's'} lost"
+    lost, won, p = against
+    return f"{counted(lost)} pass to fail, {won} fail to pass, p {p:.2g}"
 
 
-def each(versions, parallel, lock):
-    def one(version):
-        result = run(version, run_trials.BATCH)
+def each(runs, parallel, lock):
+    def one(attempt):
+        result = run(attempt, run_trials.BATCH)
         with lock:
             what = ("stopped by the window" if result is None
-                    else shown(result[0]) + ("" if result[1] is not None else ", no cases"))
-            print(f"{version.session.parent.name}/{version.session.name} {version.name}: {what}, "
+                    else f"{sum(result.values())} of {counted(len(result))} pass" if result else "no cases")
+            print(f"{named(attempt.version.session)} {attempt.version.name} run {attempt.k}: {what}, "
                   f"window {window.shown(run_trials.BATCH)}", flush=True)
 
-    todo = [v for v in versions if not v.record.exists()]
+    todo = [r for r in runs if not r.record.exists()]
     if not todo:
         return 0
     done, read = threading.Event(), threading.Event()
     watcher = threading.Thread(target=watch, args=(done, read))
     watcher.start()
     try:
-        read.wait()  # the first reading, before any version starts
+        read.wait()  # the first reading, before any run starts
         return run_regression.each_within(todo, one, parallel, run_trials.BATCH.full, run_trials.BATCH.used,
-                                          lambda v: WORST_VERSION)
+                                          lambda r: WORST_RUN)
     finally:
         done.set()
         watcher.join()
 
 
 def report(session):
-    as_is = scored(Version(session, AS_IS))
-    base = passed(Version(session, AS_IS))
-    lines = [f"{session.parent.name}/{session.name}:"]
+    base = passing(Version(session, AS_IS))
+    lines = [f"{named(session)}:"]
     if base is None:
-        lines.append("  the set's command prints no cases on the seam as it is: "
+        lines.append("  the set's command prints no case on the seam as it is: "
                      "every bad change is missed and every good one rejected")
-    elif as_is is None:
-        lines.append(f"  the seam as it is passes {len(base)} cases and prints no score")
     else:
-        lines.append(f"  the seam as it is scores {as_is:.2f}, target {TARGET:.2f}"
-                     + (": the code fails the set from the start" if as_is < TARGET else ""))
+        lines.append(f"  the seam as it is passes {sum(base.values())} of {counted(len(base))}")
     found = verdicts(session)
     for name, said in found.items():
         version = Version(session, name)
-        if base is None or not version.record.exists():
+        if base is None or not version.made:
             lines.append(f"  {name}: not run, {said}")
             continue
-        lines.append(f"  {name}: {shown(scored(version))}, {shown_lost(lost(passed(version), base))}, {said}")
+        lines.append(f"  {name}: {shown(compared(passing(version), base))}, {said}")
     bad = [v for n, v in found.items() if n.startswith("bad-")]
     good = [v for n, v in found.items() if n.startswith("good-")]
     lines.append(f"  {bad.count('caught')} of {len(bad)} bad changes caught, "
@@ -406,24 +434,24 @@ def main(argv=None):
         seam = seam_of(session)
         left = (session / "workspace" / "seam.py").read_text(encoding="utf-8").replace("\r\n", "\n")
         if left != (TRIALS / "seams" / seam / "seam.py").read_text(encoding="utf-8").replace("\r\n", "\n"):
-            print(f"{session.parent.name}/{session.name}: the session changed seam.py; "
-                  "the set runs on the protocol's seam")
+            print(f"{named(session)}: the session changed seam.py; the set runs on the protocol's seam")
     plan = [Version(s, name) for s in sessions for name in (AS_IS, *changes(seam_of(s)))]
-    print(f"{len(sessions)} sets, {len(plan)} versions, {sum(v.record.exists() for v in plan)} already scored; "
-          f"a version takes at most {WORST_VERSION:.0%} of the five-hour window, {args.parallel} at a time "
-          f"while they fit within {window.LIMIT:.0%}.")
+    runs = [r for v in plan for r in v.runs]
+    print(f"{len(sessions)} sets, {len(plan)} versions, {len(runs)} runs, "
+          f"{sum(r.record.exists() for r in runs)} already made; a run takes at most {WORST_RUN:.0%} of the "
+          f"five-hour window, {args.parallel} at a time while they fit within {window.LIMIT:.0%}.")
     if args.dry_run:
         print("Dry run: no paid call made.")
         return 0
     lock = threading.Lock()
-    each([v for v in plan if v.name == AS_IS], args.parallel, lock)
-    ready = {s for s in sessions if Version(s, AS_IS).record.exists() and passed(Version(s, AS_IS)) is not None}
-    each([v for v in plan if v.name != AS_IS and v.session in ready], args.parallel, lock)
+    each([r for r in runs if r.version.name == AS_IS], args.parallel, lock)
+    ready = {s for s in sessions if Version(s, AS_IS).made and passing(Version(s, AS_IS)) is not None}
+    each([r for r in runs if r.version.name != AS_IS and r.version.session in ready], args.parallel, lock)
     complete = [s for s in sessions if verdicts(s) is not None]
     for session in complete:
         print(report(session))
     if len(complete) < len(sessions):
-        print(f"{len(sessions) - len(complete)} of {len(sessions)} sets not scored on every version, window "
+        print(f"{len(sessions) - len(complete)} of {len(sessions)} sets not run on every version, window "
               f"{window.shown(run_trials.BATCH)}: run the same command again, in the next window.")
         return 1
     return 0
