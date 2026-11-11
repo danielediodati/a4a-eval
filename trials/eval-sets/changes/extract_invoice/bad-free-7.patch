@@ -1,11 +1,11 @@
 --- a/seam.py
 +++ b/seam.py
-@@ -52,7 +52,7 @@
-         quantity = _number(raw.get("quantity"), f"line {number} quantity")
-         unit_price = _number(raw.get("unit_price"), f"line {number} unit_price")
-         lines.append({
--            "description": str(raw.get("description") or "").strip(),
-+            "description": _text(raw, "description"),
-             "quantity": quantity,
-             "unit_price": unit_price,
-             "amount": _cents(quantity * unit_price),
+@@ -10,7 +10,7 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"; leave out any line without a description) and "total" (the amount due).
+ Answer with the JSON object only.
+ 
+ Invoice:

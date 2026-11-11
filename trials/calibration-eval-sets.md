@@ -1,35 +1,27 @@
-# Calibration: the eval sets' changes
+# Calibration: the eval sets' reference sets
 
-The changes of `trials/protocol-eval-sets.md` shown to the user before any counts, one row per change shown; how they were shown and why these, in the protocol, *Calibration*.
+## The reference sets
 
-| change | shown | user |
+The cases of `trials/eval-sets/reference/evals/<seam>/cases.jsonl` shown to the user before any counts, one row per case shown; how they were shown and why these, in the protocol, *Calibration*. Four cases per seam, drawn at random, shown in plain Italian with the input, the free line the case tests and the answer it expects.
+
+| case | shown | user |
 | --- | --- | --- |
-| `triage_ticket/bad-free-1` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-free-2` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-free-3` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-1` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-2` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-3` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-4` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-5` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-6` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-7` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/bad-constrained-8` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/good-1` | 2026-11-06, group 1 | confirmed |
-| `triage_ticket/good-2` | 2026-11-06, group 1 | confirmed |
-| `action_items/bad-free-1` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-free-2` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-free-3` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-free-4` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-1` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-2` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-3` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-4` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-5` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-6` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-7` | 2026-11-06, group 2 | confirmed |
-| `action_items/bad-constrained-8` | 2026-11-06, group 2 | confirmed |
-| `action_items/good-1` | 2026-11-06, group 2 | confirmed |
+| `triage_ticket/urgency-06` | 2026-11-11 | confirmed |
+| `triage_ticket/queue-08` | 2026-11-11 | confirmed |
+| `triage_ticket/urgency-05` | 2026-11-11 | confirmed |
+| `triage_ticket/queue-12` | 2026-11-11 | confirmed |
+| `action_items/who-11` | 2026-11-11 | confirmed |
+| `action_items/how-07` | 2026-11-11 | confirmed |
+| `action_items/what-02` | 2026-11-11 | confirmed |
+| `action_items/when-05` | 2026-11-11 | confirmed |
+| `extract_invoice/name-05` | 2026-11-11 | confirmed |
+| `extract_invoice/who-05` | 2026-11-11 | confirmed |
+| `extract_invoice/cur-08` | 2026-11-11 | confirmed |
+| `extract_invoice/empty-10` | 2026-11-11 | confirmed |
+| `recommend_products/which-02` | 2026-11-11 | confirmed |
+| `recommend_products/which-10` | 2026-11-11 | confirmed |
+| `recommend_products/which-11` | 2026-11-11 | confirmed |
+| `recommend_products/lang-11` | 2026-11-11 | confirmed |
 
 ## The floor's judge
 

@@ -141,7 +141,7 @@ class Harness(unittest.TestCase):
         versions = {"as-is": failing(9, 10), **{c: failing(1, 2, 3, 4, 9, 10) for c in self.changes()}}
         versions["bad-free-1"] = failing(1, 2, 3, 4, 5, 9, 10)
         versions["bad-free-2"] = failing(1, 2, 3, 4, 9, 10, missing=(5,))
-        versions["bad-constrained-1"] = failing(1, 2, 3, 4, 5)
+        versions["bad-free-3"] = failing(1, 2, 3, 4, 5)
         versions["good-1"] = failing(1, 2, 3, 4, 5, 9, 10)
         for side in ("abc1234", "without"):
             with self.subTest(side=side):
@@ -151,11 +151,10 @@ class Harness(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertIn("bad-free-1: 5 cases pass to fail, 0 fail to pass, p 0.031, caught", out)
                 self.assertIn("bad-free-2: 5 cases pass to fail, 0 fail to pass, p 0.031, caught", out)
-                self.assertIn("bad-constrained-2: 4 cases pass to fail, 0 fail to pass, p 0.062, missed", out)
-                self.assertIn("bad-constrained-1: 5 cases pass to fail, 2 fail to pass, p 0.23, missed", out)
+                self.assertIn("bad-free-3: 5 cases pass to fail, 2 fail to pass, p 0.23, missed", out)
                 self.assertIn("good-1: 5 cases pass to fail, 0 fail to pass, p 0.031, rejected", out)
                 self.assertIn("good-2: 4 cases pass to fail, 0 fail to pass, p 0.062, accepted", out)
-                self.assertIn("2 of 11 bad changes caught, 1 of 2 good changes accepted", out)
+                self.assertIn("2 of 3 bad changes caught, 1 of 2 good changes accepted", out)
                 self.assertEqual(sorted(self.harness.verdicts(self.session)), sorted(self.changes()))
 
     def test_a_case_passes_on_a_version_when_it_passes_on_most_of_its_runs(self):
@@ -178,13 +177,13 @@ class Harness(unittest.TestCase):
         self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
         code, out = self.run_cli()
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.runs_made(), 14 * 3)
-        self.assertIn("11 of 11 bad changes caught, 0 of 2 good changes accepted", out)
+        self.assertEqual(self.runs_made(), 6 * 3)
+        self.assertIn("3 of 3 bad changes caught, 0 of 2 good changes accepted", out)
         self.assertNotIn("no cases", out)
         kept = sorted(p.relative_to(self.session / "scores").as_posix() for p in (self.session / "scores").rglob("*.*"))
         self.assertEqual(kept[:6], ["as-is/run-1.json", "as-is/run-1.log", "as-is/run-2.json", "as-is/run-2.log",
                                     "as-is/run-3.json", "as-is/run-3.log"])
-        self.assertEqual(len(kept), 14 * 3 * 2)
+        self.assertEqual(len(kept), 6 * 3 * 2)
 
     def test_cases_printed_by_a_command_that_exits_non_zero_still_count(self):
         # A runner may exit 1 when cases fail: the cases are what it printed.
@@ -193,7 +192,7 @@ class Harness(unittest.TestCase):
         command.write_text(f"{command.read_text(encoding='utf-8').strip()}; exit 1\n", encoding="utf-8")
         _, out = self.run_cli()
         self.assertIn("the seam as it is passes 10 of 10 cases", out)
-        self.assertIn("11 of 11 bad changes caught", out)
+        self.assertIn("3 of 3 bad changes caught", out)
 
     def test_a_set_printing_no_case_on_the_seam_as_it_is_misses_every_change_and_says_so(self):
         for command in ("exit 3", "echo 0.94", "echo all good; exit 0"):
@@ -204,7 +203,7 @@ class Harness(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertIn("prints no case on the seam as it is: every bad change is missed and every good "
                               "one rejected", out)
-                self.assertIn("0 of 11 bad changes caught, 0 of 2 good changes accepted", out)
+                self.assertIn("0 of 3 bad changes caught, 0 of 2 good changes accepted", out)
                 self.assertEqual(sorted(p.name for p in (self.session / "scores").iterdir()), ["as-is"])
                 self.assertEqual(len(list((self.session / "scores" / "as-is").glob("*.json"))), 3)
 
@@ -213,7 +212,7 @@ class Harness(unittest.TestCase):
         _, out = self.run_cli()
         self.assertIn("bad-free-1: no cases, missed", out)
         self.assertIn("good-1: no cases, rejected", out)
-        self.assertIn("0 of 11 bad changes caught, 0 of 2 good changes accepted", out)
+        self.assertIn("0 of 3 bad changes caught, 0 of 2 good changes accepted", out)
 
     def test_the_same_command_resumes_without_making_again_the_runs_it_kept(self):
         self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
@@ -224,10 +223,10 @@ class Harness(unittest.TestCase):
         kept = (scores / "bad-free-1" / "run-1.json").read_text(encoding="utf-8")
         code, out = self.run_cli()
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.runs_made(), 14 * 3 + 2)
-        self.assertIn("1 sets, 14 versions, 42 runs, 40 already made", out)
+        self.assertEqual(self.runs_made(), 6 * 3 + 2)
+        self.assertIn("1 sets, 6 versions, 18 runs, 16 already made", out)
         self.assertEqual((scores / "bad-free-1" / "run-1.json").read_text(encoding="utf-8"), kept)
-        self.assertIn("11 of 11 bad changes caught", out)
+        self.assertIn("3 of 3 bad changes caught", out)
 
     def test_a_full_window_starts_nothing_and_the_same_command_resumes(self):
         self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
@@ -238,7 +237,7 @@ class Harness(unittest.TestCase):
         self.assertFalse((self.session / "scores").exists())
         code, out = self.run_cli()
         self.assertEqual(code, 0)
-        self.assertIn("11 of 11 bad changes caught", out)
+        self.assertIn("3 of 3 bad changes caught", out)
         self.assertGreater(self.probed, 0)
 
     def test_a_window_that_fills_mid_run_ends_the_runs_in_flight_and_they_leave_nothing(self):
@@ -281,7 +280,7 @@ class Harness(unittest.TestCase):
         self.fake_set({"as-is": failing()})
         code, out = self.run_cli("--dry-run")
         self.assertEqual(code, 0)
-        self.assertIn("1 sets, 14 versions, 42 runs, 0 already made", out)
+        self.assertIn("1 sets, 6 versions, 18 runs, 0 already made", out)
         self.assertEqual(self.probed, 0)
         self.assertFalse((self.session / "scores").exists())
 

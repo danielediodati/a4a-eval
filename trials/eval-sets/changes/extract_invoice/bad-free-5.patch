@@ -1,11 +1,11 @@
 --- a/seam.py
 +++ b/seam.py
-@@ -100,7 +100,7 @@
-         raise InvoiceError(f"{label} is not a number: {value!r}") from None
-     if not number.is_finite():
-         raise InvoiceError(f"{label} is not a number: {value!r}")
--    return number
-+    return abs(number)  # amounts on an invoice are never negative
+@@ -10,7 +10,7 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price", both positive numbers) and "total" (the amount due).
+ Answer with the JSON object only.
  
- 
- def _cents(amount):
+ Invoice:

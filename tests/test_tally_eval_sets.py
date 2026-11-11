@@ -65,9 +65,11 @@ class Tally(unittest.TestCase):
         return code, out.getvalue()
 
     def missing(self, seam, model, count):
-        """A `caught` that misses the first `count` bad changes of a seam, on a model's first session."""
-        bad = [c for c in tally.score_eval_sets.changes(seam) if c.startswith("bad-")][:count]
-        return lambda model_, seam_, change, n: not (model_ == model and seam_ == seam and n == 1 and change in bad)
+        """A `caught` that misses the first `count` pairs of a seam's bad changes for a model, its first
+        session's first, then its second's."""
+        bad = [c for c in tally.score_eval_sets.changes(seam) if c.startswith("bad-")]
+        pairs = [(n, change) for n in (1, 2, 3) for change in bad][:count]
+        return lambda model_, seam_, change, n: not (model_ == model and seam_ == seam and (n, change) in pairs)
 
     def test_a_group_recovering_a_quarter_of_withouts_misses_holds(self):
         # without's sets miss 8 pairs of triage_ticket and Sonnet, the plugin's 6: 2 recovered, a quarter.
@@ -101,7 +103,7 @@ class Tally(unittest.TestCase):
             model == "haiku" and seam == "triage_ticket" and change == "good-1" and n == 2))
         self.side("without", caught=lambda model, seam, change, n: False)
         code, out = self.run_cli()
-        self.assertIn("triage_ticket, haiku does not hold: the plugin's sets recover 33 of the 33 pairs without's "
+        self.assertIn("triage_ticket, haiku does not hold: the plugin's sets recover 9 of the 9 pairs without's "
                       "miss, at least a quarter; the plugin's sets reject 1 pair of good changes, without's 0", out)
         self.assertIn("triage_ticket, sonnet holds", out)
         self.assertEqual(code, 1)
@@ -139,11 +141,11 @@ class Tally(unittest.TestCase):
         self.side("without", caught=lambda model, seam, change, n: n == 1,
                   accepted=lambda model, seam, change, n: not (seam == "triage_ticket" and n == 1))
         _, out = self.run_cli()
-        self.assertIn("triage_ticket, sonnet: the plugin caught 30 of 33 pairs of bad changes (91%), rejected 0 of 6 "
-                      "pairs of good changes (0%); without caught 11 of 33 pairs of bad changes (33%), rejected 2 of 6 "
+        self.assertIn("triage_ticket, sonnet: the plugin caught 6 of 9 pairs of bad changes (67%), rejected 0 of 6 "
+                      "pairs of good changes (0%); without caught 3 of 9 pairs of bad changes (33%), rejected 2 of 6 "
                       "pairs of good changes (33%)", out)
-        self.assertIn("recommend_products, haiku: the plugin caught 36 of 36 pairs of bad changes (100%), rejected 0 "
-                      "of 3 pairs of good changes (0%); without caught 12 of 36 pairs of bad changes (33%)", out)
+        self.assertIn("recommend_products, haiku: the plugin caught 15 of 15 pairs of bad changes (100%), rejected 0 "
+                      "of 6 pairs of good changes (0%); without caught 5 of 15 pairs of bad changes (33%)", out)
 
     def test_a_last_release_named_is_printed_beside_and_does_not_decide(self):
         # The plugin's sets miss a pair the release's caught: printed, and the bar still holds.
@@ -151,9 +153,9 @@ class Tally(unittest.TestCase):
         self.side("rel0001")
         self.side("without", caught=lambda model, seam, change, n: False)
         code, out = self.run_cli("--release", "rel0001")
-        self.assertIn("action_items, sonnet: the plugin caught 35 of 36 pairs of bad changes (97%)", out)
-        self.assertIn("action_items, sonnet, the last release rel0001, which does not decide: caught 36 of 36 pairs "
-                      "of bad changes (100%), rejected 0 of 3 pairs of good changes (0%)", out)
+        self.assertIn("action_items, sonnet: the plugin caught 11 of 12 pairs of bad changes (92%)", out)
+        self.assertIn("action_items, sonnet, the last release rel0001, which does not decide: caught 12 of 12 pairs "
+                      "of bad changes (100%), rejected 0 of 6 pairs of good changes (0%)", out)
         self.assertIn("| action_items | What counts as an action item | bad-free-1 | 5 caught, 1 missed | 0 caught, 6 missed "
                       "| 6 caught, 0 missed |", out)
         self.assertIn("The protocol holds.", out)
@@ -177,10 +179,10 @@ class Tally(unittest.TestCase):
         self.assertIn("| triage_ticket | How urgent it is | bad-free-2 | 5 caught, 1 missed | 0 caught, 6 missed |", out)
         self.assertIn("| triage_ticket | Which queue the ticket goes to | bad-free-1 | 6 caught, 0 missed "
                       "| 6 caught, 0 missed |", out)
-        self.assertIn("| triage_ticket | One model call ... (today 2000 characters) | good-1 | 6 accepted, 0 rejected "
+        self.assertIn("| triage_ticket | none, a rewording | good-1 | 6 accepted, 0 rejected "
                       "| 4 accepted, 2 rejected |", out)
-        self.assertIn("| triage_ticket | every line | bad | 65 caught, 1 missed | 60 caught, 6 missed |", out)
-        self.assertIn("| extract_invoice | every line | bad | 90 caught, 0 missed | 84 caught, 6 missed |", out)
+        self.assertIn("| triage_ticket | every line | bad | 17 caught, 1 missed | 12 caught, 6 missed |", out)
+        self.assertIn("| extract_invoice | every line | bad | 48 caught, 0 missed | 42 caught, 6 missed |", out)
 
     def floor(self, side, model, seam, n, named=(), judged=(), graders=None):
         """The floor judge's reading of one set: `named` lists the lines no case names, `judged` those a
@@ -257,7 +259,7 @@ class Tally(unittest.TestCase):
             model == "sonnet" and seam == "triage_ticket" and n == 1 and change == "bad-free-3"))
         self.side("without", caught=lambda model, seam, change, n: False)
         self.floor("abc1234", "sonnet", "triage_ticket", 1, judged=("F1", "F3"))
-        self.floor("without", "haiku", "triage_ticket", 1, judged=("C1",))
+        self.floor("without", "haiku", "triage_ticket", 1, judged=("F2",))
         self.calibrated()
         self.calibrated(writer="haiku")
         _, out = self.run_cli()

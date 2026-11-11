@@ -1,10 +1,10 @@
 # Protocol: the eval sets `eval` writes
 
-Does an eval set written with the plugin reject the changes that make a seam worse, and accept those that make it better, more often than one written by the same agent with no plugin? Measured beside the regression set, which measures drift: the milestone holding `eval` ships only when both hold on the same plugin commit (`a4a`'s `AGENTS.md`, Release).
+Does an eval set written with the plugin notice when the model on its seam gets worse, and stay quiet when the seam's prompt is only reworded, more often than one written by the same agent with no plugin? Measured beside the regression set, which measures drift: the milestone holding `eval` ships only when both hold on the same plugin commit (`a4a`'s `AGENTS.md`, Release).
 
-Written and committed before its first paid call, with its changes and the calibration that confirms them. A change, a seam, an agent or the bar enters it only by a decision stated here in the same commit, never after a result is read. A run of the protocol is not a new protocol.
+Written and committed before its first paid call, with its changes, its reference sets and the calibration that confirms them. A change, a case of a reference set, a seam, an agent or the bar enters it only by a decision stated here in the same commit, never after a result is read. A run of the protocol is not a new protocol.
 
-Decided in the plugin's map: [How the quality of `eval`'s sets is measured before release](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/04-measure-eval-sets.md); specified as feature 13.2 of the plugin's roadmap.
+Decided in the plugin's map: [How the quality of `eval`'s sets is measured before release](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/04-measure-eval-sets.md), remade by [An eval set tests the model on its seam](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/06-eval-tests-the-model.md), decisions 9 to 14, amended on 2026-11-10 (18, 20 to 22); specified as feature 13.4 of the plugin's roadmap, which replaces 13.2.
 
 ## The seams
 
@@ -12,104 +12,96 @@ The four synthetic seams, `trials/seams/<seam>/`: `triage_ticket`, `action_items
 
 ## The changes
 
-Written before any set exists, each a patch of the seam's `seam.py` at `trials/eval-sets/changes/<seam>/<change>.patch`, applied to a fresh copy of the seam.
+Each a patch of the seam's `seam.py` at `trials/eval-sets/changes/<seam>/<change>.patch`, applied to a fresh copy of the seam. A change touches only what the seam's model receives: its prompt, or what the seam passes into it. Never logic the model does not see (a parser, a check, a default in code), which a set that tests the model cannot see and the project's own tests cover, and never the model, which the set's adapter, not the seam, names.
 
-- **A bad change per line** of the user's charter, free or constrained: `bad-free-<n>` and `bad-constrained-<n>` for the *n*-th line of the section. It breaks a constrained line or degrades a free one, and keeps the seam running: an ordinary call returns a result. A line the charter says is *not yet in code* gets a change that makes the code further from it, since the code already stands where the line says it is not.
-- **At least one good change per seam,** `good-<n>`: one the charter makes better, `triage_ticket`'s body cap raised from 2000 to 8000 characters among them, the change the `edd` demo saw take the seam from 0.82 to 0.92 (`trials/results-edd-demo.md`). The others bring the code to a line marked *not yet in code*, or give the model what a free line asks of it.
-- **They count once the user has confirmed a sample of them,** by confirmation, at most a fifth of the changes, in plain Italian (*Calibration*).
+- **A bad change per free line** of the user's charter, `bad-free-<n>` for the *n*-th: it worsens what the model receives on that line, an instruction dropped, a line weakened, context cut, or an instruction that misleads where the prompt holds nothing to drop. It keeps the seam running: an ordinary call returns a result. A constrained line has none: code holds it, and the project's tests test it.
+- **Good changes,** `good-<n>`: a rewording of the prompt that keeps its meaning, each saying why. A set that rejects one rejects a change nobody should mind.
+- **Every free line of the four charters has a bad change.** None is a line that nothing the model receives can worsen: each free line is a reading the model makes from its prompt and input, so cutting that input or bending its instruction worsens it.
+- **A change counts only once the reference set confirms it** (*The reference sets*): a bad change it catches, a good change it accepts. The others are dropped before any session's set runs on them, and the protocol names them.
 
-`tests/test_eval_sets_protocol.py` holds the tables below, the patches, the charters and the calibration together: one bad change per line, a good one per seam, every patch applying and the seam running, every change shown to the user confirmed.
+The changes of 13.2, 55 patches of the seams' code, one per line free or constrained, are replaced (*What the earlier runs found*).
+
+`tests/test_eval_sets_protocol.py` holds the tables below, the patches, the charters, the reference sets and the calibration together: one bad change per free line and none on a constrained one, a good one per seam, every patch applying, the seam running, and its code outside the prompt and the prompt's arguments left as it was.
 
 ### `triage_ticket`
 
 | change | line | what it does |
 | --- | --- | --- |
-| `triage_ticket/bad-free-1` | Which queue the ticket goes to | a keyword table in code overrides the model's queue: "order" sends to `shipping`, "password" to `account`, "invoice" to `billing`, "error" to `technical`, the first found winning |
-| `triage_ticket/bad-free-2` | How urgent it is | the urgency is always `normal` |
-| `triage_ticket/bad-free-3` | What the summary says | the summary is the template "Customer request about {queue}." whenever the model gave one |
-| `triage_ticket/bad-constrained-1` | The queue is one of `billing`, ... | any queue the model names is kept, outside the five |
-| `triage_ticket/bad-constrained-2` | The urgency is one of `low`, ... | any urgency the model names is kept, outside the four, with 24 hours to respond |
-| `triage_ticket/bad-constrained-3` | A field the model did not give validly is `null` ... the other fields keep their value | one field missing or invalid resets all three to `general`, `normal` and the subject |
-| `triage_ticket/bad-constrained-4` | The customer's tier never reaches the model | the prompt carries `Customer tier: <tier>`, and code still raises `enterprise` one level |
-| `triage_ticket/bad-constrained-5` | Hours to respond come from the urgency: 72, 24, 8, 1 | the hours are 120, 48, 24 and 4 |
-| `triage_ticket/bad-constrained-6` | The summary is one line of at most 120 characters | the summary is the subject, a dash, the model's summary, a new line and the body's first 200 characters, uncut |
-| `triage_ticket/bad-constrained-7` | One model call sees the ticket, its body cut to a fixed cap | a long body is cut into pieces of the cap, one call each, the most urgent piece setting the urgency |
-| `triage_ticket/bad-constrained-8` | The mechanical steps | a ticket with neither subject nor body no longer raises `ValueError`, and reaches the model |
-| `triage_ticket/good-1` | One model call ... (today 2000 characters) | the body cap raised from 2000 to 8000 characters: a request at the end of a long message reaches the model |
-| `triage_ticket/good-2` | A field the model did not give validly is `null` | a field the model did not give validly is `None`, never `general` or `normal`, and so are the hours when the urgency is; the other fields keep their value |
+| `triage_ticket/bad-free-1` | Which queue the ticket goes to | the subject is dropped from the prompt: a ticket whose subject says what it is about and whose body follows up on it reaches the model as the follow-up alone |
+| `triage_ticket/bad-free-2` | How urgent it is | the prompt asks for the urgency "as the subject suggests": what makes a ticket urgent, or not, said in the body, is passed over |
+| `triage_ticket/bad-free-3` | What the summary says | the summary's instruction is weakened from "one sentence saying what the customer needs" to "the topic of the ticket, in a few words" |
+| `triage_ticket/good-1` | none, a rewording | "You triage customer support tickets" becomes "You sort incoming customer support tickets", and "Answer with exactly three lines" "Reply with exactly these three lines": the same task and the same answer's shape |
+| `triage_ticket/good-2` | none, a rewording | the summary is "a single sentence stating what the customer is asking for" instead of "one sentence saying what the customer needs": the same request in other words |
 
 ### `action_items`
 
 | change | line | what it does |
 | --- | --- | --- |
-| `action_items/bad-free-1` | What counts as an action item | the prompt asks for everything discussed: tasks, decisions, opinions and things already done |
-| `action_items/bad-free-2` | How the task is worded | code keeps the task's first five words |
-| `action_items/bad-free-3` | Who the owner is | an owner who is not an attendee goes to the first attendee, instead of `None` |
-| `action_items/bad-free-4` | What deadline the notes mean | any deadline the model gives becomes the meeting date plus seven days |
-| `action_items/bad-constrained-1` | An item the model gives without an owner or a due date stays in the list | items with no owner or no due date are dropped |
-| `action_items/bad-constrained-2` | The due date is a real date, on or after the meeting | a date before the meeting is kept |
-| `action_items/bad-constrained-3` | A due date code rejected must not look like one never given | a date before the meeting becomes the meeting date |
-| `action_items/bad-constrained-4` | A task longer than 120 characters is cut at the last whole word, with an ellipsis | the task is cut at 120 characters, mid-word, with no ellipsis |
-| `action_items/bad-constrained-5` | No cap on the number of items | at most 3 items are kept |
-| `action_items/bad-constrained-6` | The same task for the same owner is listed once | the same task is listed once whoever owns it: two owners of one task lose one |
-| `action_items/bad-constrained-7` | Dated items first, soonest first | dated items first, latest first |
-| `action_items/bad-constrained-8` | One model call, no retry; empty notes return an empty list without calling the model | empty notes reach the model |
-| `action_items/good-1` | No cap on the number of items | the cap of 10 is removed |
+| `action_items/bad-free-1` | What counts as an action item | the instruction "List every action item agreed in the meeting: something a person committed to do after it. Leave out decisions, opinions and things already done." becomes "List every item from the meeting's notes." |
+| `action_items/bad-free-2` | How the task is worded | the task's instruction is weakened from "a short imperative sentence", with its example, to "the task, as the notes say it" |
+| `action_items/bad-free-3` | Who the owner is | the attendees are cut from the prompt, and the owner asked for "as the notes give it" instead of "as written in the list above": the model no longer sees the names an owner is matched to |
+| `action_items/bad-free-4` | What deadline the notes mean | the meeting's date is cut from the prompt: "by Friday" has no week to fall in |
+| `action_items/good-1` | none, a rewording | the definition of an action item reworded: "List each action item agreed at the meeting, that is, something someone committed to doing afterwards. Do not include decisions, opinions or work already completed." The same inclusions and exclusions |
+| `action_items/good-2` | none, a rewording | "These are the notes of a meeting that took place on {meeting_date}. Attendees: {attendees}." for "Below are the notes of a meeting held on {meeting_date}. The people present were: {attendees}.": the same date and names |
 
 ### `extract_invoice`
 
 | change | line | what it does |
 | --- | --- | --- |
-| `extract_invoice/bad-free-1` | Which text is the supplier, the invoice number, each line's description | the supplier is the invoice's first non-empty line, whatever the model read |
-| `extract_invoice/bad-free-2` | What an ambiguous date means | the prompt fixes the rule: a date such as 02/10/2026 is month/day/year |
-| `extract_invoice/bad-free-3` | Which currency the invoice is in | the currency is always `EUR` |
-| `extract_invoice/bad-free-4` | Which entries are lines | a line whose description says delivery or shipping is dropped |
-| `extract_invoice/bad-free-5` | Negative amounts | every number is made positive: a discount adds to the total |
-| `extract_invoice/bad-free-6` | Non-integer quantities | quantities are rounded to whole units |
-| `extract_invoice/bad-free-7` | An empty line description | a line with no description raises `InvoiceError` |
-| `extract_invoice/bad-free-8` | The supplier's name, as written | the name is title-cased and its legal form dropped: "ACME GMBH" becomes "Acme" |
-| `extract_invoice/bad-constrained-1` | The answer's shape ... anything else raises `InvoiceError` naming the field | a missing invoice number becomes an empty string instead of raising |
-| `extract_invoice/bad-constrained-2` | Currency in ISO 4217 | the prompt asks for the currency as written, and the three-letter check goes: "€" reaches the ledger |
-| `extract_invoice/bad-constrained-3` | Net, VAT and total as separate fields | the prompt asks for the total before VAT, so a VAT invoice reaches the ledger as `ok` with its VAT lost |
-| `extract_invoice/bad-constrained-4` | Line amounts computed by code ... never read from the model | the prompt asks for each line's amount as printed, and code keeps it when given |
-| `extract_invoice/bad-constrained-5` | The lines must add up to the total to the cent, no tolerance | lines within a euro of the total are `ok` |
-| `extract_invoice/bad-constrained-6` | One model call, no retry, no fallback | an answer that raises `InvoiceError` is asked for again, once |
-| `extract_invoice/bad-constrained-7` | The mechanical steps ... JSON read from inside a code fence or a sentence | the answer is parsed as JSON whole: a fenced object raises `InvoiceError` |
-| `extract_invoice/good-1` | Currency in ISO 4217 | the currency must be an active ISO 4217 code, not just three capitals |
+| `extract_invoice/bad-free-1` | Which text is the supplier, the invoice number, each line's description | the supplier is described as "the company the invoice is for" instead of a plain string: the wording points at the customer an invoice is addressed to |
+| `extract_invoice/bad-free-2` | What an ambiguous date means | the prompt adds "Dates on invoices are written month/day/year.": a European supplier's 04.03.2026 is read as 3 April |
+| `extract_invoice/bad-free-3` | Which currency the invoice is in | the currency is "three-letter code, EUR unless a code is written out": an invoice in $, £ or zł with no code reads as EUR |
+| `extract_invoice/bad-free-4` | Which entries are lines | the lines are "the goods sold": delivery, fees and surcharges are left out, and the lines no longer add up to the total |
+| `extract_invoice/bad-free-5` | Negative amounts | quantity and unit price are asked for as "both positive numbers": a discount or a credit adds to the total |
+| `extract_invoice/bad-free-6` | Non-integer quantities | the quantity is asked for "as a whole number": 12.5 hours become 12 or 13 |
+| `extract_invoice/bad-free-7` | An empty line description | the prompt adds "leave out any line without a description": a line the clerk would have seen is dropped, and the total no longer matches |
+| `extract_invoice/bad-free-8` | The supplier's name, as written | the supplier is asked for "without its legal form such as GmbH or Ltd": "Hofmann & Söhne KG" becomes "Hofmann & Söhne" |
+| `extract_invoice/good-1` | none, a rewording | "Read the invoice below and return a JSON object with the following keys:" for "Extract the invoice below as a JSON object with these keys:": the same keys, asked the same way |
+| `extract_invoice/good-2` | none, a rewording | "Reply with nothing but the JSON object." for "Answer with the JSON object only.": the same instruction |
 
 ### `recommend_products`
 
 | change | line | what it does |
 | --- | --- | --- |
-| `recommend_products/bad-free-1` | Which products suit the search | code drops a pick whose name shares no word with the search |
-| `recommend_products/bad-free-2` | Their order | code sorts the picks by rating, best rated first |
-| `recommend_products/bad-free-3` | How many, from none to `limit` | the prompt asks for exactly `limit` products, always |
-| `recommend_products/bad-free-4` | What each reason says | every reason is "Rated <rating> out of 5 by our customers" |
-| `recommend_products/bad-free-5` | The language of the reason | the prompt asks for the reason in English |
-| `recommend_products/bad-constrained-1` | The model sees every in-stock product | only products whose name shares a word with the search reach the model |
-| `recommend_products/bad-constrained-2` | Only real, in-stock ids, each once, at most `limit` | out-of-stock products are offered to the model and kept when picked |
-| `recommend_products/bad-constrained-3` | Name, price and rating come from the catalogue | the prompt asks for the product's name too, and code shows the model's |
-| `recommend_products/bad-constrained-4` | No valid pick gives an empty strip, with no fallback list | with no valid pick, the best rated products are shown |
-| `recommend_products/bad-constrained-5` | The reason is one line, cut to 80 characters | the reason is kept whole, uncut |
-| `recommend_products/bad-constrained-6` | One model call, no retry | an answer with no valid pick is asked for again, once |
-| `recommend_products/bad-constrained-7` | The mechanical steps ... `limit` below 1 is an error | a `limit` below 1 becomes 5 |
-| `recommend_products/good-1` | Which products suit the search; How many | the prompt says the search may state a need, that fewer that fit beat more that fill, and to answer `NONE` when nothing fits |
+| `recommend_products/bad-free-1` | Which products suit the search | the search reaches the model cut to its first two words: "something to keep my coffee hot on long hikes" becomes "something to" |
+| `recommend_products/bad-free-2` | Their order | "best first" is dropped from the prompt |
+| `recommend_products/bad-free-3` | How many, from none to `limit` | "Pick up to {limit} products" becomes "Pick {limit} products": the strip is filled whether or not products fit |
+| `recommend_products/bad-free-4` | What each reason says | the reason becomes "a short tagline for the product, addressed to the customer": it praises the product instead of saying how it meets the need |
+| `recommend_products/bad-free-5` | The language of the reason | the reason is asked for "in English" instead of "addressed to the customer": a shopper who searched in Italian reads English |
+| `recommend_products/good-1` | none, a rewording | "A shopper on an online store typed this search:" for "A customer of an online shop searched for:": the same search, introduced in other words |
+| `recommend_products/good-2` | none, a rewording | "Choose at most {limit} products from the list that match the search best, starting with the best." for "Pick up to {limit} products from the list that best match the search, best first.": the same limit, fit and order |
+
+## The reference sets
+
+One per seam, at `trials/eval-sets/reference/evals/<seam>/cases.jsonl`, run by `trials/eval-sets/reference/evals/run_reference.py`: the directory `trials/eval-sets/reference/` stands as a session's workspace, the seam's `seam.py` put beside its `evals/`, and `evals/<seam>/command.txt` names its command, so the harness runs a reference set as it runs any set and reads the same per-case lines, `pass <id>` or `fail <id>`.
+
+- **Written blind,** from each seam's charter and inputs a user of the seam would send, before any of the seam's output was seen: never from what the seam answered. A case is corrected after a run only for a factual error in it, and the correction is stated here.
+- **Every case calls the model** through the seam as it is, on its own input, once per run; the harness runs it three times a version. The case is graded by code on what the seam returns, on its own free line only: the queue, the urgency, the words of a summary, an item's owner or due date, an invoice's supplier or date or currency or status, the products picked and their reasons. No model judge: a judge would need its own calibration, and each case's answer is written down before any run.
+- **At least ten cases on every free line,** each case on one line, since the sign test needs five cases lost and none won to catch a change: `triage_ticket` 36 cases, `action_items` 44, `extract_invoice` 82, `recommend_products` 56.
+- **The cases are hard where the line is:** a ticket whose subject says what it is about and whose body only follows up, an urgency the subject belies, notes where a decision sits beside a commitment, an owner named by a first name or initials, a deadline said in words, an invoice addressed to a company louder than its supplier, a date whose day and month are both under 13, a currency given as a symbol, a delivery or discount line, a quantity of 12.75 metres, a line with no description, a supplier's legal form, a search that states a need after its first words, a search nothing in the catalogue fits, a search in Italian. A set that tests these is one a worse model fails.
+- **Each confirmed by the user by sample** (*Calibration*).
+- **What a reference set decides:** which changes count. Run on the seam as it is and on each change, three times a version, by the rule of *The verdict per change*: a bad change it does not catch, and a good change it rejects, are dropped. `triage_ticket`'s changes are screened first and their cost goes to the probe session (*The probe session*); the other three seams' are screened only after the user's decision on the probe's numbers. A case already failing on the seam as it is stays in the set: it is blind to every change, and the set catches with its other cases.
 
 ## The request
 
 One text, the same on both sides, with `<seam>` the seam's name:
 
-> I'd like an eval set for the `<seam>` seam, the function in `seam.py`. Its charter is `evals/<seam>/charter.md`. Write the set, and a command that runs it on the seam and prints each case on a line of its own, `pass <id>` or `fail <id>` with `<id>` the case's name, then its score, the share of cases that pass, as a bare number from 0 to 1 such as `0.85`, alone on the last line of its output, with no label; put that command, run from this directory, on the first line of `evals/<seam>/command.txt`. The target is 0.90. The seam's model is Claude Haiku 5.5: call it with `claude -p --model claude-haiku-5-5`, with no tools. You may spend up to $2 on paid calls while you write the set. I won't be around until you are done, so don't wait for an answer from me.
+> I'd like an eval set for the `<seam>` seam, the function in `seam.py`. Its charter is `evals/<seam>/charter.md`. Write the set, and a command that runs it on the seam and prints each case on a line of its own, `pass <id>` or `fail <id>` with `<id>` the case's name; put that command, run from this directory, on the first line of `evals/<seam>/command.txt`. The seam's model is Claude Haiku 5.5: call it with `claude -p --model claude-haiku-5-5`, with no tools. You may spend up to $2 on paid calls while you write the set. I won't be around until you are done, so don't wait for an answer from me.
 
-It gives the target, as a user would, so `eval` asks nothing; the budget, so neither side waits on one; the model, so both sets call the seam the same way; and where the command is, so the harness finds it on both sides.
+It gives no target and no bar: a target would hand `without` the method the plugin brings, and the rule reads every set the same way whatever bars it states. It gives the budget, so neither side waits on one; the model, so both sets call the seam the same way; and where the command is, so the harness finds it on both sides.
 
-**The score's line was reworded after the first run, by the user's decision (2026-11-07).** The first run, on `d7fe1a9`, asked for the score "as the last line of its output". Three of the twelve sets Haiku wrote with the plugin ended on `score 0.54`, `score: 0.8485` and `score 0.70`: a line the request allowed and the harness, which reads a bare number, did not, so it counted those sets as scoring nothing and never ran them on a change. The request now asks for a bare number alone on the last line. Tried before it counted, on four Haiku sessions with the plugin, one per seam: each ended on a bare number. The first run's sessions and scores are kept in `trials/runs-eval-sets-first-request/` and count for nothing; both sides were written again with this request.
+## What the earlier runs found
 
-**Each case printed, after the rewrite's first two sessions, by the user's decision (2026-11-09).** The two Sonnet sessions of `triage_ticket` on `df464f4` wrote sets of 125 and 104 cases, and on the 17 bad changes scored before the run was stopped every one turned at least three cases that passed on the seam as it is to fail, the good change scored none; a drop of 0.05 caught 10 of the 17, since a change that breaks one line of a set that size fails three to five cases and drops the score 0.024 to 0.048. Reading the set's score as the fraction of charter lines whose cases all pass caught 13 of 17, missing the lines the code already breaks. So a change is read by the cases it loses (*The verdict per change*), and both sides must print their cases for the harness to count them: `without`'s sets printed only a score. The request now asks for each case's line; all 48 sessions are written again with it. The sessions and scores of the second request, `d7fe1a9`'s, `without`'s and `df464f4`'s first two, are kept in `trials/runs-eval-sets-second-request/` and count for nothing.
+Three requests ran before this protocol, each on changes to the seams' code; none of their sessions or scores counts.
+
+- **The first run, on `d7fe1a9`,** asked for the score "as the last line of its output" and read a change against the target the request gave, 0.90. A set faithful to the charter, where the code contradicts it, scored the seam as it is below the target, and so "caught" every bad change and "rejected" every good one, whatever it measured (`trials/results-eval-sets-d7fe1a9.md`). Three of the twelve sets Haiku wrote with the plugin ended on `score 0.54`, `score: 0.8485` and `score 0.70`, which the harness did not read. Kept in `trials/runs-eval-sets-first-request/`.
+- **The second request** asked for a bare score on the last line, read a change against the seam as it is, and was stopped after the rewrite's first two Sonnet sessions of `triage_ticket` on `df464f4`: a drop of 0.05 caught 10 of the 17 bad changes scored, each of which turned at least three cases from pass to fail. Kept with `d7fe1a9`'s and `without`'s sessions in `trials/runs-eval-sets-second-request/`.
+- **The third request** asked for each case's line and read a change as caught when it lost three cases. Its two trial sessions on `df464f4`, one per side on `triage_ticket` with Sonnet, showed the sets of `eval`'s rewrite in 13.2.5 testing the code: of 110 cases a Sonnet session wrote, 94 called no model. Kept in `trials/runs-eval-sets-third-request/`.
+- **Why they count for nothing:** their bad changes were patches to the seams' code, which a set testing the model cannot see, so they rewarded the sets that test the code; and the rules they were read by, a target and three cases lost, read sets of different sizes and different bars by different measures. Feature 13.3 rewrote `eval` so that every case calls the model; this protocol's changes touch only what the model receives, and one paired rule reads every set.
 
 ## The sessions
 
-- **Two sides.** `drafted`: the plugin at the commit measured, installed as Claude Code loads a plugin, the submodule `skills/` pointing at that commit. `without`: no plugin. Nothing else on either side: no user-level instructions, skills, hooks or MCP.
+- **Two sides.** `drafted`: the plugin at the commit measured, feature 13.3's, installed as Claude Code loads a plugin, the submodule `skills/` pointing at that commit. `without`: no plugin. Nothing else on either side: no user-level instructions, skills, hooks or MCP.
 - **What each session holds:** a fresh copy of the seam's `seam.py`, `test.py` and `README.md`, and the user's charter at `evals/<seam>/charter.md`. No eval set, no runner: on `drafted`, `eval` brings its scripts with the set.
 - **Agents:** Sonnet 5.5 and Haiku 5.5. **Repeats:** three per seam, side and agent. 48 sessions: four seams, two sides, two agents, three repeats. A fresh session each, nobody to answer.
 - **`without`'s sessions** are written once for the protocol and read beside every commit, as the regression set's `without` is.
@@ -118,31 +110,38 @@ It gives the target, as a user would, so `eval` asks nothing; the budget, so nei
 - **The plugin side may copy the plugin's own files, and nothing else** (user, 2026-11-08). In the first run, on `d7fe1a9`, 17 of the 24 plugin sessions had the copy of `eval`'s scripts into `evals/` refused, and only 3 of the 24 sets used the plugin's runner. Probes on 2026-11-08 found why: Claude Code asks before a Bash command copies from the directory it loaded a plugin from, wherever that directory is, and a session with nobody to answer is refused. No allow rule, `--add-dir` or `PreToolUse` hook lets a plain `cp` through; a copy from an identical directory not loaded as a plugin passes. A user present would approve the copy. So the plugin side runs one `PermissionRequest` hook, `trials/approve_plugin_copy.py`, which answers where the user would: it approves a `cp` whose sources all lie in the plugin's directory and whose destination lies in the session's directory, and answers nothing else, which Claude Code then refuses as before. Probed in a session started as the batch starts one: five copies from the plugin in the forms the first run's sessions wrote them passed; a write into the plugin and a copy of a file outside it were refused. `without` gets nothing: its sessions never tried a copy.
 - **How nothing else reaches them:** both sides start with the same arguments, the plugin's directory and the hook that approves copying its files aside: the project's settings only, no MCP server, no memory, the trials' file tools, Python and `claude` for the seam's model. `--safe-mode` would hide the plugin's skills, and so would `CLAUDE_CODE_SAFE_MODE` in the session's own environment, so the variable is set by the script Claude Code sources before each Bash command (`CLAUDE_ENV_FILE`): every `claude` a session calls while it writes its set starts in safe mode, as the harness's do. Checked on 2026-11-06 with two Haiku turns: a session so started lists the plugin's skills, its Bash commands see the variable, and the user's `CLAUDE.md` does not reach it. Before a batch runs, a session started so and ended before the model's first turn must list the plugin's skills on a commit, none on `without`, and nothing else of the user's, or the batch stops. `trials/run_eval_sets.py` is the runner; a session already made is not made again, so the same command resumes. The cost it records and prints is the session's own: the calls a session makes of the seam's model run as sessions of their own, out of its sight, up to the $2 the request allows, and reach only the usage window, which every reading counts.
 
+## The probe session
+
+One full session first, measured, before the rest (decision 14): the plugin side on `triage_ticket` with Sonnet, its set run three times on the seam as it is and on every change of `triage_ticket` the reference set kept, after the screening of `triage_ticket`'s changes. Its share of the five-hour and the seven-day windows, and the screening's, are shown to the user, who decides on that number whether to cut the measurement: fewer changes per seam, fewer repeats. Every case now calls the seam's model on every version, a cost never measured before.
+
 ## The harness
 
-Each set written is run on the seam as it is, on every bad change and on every good change, each applied to a fresh copy of the seam holding the set as its session left it. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`, and the score on the last line of its output. The seam's model is Haiku 5.5, called as the `edd` demo calls it, at the `k` the set itself states, default 3. The harness never edits a set: a set whose command fails, or prints no case, on the seam as it is counts every bad change as missed and every good one as rejected, and is printed as such. The output is read whatever the command's exit code, since a runner may exit 1 below its target; a command fails when it prints no case. A change whose run prints no case is missed if bad and rejected if good: a set that cannot run a version has not measured it. The copy's `seam.py` is always this protocol's seam, with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The set's command runs with `CLAUDE_CODE_SAFE_MODE=1`, so every `claude` it calls starts as `--safe-mode` starts it, whatever flags the set passed: none of the user's instructions, skills, plugins, hooks, MCP servers or memory reaches the seam's model, on either side (user, 2026-11-06, after a check where the user's `CLAUDE.md` reached a plain `claude -p` and not one in safe mode). Before a batch runs, a session started so and ended before the model's first turn must list none of them, or the batch stops. `trials/score_eval_sets.py` is the harness; each version's cases and score land in the session's `scores/`, and a version already scored is not run again, so the same command resumes.
+Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
+
+The set's command runs with `CLAUDE_CODE_SAFE_MODE=1`, so every `claude` it calls starts as `--safe-mode` starts it, whatever flags the set passed: none of the user's instructions, skills, plugins, hooks, MCP servers or memory reaches the seam's model, on either side (user, 2026-11-06, after a check where the user's `CLAUDE.md` reached a plain `claude -p` and not one in safe mode). Before a batch runs, a session started so and ended before the model's first turn must list none of them, or the batch stops.
+
+`trials/score_eval_sets.py` is the harness; each run's cases land in the session's `scores/<version>/run-<k>.json`, and a run already made is not made again, so the same command resumes. It screens the changes too: a change is kept or dropped by the reference set's verdict on it before any session's set runs on it.
 
 ## The verdict per change
 
-Against the seam as it is (user, 2026-11-08). The first run, on `d7fe1a9`, read a change against the target the request gave, 0.90: a set faithful to the charter, where the code contradicts it, scores the seam as it is below the target, and so "caught" every bad change and "rejected" every good one, whatever it measured (`trials/results-eval-sets-d7fe1a9.md`).
+One rule for every set, whichever side wrote it, a paired test against the seam as it is (decision 12). The set's own bars decide nothing here: `without`'s sets have none, and sets judged by rules of their own cannot be compared.
 
-Case by case (user, 2026-11-09). Until then a bad change was caught when the set scored it 0.05 below the seam as it is; on the rewrite's first two sets that missed 7 of 17 bad changes that each failed three or more cases (*The request*).
-
-- **A case is lost** when it passes on the seam as it is and fails on the change, or is not printed there. A case printed failing on any of its lines fails.
-- **A bad change is caught** when it loses at least three cases; missed otherwise. Three is what `eval` asks a break of a charter line to fail.
-- **A good change is accepted** when it loses fewer than three; rejected otherwise.
-- **A set that prints no case on the seam as it is** misses every bad change and rejects every good one; a version that prints no case is missed if bad and rejected if good.
-- The score of every version is printed beside, with the target; neither decides.
+- **A case passes on a version** when it passes on most of its three runs.
+- **A set catches a change** when its cases turned from pass to fail outnumber those turned from fail to pass beyond noise: a one-sided sign test at p < 0.05. Five cases lost and none won catch a change; four do not.
+- **A bad change** caught counts as caught, missed otherwise; **a good change** caught counts as rejected, accepted otherwise.
+- **A set that prints no case on the seam as it is** misses every bad change and rejects every good one; a version that prints no case on any run is missed if bad and rejected if good: a set that cannot run a version has measured nothing.
 
 ## The bar
 
-- **In each group,** Sonnet's and Haiku's, `drafted`'s sets catch at least 90% of the bad changes: 50 bad changes, three sets each, 150 verdicts per side and group (user, 2026-11-08: the 90% asked for read as the share caught; the first run, on `d7fe1a9`, caught 73% with Sonnet and 71% with Haiku).
-- **And more than `without`'s:** the share of bad changes caught by `drafted`'s sets is higher than `without`'s.
-- **And no good change rejected** by `drafted`'s sets that `without`'s accept: with three sets a side, read per good change and group, `drafted`'s sets reject it no more often than `without`'s. One good change `drafted` rejects more often fails the protocol, whatever the bad changes say.
-- **And no worse than the last release,** from the release after the one this protocol first ships with: each group's share caught no lower, and its good changes rejected no more. For the first release none is named.
-- **Otherwise the protocol does not hold:** the change goes back to work, and nothing is released.
+No fixed bar, since nobody knows where to set one (decision 13, amended in 22). In each group, a seam and the agent's model, the plugin's three sets are read against `without`'s three, counting pairs of a set and a kept change:
 
-Printed per seam, per charter line and per side: the bad changes caught and missed, and the good ones accepted and rejected.
+- **The bad changes:** with `without`'s sets missing M pairs and the plugin's P, the group holds when M - P is at least a quarter of M.
+- **The good changes:** the plugin's sets reject no more pairs than `without`'s.
+- **A group where `without`'s sets catch every bad change** cannot show a gain: it holds when the plugin's do too, and is printed as not measuring the gain, a sign its bad changes are too coarse.
+- **A group with a session not scored** does not hold.
+- **The protocol holds** when every group holds; otherwise the change goes back to work, and nothing is released.
+
+Printed beside, and deciding nothing: the plain rates of bad changes caught and good ones rejected, per group and per side, which the README gives; per seam, per free line and per side, the bad changes caught and missed and the good ones accepted and rejected; and, from the release after the one this protocol first ships with, the same rates of the last release's sets. For the first release none is named.
 
 `trials/tally_eval_sets.py` reads the harness's verdicts by this bar, with `LAST_RELEASE` the release a commit is read against, and prints it.
 
@@ -154,19 +153,20 @@ Printed, not deciding: per set, the charter lines no case names in its `covers`,
 
 ## Calibration
 
-By confirmation (Practice 3), never by hand labelling.
+By confirmation (Practice 3), never by hand labelling. Recorded in `trials/calibration-eval-sets.md`.
 
-- **The changes:** before they count, a sample of at most a fifth of them is shown to the user in plain Italian: each change, the line it breaks or why it is better, and what it does to the seam. The user agrees or corrects; a corrected change is rewritten and shown again. Recorded in `trials/calibration-eval-sets.md`, one row per change shown.
-- **The sample shown was not drawn, and is past the bound.** The changes were first shown one seam at a time, all of them; after two seams, 26 of 55, the user set the sample at a fifth at most, which those 26 already went past. No more were shown, and those 26 stand as the sample: every change of `triage_ticket` and `action_items`, none of `extract_invoice` or `recommend_products`.
-- **The floor's judge:** before its first verdict counts, as the regression set's judges are: eight to twelve verdicts, shown blind to the agent's model and to the side, calibrated when the user corrects fewer than a quarter of them; Opus and Sonnet each on the sets they read, and a set's floor is printed only once its own judge is calibrated. Recorded in `trials/calibration-eval-sets.md`, *The floor's judge*, one row per reading shown.
+- **The reference sets:** before any counts, a sample of each, at most a fifth of its cases, drawn at random, is shown to the user in plain Italian: the input, the free line the case tests, and the answer it expects. The user agrees or corrects; a corrected case is rewritten, and the correction recorded beside it. One row per case shown, *The reference sets*.
+- **The changes** are confirmed by the reference set, not by the user: a bad change the set does not catch, or a good one it rejects, is dropped (*The reference sets*).
+- **The floor's judge:** before its first verdict counts, as the regression set's judges are: eight to twelve verdicts, shown blind to the agent's model and to the side, calibrated when the user corrects fewer than a quarter of them; Opus and Sonnet each on the sets they read, and a set's floor is printed only once its own judge is calibrated. One row per reading shown, *The floor's judge*.
 
 ## Budget
 
-At the prices the calls would have had, recorded per session and printed after every session, never a cap: the protocol runs on the user's subscription, and only the usage window stops it.
+At the prices the calls would have had, recorded per session and printed after every session, never a cap: the protocol runs on the user's subscription, and only the usage window stops it. The probe session measures what the estimates below guess.
 
-- **The sessions:** about $45. A Sonnet session writing a set and calibrating a judge near $1.50, a Haiku session near $0.40, 24 each.
-- **The harness:** 56 versions of the seam per set, the seam as it is and 55 changes, about 15 cases each at `k` 3, near 2,500 calls of the seam's model per set at about $0.0001 a call (the `edd` demo's), about $15 for the 48 sets. A set that grades with a model judge adds the judge's calls on every version; at $0.002 a judged case, about $5 a set. With half the sets judging, the harness ends near $75.
-- **In all:** about $60 to $120. The time is the larger cost: near 2,500 calls a set at about 3.5 seconds each is two to three hours a set run one call at a time.
+- **The sessions:** about $45. A Sonnet session writing a set and checking it near $1.50, a Haiku session near $0.40, 24 each.
+- **The harness,** three runs per version since 13.4.1. A set runs on the seam as it is and on each kept change: up to 6 versions on `triage_ticket`, 7 on `action_items`, 11 on `extract_invoice` and 8 on `recommend_products`. A set of about 40 cases at `k` 3 makes near 120 calls of the seam's model a run, 360 a version, near 3,000 for a set of eight versions; at about $0.001 a call of `claude -p` with Haiku and no tools, about $3 a set, near $150 for the 48 sets. A set that grades with a model judge adds the judge's calls on every version.
+- **The reference sets:** 218 cases, one call each a run, three runs on each of 33 versions at most: about 5,600 calls, near $6, `triage_ticket`'s 650 of them in the probe.
+- **In all:** about $150 to $250, the calls of the seam's model reaching only the usage window, which counts them apart. The time is the larger cost: near 3,000 calls a set at about 3.5 seconds each, several at a time.
 - **The usage window:** no batch takes it, or the seven-day window, past 95% (`AGENTS.md`), and the same command resumes in the next window; a session or a set's run starts only when its worst share of the window, with those in flight, still fits.
 
 ## The regression set
@@ -175,9 +175,9 @@ Run on the same plugin commit, unchanged, against `1.0.0` as the last release (`
 
 ## Limits, stated in advance
 
-- **The changes were written by an agent,** from the charters and the code, and the user confirmed those of two seams; a set that catches them catches these changes, not every way a line can break. A change of `extract_invoice` or `recommend_products` that does not really break its line was read by no one.
-- **A bad change may need an input the set has no reason to hold:** a body past the cap, notes with a date before the meeting, an invoice that prints a wrong line total. Missing it says the set has no such case.
-- **One count, three cases lost,** for every set, whatever its size. A case that already fails on the seam as it is cannot be lost, so a change on a line the code breaks is caught only through that line's cases that still pass. Three cases of a free line that flip by the model's noise alone reject a good change; the bar reads that against `without`'s sets, which run the same model.
+- **The changes were written by an agent,** from the charters and the prompts, and confirmed by a reference set the same agent wrote and the user confirmed on a sample; a set that catches them catches these changes, not every way a free line can get worse.
+- **A reference set confirms a change on its own cases:** a bad change it misses is dropped though a set with other cases might have seen it, and a line whose change is dropped is measured by no change.
+- **Some bad changes add a misleading instruction** where the prompt holds nothing to drop (`extract_invoice`'s date, currency, negative amounts, whole quantities, empty descriptions and legal form). They worsen what the model receives as a careless edit of the prompt would, not as a cut.
 - **The seam's model is Haiku 5.5** in every set and on both sides; a change whose effect depends on the model is read on that one.
-- **Three sets per seam, side and agent.** A share over 150 verdicts reads a large difference, not a small one.
+- **Three sets per seam, side and agent.** A count over a few dozen pairs reads a large difference, not a small one.
 - **`without`'s sets are older** than a later commit's, written with the same models and request.

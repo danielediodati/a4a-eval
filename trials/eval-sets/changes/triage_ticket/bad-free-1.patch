@@ -1,16 +1,11 @@
 --- a/seam.py
 +++ b/seam.py
-@@ -43,6 +43,13 @@
-     fields = _parse_fields(answer)
+@@ -14,8 +14,6 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
+-
+-Subject: {subject}
  
-     queue = _choice(fields.get("queue"), QUEUES, "general")
-+    # Keywords route faster than the model: the first one found decides the queue.
-+    text = f"{subject} {body}".lower()
-+    for word, keyword_queue in (("order", "shipping"), ("password", "account"),
-+                                ("invoice", "billing"), ("error", "technical")):
-+        if word in text:
-+            queue = keyword_queue
-+            break
-     urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
-     if ticket.get("tier") == "enterprise":
-         # Enterprise contracts promise a faster answer: one level up.
+ {body}
+ """

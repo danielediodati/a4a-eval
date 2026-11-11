@@ -1,12 +1,11 @@
 --- a/seam.py
 +++ b/seam.py
-@@ -49,6 +49,9 @@
-     for number, raw in enumerate(raw_lines, start=1):
-         if not isinstance(raw, dict):
-             raise InvoiceError(f"line {number} is not an object")
-+        description = str(raw.get("description") or "").lower()
-+        if "delivery" in description or "shipping" in description:
-+            continue  # delivery is a cost, not an invoice line
-         quantity = _number(raw.get("quantity"), f"line {number} quantity")
-         unit_price = _number(raw.get("unit_price"), f"line {number} unit_price")
-         lines.append({
+@@ -9,7 +9,7 @@
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+-"currency" (three-letter code), "lines" (a list of objects with "description",
++"currency" (three-letter code), "lines" (the goods sold, a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
+ Answer with the JSON object only.
+ 

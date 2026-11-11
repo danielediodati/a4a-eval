@@ -1,13 +1,11 @@
 --- a/seam.py
 +++ b/seam.py
-@@ -31,7 +31,9 @@
-         raise InvoiceError("empty invoice text")
-     data = _load_json(model(PROMPT.format(text=text)))
+@@ -8,7 +8,7 @@
+ CENT = Decimal("0.01")
  
--    supplier = _text(data, "supplier")
-+    _text(data, "supplier")
-+    # The supplier heads the invoice: its first line is more reliable than the model.
-+    supplier = next(line.strip() for line in text.splitlines() if line.strip())
-     invoice_number = _text(data, "invoice_number")
-     raw_date = _text(data, "issue_date")
-     try:
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+-"supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
++"supplier" (the company the invoice is for), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
+ Answer with the JSON object only.
