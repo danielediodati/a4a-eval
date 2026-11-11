@@ -64,56 +64,29 @@ class Tally(unittest.TestCase):
             code = tally.main(["abc1234", "--runs", str(self.runs), "--calibration", str(self.calibration), *args])
         return code, out.getvalue()
 
-    def test_the_bar_holds_when_each_group_catches_more_than_without(self):
-        self.side("abc1234")
-        self.side("without", caught=lambda model, seam, change, n: n == 1)
+    def missing(self, seam, model, count):
+        """A `caught` that misses the first `count` bad changes of a seam, on a model's first session."""
+        bad = [c for c in tally.score_eval_sets.changes(seam) if c.startswith("bad-")][:count]
+        return lambda model_, seam_, change, n: not (model_ == model and seam_ == seam and n == 1 and change in bad)
+
+    def test_a_group_recovering_a_quarter_of_withouts_misses_holds(self):
+        # without's sets miss 8 pairs of triage_ticket and Sonnet, the plugin's 6: 2 recovered, a quarter.
+        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 6))
+        self.side("without", caught=self.missing("triage_ticket", "sonnet", 8))
         code, out = self.run_cli()
-        self.assertIn("sonnet: drafted caught 150 of 150 bad changes (100%), without 50 of 150 (33%)", out)
-        self.assertIn("haiku: drafted caught 150 of 150 bad changes (100%), without 50 of 150 (33%)", out)
+        self.assertIn("triage_ticket, sonnet holds: the plugin's sets recover 2 of the 8 pairs without's miss, "
+                      "at least a quarter", out)
         self.assertIn("The protocol holds.", out)
         self.assertEqual(code, 0)
 
-    def test_a_group_that_catches_no_more_than_without_fails_the_bar(self):
-        self.side("abc1234", caught=lambda model, seam, change, n: model == "sonnet" or n == 1)
-        self.side("without", caught=lambda model, seam, change, n: n == 1)
+    def test_a_group_recovering_less_than_a_quarter_of_withouts_misses_fails(self):
+        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 7))
+        self.side("without", caught=self.missing("triage_ticket", "sonnet", 8))
         code, out = self.run_cli()
-        self.assertIn("haiku: drafted caught 50 of 150 bad changes (33%), without 50 of 150 (33%)", out)
-        self.assertIn("haiku does not pass: its share of bad changes caught is not higher than without's", out)
-        self.assertNotIn("sonnet does not pass", out)
+        self.assertIn("triage_ticket, sonnet does not hold: the plugin's sets recover 1 of the 8 pairs "
+                      "without's miss, under a quarter", out)
         self.assertIn("The protocol does not hold.", out)
         self.assertEqual(code, 1)
-
-    def test_a_group_that_catches_more_than_without_but_under_90_percent_fails_the_bar(self):
-        # Haiku's first sets miss every bad change of two seams: 126 of 150, above without's 50.
-        self.side("abc1234", caught=lambda model, seam, change, n: not (
-            model == "haiku" and n == 1 and seam in ("action_items", "recommend_products")))
-        self.side("without", caught=lambda model, seam, change, n: n == 1)
-        code, out = self.run_cli()
-        self.assertIn("haiku: drafted caught 126 of 150 bad changes (84%), without 50 of 150 (33%)", out)
-        self.assertIn("haiku does not pass: its share of bad changes caught is below 90%", out)
-        self.assertNotIn("haiku does not pass: its share of bad changes caught is not higher", out)
-        self.assertNotIn("sonnet does not pass", out)
-        self.assertIn("The protocol does not hold.", out)
-        self.assertEqual(code, 1)
-
-    def test_a_good_change_rejected_by_drafted_and_accepted_by_without_fails_the_protocol(self):
-        # Every bad change caught, and one set of Haiku's rejects triage_ticket's good-1: one more than
-        # without's, which accept it.
-        self.side("abc1234", accepted=lambda model, seam, change, n: not (
-            model == "haiku" and seam == "triage_ticket" and change == "good-1" and n == 2))
-        self.side("without", caught=lambda model, seam, change, n: False)
-        code, out = self.run_cli()
-        self.assertIn("haiku does not pass: triage_ticket/good-1 rejected by 1 of 3 sets, without's by 0", out)
-        self.assertIn("The protocol does not hold.", out)
-        self.assertEqual(code, 1)
-
-    def test_a_good_change_both_sides_reject_alike_does_not_fail_the_protocol(self):
-        rejects = lambda model, seam, change, n: not (seam == "action_items" and n == 3)
-        self.side("abc1234", accepted=rejects)
-        self.side("without", caught=lambda model, seam, change, n: False, accepted=rejects)
-        code, out = self.run_cli()
-        self.assertIn("The protocol holds.", out)
-        self.assertEqual(code, 0)
 
     def test_with_no_last_release_named_none_is_read(self):
         self.side("abc1234")
@@ -121,46 +94,79 @@ class Tally(unittest.TestCase):
         _, out = self.run_cli()
         self.assertIn("No last release named: this is the first release the protocol ships with.", out)
 
-    def test_a_group_that_catches_less_than_the_last_release_fails_the_bar(self):
-        # Sonnet's sets miss one bad change the release's caught: still far above without, and worse.
-        self.side("abc1234", caught=lambda model, seam, change, n: not (
-            model == "sonnet" and seam == "action_items" and change == "bad-free-2" and n == 1))
-        self.side("rel0001")
+    def test_a_group_whose_plugin_sets_reject_more_good_pairs_than_withouts_fails(self):
+        # Every bad change caught by the plugin, none by without; one plugin set of Haiku's on triage_ticket
+        # rejects good-1, which without's accept.
+        self.side("abc1234", accepted=lambda model, seam, change, n: not (
+            model == "haiku" and seam == "triage_ticket" and change == "good-1" and n == 2))
         self.side("without", caught=lambda model, seam, change, n: False)
-        code, out = self.run_cli("--release", "rel0001")
-        self.assertIn("sonnet: drafted caught 149 of 150 bad changes (99%), without 0 of 150 (0%), "
-                      "the last release 150 of 150 (100%)", out)
-        self.assertIn("sonnet does not pass: its share of bad changes caught is lower than the last release's", out)
-        self.assertNotIn("haiku does not pass", out)
+        code, out = self.run_cli()
+        self.assertIn("triage_ticket, haiku does not hold: the plugin's sets recover 33 of the 33 pairs without's "
+                      "miss, at least a quarter; the plugin's sets reject 1 pair of good changes, without's 0", out)
+        self.assertIn("triage_ticket, sonnet holds", out)
         self.assertEqual(code, 1)
 
-    def test_a_good_change_rejected_more_than_by_the_last_release_fails_the_bar(self):
-        rejects = lambda model, seam, change, n: not (seam == "recommend_products" and n == 1)
-        self.side("abc1234", accepted=rejects)
-        self.side("without", caught=lambda model, seam, change, n: False, accepted=rejects)
-        self.side("rel0001")
-        code, out = self.run_cli("--release", "rel0001")
-        self.assertIn("sonnet does not pass: recommend_products/good-1 rejected by 1 of 3 sets, "
-                      "the last release's by 0", out)
-        self.assertIn("haiku does not pass: recommend_products/good-1 rejected by 1 of 3 sets, "
-                      "the last release's by 0", out)
-        self.assertEqual(code, 1)
+    def test_good_pairs_are_counted_per_group_not_per_change(self):
+        # The plugin's sets reject good-1 once, without's good-2 once: one pair each, so the group holds.
+        self.side("abc1234", accepted=lambda model, seam, change, n: not (
+            model == "sonnet" and seam == "triage_ticket" and change == "good-1" and n == 1))
+        self.side("without", caught=lambda model, seam, change, n: False,
+                  accepted=lambda model, seam, change, n: not (
+                      model == "sonnet" and seam == "triage_ticket" and change == "good-2" and n == 2))
+        code, out = self.run_cli()
+        self.assertIn("triage_ticket, sonnet holds", out)
+        self.assertEqual(code, 0)
 
-    def test_a_last_release_matched_holds(self):
+    def test_a_group_where_without_catches_everything_holds_when_the_plugin_does_too(self):
         self.side("abc1234")
+        self.side("without")
+        code, out = self.run_cli()
+        self.assertIn("action_items, haiku holds: without's sets catch every bad change, so the group does not "
+                      "measure the gain; the plugin's do too", out)
+        self.assertEqual(code, 0)
+
+    def test_a_group_where_without_catches_everything_fails_when_the_plugin_misses_one(self):
+        self.side("abc1234", caught=self.missing("extract_invoice", "sonnet", 1))
+        self.side("without")
+        code, out = self.run_cli()
+        self.assertIn("extract_invoice, sonnet does not hold: without's sets catch every bad change, so the group "
+                      "does not measure the gain; the plugin's miss 1 pair", out)
+        self.assertIn("extract_invoice, haiku holds", out)
+        self.assertEqual(code, 1)
+
+    def test_the_plain_rates_print_per_group_and_side(self):
+        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 3))
+        self.side("without", caught=lambda model, seam, change, n: n == 1,
+                  accepted=lambda model, seam, change, n: not (seam == "triage_ticket" and n == 1))
+        _, out = self.run_cli()
+        self.assertIn("triage_ticket, sonnet: the plugin caught 30 of 33 pairs of bad changes (91%), rejected 0 of 6 "
+                      "pairs of good changes (0%); without caught 11 of 33 pairs of bad changes (33%), rejected 2 of 6 "
+                      "pairs of good changes (33%)", out)
+        self.assertIn("recommend_products, haiku: the plugin caught 36 of 36 pairs of bad changes (100%), rejected 0 "
+                      "of 3 pairs of good changes (0%); without caught 12 of 36 pairs of bad changes (33%)", out)
+
+    def test_a_last_release_named_is_printed_beside_and_does_not_decide(self):
+        # The plugin's sets miss a pair the release's caught: printed, and the bar still holds.
+        self.side("abc1234", caught=self.missing("action_items", "sonnet", 1))
         self.side("rel0001")
         self.side("without", caught=lambda model, seam, change, n: False)
         code, out = self.run_cli("--release", "rel0001")
+        self.assertIn("action_items, sonnet: the plugin caught 35 of 36 pairs of bad changes (97%)", out)
+        self.assertIn("action_items, sonnet, the last release rel0001, which does not decide: caught 36 of 36 pairs "
+                      "of bad changes (100%), rejected 0 of 3 pairs of good changes (0%)", out)
+        self.assertIn("| action_items | What counts as an action item | bad-free-1 | 5 caught, 1 missed | 0 caught, 6 missed "
+                      "| 6 caught, 0 missed |", out)
         self.assertIn("The protocol holds.", out)
         self.assertEqual(code, 0)
 
-    def test_a_last_release_not_scored_leaves_the_tally_incomplete(self):
+    def test_a_last_release_not_scored_is_printed_so(self):
         self.side("abc1234")
         self.side("without", caught=lambda model, seam, change, n: False)
-        code, out = self.run_cli("--release", "rel0001")
-        self.assertIn("Incomplete", out)
-        self.assertIn("rel0001/sonnet/triage_ticket-1", out)
-        self.assertEqual(code, 1)
+        _, out = self.run_cli("--release", "rel0001")
+        self.assertIn("not scored: rel0001/sonnet/triage_ticket-1", out)
+        self.assertIn("triage_ticket, sonnet, the last release rel0001, which does not decide: not scored: "
+                      "rel0001/sonnet/triage_ticket-1, rel0001/sonnet/triage_ticket-2, rel0001/sonnet/triage_ticket-3",
+                      out)
 
     def test_caught_and_missed_are_printed_per_seam_line_and_side(self):
         self.side("abc1234", caught=lambda model, seam, change, n: not (
@@ -257,18 +263,19 @@ class Tally(unittest.TestCase):
         _, out = self.run_cli()
         self.assertIn("abc1234/sonnet/triage_ticket-1: its model judges grade F1, F3; "
                       "on their bad changes 1 caught, 1 missed", out)
-        self.assertIn("Bad changes on lines a set's model judge grades: drafted, sonnet 1 caught, 1 missed; "
+        self.assertIn("Bad changes on lines a set's model judge grades: plugin, sonnet 1 caught, 1 missed; "
                       "without, haiku 0 caught, 1 missed", out)
 
-    def test_a_set_not_scored_leaves_the_tally_incomplete(self):
+    def test_a_group_with_a_session_not_scored_does_not_hold(self):
         self.side("abc1234")
         self.side("without")
         (self.runs / "without" / "haiku" / "extract_invoice-2" / "scores" / "bad-free-3" / "run-2.json").unlink()
         code, out = self.run_cli()
-        self.assertIn("Incomplete", out)
-        self.assertIn("without/haiku/extract_invoice-2", out)
+        self.assertIn("not scored: without/haiku/extract_invoice-2", out)
+        self.assertIn("extract_invoice, haiku does not hold: not every session is scored: "
+                      "without/haiku/extract_invoice-2", out)
+        self.assertIn("extract_invoice, sonnet holds", out)
         self.assertEqual(code, 1)
-
 
 if __name__ == "__main__":
     unittest.main()
