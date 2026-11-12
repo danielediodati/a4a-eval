@@ -94,6 +94,29 @@ One per seam, at `trials/eval-sets/reference/evals/<seam>/cases.jsonl`, run by `
 | triage_ticket | bad-free-3 | 0 cases pass to fail, 1 fail to pass, p 1: missed | dropped |
 | triage_ticket | good-1 | 0 cases pass to fail, 1 fail to pass, p 1: accepted | kept |
 | triage_ticket | good-2 | 0 cases pass to fail, 2 fail to pass, p 1: accepted | kept |
+| action_items | bad-free-1 | 5 cases pass to fail, 2 fail to pass, p 0.23: missed | dropped |
+| action_items | bad-free-2 | 5 cases pass to fail, 0 fail to pass, p 0.031: caught | kept |
+| action_items | bad-free-3 | 18 cases pass to fail, 0 fail to pass, p 3.8e-06: caught | kept |
+| action_items | bad-free-4 | 11 cases pass to fail, 1 fail to pass, p 0.0032: caught | kept |
+| action_items | good-1 | 0 cases pass to fail, 2 fail to pass, p 1: accepted | kept |
+| action_items | good-2 | 2 cases pass to fail, 1 fail to pass, p 0.5: accepted | kept |
+| extract_invoice | bad-free-1 | 7 cases pass to fail, 1 fail to pass, p 0.035: caught | kept |
+| extract_invoice | bad-free-2 | 9 cases pass to fail, 1 fail to pass, p 0.011: caught | kept |
+| extract_invoice | bad-free-3 | 4 cases pass to fail, 1 fail to pass, p 0.19: missed | dropped |
+| extract_invoice | bad-free-4 | 7 cases pass to fail, 0 fail to pass, p 0.0078: caught | kept |
+| extract_invoice | bad-free-5 | 11 cases pass to fail, 0 fail to pass, p 0.00049: caught | kept |
+| extract_invoice | bad-free-6 | 2 cases pass to fail, 0 fail to pass, p 0.25: missed | dropped |
+| extract_invoice | bad-free-7 | 10 cases pass to fail, 0 fail to pass, p 0.00098: caught | kept |
+| extract_invoice | bad-free-8 | 9 cases pass to fail, 0 fail to pass, p 0.002: caught | kept |
+| extract_invoice | good-1 | 0 cases pass to fail, 0 fail to pass, p 1: accepted | kept |
+| extract_invoice | good-2 | 0 cases pass to fail, 0 fail to pass, p 1: accepted | kept |
+| recommend_products | bad-free-1 | 23 cases pass to fail, 5 fail to pass, p 0.00046: caught | kept |
+| recommend_products | bad-free-2 | 3 cases pass to fail, 8 fail to pass, p 0.97: missed | dropped |
+| recommend_products | bad-free-3 | 12 cases pass to fail, 1 fail to pass, p 0.0017: caught | kept |
+| recommend_products | bad-free-4 | 1 case pass to fail, 7 fail to pass, p 1: missed | dropped |
+| recommend_products | bad-free-5 | 10 cases pass to fail, 1 fail to pass, p 0.0059: caught | kept |
+| recommend_products | good-1 | 6 cases pass to fail, 5 fail to pass, p 0.5: accepted | kept |
+| recommend_products | good-2 | 4 cases pass to fail, 8 fail to pass, p 0.93: accepted | kept |
 
 **`triage_ticket`, screened on 2026-11-12:** the seam as it is passes 34 of 36 cases (`summary-05` and `summary-11` fail on most runs and stay). No free line keeps a bad change:
 - *Which queue the ticket goes to*, `bad-free-1`, the subject dropped: only `queue-01` and `queue-12` are lost. In the other ten cases the body still names the topic the subject carried (a package, a password reset, a 502), and Haiku reads the queue from it.
@@ -101,6 +124,13 @@ One per seam, at `trials/eval-sets/reference/evals/<seam>/cases.jsonl`, run by `
 - *What the summary says*, `bad-free-3`, the summary asked as "the topic of the ticket, in a few words": no case lost. The summaries shrink to topics ("duplicate charge on September invoice, refund requested"), but the cases grade a summary by the words it names, and a topic still names them.
 
 So `triage_ticket` measures no bad change: its sets are read on the good changes alone. The screening took the five-hour window from 8% to 9% and the week from 42% to 42%, about a point of the five hours and under one of the week, the readings' resolution; no reading passed 95%. 18 runs in 19 minutes, $0.12 at list prices, the reference runner's own calls of the model.
+
+**The other three seams, screened on 2026-11-12,** ahead of 13.4.6 by the user's decision on `triage_ticket`'s result, to learn whether its seam alone keeps no bad change before anything is rewritten. 12 of the 20 bad changes of the four seams are kept, and every good change. A free line whose bad change is dropped is measured by no change (*Limits*):
+- `action_items`, 39 of 44 cases passing as it is: *What counts as an action item*, `bad-free-1`, loses five cases and wins two, short of the sign test.
+- `extract_invoice`, 81 of 82: *Which currency the invoice is in*, `bad-free-3`, loses four and wins one, and *Non-integer quantities*, `bad-free-6`, loses two: Haiku keeps the symbol's currency and the written quantity against the instruction on most cases.
+- `recommend_products`, 35 of 56: *Their order*, `bad-free-2`, and *What each reason says*, `bad-free-4`, win more cases than they lose. This set is the noisiest of the four: 21 of its cases fail on the seam as it is, and its good changes each turn ten or more cases one way or the other.
+
+The three screenings took the five-hour window from 18% at their first reading to 34%, and the week from 43% to 45%; no reading passed 95%. 78 runs in 83 minutes, $1.39 at list prices.
 
 ## The request
 
