@@ -33,6 +33,16 @@ class Tally(unittest.TestCase):
         self.root = Path(self._tmp.name)
         self.runs = self.root / "runs"
         self.calibration = self.root / "calibration.md"
+        self.screened()
+
+    def screened(self, dropped=()):
+        """Every seam's changes screened by its reference set: kept, but for the `<seam>/<change>` in
+        `dropped`, a bad change the reference set misses or a good one it rejects."""
+        for seam in SEAMS:
+            self.session("reference", "haiku", seam, 1, {
+                change: (0.95 if change.startswith("bad-") else 0.50) if f"{seam}/{change}" in dropped
+                else (0.50 if change.startswith("bad-") else 0.95)
+                for change in tally.score_eval_sets.changes(seam)})
 
     def side(self, side, caught=lambda model, seam, change, n: True,
              accepted=lambda model, seam, change, n: True, as_is=0.95):
@@ -183,6 +193,29 @@ class Tally(unittest.TestCase):
                       "| 4 accepted, 2 rejected |", out)
         self.assertIn("| triage_ticket | every line | bad | 17 caught, 1 missed | 12 caught, 6 missed |", out)
         self.assertIn("| extract_invoice | every line | bad | 48 caught, 0 missed | 42 caught, 6 missed |", out)
+
+    def test_a_change_the_reference_set_dropped_counts_in_no_pair_and_is_printed_so(self):
+        self.screened(dropped=("triage_ticket/bad-free-2", "triage_ticket/good-1"))
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        code, out = self.run_cli()
+        self.assertEqual(code, 0, out)
+        self.assertIn("triage_ticket, sonnet: the plugin caught 6 of 6 pairs of bad changes (100%), rejected 0 of 3 "
+                      "pairs of good changes (0%)", out)
+        self.assertIn("| triage_ticket | How urgent it is | bad-free-2 | dropped by the reference set "
+                      "| dropped by the reference set |", out)
+        self.assertIn("| triage_ticket | none, a rewording | good-1 | dropped by the reference set "
+                      "| dropped by the reference set |", out)
+
+    def test_a_seam_not_screened_leaves_its_sets_unscored(self):
+        for path in (self.runs / "reference" / "haiku" / "action_items-1" / "scores").rglob("run-*.json"):
+            path.unlink()
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        code, out = self.run_cli()
+        self.assertIn("not scored: abc1234/sonnet/action_items-1", out)
+        self.assertIn("| action_items | What counts as an action item | bad-free-1 | not screened | not screened |", out)
+        self.assertEqual(code, 1)
 
     def floor(self, side, model, seam, n, named=(), judged=(), graders=None):
         """The floor judge's reading of one set: `named` lists the lines no case names, `judged` those a

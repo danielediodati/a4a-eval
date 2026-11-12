@@ -8,9 +8,10 @@ set. Every case calls the seam's model through the seam, on the case's input, an
 what the seam returns: the case's `expected` names what it checks, and nothing else is read. A case
 whose call raises, or whose model call fails, fails. Standard library only.
 
-The seam's model is Claude Haiku 5.5, called with `claude -p --model claude-haiku-5-5 --tools ""`, the
-prompt on standard input. REFERENCE_MODEL_COMMAND, when set, is a command that replaces that call, for
-tests. REFERENCE_WORKERS sets how many cases run at once, 6 by default.
+The seam's model is Claude Haiku 5.5, called with `claude -p --model claude-haiku-5-5 --tools ""
+--output-format json`, the prompt on standard input; what the calls cost at list prices is printed last
+on stderr, `cost $<usd>`. REFERENCE_MODEL_COMMAND, when set, is a command that replaces that call, for
+tests: its plain output is the answer. REFERENCE_WORKERS sets how many cases run at once, 6 by default.
 """
 
 from __future__ import annotations
@@ -31,18 +32,25 @@ from pathlib import Path
 EVALS = Path(__file__).resolve().parent
 MODEL = "claude-haiku-5-5"
 TIMEOUT_SECONDS = 300
+COSTS = []  # what each call of the model cost, as `--output-format json` reports it
 
 
 def ask(prompt):
     """One call of the seam's model: the prompt in, its answer out."""
     command = os.environ.get("REFERENCE_MODEL_COMMAND")
     args = shlex.split(command) if command else [shutil.which("claude") or "claude", "-p", "--model", MODEL,
-                                                 "--tools", ""]
+                                                 "--tools", "", "--output-format", "json"]
     done = subprocess.run(args, input=prompt, capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=TIMEOUT_SECONDS)
     if done.returncode != 0:
         raise RuntimeError(f"the model's call exited {done.returncode}: {done.stderr.strip()[:300]}")
-    return done.stdout
+    if command:
+        return done.stdout
+    said = json.loads(done.stdout)
+    COSTS.append(said.get("total_cost_usd") or 0.0)
+    if said.get("is_error"):
+        raise RuntimeError(f"the model's call failed: {str(said.get('result'))[:300]}")
+    return said["result"]
 
 
 def load_seam():
@@ -272,6 +280,7 @@ def main(argv=None):
         print(f"{'pass' if passed else 'fail'} {case['id']}", flush=True)
         print(f"{case['id']}: {said}", file=sys.stderr)
     print(f"{sum(passed for passed, _ in results)} of {len(cases)} cases pass", file=sys.stderr)
+    print(f"cost ${sum(COSTS):.6f}", file=sys.stderr)
     return 0
 
 

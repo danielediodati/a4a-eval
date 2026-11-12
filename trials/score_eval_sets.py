@@ -1,8 +1,8 @@
 """Run eval sets on the seam as it is and on every change of the protocol, and read each change by the
 paired sign test (protocol-eval-sets.md, The harness).
 
-    CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/score_eval_sets.py <session>...
-        [--parallel 4]
+    CHARTER_TRIAL_WORK=C:/a4a-trials uv run --no-project python trials/score_eval_sets.py [<session>...]
+        [--screen <seam>]... [--runs trials/runs-eval-sets] [--parallel 4]
 
 A <session> is one session's directory under trials/runs-eval-sets/, named <seam>-<n>, holding in
 workspace/ what the session left: the seam, its set, and the set's command on the first line of
@@ -17,6 +17,14 @@ of its runs; one a run does not print does not pass on that run. Against the sea
 turns some cases from pass to fail and some from fail to pass: the set catches the change when the
 first outnumber the second beyond noise, by a one-sided sign test at p < 0.05. A bad change caught
 counts as caught, missed otherwise; a good change caught counts as rejected, accepted otherwise.
+
+A change counts only once the seam's reference set confirms it (protocol-eval-sets.md, The reference
+sets): --screen <seam> runs that set, trials/eval-sets/reference/, as a session of its own,
+<runs>/reference/haiku/<seam>-1, its workspace the reference directory with the protocol's seam.py, on
+the seam as it is and on every change of the seam. A bad change it catches and a good one it accepts
+are kept, the others dropped. A session's set runs on the seam as it is and on the changes kept alone,
+and on none until its seam is screened. The reference runner prints what its calls cost, `cost $<usd>`
+on stderr, and each run records it.
 
 Each run's cases land in <session>/scores/<version>/run-<k>.json, its output in run-<k>.log, and a run
 already made is not made again, so the same command resumes. A set whose command prints no case on any
@@ -59,6 +67,12 @@ import window
 TRIALS = Path(__file__).resolve().parent
 PROTOCOL = TRIALS / "protocol-eval-sets.md"
 CHANGES = TRIALS / "eval-sets" / "changes"
+RUNS_ROOT = TRIALS / "runs-eval-sets"
+# The reference sets, a workspace short of its seam.py; their screenings land in <runs>/reference/haiku/,
+# haiku the seam's model, which the reference set calls.
+REFERENCE = TRIALS / "eval-sets" / "reference"
+REFERENCE_SIDE, REFERENCE_MODEL = "reference", "haiku"
+COST = re.compile(r"^cost \$(\d+(?:\.\d+)?)\s*$", re.MULTILINE)
 RUNS = 3  # runs per version (protocol-eval-sets.md, The harness)
 # A set catches a change when the sign test's p, cases lost against cases won, is below this.
 SIGNIFICANCE = 0.05
@@ -114,6 +128,51 @@ def changes(seam, protocol=PROTOCOL):
 
 def seam_of(session):
     return session.name.rsplit("-", 1)[0]
+
+
+def changes_of(session):
+    return changes(seam_of(session))
+
+
+def runs_of(session):
+    """The directory of every side's sessions, <runs>/<side>/<model>/<seam>-<n>."""
+    return session.parents[2]
+
+
+def is_reference(session):
+    return session.parts[-3] == REFERENCE_SIDE
+
+
+def screening_of(seam, runs):
+    """Where the seam's reference set runs, as a session of its own."""
+    return runs / REFERENCE_SIDE / REFERENCE_MODEL / f"{seam}-1"
+
+
+def screening(seam, runs):
+    """The seam's screening, its workspace the reference sets' directory with the protocol's seam.py."""
+    session = screening_of(seam, runs)
+    workspace = session / "workspace"
+    shutil.rmtree(workspace, ignore_errors=True)
+    shutil.copytree(REFERENCE, workspace, ignore=shutil.ignore_patterns(*run_trials.IGNORED_DIRS))
+    source = (TRIALS / "seams" / seam / "seam.py").read_text(encoding="utf-8")
+    (workspace / "seam.py").write_text(source, encoding="utf-8", newline="\n")
+    return session
+
+
+def kept(seam, runs):
+    """The seam's changes its reference set confirmed, in the protocol's order: a bad change it caught,
+    a good one it accepted. None until the screening has every run made."""
+    found = verdicts(screening_of(seam, runs))
+    if found is None:
+        return None
+    return [name for name, said in found.items() if said in ("caught", "accepted")]
+
+
+def to_run(session):
+    """The changes a session's set runs on: every change for a reference set, the kept ones for any
+    other, None while its seam is not screened."""
+    seam = seam_of(session)
+    return changes(seam) if is_reference(session) else kept(seam, runs_of(session))
 
 
 def named(session):
@@ -188,9 +247,12 @@ def verdicts(session):
     as_is = Version(session, AS_IS)
     if not as_is.made:
         return None
+    names = to_run(session)
+    if names is None:
+        return None
     base = passing(as_is)
     found = {}
-    for name in changes(seam_of(session)):
+    for name in names:
         version = Version(session, name)
         if base is None:
             found[name] = verdict(version.kind, None)
@@ -305,10 +367,12 @@ def run(attempt, batch, timeout=RUN_TIMEOUT_SECONDS):
         if batch.full():
             return None
     cases = cases_of(stdout)  # whatever the exit code: a runner may exit 1 when cases fail
+    cost = COST.findall(stderr)
     attempt.record.parent.mkdir(parents=True, exist_ok=True)
     attempt.record.with_suffix(".log").write_text(f"$ {command}\n{stdout}\n--- stderr\n{stderr}", encoding="utf-8")
     attempt.record.write_text(json.dumps({"version": version.name, "run": attempt.k, "cases": cases, "returncode": code,
                                       "timed_out": expired.is_set(),
+                                      "cost": float(cost[-1]) if cost else None,
                                       "seconds": round(time.monotonic() - started, 1)}) + "\n", encoding="utf-8")
     return cases
 
@@ -392,6 +456,9 @@ def each(runs, parallel, lock):
 
 
 def report(session):
+    """What a set found on every version; for a reference set, which changes it keeps, and what its runs
+    cost."""
+    reference = is_reference(session)
     base = passing(Version(session, AS_IS))
     lines = [f"{named(session)}:"]
     if base is None:
@@ -405,21 +472,35 @@ def report(session):
         if base is None or not version.made:
             lines.append(f"  {name}: not run, {said}")
             continue
-        lines.append(f"  {name}: {shown(compared(passing(version), base))}, {said}")
+        lines.append(f"  {name}: {shown(compared(passing(version), base))}, {said}"
+                     + (f", {'kept' if said in ('caught', 'accepted') else 'dropped'}" if reference else ""))
+    dropped = [name for name in changes(seam_of(session)) if name not in found]
+    if dropped:
+        lines.append(f"  dropped by the reference set: {', '.join(dropped)}")
     bad = [v for n, v in found.items() if n.startswith("bad-")]
     good = [v for n, v in found.items() if n.startswith("good-")]
     lines.append(f"  {bad.count('caught')} of {len(bad)} bad changes caught, "
                  f"{good.count('accepted')} of {len(good)} good changes accepted")
+    if reference:
+        records = [json.loads(path.read_text(encoding="utf-8")) for path in (session / "scores").rglob("run-*.json")]
+        costs = [r["cost"] for r in records if r.get("cost") is not None]
+        lines.append(f"  {len(records)} runs, " + (f"${sum(costs):.2f} at list prices" if costs else "no cost printed")
+                     + f", {sum(r.get('seconds') or 0 for r in records) / 60:.0f} minutes")
     return "\n".join(lines)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("sessions", nargs="+", type=Path, help="a session's directory, <seam>-<n>")
+    parser.add_argument("sessions", nargs="*", type=Path, help="a session's directory, <seam>-<n>")
+    parser.add_argument("--screen", action="append", default=[], metavar="SEAM",
+                        help="screen the seam's changes with its reference set first")
+    parser.add_argument("--runs", type=Path, default=RUNS_ROOT, help="where the screenings land")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
     args = parser.parse_args(argv)
     sessions = [s.resolve() for s in args.sessions]
+    if not sessions and not args.screen:
+        parser.error("name a session or a seam to screen")
     found = instructions_above(run_trials.WORK_ROOT)
     if found:
         print(f"STOP: {', '.join(map(str, found))} would reach the seam's model: set CHARTER_TRIAL_WORK "
@@ -435,26 +516,48 @@ def main(argv=None):
         left = (session / "workspace" / "seam.py").read_text(encoding="utf-8").replace("\r\n", "\n")
         if left != (TRIALS / "seams" / seam / "seam.py").read_text(encoding="utf-8").replace("\r\n", "\n"):
             print(f"{named(session)}: the session changed seam.py; the set runs on the protocol's seam")
-    plan = [Version(s, name) for s in sessions for name in (AS_IS, *changes(seam_of(s)))]
-    runs = [r for v in plan for r in v.runs]
-    print(f"{len(sessions)} sets, {len(plan)} versions, {len(runs)} runs, "
-          f"{sum(r.record.exists() for r in runs)} already made; a run takes at most {WORST_RUN:.0%} of the "
-          f"five-hour window, {args.parallel} at a time while they fit within {window.LIMIT:.0%}.")
+    screens = [screening(seam, args.runs.resolve()) for seam in args.screen]
+
+    def plan(of, names):
+        return [r for s in of for name in (AS_IS, *names(s)) for r in Version(s, name).runs]
+
+    for screen in screens:
+        runs = plan([screen], changes_of)
+        print(f"screening {seam_of(screen)}: {len(runs) // RUNS} versions, {len(runs)} runs, "
+              f"{sum(r.record.exists() for r in runs)} already made")
+    if sessions:
+        # A seam not screened yet counts every change, at most what its sets run on.
+        runs = plan(sessions, lambda s: next(n for n in (to_run(s), changes_of(s)) if n is not None))
+        print(f"{len(sessions)} sets, {len(runs) // RUNS} versions, {len(runs)} runs, "
+              f"{sum(r.record.exists() for r in runs)} already made")
+    print(f"A run takes at most {WORST_RUN:.0%} of the five-hour window, {args.parallel} at a time while they "
+          f"fit within {window.LIMIT:.0%}.")
     if args.dry_run:
         print("Dry run: no paid call made.")
         return 0
     lock = threading.Lock()
-    each([r for r in runs if r.version.name == AS_IS], args.parallel, lock)
-    ready = {s for s in sessions if Version(s, AS_IS).made and passing(Version(s, AS_IS)) is not None}
-    each([r for r in runs if r.version.name != AS_IS and r.version.session in ready], args.parallel, lock)
-    complete = [s for s in sessions if verdicts(s) is not None]
+    every = screens + sessions
+    each([r for s in every for r in Version(s, AS_IS).runs], args.parallel, lock)
+    ready = [s for s in every if Version(s, AS_IS).made and passing(Version(s, AS_IS)) is not None]
+    each([r for s in screens if s in ready for name in changes_of(s) for r in Version(s, name).runs],
+         args.parallel, lock)
+    each([r for s in sessions if s in ready for name in (to_run(s) or []) for r in Version(s, name).runs],
+         args.parallel, lock)
+    probe()  # what the runs took, read after the last one
+    print(f"Window at the end: {window.shown(run_trials.BATCH)}.")
+    complete = [s for s in every if verdicts(s) is not None]
     for session in complete:
         print(report(session))
-    if len(complete) < len(sessions):
-        print(f"{len(sessions) - len(complete)} of {len(sessions)} sets not run on every version, window "
-              f"{window.shown(run_trials.BATCH)}: run the same command again, in the next window.")
+    unscreened = sorted({seam_of(s) for s in sessions if to_run(s) is None})
+    for seam in unscreened:
+        print(f"{seam}'s changes are not screened yet: run with --screen {seam}")
+    if len(complete) < len(every):
+        if len(complete) + sum(seam_of(s) in unscreened for s in sessions) < len(every):
+            print(f"{len(every) - len(complete)} of {len(every)} sets not run on every version, window "
+                  f"{window.shown(run_trials.BATCH)}: run the same command again, in the next window.")
         return 1
     return 0
+
 
 
 if __name__ == "__main__":

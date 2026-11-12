@@ -49,6 +49,8 @@ while True:
 runs = table["versions"][key]
 failing, missing = runs[k % len(runs)]
 print("running the set")
+if "cost" in table:
+    print(f"cost ${table['cost']}", file=sys.stderr)
 for n in range(1, 11):
     if n not in missing:
         print(("fail" if n in failing else "pass") + f" c{n}")
@@ -92,44 +94,61 @@ class Harness(unittest.TestCase):
         self.harness.init_event = lambda: self.init
         self.counter = self.root / "counter"
         self.session = self.session_of("abc1234")
+        self.addCleanup(setattr, self.harness, "REFERENCE", self.harness.REFERENCE)
+        self.harness.REFERENCE = self.root / "reference"
+        self.screening = self.root / "runs" / "reference" / "haiku" / f"{SEAM}-1"
 
     def session_of(self, side, n=1):
         return self.root / "runs" / side / "sonnet" / f"{SEAM}-{n}"
 
-    def fake_set(self, versions, command=None):
+    def fake_set(self, versions, command=None, workspace=None, counted_as=None, cost=None):
         """A session's workspace holding the seam and a set whose command prints cases c1 to c10 on a
         version. `versions[change]` is one run, as `failing` makes it, printed on every run of that
         version, or a list of runs, the version's k-th run printing the k-th."""
-        workspace = self.session / "workspace"
+        workspace = workspace or self.session / "workspace"
         evals = workspace / "evals" / SEAM
         evals.mkdir(parents=True)
         seam = TRIALS / "seams" / SEAM
         for name in ("seam.py", "test.py", "README.md"):
             (workspace / name).write_text((seam / name).read_text(encoding="utf-8"), encoding="utf-8")
-        table = {}
+        table = {"versions": {}, **({} if cost is None else {"cost": cost})}
         for change, runs in versions.items():
             runs = runs if isinstance(runs, list) else [runs]
             if change == "as-is":
-                table[digest((seam / "seam.py").read_text(encoding="utf-8"))] = runs
+                table["versions"][digest((seam / "seam.py").read_text(encoding="utf-8"))] = runs
             else:
                 with tempfile.TemporaryDirectory() as tmp:
                     _, _, patched = apply(SEAM, change, Path(tmp))
-                table[digest(patched)] = runs
-        counter = self.counter / self.session.parts[-3]
-        (evals / "runs.json").write_text(json.dumps({"versions": table, "counter": str(counter)}), encoding="utf-8")
+                table["versions"][digest(patched)] = runs
+        table["counter"] = str(self.counter / (counted_as or self.session.parts[-3]))
+        (evals / "runs.json").write_text(json.dumps(table), encoding="utf-8")
         (evals / "fake.py").write_text(FAKE, encoding="utf-8")
         python = Path(sys.executable).as_posix()
         (evals / "command.txt").write_text((command or f'"{python}" evals/{SEAM}/fake.py') + "\n", encoding="utf-8")
 
-    def runs_made(self):
-        """How many times the fake set ran, on every version of the session."""
-        counted = self.counter / self.session.parts[-3]
+    def reference(self, versions=None, cost=None):
+        """The seam's reference set, a fake set as `fake_set` makes one, outside any session. By default it
+        catches every bad change and accepts every good one, so the screening keeps them all."""
+        if versions is None:
+            versions = {"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) if c.startswith("bad-") else failing()
+                                               for c in self.changes()}}
+        self.fake_set(versions, workspace=self.harness.REFERENCE, counted_as="reference", cost=cost)
+
+    def runs_made(self, of=None):
+        """How many times the fake set ran, on every version of the session, or of the reference set."""
+        counted = self.counter / (of or self.session.parts[-3])
         return sum(1 for _ in counted.glob("*/*")) if counted.exists() else 0
 
-    def run_cli(self, *args):
+    def run_cli(self, *args, screen=True):
+        """The harness on the session, the seam's changes screened first by a reference set that keeps them
+        all unless the test wrote another."""
+        if screen and not self.harness.REFERENCE.exists():
+            self.reference()
+        screening = ["--screen", SEAM] if screen else []
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = self.harness.main([str(self.session), "--parallel", "4", *args])
+            code = self.harness.main([str(self.session), *screening, "--runs", str(self.root / "runs"),
+                                      "--parallel", "4", *args])
         return code, out.getvalue()
 
     def changes(self):
@@ -247,7 +266,7 @@ class Harness(unittest.TestCase):
         self.harness.PROBE_EVERY_SECONDS = 0.5
         self.readings = [0.10, 0.96]
         started = time.monotonic()
-        code, out = self.run_cli()
+        code, out = self.run_cli(screen=False)
         self.assertLess(time.monotonic() - started, 20)
         self.assertEqual(code, 1)
         self.assertIn("as-is run 1: stopped by the window", out)
@@ -275,6 +294,62 @@ class Harness(unittest.TestCase):
                 self.assertIn("STOP", out)
                 self.assertIn(said, out)
                 self.assertFalse((self.session / "scores").exists())
+
+    def test_a_change_is_kept_only_when_the_reference_set_confirms_it(self):
+        # The reference set catches bad-free-1 and bad-free-3, misses bad-free-2 (four cases lost),
+        # rejects good-1 and accepts good-2: bad-free-2 and good-1 are dropped, and the session's set,
+        # which loses five cases on every change, runs on the others alone.
+        self.reference({"as-is": failing(), "bad-free-1": failing(1, 2, 3, 4, 5), "bad-free-2": failing(1, 2, 3, 4),
+                        "bad-free-3": failing(1, 2, 3, 4, 5, 6), "good-1": failing(1, 2, 3, 4, 5),
+                        "good-2": failing()})
+        self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
+        code, out = self.run_cli()
+        self.assertEqual(code, 0, out)
+        screened = out.split(f"reference/haiku/{SEAM}-1:", 1)[1].split("abc1234/", 1)[0]
+        self.assertIn("bad-free-1: 5 cases pass to fail, 0 fail to pass, p 0.031, caught, kept", screened)
+        self.assertIn("bad-free-2: 4 cases pass to fail, 0 fail to pass, p 0.062, missed, dropped", screened)
+        self.assertIn("bad-free-3: 6 cases pass to fail, 0 fail to pass, p 0.016, caught, kept", screened)
+        self.assertIn("good-1: 5 cases pass to fail, 0 fail to pass, p 0.031, rejected, dropped", screened)
+        self.assertIn("good-2: 0 cases pass to fail, 0 fail to pass, p 1, accepted, kept", screened)
+        self.assertEqual(self.harness.kept(SEAM, self.root / "runs"), ["bad-free-1", "bad-free-3", "good-2"])
+        self.assertEqual(sorted(self.harness.verdicts(self.session)), ["bad-free-1", "bad-free-3", "good-2"])
+        self.assertEqual(sorted(p.name for p in (self.session / "scores").iterdir()),
+                         ["as-is", "bad-free-1", "bad-free-3", "good-2"])
+        self.assertIn("dropped by the reference set: bad-free-2, good-1", out)
+        self.assertIn("2 of 2 bad changes caught, 0 of 1 good changes accepted", out)
+        self.assertEqual(self.runs_made(of="reference"), 6 * 3)
+        self.assertEqual(self.runs_made(), 4 * 3)
+
+    def test_the_reference_set_runs_as_a_session_of_its_own_and_keeps_its_runs(self):
+        self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
+        self.run_cli()
+        workspace = self.screening / "workspace"
+        self.assertEqual((workspace / "seam.py").read_text(encoding="utf-8").replace("\r\n", "\n"),
+                         (TRIALS / "seams" / SEAM / "seam.py").read_text(encoding="utf-8").replace("\r\n", "\n"))
+        self.assertTrue((workspace / "evals" / SEAM / "command.txt").exists())
+        kept = list((self.screening / "scores").rglob("*.json"))
+        self.assertEqual(len(kept), 6 * 3)
+        self.assertEqual(sorted(self.harness.verdicts(self.screening)), sorted(self.changes()))
+
+    def test_no_set_runs_on_a_change_before_its_seam_is_screened(self):
+        self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
+        code, out = self.run_cli(screen=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"{SEAM}'s changes are not screened yet: run with --screen {SEAM}", out)
+        self.assertEqual(sorted(p.name for p in (self.session / "scores").iterdir()), ["as-is"])
+        self.assertIsNone(self.harness.verdicts(self.session))
+        code, out = self.run_cli()
+        self.assertEqual(code, 0, out)
+        self.assertIn("3 of 3 bad changes caught", out)
+
+    def test_the_screening_records_what_its_runs_cost(self):
+        # The reference runner prints what its calls cost at list prices, `cost $<usd>`, on stderr.
+        self.reference(cost="0.02")
+        self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
+        _, out = self.run_cli()
+        record = json.loads((self.screening / "scores" / "as-is" / "run-1.json").read_text(encoding="utf-8"))
+        self.assertEqual(record["cost"], 0.02)
+        self.assertIn("18 runs, $0.36 at list prices", out)
 
     def test_a_dry_run_prints_the_plan_and_runs_nothing(self):
         self.fake_set({"as-is": failing()})

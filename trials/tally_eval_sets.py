@@ -2,8 +2,9 @@
 
     uv run --no-project python trials/tally_eval_sets.py <commit> [--release <commit>]
 
-Reads every session of <commit> and of `without` under trials/runs-eval-sets/, each set's verdict on
-every change as the harness scored it (trials/score_eval_sets.py), and says whether the protocol holds.
+Reads every session of <commit> and of `without` under trials/runs-eval-sets/, each set's verdict on every
+change its seam's reference set kept, as the harness scored it (trials/score_eval_sets.py), and says
+whether the protocol holds; a change the reference set dropped counts in no pair.
 There is no fixed bar: in each group, a seam and the agent's model, the plugin's three sets are read
 against `without`'s three, counting pairs of a set and a change. With `without`'s sets missing M pairs
 of bad changes and the plugin's P, the group holds when M - P is at least a quarter of M, and the
@@ -151,16 +152,19 @@ def tallied(found, seam, change=None):
     return f"{said.count('caught')} caught, {said.count('missed')} missed"
 
 
-def table(sides):
+def table(sides, runs):
     """Per seam, per charter line and per side, the bad changes caught and missed and the good ones
-    accepted and rejected; `sides` is (name, verdicts) in the columns' order."""
+    accepted and rejected; `sides` is (name, verdicts) in the columns' order. A change the seam's
+    reference set dropped is printed so, as is one whose seam is not screened yet."""
     names = change_lines()
     rows = [f"| seam | line | change | {' | '.join(name for name, _ in sides)} |",
             "| --- | --- | --- |" + " --- |" * len(sides)]
     for seam in run_eval_sets.SEAMS:
+        kept = score_eval_sets.kept(seam, runs)
         for change in score_eval_sets.changes(seam):
+            why = "not screened" if kept is None else None if change in kept else "dropped by the reference set"
             rows.append(f"| {seam} | {names[f'{seam}/{change}']} | {change} | "
-                        + " | ".join(tallied(found, seam, change) for _, found in sides) + " |")
+                        + " | ".join(why or tallied(found, seam, change) for _, found in sides) + " |")
         rows.append(f"| {seam} | every line | bad | " + " | ".join(tallied(found, seam) for _, found in sides) + " |")
     return "\n".join(rows)
 
@@ -251,7 +255,7 @@ def main(argv=None):
             print(f"{group}, the last release {args.release}, which does not decide: "
                   + (f"not scored: {', '.join(behind)}" if behind else rates(pairs(last, group))))
     sides = [("plugin", mine), ("without", theirs), *([("last release", last)] if last is not None else [])]
-    print(table(sides))
+    print(table(sides, args.runs))
     for group, (holds, reasons) in verdicts.items():
         print(f"{group} {'holds' if holds else 'does not hold'}: {'; '.join(reasons)}")
     judges = calibrated_judges(args.calibration, args.runs)

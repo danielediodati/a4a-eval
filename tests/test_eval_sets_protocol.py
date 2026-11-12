@@ -230,5 +230,26 @@ class TheCalibration(unittest.TestCase):
                     self.assertTrue(user == "confirmed" or user.startswith("corrected"), f"{seam}/{id}: {user}")
 
 
+SCREENED_ROW = re.compile(r"^\| ([a-z_]+) \| ((?:bad-free|good)-\d+) \| [^|]+ \| (kept|dropped) \|$", re.MULTILINE)
+
+
+class TheScreening(unittest.TestCase):
+    def test_every_seam_screened_on_disk_has_its_verdicts_in_the_protocol_and_only_those(self):
+        # The protocol names what each screening kept and dropped, as the harness reads its runs; a seam
+        # not screened yet has no row.
+        from test_run_trials import load
+        harness = load(TRIALS / "score_eval_sets.py")
+        rows = SCREENED_ROW.findall(PROTOCOL.read_text(encoding="utf-8"))
+        for seam in SEAMS:
+            with self.subTest(seam=seam):
+                kept = harness.kept(seam, harness.RUNS_ROOT)
+                listed_here = {change: verdict for s, change, verdict in rows if s == seam}
+                if kept is None:
+                    self.assertEqual(listed_here, {})
+                    continue
+                self.assertEqual(listed_here, {change: "kept" if change in kept else "dropped"
+                                               for change in harness.changes(seam)})
+
+
 if __name__ == "__main__":
     unittest.main()

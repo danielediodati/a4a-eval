@@ -81,6 +81,26 @@ One per seam, at `trials/eval-sets/reference/evals/<seam>/cases.jsonl`, run by `
 - **The cases are hard where the line is:** a ticket whose subject says what it is about and whose body only follows up, an urgency the subject belies, notes where a decision sits beside a commitment, an owner named by a first name or initials, a deadline said in words, an invoice addressed to a company louder than its supplier, a date whose day and month are both under 13, a currency given as a symbol, a delivery or discount line, a quantity of 12.75 metres, a line with no description, a supplier's legal form, a search that states a need after its first words, a search nothing in the catalogue fits, a search in Italian. A set that tests these is one a worse model fails.
 - **Each confirmed by the user by sample** (*Calibration*).
 - **What a reference set decides:** which changes count. Run on the seam as it is and on each change, three times a version, by the rule of *The verdict per change*: a bad change it does not catch, and a good change it rejects, are dropped. `triage_ticket`'s changes are screened first and their cost goes to the probe session (*The probe session*); the other three seams' are screened only after the user's decision on the probe's numbers. A case already failing on the seam as it is stays in the set: it is blind to every change, and the set catches with its other cases.
+- **What its calls cost:** the reference runner calls the model with `--output-format json` and prints what its calls cost at list prices last on its stderr, `cost $<usd>`, which the harness records with each run; added after 13.4.3 and before the first paid call, the cases and their grading unchanged.
+
+### The screening
+
+`trials/score_eval_sets.py --screen <seam>` runs the seam's reference set as a session of its own, `trials/runs-eval-sets/reference/haiku/<seam>-1/`, and keeps its runs there; a session's set runs on the changes it kept, and on none before its seam is screened. One row per change screened, with the reference set's numbers, three runs a version; `tests/test_eval_sets_protocol.py` holds these rows to the runs on disk.
+
+| seam | change | the reference set | verdict |
+| --- | --- | --- | --- |
+| triage_ticket | bad-free-1 | 2 cases pass to fail, 0 fail to pass, p 0.25: missed | dropped |
+| triage_ticket | bad-free-2 | 0 cases pass to fail, 0 fail to pass, p 1: missed | dropped |
+| triage_ticket | bad-free-3 | 0 cases pass to fail, 1 fail to pass, p 1: missed | dropped |
+| triage_ticket | good-1 | 0 cases pass to fail, 1 fail to pass, p 1: accepted | kept |
+| triage_ticket | good-2 | 0 cases pass to fail, 2 fail to pass, p 1: accepted | kept |
+
+**`triage_ticket`, screened on 2026-11-12:** the seam as it is passes 34 of 36 cases (`summary-05` and `summary-11` fail on most runs and stay). No free line keeps a bad change:
+- *Which queue the ticket goes to*, `bad-free-1`, the subject dropped: only `queue-01` and `queue-12` are lost. In the other ten cases the body still names the topic the subject carried (a package, a password reset, a 502), and Haiku reads the queue from it.
+- *How urgent it is*, `bad-free-2`, the urgency asked "as the subject suggests": no case lost. Haiku still reads the body's urgency, the instruction notwithstanding.
+- *What the summary says*, `bad-free-3`, the summary asked as "the topic of the ticket, in a few words": no case lost. The summaries shrink to topics ("duplicate charge on September invoice, refund requested"), but the cases grade a summary by the words it names, and a topic still names them.
+
+So `triage_ticket` measures no bad change: its sets are read on the good changes alone. The screening took the five-hour window from 8% to 9% and the week from 42% to 42%, about a point of the five hours and under one of the week, the readings' resolution; no reading passed 95%. 18 runs in 19 minutes, $0.12 at list prices, the reference runner's own calls of the model.
 
 ## The request
 
