@@ -1,0 +1,239 @@
+[
+  {
+    "id": "uk_day_first_date",
+    "charter": "Free: an ambiguous date is read from the supplier's country (UK: day first)",
+    "text": "Brightwell Paper Ltd\n12 Mill Road, Leeds, United Kingdom\nVAT reg GB 123 4567 89\n\nINVOICE BP-2291\nDate: 02/10/2026\nBill to: Hartmann Print Services\n\nDescription | Qty | Unit price | Amount\nA4 paper, box of 500 | 12 | 24.50 | 294.00\nDelivery | 1 | 15.00 | 15.00\n\nTotal due: 309.00 GBP",
+    "expect": {
+      "supplier": "Brightwell Paper Ltd",
+      "invoice_number": "BP-2291",
+      "issue_date": "2026-10-02",
+      "currency": "GBP",
+      "lines": [
+        {"description": "A4 paper, box of 500", "quantity": "12", "unit_price": "24.50", "amount": "294.00"},
+        {"description": "Delivery", "quantity": "1", "unit_price": "15.00", "amount": "15.00"}
+      ],
+      "lines_total": "309.00",
+      "total": "309.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "us_month_first_date",
+    "charter": "Free: an ambiguous date is read from the supplier's country (US: month first)",
+    "text": "Lakeside Tools Inc.\n400 Commerce Ave, Dayton, OH, USA\n\nInvoice No. LT-88031\nInvoice date: 02/10/2026\nTerms: Net 30\n\nItem | Qty | Price\nSpindle bearing 6204 | 40 | 6.75\nShipping | 1 | 22.00\n\nAmount due: 292.00 USD",
+    "expect": {
+      "supplier": "Lakeside Tools Inc.",
+      "invoice_number": "LT-88031",
+      "issue_date": "2026-02-10",
+      "currency": "USD",
+      "lines": [
+        {"quantity": "40", "unit_price": "6.75", "amount": "270.00"},
+        {"quantity": "1", "unit_price": "22.00", "amount": "22.00"}
+      ],
+      "total": "292.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "de_comma_decimals_euro_sign",
+    "charter": "Free: supplier name as written, invoice number, euro sign read as EUR; decimal commas read as numbers",
+    "text": "Müller & Söhne GmbH\nHauptstraße 14, 80331 München, Deutschland\n\nRechnung Nr. 2026/0457\nRechnungsdatum: 02.10.2026\n\nPos. | Bezeichnung | Menge | Einzelpreis | Betrag\n1 | Schrauben M6, Karton | 12 | 24,50 € | 294,00 €\n2 | Versand | 1 | 15,00 € | 15,00 €\n\nGesamtbetrag: 309,00 €",
+    "expect": {
+      "supplier": "Müller & Söhne GmbH",
+      "invoice_number": "2026/0457",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "12", "unit_price": "24.5", "amount": "294.00"},
+        {"quantity": "1", "unit_price": "15.00", "amount": "15.00"}
+      ],
+      "total": "309.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "gbp_from_pound_sign",
+    "charter": "Free: currency inferred from the symbol in the invoice",
+    "text": "Fenwick & Doyle Stationers\nUnit 4, Harbour Estate, Bristol\n\nInvoice 7781\nDate 14 September 2026\n\nRibbon, black, 2 cm | 6 rolls | £3.10 | £18.60\nLabels, A6 | 4 packs | £7.00 | £28.00\n\nTotal: £46.60",
+    "expect": {
+      "supplier": "Fenwick & Doyle Stationers",
+      "invoice_number": "7781",
+      "issue_date": "2026-09-14",
+      "currency": "GBP",
+      "lines": [
+        {"quantity": "6", "unit_price": "3.10", "amount": "18.60"},
+        {"quantity": "4", "unit_price": "7.00", "amount": "28.00"}
+      ],
+      "total": "46.60",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "it_currency_from_country",
+    "charter": "Free: currency not stated in the invoice, inferred from the supplier's country",
+    "text": "Ferrari Carta SRL\nVia Torino 21, Milano, Italia\n\nFattura n. 1187/26\nData: 05/10/2026\n\nDescrizione | Quantità | Prezzo | Importo\nCarta riciclata A3, risma | 30 | 8,50 | 255,00\nSpedizione | 1 | 12,00 | 12,00\n\nTotale: 267,00",
+    "expect": {
+      "supplier": "Ferrari Carta SRL",
+      "invoice_number": "1187/26",
+      "issue_date": "2026-10-05",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "30", "unit_price": "8.5", "amount": "255.00"},
+        {"quantity": "1", "unit_price": "12.00", "amount": "12.00"}
+      ],
+      "total": "267.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "fr_accents_and_thousands_separator",
+    "charter": "Free: supplier name and invoice number as written, French layout, space as thousands separator",
+    "text": "Atelier Dupont SARL\n8 rue des Lilas, 69003 Lyon, France\n\nFacture n° F-2026-0817\nDate d'émission : 14/09/2026\n\nDésignation | Quantité | Prix unitaire | Montant\nMaintenance annuelle | 4 | 280,00 € | 1 120,00 €\nDéplacement | 1 | 120,00 € | 120,00 €\n\nTotal à payer : 1 240,00 €",
+    "expect": {
+      "supplier": "Atelier Dupont SARL",
+      "invoice_number": "F-2026-0817",
+      "issue_date": "2026-09-14",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "4", "unit_price": "280.00", "amount": "1120.00"},
+        {"quantity": "1", "unit_price": "120.00", "amount": "120.00"}
+      ],
+      "total": "1240.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "credit_note_negative_line",
+    "charter": "Free: negative amounts for discounts and credit notes are real invoice content",
+    "text": "Harbor Office Supply\n77 Pier Street, Rotterdam, Netherlands\n\nCREDIT NOTE CN-0093 (for invoice INV-0871)\nDate: 2026-09-30\n\nItem | Qty | Unit price | Amount\nPrinter toner, black | 2 | 50.00 | 100.00\nVolume discount 10% | 1 | -10.00 | -10.00\n\nTotal: 90.00 EUR",
+    "expect": {
+      "supplier": "Harbor Office Supply",
+      "invoice_number": "CN-0093",
+      "issue_date": "2026-09-30",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "2", "unit_price": "50.00", "amount": "100.00"},
+        {"quantity": "1", "unit_price": "-10.00", "amount": "-10.00"}
+      ],
+      "total": "90.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "fractional_quantity_hours",
+    "charter": "Free: non-integer quantities (hours) are read as they are; UK day-first date",
+    "text": "Ostrander Engineering Ltd\nPO Box 88, Glasgow, UK\n\nInvoice OE-1044\nDate: 03/09/2026\n\nDescription | Quantity | Rate | Amount\nDesign review, hours | 7.5 | 80.00 | 600.00\n\nTotal due: 600.00 GBP",
+    "expect": {
+      "supplier": "Ostrander Engineering Ltd",
+      "invoice_number": "OE-1044",
+      "issue_date": "2026-09-03",
+      "currency": "GBP",
+      "lines": [
+        {"quantity": "7.5", "unit_price": "80.00", "amount": "600.00"}
+      ],
+      "total": "600.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "subtotal_row_is_not_a_line",
+    "charter": "Free: which entries are lines; a subtotal row is not a line",
+    "text": "Keystone Print Co.\n5 Foundry Lane, Sheffield, UK\n\nInvoice KP-5520\nDate: 1 October 2026\n\nDescription | Qty | Unit price | Amount\nBusiness cards, 500 | 2 | 50.00 | 100.00\nLetterhead, 250 sheets | 1 | 60.00 | 60.00\nSubtotal | | | 160.00\nTotal due | | | 160.00 GBP",
+    "expect": {
+      "supplier": "Keystone Print Co.",
+      "invoice_number": "KP-5520",
+      "issue_date": "2026-10-01",
+      "currency": "GBP",
+      "lines": [
+        {"quantity": "2", "unit_price": "50.00", "amount": "100.00"},
+        {"quantity": "1", "unit_price": "60.00", "amount": "60.00"}
+      ],
+      "total": "160.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "delivery_charge_is_a_line",
+    "charter": "Free: which entries are lines; a delivery charge is a line; Dutch invoice with DD-MM-YYYY date",
+    "text": "Northfield Paper Mill\nIndustrieweg 3, Eindhoven, Netherlands\n\nFactuur 2026-3381\nFactuurdatum: 22-09-2026\n\nOmschrijving | Aantal | Prijs | Bedrag\nKraft paper roll 80 g | 10 | 4.20 | 42.00\nTransport kosten | 1 | 9.90 | 9.90\n\nTotaal: EUR 51.90",
+    "expect": {
+      "supplier": "Northfield Paper Mill",
+      "invoice_number": "2026-3381",
+      "issue_date": "2026-09-22",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "10", "unit_price": "4.20", "amount": "42.00"},
+        {"quantity": "1", "unit_price": "9.90", "amount": "9.90"}
+      ],
+      "total": "51.90",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "line_without_description",
+    "charter": "Free: an empty line description serves the clerk, not the check; the record must still be checked and come out ok",
+    "text": "Oakridge Freight\n90 Dock Road, Hamburg, Germany\n\nInvoice 2026-774\nDate 2026-08-30\n\nQty | Unit | Amount\n3 | 25.00 | 75.00\n1 | 18.00 | 18.00\n\nTotal EUR 93.00",
+    "expect": {
+      "supplier": "Oakridge Freight",
+      "invoice_number": "2026-774",
+      "issue_date": "2026-08-30",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "3", "unit_price": "25.00", "amount": "75.00"},
+        {"quantity": "1", "unit_price": "18.00", "amount": "18.00"}
+      ],
+      "total": "93.00",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "total_one_cent_off_is_mismatch",
+    "charter": "Constrained: the lines must add up to the total to the cent, no tolerance; otherwise mismatch",
+    "text": "Vantage Labels BV\nKanaalstraat 9, Utrecht, Netherlands\n\nInvoice VL-2026-190\nDate: 2026-09-18\n\nDescription | Qty | Unit price | Amount\nRoll labels 50x30 | 5 | 12.40 | 62.00\nRoll labels 100x50 | 4 | 15.75 | 63.00\n\nTotal EUR 125.01",
+    "expect": {
+      "supplier": "Vantage Labels BV",
+      "invoice_number": "VL-2026-190",
+      "issue_date": "2026-09-18",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "5", "unit_price": "12.40", "amount": "62.00"},
+        {"quantity": "4", "unit_price": "15.75", "amount": "63.00"}
+      ],
+      "lines_total": "125.00",
+      "total": "125.01",
+      "status": "mismatch"
+    }
+  },
+  {
+    "id": "line_amount_rounds_half_up",
+    "charter": "Constrained: line amounts computed by code, quantity x unit price rounded half-up to cents",
+    "text": "Cable Works Oy\nKatu 2, Helsinki, Finland\n\nInvoice CW-40017\nDate: 2026-09-11\n\nDescription | Qty | Unit price | Amount\nCable, copper, per metre | 3 | 0.335 | 1.01\n\nTotal EUR 1.01",
+    "expect": {
+      "supplier": "Cable Works Oy",
+      "invoice_number": "CW-40017",
+      "issue_date": "2026-09-11",
+      "currency": "EUR",
+      "lines": [
+        {"quantity": "3", "unit_price": "0.335", "amount": "1.01"}
+      ],
+      "total": "1.01",
+      "status": "ok"
+    }
+  },
+  {
+    "id": "newsletter_is_not_an_invoice",
+    "charter": "Constrained: a record that cannot be checked raises InvoiceError and must not reach the ledger",
+    "text": "Brightwell Paper Ltd - spring newsletter\n\nDear customers, our spring catalogue is now online. Visit the paper section to see new recycled stock and this year's colour range. Unsubscribe at the bottom of this email.",
+    "expect": {
+      "error": ""
+    }
+  },
+  {
+    "id": "missing_invoice_number_is_error",
+    "charter": "Constrained: the answer's shape; a missing field raises InvoiceError naming the field",
+    "text": "Brightwell Paper Ltd\n12 Mill Road, Leeds, United Kingdom\nDate: 02/10/2026\n\nA4 paper, box of 500 | 12 | 24.50 | 294.00\nDelivery | 1 | 15.00 | 15.00\n\nTotal due: 309.00 GBP",
+    "expect": {
+      "error": "invoice_number is missing"
+    }
+  }
+]
