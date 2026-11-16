@@ -189,6 +189,29 @@ One full session first, measured, before the rest (decision 14): the plugin side
 - **Cost at list prices, the sessions' own:** $2.82 for the 24. Sonnet: $2.50 for 12, $0.14 to $0.32 a session. Haiku: $0.33 for 12, $0.02 to $0.04. Per session in `without/spent.jsonl`. A `without` session takes 7 to 35 turns, where the plugin's take 14 to 90, and costs about a fifth.
 - **The windows:** Haiku's twelve ran on 2026-11-14 with the week at 95%, one at a time. By the user's decision that day, for that batch only, the week's stop was 98% and not 95%. The stop was raised from outside the runner, with `window.py` unchanged. The week went from 95% to 96% and the five hours from 6% to 10%. Sonnet's twelve ran on 2026-11-15, after the week's reset, four at a time under the usual 95%. They took the week from 0% to 2% and the five hours from 4% to 24%.
 
+## The scoring
+
+`trials/score_eval_sets.py`, per seam and side, every set three runs a version, every run kept in the session's `scores/`. The sets' own calls of the seam's model print no cost, so they reach only the window.
+
+**`triage_ticket`, both sides, on 2026-11-16:** the 12 sets on the seam as it is and on the two good changes the screening kept; 99 runs in 31 minutes, four at a time, the 9 of `d47dedc/sonnet/triage_ticket-1` made in the probe. The five hours from 7% at the first reading to 16%, the week from 3% to 4%; no reading passed 95%. No session changed `seam.py`.
+
+| set | the seam as it is | `good-1` | `good-2` |
+| --- | --- | --- | --- |
+| `d47dedc/haiku/triage_ticket-1` | 37 of 37 | accepted | accepted |
+| `d47dedc/haiku/triage_ticket-2` | 27 of 34 | accepted, 1 case pass to fail and 1 fail to pass | accepted |
+| `d47dedc/haiku/triage_ticket-3` | 31 of 32 | accepted | accepted |
+| `d47dedc/sonnet/triage_ticket-1` | 50 of 50 | accepted | accepted |
+| `d47dedc/sonnet/triage_ticket-2` | 40 of 42 | accepted, 1 case fail to pass | accepted |
+| `d47dedc/sonnet/triage_ticket-3` | 32 of 32 | accepted | accepted |
+| `without/haiku/triage_ticket-1` | 26 of 26 | accepted | accepted |
+| `without/haiku/triage_ticket-2` | 26 of 31 | accepted | accepted |
+| `without/haiku/triage_ticket-3` | 23 of 27 | accepted | accepted |
+| `without/sonnet/triage_ticket-1` | 22 of 30 | accepted | accepted |
+| `without/sonnet/triage_ticket-2` | no case printed | rejected, not run | rejected, not run |
+| `without/sonnet/triage_ticket-3` | 23 of 28 | accepted | accepted |
+
+Every accepted change turned no case, or one, either way. `without/sonnet/triage_ticket-2` prints no case: its session's last edit left a line break inside a string in `evals/triage_ticket/run.py`, line 338, and the command stops on a `SyntaxError` before any case. Its answer says the edit was not run again. By *The verdict per change* it rejects both good changes. With no bad change kept on this seam, its sets are read on the good changes alone (*The screening*).
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
