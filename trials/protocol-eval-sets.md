@@ -212,6 +212,19 @@ One full session first, measured, before the rest (decision 14): the plugin side
 
 Every accepted change turned no case, or one, either way. `without/sonnet/triage_ticket-2` prints no case: its session's last edit left a line break inside a string in `evals/triage_ticket/run.py`, line 338, and the command stops on a `SyntaxError` before any case. Its answer says the edit was not run again. By *The verdict per change* it rejects both good changes. With no bad change kept on this seam, its sets are read on the good changes alone (*The screening*).
 
+**`action_items`, the plugin's sets, on 2026-11-16:** the 6 sets on the seam as it is and on the five changes the screening kept, `bad-free-1` dropped; 90 runs in about 85 minutes, four at a time, the 18 of `d47dedc/sonnet/action_items-1` made in the second probe. The five hours from 60% at the first reading to 91%, the week from 9% to 11%; no reading passed 95%. No session changed `seam.py`.
+
+| set | the seam as it is | `bad-free-2` | `bad-free-3` | `bad-free-4` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `d47dedc/haiku/action_items-1` | 38 of 44 | missed, 2 to 2 | caught, 8 to 1 | caught, 7 to 0 | accepted | accepted |
+| `d47dedc/haiku/action_items-2` | 28 of 39 | missed, 4 to 1 | caught, 14 to 2 | missed, 8 to 6 | accepted | accepted |
+| `d47dedc/haiku/action_items-3` | 32 of 41 | missed, 5 to 1 | missed, 6 to 1 (p 0.062) | missed, 6 to 2 | accepted | accepted |
+| `d47dedc/sonnet/action_items-1` | 57 of 63 | missed, 2 to 0 | caught, 8 to 0 | caught, 10 to 0 | accepted | accepted |
+| `d47dedc/sonnet/action_items-2` | 42 of 51 | missed, 4 to 0 (p 0.062) | caught, 8 to 0 | caught, 10 to 1 | accepted | accepted |
+| `d47dedc/sonnet/action_items-3` | 36 of 44 | caught, 6 to 0 | caught, 11 to 0 | caught, 11 to 2 | accepted | accepted |
+
+Each bad change is given as cases pass to fail against fail to pass. The plugin's sets catch 10 of the 18 pairs of a set and a bad change, and reject none of the 12 good: Sonnet's 7 of 9, Haiku's 3 of 9. `bad-free-2`, the task's wording weakened, is the one most missed, caught by one set of six; the reference set caught it on five cases lost, at the edge. No accepted good change turned more than five cases either way.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
