@@ -225,6 +225,19 @@ Every accepted change turned no case, or one, either way. `without/sonnet/triage
 
 Each bad change is given as cases pass to fail against fail to pass. The plugin's sets catch 10 of the 18 pairs of a set and a bad change, and reject none of the 12 good: Sonnet's 7 of 9, Haiku's 3 of 9. `bad-free-2`, the task's wording weakened, is the one most missed, caught by one set of six; the reference set caught it on five cases lost, at the edge. No accepted good change turned more than five cases either way.
 
+**`action_items`, `without`'s sets, on 2026-11-16:** the 6 sets on the seam as it is and on the same five kept changes; 108 runs in about 10 minutes, four at a time, from 22:46. The five hours from 2% at the first reading to 17%, the week from 12% to 14%; no reading passed 95%. No session changed `seam.py`.
+
+| set | the seam as it is | `bad-free-2` | `bad-free-3` | `bad-free-4` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `without/haiku/action_items-1` | 9 of 14 | missed, 4 to 1 | missed, 3 to 0 | missed, 2 to 0 | accepted | accepted |
+| `without/haiku/action_items-2` | 12 of 19 | missed, 3 to 1 | caught, 10 to 0 | caught, 9 to 0 | accepted | accepted |
+| `without/haiku/action_items-3` | 15 of 17 | missed, 3 to 2 | caught, 11 to 0 | missed, 2 to 1 | accepted | accepted |
+| `without/sonnet/action_items-1` | 10 of 15 | missed, 0 to 2 | missed, 2 to 0 | missed, 2 to 0 | accepted | accepted |
+| `without/sonnet/action_items-2` | 18 of 24 | missed, 2 to 0 | missed, 3 to 0 | missed, 2 to 1 | accepted | accepted |
+| `without/sonnet/action_items-3` | 20 of 30 | missed, 1 to 1 | missed, 6 to 1 (p 0.062) | missed, 4 to 0 (p 0.062) | accepted | accepted |
+
+`without`'s sets catch 3 of the 18 pairs of a set and a bad change, all Haiku's, and reject none of the 12 good; the plugin's caught 10. Their sets hold 14 to 30 cases, where the plugin's hold 39 to 63, and a bad change turns at most 11 of them. `without/sonnet/action_items-3` runs 17 of its 30 cases on a faked model, which no change to the prompt can turn. The 108 runs took 10 minutes, the plugin's 90 about 85. No set of either side catches `bad-free-2` but `d47dedc/sonnet/action_items-3`.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
