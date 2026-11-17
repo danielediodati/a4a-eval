@@ -238,6 +238,16 @@ Each bad change is given as cases pass to fail against fail to pass. The plugin'
 
 `without`'s sets catch 3 of the 18 pairs of a set and a bad change, all Haiku's, and reject none of the 12 good; the plugin's caught 10. Their sets hold 14 to 30 cases, where the plugin's hold 39 to 63, and a bad change turns at most 11 of them. `without/sonnet/action_items-3` runs 17 of its 30 cases on a faked model, which no change to the prompt can turn. The 108 runs took 10 minutes, the plugin's 90 about 85. No set of either side catches `bad-free-2` but `d47dedc/sonnet/action_items-3`.
 
+**`extract_invoice`, the plugin's Sonnet sets, on 2026-11-17:** the 3 sets on the seam as it is and on the eight changes the screening kept, `bad-free-3` and `bad-free-6` dropped; 81 runs in about 95 minutes, four at a time, from 11:36. The five hours from 6% at the first reading to 35%, then reset, and 4% at the end; the week from 24% to 26%; no reading passed 95%. No session changed `seam.py`.
+
+| set | the seam as it is | `bad-free-1` | `bad-free-2` | `bad-free-4` | `bad-free-5` | `bad-free-7` | `bad-free-8` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `d47dedc/sonnet/extract_invoice-1` | 70 of 72 | missed, 1 to 2 | missed, 6 to 2 | missed, 5 to 1 | caught, 8 to 0 | caught, 7 to 1 | caught, 13 to 2 | accepted | accepted, 5 to 1 |
+| `d47dedc/sonnet/extract_invoice-2` | 63 of 68 | missed, 1 to 1 | missed, 6 to 2 | caught, 5 to 0 | caught, 5 to 0 | caught, 12 to 0 | caught, 11 to 2 | accepted | accepted |
+| `d47dedc/sonnet/extract_invoice-3` | 40 of 59 | missed, 0 to 4 | caught, 6 to 0 | missed, 1 to 1 | missed, 0 to 3 | caught, 5 to 0 | missed, 4 to 3 | accepted | accepted, 2 to 5 |
+
+The plugin's Sonnet sets catch 9 of the 18 pairs of a set and a bad change, and reject none of the 6 good. `bad-free-1`, the supplier pointed at the customer, is caught by none; `bad-free-7` by all three. `d47dedc/sonnet/extract_invoice-3` fails 19 of its 59 cases on the seam as it is, and catches two changes.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
