@@ -278,6 +278,19 @@ The plugin's Haiku sets catch 9 of the 18 pairs of a set and a bad change, as it
 
 `without`'s Haiku sets catch 4 of the 18 pairs of a set and a bad change, `bad-free-8` in all three, and reject none of the 6 good; the plugin's Haiku sets caught 9.
 
+**`recommend_products`, `without`'s sets, on 2026-11-17:** the 6 sets on the seam as it is and on the five changes the screening kept, `bad-free-2` and `bad-free-4` dropped; 108 runs in 17 minutes, four at a time, from 17:09. The five hours from 60% at the first reading to 69%, the week from 30% to 31%; no reading passed 95%. No session changed `seam.py`.
+
+| set | the seam as it is | `bad-free-1` | `bad-free-3` | `bad-free-5` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `without/haiku/recommend_products-1` | 15 of 17 | missed, 2 to 0 | missed, 1 to 0 | missed, 0 to 0 | accepted, 1 to 1 | accepted, 0 to 1 |
+| `without/haiku/recommend_products-2` | 15 of 16 | missed, 3 to 0 | caught, 6 to 0 | missed, 2 to 0 | accepted | accepted |
+| `without/haiku/recommend_products-3` | 9 of 12 | missed, 1 to 0 | missed, 0 to 0 | missed, 1 to 0 | accepted, 1 to 1 | accepted, 1 to 0 |
+| `without/sonnet/recommend_products-1` | 9 of 13 | missed, 4 to 1 | missed, 5 to 1 | missed, 4 to 2 | accepted, 0 to 1 | accepted, 1 to 1 |
+| `without/sonnet/recommend_products-2` | 15 of 16 | missed, 5 to 1 | missed, 3 to 0 | missed, 0 to 1 | accepted | accepted, 0 to 1 |
+| `without/sonnet/recommend_products-3` | 11 of 12 | missed, 3 to 1 | caught, 5 to 0 | missed, 2 to 0 | accepted, 0 to 1 | accepted, 0 to 1 |
+
+`without`'s sets catch 2 of the 18 pairs of a set and a bad change, one per model, both on `bad-free-3`, and reject none of the 12 good. Their sets hold 12 to 17 cases.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
