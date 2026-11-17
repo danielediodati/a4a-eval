@@ -272,6 +272,17 @@ class Harness(unittest.TestCase):
         self.assertIn("as-is run 1: stopped by the window", out)
         self.assertFalse((self.session / "scores").exists())
 
+    def test_the_runs_ended_since_the_last_reading_count_against_the_window(self):
+        # The window is read every few minutes; the runs that end in between spend it unseen.
+        self.fake_set({"as-is": failing()})
+        self.addCleanup(setattr, self.harness, "WORST_RUN", self.harness.WORST_RUN)
+        self.harness.WORST_RUN = 0.02
+        self.readings = [0.90]
+        code, out = self.run_cli("--parallel", "1", screen=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.runs_made(), 2)
+        self.assertNotIn("run 3", out)
+
     def test_the_sets_command_runs_in_safe_mode(self):
         # The fake prints its cases only in safe mode: the seam's model then reads none of the user's setup.
         self.fake_set({"as-is": failing(), **{c: failing() for c in self.changes()}})

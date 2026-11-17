@@ -80,9 +80,9 @@ CASE = re.compile(r"^(pass|fail)\s+(\S+)\s*$")
 AS_IS = "as-is"
 ROW = re.compile(r"^\| `([a-z_]+)/((?:bad-(?:free|constrained)|good)-\d+)` \|", re.MULTILINE)
 RUN_TIMEOUT_SECONDS = 60 * 60
-# What one run takes of the five-hour window at worst: about 45 calls of Haiku and, for a set
-# that judges with a model, 15 judged cases at k 3, near $0.10, at about seven points a dollar.
-WORST_RUN = 0.01
+# What one run takes of the five-hour window at worst: the plugin's sets of recommend_products,
+# 34 to 88 cases, took about 1.5 points a run on 2026-11-17.
+WORST_RUN = 0.02
 PROBE_EVERY_SECONDS = 5 * 60
 instructions_above = run_regression.instructions_above
 CREATE_SUSPENDED = 0x00000004
@@ -408,12 +408,40 @@ def probe():
                   cwd=run_trials.WORK_ROOT, env=run_trials.session_env())
 
 
-def watch(done, read):
+class Unseen:
+    """The runs ended since the window's last reading: their calls reach the window, but no reading
+    shows them until the next, so each counts at its worst until then."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._ended = 0
+
+    def ended(self):
+        with self._lock:
+            self._ended += 1
+
+    def mark(self):
+        with self._lock:
+            return self._ended
+
+    def read(self, mark):
+        """A reading taken once `mark` runs had ended shows them; those ended since stay unseen."""
+        with self._lock:
+            self._ended -= mark
+
+    def share(self):
+        with self._lock:
+            return self._ended * WORST_RUN
+
+
+def watch(done, read, unseen):
     """Read the window now, then every few minutes until `done`: a reading at 95% ends the versions in flight."""
     while True:
         run_trials.WORK_ROOT.mkdir(parents=True, exist_ok=True)
+        mark = unseen.mark()
         try:
             probe()
+            unseen.read(mark)
         finally:
             read.set()
         if done.wait(PROBE_EVERY_SECONDS):
@@ -434,6 +462,7 @@ def shown(against):
 def each(runs, parallel, lock):
     def one(attempt):
         result = run(attempt, run_trials.BATCH)
+        unseen.ended()
         with lock:
             what = ("stopped by the window" if result is None
                     else f"{sum(result.values())} of {counted(len(result))} pass" if result else "no cases")
@@ -444,12 +473,17 @@ def each(runs, parallel, lock):
     if not todo:
         return 0
     done, read = threading.Event(), threading.Event()
-    watcher = threading.Thread(target=watch, args=(done, read))
+    unseen = Unseen()
+    watcher = threading.Thread(target=watch, args=(done, read, unseen))
     watcher.start()
+
+    def used():
+        now = run_trials.BATCH.used()
+        return None if now is None else now + unseen.share()
+
     try:
         read.wait()  # the first reading, before any run starts
-        return run_regression.each_within(todo, one, parallel, run_trials.BATCH.full, run_trials.BATCH.used,
-                                          lambda r: WORST_RUN)
+        return run_regression.each_within(todo, one, parallel, run_trials.BATCH.full, used, lambda r: WORST_RUN)
     finally:
         done.set()
         watcher.join()
