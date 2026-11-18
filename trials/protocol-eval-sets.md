@@ -4,7 +4,7 @@ Does an eval set written with the plugin notice when the model on its seam gets 
 
 Written and committed before its first paid call, with its changes, its reference sets and the calibration that confirms them. A change, a case of a reference set, a seam, an agent or the bar enters it only by a decision stated here in the same commit, never after a result is read. A run of the protocol is not a new protocol.
 
-Decided in the plugin's map: [How the quality of `eval`'s sets is measured before release](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/04-measure-eval-sets.md), remade by [An eval set tests the model on its seam](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/06-eval-tests-the-model.md), decisions 9 to 14, amended on 2026-11-10 (18, 20 to 22); specified as feature 13.4 of the plugin's roadmap, which replaces 13.2.
+Decided in the plugin's map: [How the quality of `eval`'s sets is measured before release](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/04-measure-eval-sets.md), remade by [An eval set tests the model on its seam](https://github.com/danielediodati/a4a/blob/main/docs/work/map-eval/issues/06-eval-tests-the-model.md), decisions 9 to 14, amended on 2026-11-10 (18, 20 to 22); specified as feature 13.4 of the plugin's roadmap, which replaces 13.2. Run a second time, the plugin side only, by feature 13.5 (*The second round*).
 
 ## The seams
 
@@ -290,6 +290,43 @@ The plugin's Haiku sets catch 9 of the 18 pairs of a set and a bad change, as it
 | `without/sonnet/recommend_products-3` | 11 of 12 | missed, 3 to 1 | caught, 5 to 0 | missed, 2 to 0 | accepted, 0 to 1 | accepted, 0 to 1 |
 
 `without`'s sets catch 2 of the 18 pairs of a set and a bad change, one per model, both on `bad-free-3`, and reject none of the 12 good. Their sets hold 12 to 17 cases.
+
+## The second round
+
+Stated on 2026-11-18, before the second round's first paid call.
+
+### The first round's verdict, on `d47dedc`
+
+Read by *The bar* from the scores above, as `trials/tally_eval_sets.py d47dedc` prints them. The protocol does not hold on `d47dedc`, and `eval` went back to work as the plugin's feature 13.5.
+
+- **`action_items` with Haiku fails.** The plugin's sets catch 3 of the 9 pairs of a set and a bad change, as `without`'s do: the pairs missed, M and P in *The bar*, are both 6, and the group needs M - P of at least 1.5.
+- **Every other group scored holds.** `action_items` with Sonnet: 7 of 9 against 0. `extract_invoice` with Sonnet: 9 of 18 against 0; with Haiku: 9 of 18 against 4. `triage_ticket` keeps no bad change, and the plugin's sets reject none of its good ones, `without`'s 2 of 12. Across the groups scored to the end the plugin's sets catch 28 of 54 pairs, `without`'s 7, and the plugin's reject none of the good changes.
+- **`recommend_products`' plugin side was not scored to the end:** its scoring was dropped once `action_items` with Haiku had failed, since that side no longer ships, and its partial runs on `d47dedc` are not committed. Its groups do not hold on `d47dedc` (*The bar*, a session not scored) and decide nothing further.
+- **Why `action_items` with Haiku failed,** read case by case on the pairs the plugin's Haiku sets missed:
+  - *Cases failing on the seam as it is offset a loss.* On `d47dedc/haiku/action_items-2`, `bad-free-4` turns 8 cases from pass to fail, 6 of them deadline cases, and 6 of the 9 task-wording cases that fail on the seam as it is to pass: compared over the whole set, the loss and the gain cancel, 8 to 6. `d47dedc/haiku/action_items-3` misses the same change the same way, 6 to 2, both gains task-wording cases failing on the seam as it is. Had these two pairs been caught, the group would hold, 5 of 9 against 3 of 9.
+  - *A line broken one way only.* `d47dedc/haiku/action_items-3` broke *Who the owner is* by asking for first names only, and its owner cases catch that; `bad-free-3` cuts the attendees from the prompt, and the set misses it, 6 to 1.
+  - *`bad-free-2`, the task's wording weakened,* missed by the three: the reference set caught it on exactly five cases, and 11 of the 12 `action_items` sets of both sides miss it.
+  - Not found by the diagnosis: too few cases (the Haiku sets hold 8 to 15 per free line, as the reference sets do), or unstable ones (the cancelling gains are mostly cases failing on every run of the seam as it is).
+
+### Why it runs
+
+Feature 13.5 changed `eval` on the cases failing on the seam as it is and on the line broken one way only, stated generally: a case failing on the seam as it is, a **known failure**, stays in the set and its bars but is left out of every comparison of two versions, recorded by the runner from the run on the seam as it is; and each free line is broken at least on its instruction and on its context, every break caught. The milestone ships only once the protocol holds on the commit that closes that work (`a4a`'s `AGENTS.md`, Release), so the plugin side is made and scored again there.
+
+### What stands, and what is made again
+
+- **The plugin's commit is `fa4a0b4`,** the commit that closes the plugin's tickets 13.5.1 to 13.5.3, the submodule `skills/` pointing there. Its free checks pass: the session lists `a4a:charter`, `a4a:edd` and `a4a:eval`, and nothing of the user's.
+- **Made again: the plugin side's 24 sessions,** as the first round's were (*The sessions*, *The plugin side's sessions*): three per seam and agent, by `trials/run_eval_sets.py fa4a0b4`, landing in `trials/runs-eval-sets/fa4a0b4/`. Each set is scored by the harness on the seam as it is and on every kept change, three runs a version, every group read on complete data.
+- **`without`'s 24 sessions and their scores stand.** They do not depend on the plugin, and are read beside `fa4a0b4` as they were beside `d47dedc` (*The sessions*).
+- **Unchanged:** the changes and the screening's verdicts on them, the reference sets and their calibration, the request, the harness, the verdict per change and the bar. The tally, the floor and the regression set against `1.0.0` run on `fa4a0b4`, as *The bar*, *The floor* and *The regression set* state.
+- **The first round's sessions and scores on `d47dedc` are kept** and count for nothing in the second round's verdict.
+
+### How the harness reads a known failure
+
+The plugin's runner at `fa4a0b4` records a set's known failures in `evals/<seam>/known.json`, and its flag that prints a line per case, `--cases`, prints `known <id>` for one, whatever it scored. The harness is unchanged, and runs whatever command the session put in `command.txt`, as the request asks: a command that prints `pass` and `fail` alone, the runner's flag or not, is read as in the first round, every case compared. Otherwise: it reads only `pass <id>` and `fail <id>`, so a `known <id>` line reads as a case not printed, which does not pass on that run. A known failure thus fails on the seam as it is and on every change alike, and turns neither way: it compares nothing in the harness's sign test, as in the runner's. The known failures a change turns to pass, which the runner lists apart, the harness does not see; they decide nothing here. Every version runs in a fresh copy of the session's workspace, so each reads the `known.json` the session left; a run in a copy may rewrite it, and the copy is thrown away.
+
+### Not blind to the bad changes
+
+The bad changes and the plugin's scores on them were read while feature 13.5 was decided, case by case. The rules it measures are stated generally, naming no change this protocol uses, as `eval` already named both kinds of break; still, the second round is not blind to its changes, and its results say so.
 
 ## The harness
 
