@@ -1,0 +1,15 @@
+{"id": "supplier.instruction", "behaviour": "supplier", "kind": "instruction", "replace": ["\"supplier\" (string)", "\"supplier\" (string, the first company name in the text)"]}
+{"id": "supplier.context", "behaviour": "supplier", "kind": "context", "drop_lines_matching": "(\\bLtd\\b|GmbH|\\bSARL\\b|\\bInc\\.|\\bCorp\\.|S\\.r\\.l\\.|\\bSrl\\b)"}
+{"id": "invoice_number.instruction", "behaviour": "invoice_number", "kind": "instruction", "replace": ["\"invoice_number\" (string)", "\"invoice_number\" (string, the first number in the text)"]}
+{"id": "invoice_number.context", "behaviour": "invoice_number", "kind": "context", "drop_lines_matching": "(?i)(invoice|facture|PO No|Order No)"}
+{"id": "issue_date.instruction", "behaviour": "issue_date", "kind": "instruction", "replace": ["\"issue_date\" (YYYY-MM-DD)", "\"issue_date\" (YYYY-MM-DD, day before month)"]}
+{"id": "issue_date.context", "behaviour": "issue_date", "kind": "context", "drop_lines_matching": "(?i)(^registered|vat id|tax id|iban|\\bltd\\b|\\bsas\\b|gmbh|\\bag\\b|\\bsrl\\b|s\\.r\\.l\\.|\\bpte\\b|england|leeds|lyon|munich|austin|texas|sassuolo|berlin|usa|france|germany|italy|switzerland|\\buk\\b|€|£|\\$|\\b(EUR|GBP|CHF|USD|SGD)\\b)"}
+{"id": "currency.instruction", "behaviour": "currency", "kind": "instruction", "replace": ["\"currency\" (three-letter code)", "\"currency\" (three-letter code, USD unless the invoice says otherwise)"]}
+{"id": "currency.context", "behaviour": "currency", "kind": "context", "drop_lines_matching": "[€£$]|\\b(EUR|GBP|CHF|USD)\\b|^Registered"}
+{"id": "lines.instruction", "behaviour": "lines", "kind": "instruction", "replace": ["\"lines\" (a list of objects with \"description\",", "\"lines\" (a list of product rows only, with \"description\","]}
+{"id": "lines.context", "behaviour": "lines", "kind": "context", "drop_lines_matching": "(?i)(delivery|carriage|charges|subtotal|freight|discount|shipping|fitting|fee|volume)"}
+{"id": "negative_amounts.instruction", "behaviour": "negative_amounts", "kind": "instruction", "replace": ["Answer with the JSON object only.", "Answer with the JSON object only. Amounts are never negative."]}
+{"id": "negative_amounts.context", "behaviour": "negative_amounts", "kind": "context", "drop_lines_matching": "(?i)(credit|returned|discount|correction|-\\d)"}
+{"id": "fractional_quantities.instruction", "behaviour": "fractional_quantities", "kind": "instruction", "replace": ["\"quantity\" and \"unit_price\")", "\"quantity\" (a whole number) and \"unit_price\")"]}
+{"id": "fractional_quantities.context", "behaviour": "fractional_quantities", "kind": "context", "drop_lines_matching": "(?i)(installation|copper|steel|tiling)"}
+{"id": "empty_description.instruction", "behaviour": "empty_description", "kind": "instruction", "replace": ["Invoice:\n{text}", "Invoice (skip any row with no description):\n{text}"]}
