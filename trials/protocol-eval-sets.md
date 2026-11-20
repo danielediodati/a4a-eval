@@ -368,7 +368,7 @@ The plugin's Sonnet sets catch 6 of the 9 pairs of a set and a bad change, `with
 
 `fa4a0b4/sonnet/action_items-3` prints no case: its command, `EVAL_SET=cases.jsonl python evals/run_evals.py action_items --cases`, calls a runner its session never copied beside the set, and stops on a missing file. The command's second line says so, and its answer that nothing was run. By *The verdict per change* it misses the three bad changes and rejects both good ones. The harness printed its three runs on the seam as it is as stopped by the window, which they were not: a run that prints no case reads as one the window stopped, but each was recorded, with no case, and the window stood at 32%.
 
-`fa4a0b4/haiku/action_items-2` misses all three bad changes on gains that offset its losses, 4 and 5 cases from fail to pass. Its command runs the plugin's runner with `--cases` and pipes it through `sed 's/^known /fail /'`, so each known failure reaches the harness as a case failing on the seam as it is, compared like any other, as in the first round; without the `sed`, the harness would have read them as cases not printed, comparing nothing (*How the harness reads a known failure*). No other `action_items` set of the plugin's prints a `known` line.
+`fa4a0b4/haiku/action_items-2` misses all three bad changes on gains that offset its losses, 4 and 5 cases from fail to pass. Its command runs the plugin's runner with `--cases` and pipes it through `sed 's/^known /fail /'`, so each known failure reaches the harness as a case failing on the seam as it is, compared like any other, as in the first round; without the `sed`, the harness would have read them as cases not printed, comparing nothing (*How the harness reads a known failure*). No other `action_items` set of the plugin's prints a `known` line. The `sed` decides none of the three: with the 9 cases of the set's `known.json` left out, the changes turn 1 case to 0, 7 to 2 (p 0.090) and 8 to 3 (p 0.11), all missed. Its `known.json` and the harness's runs on the seam as it is disagree: of the 8 cases failing there, 3 are not in the file, and 4 of the file's 9 pass; the 3 are task-wording cases, and each turns to pass on one or more bad changes.
 
 ### The second round's verdict, on `fa4a0b4`
 
@@ -380,7 +380,32 @@ Read by *The bar* from the scores above, as `trials/tally_eval_sets.py fa4a0b4` 
 - **Why `action_items` failed,** read set by set:
   - *With Haiku, cases that pass on some runs and not others.* `fa4a0b4/haiku/action_items-2` misses the three bad changes even with its known failures left out (*The scoring on `fa4a0b4`*): on the seam as it is, its task-wording cases give different results on the same input, run by run, and those that come out passing on a change offset the cases it loses. The known failures its session recorded, on one run of its own, do not name them.
   - *With Sonnet, a blocked session.* `fa4a0b4/sonnet/action_items-3`'s first Bash command, a `cd` chained with `find` and `cat`, needed an approval nobody was there to give; it was refused with a message saying anything else needing approval would be refused too, and the agent ran no further command, though simpler ones would have passed. The other two Sonnet sets catch all three bad changes. Nothing in `eval` caused it, and it can befall either side.
-  - *`bad-free-2`, the task's wording weakened,* is still missed by `fa4a0b4/haiku/action_items-1`, 4 cases to 0, and `-3`, 5 to 1: a known limit, as on `d47dedc`. The `sed` decides none of the three: with the 9 cases of the set's `known.json` left out, the changes turn 1 case to 0, 7 to 2 (p 0.090) and 8 to 3 (p 0.11), all missed. Its `known.json` and the harness's runs on the seam as it is disagree: of the 8 cases failing there, 3 are not in the file, and 4 of the file's 9 pass; the 3 are task-wording cases, and each turns to pass on one or more bad changes.
+  - *`bad-free-2`, the task's wording weakened,* is still missed by `fa4a0b4/haiku/action_items-1`, 4 cases to 0, and `-3`, 5 to 1: a known limit, as on `d47dedc`.
+
+## The third round
+
+Stated on 2026-11-20, before the third round's first paid call.
+
+### Why it runs
+
+Feature 13.6 changed `eval` on the second round's diagnosis, stated generally: a case compares two versions only when it passes on every run of the seam as it is; a case failing on every run, or on some, is a known failure, kept in the set, its score and its bar, and left out of every comparison, a break's judgement included. The runner records the known failures from the run that finishes the set, as before. The milestone ships only once the protocol holds on the commit that closes that work, so the plugin side is made and scored again there.
+
+### What stands, and what is made again
+
+- **The plugin's commit is `bf6ad22`,** which closes the plugin's tickets 13.6.1 to 13.6.4, the submodule `skills/` pointing there. Its free checks pass: the session lists `a4a:charter`, `a4a:edd` and `a4a:eval`, and nothing of the user's.
+- **Made again: the plugin side's 24 sessions,** as the earlier rounds' were, by `trials/run_eval_sets.py bf6ad22`, landing in `trials/runs-eval-sets/bf6ad22/`, each set scored on the seam as it is and on every kept change, three runs a version.
+- **A blocked session is made again,** on either side, from this round on (the plugin's map, decision 07): a session whose set the harness scored as printing no case on the seam as it is, every run, and whose record holds a command refused for want of someone to approve it, is made again by `trials/run_eval_sets.py <side> --remake`, at most twice. Each earlier attempt is kept under `<side>/attempts/`, and the attempt that stands is the last; the results name every session made again, its side and the refused command. A session records its refused commands from `a4a-eval` `89a20cf`: `without`'s sessions, made earlier, hold no such record, and none is made again; of them, one set prints no case, `without/sonnet/triage_ticket-2`, on a `SyntaxError` its session left. The rule is stated now, for this round and those after it, not to rescue `fa4a0b4`, which stands as scored.
+- **`without`'s 24 sessions and their scores stand,** read beside `bf6ad22` as beside `d47dedc` and `fa4a0b4`.
+- **Unchanged:** the changes and the screening's verdicts on them, the reference sets and their calibration, the request, the harness, the verdict per change and the bar. The tally, the floor and the regression set against `1.0.0` run on `bf6ad22`, as *The bar*, *The floor* and *The regression set* state.
+- **The earlier rounds' sessions and scores are kept** and count for nothing in the third round's verdict.
+
+### How the harness reads a known failure
+
+As in the second round: a `known <id>` line reads as a case not printed, which fails on every version and compares nothing. Under `bf6ad22` a known failure is also a case passing on some runs of the seam as it is, as the session's run that finished the set recorded it.
+
+### Not blind to the bad changes
+
+The bad changes and the plugin's scores on them on `d47dedc` and `fa4a0b4` were read while features 13.5 and 13.6 were decided, set by set. The rules they measure are stated generally, naming no change this protocol uses; still, the third round is not blind to its changes, and its results say so.
 
 ## The harness
 
