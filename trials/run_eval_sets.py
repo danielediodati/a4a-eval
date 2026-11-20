@@ -21,6 +21,12 @@ seam's model, which only the window sees: no session starts past 95% of the
 five-hour or the seven-day window, nor unless its worst share fits beside those in flight, and the
 sessions in flight are ended there, leaving nothing.
 
+A session can be blocked: a command it runs needs an approval nobody is there to give, and is refused.
+Each session's record keeps the denials its closing result reports. --remake makes again every session
+of the side whose set the harness scored as printing no case on the seam as it is and whose record
+holds a denial, at most twice a session (protocol-eval-sets.md); each earlier attempt is kept under
+<side>/attempts/<model>/<seam>-<n>/<k>/, its scores with it, and the attempt that stands is the last.
+
 Before any paid call it checks, for free, that no instructions file sits above the work directory and
 that a session started as these start lists the plugin's skills on <commit>, none on `without`, and
 nothing else of the user's. --dry-run stops there, with the plan printed.
@@ -40,6 +46,7 @@ from typing import NamedTuple
 
 import run_regression
 import run_trials
+import score_eval_sets
 import window
 
 TRIALS = Path(__file__).resolve().parent
@@ -49,6 +56,7 @@ WITHOUT = run_regression.WITHOUT
 SEAMS = ("triage_ticket", "action_items", "extract_invoice", "recommend_products")
 MODELS = ("sonnet", "haiku")
 REPEATS = 3
+REMAKES = 2  # a blocked session is made again at most this many times (protocol-eval-sets.md)
 TIMEOUT_SECONDS = 2 * 60 * 60  # protocol-eval-sets.md, The second round
 PLUGIN = run_regression.PLUGIN
 CLAUDE = [shutil.which("claude") or "claude"]
@@ -154,12 +162,47 @@ def run(session, side, runs):
     numbers = {"side": side, "model": run_trials.MODELS[session.model], "seam": session.seam,
                "exit_code": outcome.returncode,
                **{key: result.get(key) for key in ("is_error", "subtype", "num_turns", "duration_ms",
-                                                   "total_cost_usd", "session_id")}}
+                                                   "total_cost_usd", "session_id")},
+               "permission_denials": [{"tool": d.get("tool_name"), "command": (d.get("tool_input") or {}).get("command")}
+                                      for d in result.get("permission_denials") or []]}
     if result.get("is_error"):
         numbers["stderr"] = outcome.stderr[-2000:] or result.get("result")
     (out / "session.json").write_text(json.dumps(numbers, indent=2) + "\n", encoding="utf-8")
     run_regression.record(runs, side, f"{session.model}/{session.name}", result.get("total_cost_usd"))
     return numbers
+
+
+def attempts(session, runs, side):
+    """Where a session's earlier attempts are kept, one numbered directory each."""
+    return runs / side / "attempts" / session.model / session.name
+
+
+def attempts_made(session, runs, side):
+    """How many earlier attempts of a session are kept: how many times it was made again."""
+    kept = attempts(session, runs, side)
+    return len([p for p in kept.iterdir() if p.is_dir()]) if kept.exists() else 0
+
+
+def printed_no_case(out):
+    """Whether the harness scored the set on the seam as it is, every run, and no run printed a case."""
+    records = sorted((out / "scores" / "as-is").glob("run-*.json"))
+    return len(records) >= score_eval_sets.RUNS and not any(json.loads(r.read_text(encoding="utf-8")).get("cases") for r in records)
+
+
+def blocked(out):
+    """A session made, its set printing no case on the seam as it is, after a command refused."""
+    record = out / "session.json"
+    return (run_trials.done(out) and printed_no_case(out)
+            and bool(json.loads(record.read_text(encoding="utf-8")).get("permission_denials")))
+
+
+def set_aside(session, runs, side):
+    """Keep a blocked session's attempt, numbered, so that the session is made again."""
+    attempt = attempts_made(session, runs, side) + 1
+    where = attempts(session, runs, side) / str(attempt)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(session.out(runs, side)), str(where))
+    return attempt
 
 
 def plugin_head():
@@ -213,9 +256,23 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--at-most", type=int, help="of the sessions left, start this many in this batch")
     parser.add_argument("--runs", type=Path, default=RUNS)
+    parser.add_argument("--remake", action="store_true",
+                        help=f"make again, at most {REMAKES} times, each session blocked by a refused command")
     args = parser.parse_args(argv)
     runs, side = args.runs.resolve(), args.side
     sessions = plan()
+    if args.remake:
+        for session in sessions:
+            out = session.out(runs, side)
+            if not blocked(out):
+                continue
+            name = f"{side}/{session.model}/{session.name}"
+            if attempts_made(session, runs, side) >= REMAKES:
+                print(f"{name}: blocked, made again {REMAKES} times already: it stands as it is")
+            elif args.dry_run:
+                print(f"{name}: blocked, would be made again")
+            else:
+                print(f"{name}: blocked, made again, its attempt {set_aside(session, runs, side)} kept")
     todo = [s for s in sessions if not run_trials.done(s.out(runs, side))]
     print(f"{side}: {len(sessions)} sessions, {len(sessions) - len(todo)} already made, "
           f"{'no plugin' if side == WITHOUT else f'the plugin at {side}'}; spent so far "

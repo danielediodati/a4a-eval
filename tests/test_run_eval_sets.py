@@ -46,8 +46,10 @@ pathlib.Path(here / "__pycache__").mkdir(exist_ok=True)
 used = float(os.environ.get("FAKE_USED", "0.10"))
 print(json.dumps({"type": "rate_limit_event", "rate_limit_info": {"status": "allowed",
                   "unifiedWindows": {"five_hour": {"utilization": used}}}}), flush=True)
+denied = [{"tool_name": "Bash", "tool_use_id": "t1", "tool_input": {"command": "cd x; find ."}}]     if os.environ.get("FAKE_DENIED") else []
 print(json.dumps({"type": "result", "is_error": False, "result": "the set is written", "num_turns": 9,
-                  "total_cost_usd": float(os.environ.get("FAKE_COST", "0.40"))}), flush=True)
+                  "total_cost_usd": float(os.environ.get("FAKE_COST", "0.40")),
+                  "permission_denials": denied}), flush=True)
 '''
 
 
@@ -217,6 +219,69 @@ class TheBatch(Runner):
         self.assertTrue((copy / "evals" / "triage_ticket" / "cases.jsonl").exists())
         self.assertNotEqual((copy / "seam.py").read_text(encoding="utf-8"),
                             (TRIALS / "seams" / "triage_ticket" / "seam.py").read_text(encoding="utf-8"))
+
+
+class BlockedSessions(Runner):
+    """A session whose set prints no case on the seam as it is, after a command refused for want of
+    someone to approve it, is made again with --remake, at most twice (protocol-eval-sets.md)."""
+
+    def batch(self, *argv, denied=False):
+        env = {"FAKE_USED": "0.10", "FAKE_COST": "0.40", "FAKE_DENIED": "1" if denied else ""}
+        with mock.patch.dict(os.environ, env):
+            return self.main("abc1234", "--parallel", "1", "--at-most", "1", *argv)
+
+    def first(self):
+        return self.runner.plan()[0].out(self.runs, "abc1234")
+
+    def scored(self, cases):
+        """The harness's three runs of the seam as it is, printing `cases` (None: no case)."""
+        for k in (1, 2, 3):
+            record = self.first() / "scores" / "as-is" / f"run-{k}.json"
+            record.parent.mkdir(parents=True, exist_ok=True)
+            record.write_text(json.dumps({"version": "as-is", "run": k, "cases": cases}), encoding="utf-8")
+
+    def record(self):
+        return json.loads((self.first() / "session.json").read_text(encoding="utf-8"))
+
+    def attempts(self):
+        where = self.runs / "abc1234" / "attempts" / "sonnet" / self.runner.plan()[0].name
+        return sorted(p.name for p in where.iterdir()) if where.exists() else []
+
+    def test_a_sessions_record_holds_the_denials_of_its_closing_result(self):
+        self.batch(denied=True)
+        self.assertEqual(self.record()["permission_denials"], [{"tool": "Bash", "command": "cd x; find ."}])
+        self.batch()
+        second = json.loads(self.runner.plan()[1].out(self.runs, "abc1234").joinpath("session.json").read_text(encoding="utf-8"))
+        self.assertEqual(second["permission_denials"], [])
+
+    def test_a_blocked_session_is_made_again_its_attempt_kept_and_at_most_twice(self):
+        self.batch(denied=True)
+        for remade in ("1", "2"):
+            self.scored(None)
+            code, printed = self.batch("--remake", denied=True)
+            self.assertIn("made again", printed)
+            self.assertEqual(self.attempts()[-1], remade)
+            self.assertFalse((self.first() / "scores").exists())
+        kept = self.runs / "abc1234" / "attempts" / "sonnet" / self.runner.plan()[0].name / "1"
+        self.assertTrue((kept / "session.json").exists() and (kept / "scores" / "as-is" / "run-1.json").exists())
+        self.scored(None)
+        code, printed = self.batch("--remake", denied=True)
+        self.assertEqual(self.attempts(), ["1", "2"])
+        self.assertTrue((self.first() / "scores").exists())
+        self.assertIn("made again 2 times already", printed)
+
+    def test_a_session_with_no_denial_or_with_cases_printed_is_not_made_again(self):
+        self.batch()
+        self.scored(None)
+        self.batch("--remake")
+        self.assertEqual(self.attempts(), [])
+        # A denial, but the set printed cases.
+        record = self.first() / "session.json"
+        record.write_text(json.dumps({**self.record(), "permission_denials": [{"tool": "Bash", "command": "x"}]}),
+                          encoding="utf-8")
+        self.scored({"case-1": True})
+        self.batch("--remake")
+        self.assertEqual(self.attempts(), [])
 
 
 if __name__ == "__main__":
