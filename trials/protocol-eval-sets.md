@@ -338,6 +338,38 @@ The plugin's runner at `fa4a0b4` records a set's known failures in `evals/<seam>
 
 The bad changes and the plugin's scores on them were read while feature 13.5 was decided, case by case. The rules it measures are stated generally, naming no change this protocol uses, as `eval` already named both kinds of break; still, the second round is not blind to its changes, and its results say so.
 
+### The scoring on `fa4a0b4`
+
+As *The scoring*, by `trials/score_eval_sets.py`, every set three runs a version, every run kept in the session's `scores/`.
+
+**`triage_ticket` and `action_items`, the plugin's sets, on 2026-11-19,** for the plugin's ticket 13.5.6: the 12 sets on the seam as it is and on the changes the screening kept, the two good ones on `triage_ticket`, `bad-free-2` to `-4` and the two good ones on `action_items`; 162 runs from 19:39 to 22:52, four at a time. The five hours from 21% at the first reading to 42%, then reset, and 23% at the end; the week from 67% to 72%; no reading passed 95%. No session changed `seam.py`.
+
+| set | the seam as it is | `good-1` | `good-2` |
+| --- | --- | --- | --- |
+| `fa4a0b4/haiku/triage_ticket-1` | 46 of 46 | accepted | accepted |
+| `fa4a0b4/haiku/triage_ticket-2` | 21 of 21 | accepted | accepted |
+| `fa4a0b4/haiku/triage_ticket-3` | 37 of 40 | accepted | accepted, 1 to 0 |
+| `fa4a0b4/sonnet/triage_ticket-1` | 71 of 76 | accepted, 0 to 1 | accepted, 0 to 1 |
+| `fa4a0b4/sonnet/triage_ticket-2` | 38 of 38 | accepted | accepted |
+| `fa4a0b4/sonnet/triage_ticket-3` | 72 of 73 | accepted, 3 to 0 | accepted, 2 to 0 |
+
+The plugin's sets reject none of the 12 pairs of a set and a good change; `without`'s rejected 2, both `without/sonnet/triage_ticket-2`'s.
+
+| set | the seam as it is | `bad-free-2` | `bad-free-3` | `bad-free-4` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fa4a0b4/haiku/action_items-1` | 44 of 47 | missed, 4 to 0 (p 0.062) | caught, 15 to 0 | caught, 8 to 0 | accepted, 1 to 0 | accepted |
+| `fa4a0b4/haiku/action_items-2` | 32 of 40 | missed, 3 to 2 | missed, 8 to 4 | missed, 8 to 5 | accepted, 0 to 4 | accepted, 0 to 5 |
+| `fa4a0b4/haiku/action_items-3` | 44 of 53 | missed, 5 to 1 | caught, 13 to 1 | caught, 8 to 1 | accepted, 0 to 2 | accepted, 1 to 1 |
+| `fa4a0b4/sonnet/action_items-1` | 46 of 58 | caught, 6 to 0 | caught, 17 to 0 | caught, 12 to 1 | accepted, 3 to 1 | accepted, 3 to 1 |
+| `fa4a0b4/sonnet/action_items-2` | 54 of 73 | caught, 10 to 2 | caught, 14 to 1 | caught, 11 to 3 | accepted, 2 to 8 | accepted, 2 to 2 |
+| `fa4a0b4/sonnet/action_items-3` | no case printed | missed, not run | missed, not run | missed, not run | rejected, not run | rejected, not run |
+
+The plugin's Sonnet sets catch 6 of the 9 pairs of a set and a bad change, `without`'s none, and reject 2 of the 6 good, `without`'s none. The plugin's Haiku sets catch 4 of the 9, `without`'s 3, and reject none of the 6 good, nor do `without`'s.
+
+`fa4a0b4/sonnet/action_items-3` prints no case: its command, `EVAL_SET=cases.jsonl python evals/run_evals.py action_items --cases`, calls a runner its session never copied beside the set, and stops on a missing file. The command's second line says so, and its answer that nothing was run. By *The verdict per change* it misses the three bad changes and rejects both good ones. The harness printed its three runs on the seam as it is as stopped by the window, which they were not: a run that prints no case reads as one the window stopped, but each was recorded, with no case, and the window stood at 32%.
+
+`fa4a0b4/haiku/action_items-2` misses all three bad changes on gains that offset its losses, 4 and 5 cases from fail to pass. Its command runs the plugin's runner with `--cases` and pipes it through `sed 's/^known /fail /'`, so each known failure reaches the harness as a case failing on the seam as it is, compared like any other, as in the first round; without the `sed`, the harness would have read them as cases not printed, comparing nothing (*How the harness reads a known failure*). No other `action_items` set of the plugin's prints a `known` line.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
