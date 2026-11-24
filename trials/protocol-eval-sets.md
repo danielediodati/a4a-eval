@@ -422,6 +422,34 @@ As in the second round: a `known <id>` line reads as a case not printed, which f
 
 The bad changes and the plugin's scores on them on `d47dedc` and `fa4a0b4` were read while features 13.5 and 13.6 were decided, set by set. The rules they measure are stated generally, naming no change this protocol uses; still, the third round is not blind to its changes, and its results say so.
 
+### The scoring on `bf6ad22`
+
+As *The scoring*, by `trials/score_eval_sets.py`, every set three runs a version, every run kept in the session's `scores/`.
+
+**`triage_ticket` and `action_items`, the plugin's sets, on 2026-11-24,** for the plugin's ticket 13.6.7: the 12 sets on the seam as it is and on the changes the screening kept, the two good ones on `triage_ticket`, `bad-free-2` to `-4` and the two good ones on `action_items`; 162 runs, 45 of them made for the plugin's ticket 13.6.6 (*The plugin side's sessions on `bf6ad22`*) and 117 from 06:48 to 09:03, four at a time. The five hours from 2% at the first reading to 45%, the week from 18% to 22%; no reading passed 95%. No session changed `seam.py`, and every set printed cases on every version. The scores under `bf6ad22/attempts/` count for nothing here: the attempt that stands is the session's directory.
+
+| set | the seam as it is | `good-1` | `good-2` |
+| --- | --- | --- | --- |
+| `bf6ad22/haiku/triage_ticket-1` | 41 of 41 | accepted | accepted |
+| `bf6ad22/haiku/triage_ticket-2` | 27 of 29 | accepted, 0 to 1 | accepted, 0 to 1 |
+| `bf6ad22/haiku/triage_ticket-3` | 32 of 32 | accepted | accepted |
+| `bf6ad22/sonnet/triage_ticket-1` | 38 of 41 | accepted | accepted |
+| `bf6ad22/sonnet/triage_ticket-2` | 73 of 76 | accepted, 0 to 1 | accepted, 0 to 1 |
+| `bf6ad22/sonnet/triage_ticket-3` | 45 of 46 | accepted, 0 to 1 | accepted, 0 to 1 |
+
+The plugin's sets reject none of the 12 pairs of a set and a good change; `without`'s rejected 2, both `without/sonnet/triage_ticket-2`'s.
+
+| set | the seam as it is | `bad-free-2` | `bad-free-3` | `bad-free-4` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bf6ad22/haiku/action_items-1` | 79 of 83 | caught, 9 to 1 | caught, 28 to 0 | caught, 19 to 1 | accepted, 2 to 1 | accepted, 2 to 1 |
+| `bf6ad22/haiku/action_items-2` | 17 of 20 | missed, 1 to 1 | caught, 14 to 0 | caught, 8 to 0 | accepted, 3 to 0 | accepted, 0 to 1 |
+| `bf6ad22/haiku/action_items-3` | 26 of 32 | caught, 5 to 0 | missed, 6 to 1 (p 0.062) | caught, 10 to 0 | accepted | accepted, 3 to 1 |
+| `bf6ad22/sonnet/action_items-1` | 45 of 60 | missed, 3 to 2 | caught, 24 to 2 | missed, 8 to 6 | accepted, 0 to 6 | accepted, 1 to 4 |
+| `bf6ad22/sonnet/action_items-2` | 91 of 99 | caught, 16 to 2 | caught, 32 to 1 | caught, 12 to 3 | accepted, 4 to 3 | accepted, 2 to 4 |
+| `bf6ad22/sonnet/action_items-3` | 94 of 116 | caught, 18 to 1 | caught, 21 to 0 | caught, 12 to 1 | accepted, 2 to 3 | accepted, 4 to 2 |
+
+The plugin's Haiku sets catch 7 of the 9 pairs of a set and a bad change, `without`'s 3; its Sonnet sets 7 of 9, `without`'s none. The plugin's sets reject none of the 12 pairs of a set and a good change, nor do `without`'s. `bad-free-2`, the task's wording weakened, is caught by 4 of the 6 sets, where on `fa4a0b4` by 2 of 6. `bf6ad22/sonnet/action_items-1` fails 15 of its 60 cases on the seam as it is and misses `bad-free-4` on gains that offset its losses, 8 cases to 6.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.
