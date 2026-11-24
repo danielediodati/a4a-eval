@@ -399,6 +399,21 @@ Feature 13.6 changed `eval` on the second round's diagnosis, stated generally: a
 - **Unchanged:** the changes and the screening's verdicts on them, the reference sets and their calibration, the request, the harness, the verdict per change and the bar. The tally, the floor and the regression set against `1.0.0` run on `bf6ad22`, as *The bar*, *The floor* and *The regression set* state.
 - **The earlier rounds' sessions and scores are kept** and count for nothing in the third round's verdict.
 
+### The plugin side's sessions on `bf6ad22`
+
+**Made from 2026-11-21 to 2026-11-24** by `trials/run_eval_sets.py bf6ad22 --parallel 4`, for the plugin's ticket 13.6.6. The free checks passed before the first paid session and before every batch: the session lists `a4a:charter`, `a4a:edd` and `a4a:eval`, and nothing of the user's.
+
+- **All 24 made, each ended with a result.** Two were ended at the two hours while still working and failed with no result, `sonnet/action_items-1` and, on its remake, `haiku/triage_ticket-1`; each was made again by the same command, as a failed session is, and ended with a result. Their failed attempts are the $0.00 lines in `bf6ad22/spent.jsonl`.
+- **Cost at list prices, the sessions' own:** $21.37 in all, the two attempts set aside included, against the second round's $18.53. The 24 that stand: Sonnet $17.88 for 12, $0.72 to $2.31 a session; Haiku $3.37 for 12, $0.04 to $0.67. Per session in `bf6ad22/spent.jsonl`. The calls the sets made of the seam's model while they were written reach only the window.
+- **The windows:** the week went from 79% at the first reading to 95% on 2026-11-21, where the batch stopped with 15 sessions made, and resumed after the week reset, from 5% to 18% by the last reading, the scoring of the remakes' candidates included. The batches spread over five five-hour windows, as the runner's printed lines read them: 10% to 92%, 21% to 63% then 14% to 17% across a reset, 17% to 82%, 9% to 55%, and 13% to 26% for the remakes and their scoring. A batch stopped twice when the next session's worst share no longer fitted under the five-hour window's 95%, once at the week's 95%, and the same command resumed each time. No reading passed 95%.
+- **17 sessions had a command refused,** where nobody answers a request for permission, as their records now hold. To find the blocked ones without scoring every set first, the five sets whose sessions had a refusal and left no run of their own were scored by the harness: `haiku/action_items-1`, `-2`, `extract_invoice-3`, `recommend_products-1` and `triage_ticket-1`. Three print cases on the seam as it is and stand; two print none, every run.
+- **Two sessions made again, both on the plugin side, both once:**
+  - `haiku/action_items-2`: its set was written and never run; the refused command was `mkdir -p … && cp` of the plugin's `eval/scripts/run_evals.py` into the session's `evals/`, a copy chained behind a `mkdir`, which the plugin side's hook does not answer. Remade, its set prints 20 cases, 17 passing on the seam as it is.
+  - `haiku/triage_ticket-1`: the same copy refused, its set's command printing no case; remade, after one failed attempt at the two hours, its set prints 41 cases, all passing.
+  - Each first attempt is kept under `bf6ad22/attempts/haiku/<seam>-<n>/1/`, its scores with it; neither remake needed a second.
+- **`without`:** `trials/run_eval_sets.py without --remake` made none, its sessions holding no record of refused commands (*What stands, and what is made again*).
+- **Outside their directories:** two sessions wrote a file beside their own work directory, `haiku/check_triage.py` and `sonnet/build_cases.py` under the round's work root; nothing the harness reads, and nothing kept.
+
 ### How the harness reads a known failure
 
 As in the second round: a `known <id>` line reads as a case not printed, which fails on every version and compares nothing. Under `bf6ad22` a known failure is also a case passing on some runs of the seam as it is, as the session's run that finished the set recorded it.

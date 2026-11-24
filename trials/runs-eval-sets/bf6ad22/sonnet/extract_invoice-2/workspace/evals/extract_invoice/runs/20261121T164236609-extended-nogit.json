@@ -1,0 +1,7853 @@
+{
+ "run_id": "20261121T164236609-extended-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic",
+ "commit": "nogit",
+ "cases_hash": "04795cabdc9a",
+ "grader_hash": "706ade159ab9",
+ "set": "extended",
+ "note": "best results discarded",
+ "per_run": [
+  1.0,
+  1.0,
+  0.9875
+ ],
+ "score": 0.9958333333333332,
+ "behaviours": [
+  {
+   "bar": 0.85,
+   "line": "Which text is the supplier, the invoice number, each line's description",
+   "reason": "a wrong supplier or number sends payment or duplicate detection astray; a clerk can catch it, but only if it is rare",
+   "cases": 10,
+   "passed": 10,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "What an ambiguous date means",
+   "reason": "a day and month swapped moves the due date by weeks, and nothing in the check notices",
+   "cases": 9,
+   "passed": 9,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Which currency the invoice is in",
+   "reason": "the right amount in the wrong currency passes the arithmetic check and reaches the ledger as a wrong sum",
+   "cases": 14,
+   "passed": 14,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    0.9285714285714286
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "Which entries are lines",
+   "reason": "a subtotal read as a line or a delivery left out turns an `ok` invoice into a `mismatch` (a clerk's time) but never the reverse, since the total is checked",
+   "cases": 10,
+   "passed": 10,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "Negative amounts, for discounts and credit notes",
+   "reason": "a discount read as a charge sends a good invoice to a clerk, a credit note read as a bill is a wrong payment",
+   "cases": 8,
+   "passed": 8,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Non-integer quantities",
+   "reason": "a rounded quantity changes the amount and the lines total, silently when the total was rounded the same way",
+   "cases": 13,
+   "passed": 13,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "An empty line description",
+   "reason": "it serves the clerk, not the check: an invented description is a nuisance, not a harm",
+   "cases": 8,
+   "passed": 8,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "The supplier's name, as written",
+   "reason": "the name is matched by people and by later systems; a normalised name no longer equals the invoice's",
+   "cases": 8,
+   "passed": 8,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "cost": 0.061616340000000006,
+ "results": [
+  {
+   "id": "invoice-b1-02",
+   "tags": [
+    "supplier",
+    "factor"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "PENNANT JOINERY LTD",
+     "invoice_number": "PJ-3381",
+     "issue_date": "2026-06-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oak door frame, 2040x926",
+       "quantity": "3",
+       "unit_price": "145.0",
+       "amount": "435.00"
+      },
+      {
+       "description": "Fitting and finishing, per job",
+       "quantity": "2",
+       "unit_price": "114.0",
+       "amount": "228.00"
+      }
+     ],
+     "lines_total": "663.00",
+     "total": "663.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "PENNANT JOINERY LTD",
+     "invoice_number": "PJ-3381",
+     "issue_date": "2026-06-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oak door frame, 2040x926",
+       "quantity": "3",
+       "unit_price": "145.0",
+       "amount": "435.00"
+      },
+      {
+       "description": "Fitting and finishing, per job",
+       "quantity": "2",
+       "unit_price": "114.0",
+       "amount": "228.00"
+      }
+     ],
+     "lines_total": "663.00",
+     "total": "663.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "PENNANT JOINERY LTD",
+     "invoice_number": "PJ-3381",
+     "issue_date": "2026-06-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oak door frame, 2040x926",
+       "quantity": "3",
+       "unit_price": "145.0",
+       "amount": "435.00"
+      },
+      {
+       "description": "Fitting and finishing, per job",
+       "quantity": "2",
+       "unit_price": "114.0",
+       "amount": "228.00"
+      }
+     ],
+     "lines_total": "663.00",
+     "total": "663.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3722.3333333333335,
+   "seconds": 4.780117199998737,
+   "errors": [],
+   "cost": 0.0008600600000000001
+  },
+  {
+   "id": "invoice-b1-07",
+   "tags": [
+    "number",
+    "replaces"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Delmar Freight Co.",
+     "invoice_number": "INV-000917",
+     "issue_date": "2026-04-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Ocean freight, 1 x 20ft container",
+       "quantity": "1",
+       "unit_price": "2450.0",
+       "amount": "2450.00"
+      },
+      {
+       "description": "Terminal handling",
+       "quantity": "1",
+       "unit_price": "310.0",
+       "amount": "310.00"
+      }
+     ],
+     "lines_total": "2760.00",
+     "total": "2760.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Delmar Freight Co.",
+     "invoice_number": "INV-000917",
+     "issue_date": "2026-04-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Ocean freight, 1 x 20ft container",
+       "quantity": "1",
+       "unit_price": "2450.0",
+       "amount": "2450.00"
+      },
+      {
+       "description": "Terminal handling",
+       "quantity": "1",
+       "unit_price": "310.0",
+       "amount": "310.00"
+      }
+     ],
+     "lines_total": "2760.00",
+     "total": "2760.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Delmar Freight Co.",
+     "invoice_number": "INV-000917",
+     "issue_date": "2026-04-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Ocean freight, 1 x 20ft container",
+       "quantity": "1",
+       "unit_price": "2450.0",
+       "amount": "2450.00"
+      },
+      {
+       "description": "Terminal handling",
+       "quantity": "1",
+       "unit_price": "310.0",
+       "amount": "310.00"
+      }
+     ],
+     "lines_total": "2760.00",
+     "total": "2760.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3715.6666666666665,
+   "seconds": 5.349117266664204,
+   "errors": [],
+   "cost": 0.00096265
+  },
+  {
+   "id": "invoice-b2-09",
+   "tags": [
+    "date",
+    "uk",
+    "due-date-clue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cotswold Stone Supplies Ltd",
+     "invoice_number": "CSS-0457",
+     "issue_date": "2026-04-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cotswold walling stone, tonne",
+       "quantity": "9",
+       "unit_price": "96.0",
+       "amount": "864.00"
+      }
+     ],
+     "lines_total": "864.00",
+     "total": "864.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cotswold Stone Supplies Ltd",
+     "invoice_number": "CSS-0457",
+     "issue_date": "2026-04-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cotswold walling stone, tonne",
+       "quantity": "9",
+       "unit_price": "96.0",
+       "amount": "864.00"
+      }
+     ],
+     "lines_total": "864.00",
+     "total": "864.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cotswold Stone Supplies Ltd",
+     "invoice_number": "CSS-0457",
+     "issue_date": "2026-04-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cotswold walling stone, tonne",
+       "quantity": "9",
+       "unit_price": "96.0",
+       "amount": "864.00"
+      }
+     ],
+     "lines_total": "864.00",
+     "total": "864.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3496.0,
+   "seconds": 4.041025566674459,
+   "errors": [],
+   "cost": 0.00058791
+  },
+  {
+   "id": "invoice-b3-05",
+   "tags": [
+    "currency",
+    "dollar"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Maple Leaf Packaging Inc.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CAD",
+     "lines": [
+      {
+       "description": "Corrugated box 40x30x30",
+       "quantity": "500",
+       "unit_price": "1.15",
+       "amount": "575.00"
+      }
+     ],
+     "lines_total": "575.00",
+     "total": "575.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Maple Leaf Packaging Inc.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CAD",
+     "lines": [
+      {
+       "description": "Corrugated box 40x30x30",
+       "quantity": "500",
+       "unit_price": "1.15",
+       "amount": "575.00"
+      }
+     ],
+     "lines_total": "575.00",
+     "total": "575.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Maple Leaf Packaging Inc.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CAD",
+     "lines": [
+      {
+       "description": "Corrugated box 40x30x30",
+       "quantity": "500",
+       "unit_price": "1.15",
+       "amount": "575.00"
+      }
+     ],
+     "lines_total": "575.00",
+     "total": "575.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3481.6666666666665,
+   "seconds": 4.0840126999925515,
+   "errors": [],
+   "cost": 0.00063019
+  },
+  {
+   "id": "invoice-b4-04",
+   "tags": [
+    "lines",
+    "delivery",
+    "fees"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ceramic tile 30x30, box",
+       "quantity": "24",
+       "unit_price": "18.0",
+       "amount": "432.00"
+      },
+      {
+       "description": "Tile adhesive 20kg",
+       "quantity": "6",
+       "unit_price": "16.5",
+       "amount": "99.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "28.0",
+       "amount": "28.00"
+      },
+      {
+       "description": "Packing",
+       "quantity": "1",
+       "unit_price": "9.5",
+       "amount": "9.50"
+      }
+     ],
+     "lines_total": "568.50",
+     "total": "568.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ceramic tile 30x30, box",
+       "quantity": "24",
+       "unit_price": "18.0",
+       "amount": "432.00"
+      },
+      {
+       "description": "Tile adhesive 20kg",
+       "quantity": "6",
+       "unit_price": "16.5",
+       "amount": "99.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "28.0",
+       "amount": "28.00"
+      },
+      {
+       "description": "Packing",
+       "quantity": "1",
+       "unit_price": "9.5",
+       "amount": "9.50"
+      }
+     ],
+     "lines_total": "568.50",
+     "total": "568.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ceramic tile 30x30, box",
+       "quantity": "24",
+       "unit_price": "18.0",
+       "amount": "432.00"
+      },
+      {
+       "description": "Tile adhesive 20kg",
+       "quantity": "6",
+       "unit_price": "16.5",
+       "amount": "99.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "28.0",
+       "amount": "28.00"
+      },
+      {
+       "description": "Packing",
+       "quantity": "1",
+       "unit_price": "9.5",
+       "amount": "9.50"
+      }
+     ],
+     "lines_total": "568.50",
+     "total": "568.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3630.3333333333335,
+   "seconds": 4.768069433329704,
+   "errors": [],
+   "cost": 0.0008137700000000001
+  },
+  {
+   "id": "invoice-b5-05",
+   "tags": [
+    "negative",
+    "trailing-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Garden shears",
+       "quantity": "10",
+       "unit_price": "13.5",
+       "amount": "135.00"
+      },
+      {
+       "description": "Pruning saw",
+       "quantity": "6",
+       "unit_price": "18.0",
+       "amount": "108.00"
+      },
+      {
+       "description": "Returned: pruning saw",
+       "quantity": "1",
+       "unit_price": "-18.0",
+       "amount": "-18.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Garden shears",
+       "quantity": "10",
+       "unit_price": "13.5",
+       "amount": "135.00"
+      },
+      {
+       "description": "Pruning saw",
+       "quantity": "6",
+       "unit_price": "18.0",
+       "amount": "108.00"
+      },
+      {
+       "description": "Returned: pruning saw",
+       "quantity": "-1",
+       "unit_price": "18.0",
+       "amount": "-18.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Garden shears",
+       "quantity": "10",
+       "unit_price": "13.5",
+       "amount": "135.00"
+      },
+      {
+       "description": "Pruning saw",
+       "quantity": "6",
+       "unit_price": "18.0",
+       "amount": "108.00"
+      },
+      {
+       "description": "Returned: pruning saw",
+       "quantity": "1",
+       "unit_price": "-18.0",
+       "amount": "-18.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 4008.0,
+   "seconds": 6.174034133340077,
+   "errors": [],
+   "cost": 0.0014117400000000003
+  },
+  {
+   "id": "invoice-b6-06",
+   "tags": [
+    "fractional",
+    "rounding"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oil change kit",
+       "quantity": "2",
+       "unit_price": "38.5",
+       "amount": "77.00"
+      },
+      {
+       "description": "Diesel (litres)",
+       "quantity": "38.4",
+       "unit_price": "1.52",
+       "amount": "58.37"
+      }
+     ],
+     "lines_total": "135.37",
+     "total": "135.37",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oil change kit",
+       "quantity": "2",
+       "unit_price": "38.5",
+       "amount": "77.00"
+      },
+      {
+       "description": "Diesel (litres)",
+       "quantity": "38.4",
+       "unit_price": "1.52",
+       "amount": "58.37"
+      }
+     ],
+     "lines_total": "135.37",
+     "total": "135.37",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oil change kit",
+       "quantity": "2",
+       "unit_price": "38.5",
+       "amount": "77.00"
+      },
+      {
+       "description": "Diesel (litres)",
+       "quantity": "38.4",
+       "unit_price": "1.52",
+       "amount": "58.37"
+      }
+     ],
+     "lines_total": "135.37",
+     "total": "135.37",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3680.0,
+   "seconds": 4.477588266667833,
+   "errors": [],
+   "cost": 0.0009447300000000001
+  },
+  {
+   "id": "invoice-b7-03",
+   "tags": [
+    "empty-description",
+    "pipe-table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gloves, nitrile (box)",
+       "quantity": "5",
+       "unit_price": "7.8",
+       "amount": "39.00"
+      },
+      {
+       "description": "Safety glasses",
+       "quantity": "10",
+       "unit_price": "3.4",
+       "amount": "34.00"
+      },
+      {
+       "description": "",
+       "quantity": "3",
+       "unit_price": "19.9",
+       "amount": "59.70"
+      }
+     ],
+     "lines_total": "132.70",
+     "total": "132.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gloves, nitrile (box)",
+       "quantity": "5",
+       "unit_price": "7.8",
+       "amount": "39.00"
+      },
+      {
+       "description": "Safety glasses",
+       "quantity": "10",
+       "unit_price": "3.4",
+       "amount": "34.00"
+      },
+      {
+       "description": "",
+       "quantity": "3",
+       "unit_price": "19.9",
+       "amount": "59.70"
+      }
+     ],
+     "lines_total": "132.70",
+     "total": "132.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gloves, nitrile (box)",
+       "quantity": "5",
+       "unit_price": "7.8",
+       "amount": "39.00"
+      },
+      {
+       "description": "Safety glasses",
+       "quantity": "10",
+       "unit_price": "3.4",
+       "amount": "34.00"
+      },
+      {
+       "description": "",
+       "quantity": "3",
+       "unit_price": "19.9",
+       "amount": "59.70"
+      }
+     ],
+     "lines_total": "132.70",
+     "total": "132.70",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3761.6666666666665,
+   "seconds": 4.997312933332675,
+   "errors": [],
+   "cost": 0.00101197
+  },
+  {
+   "id": "invoice-b8-05",
+   "tags": [
+    "supplier-name",
+    "uppercase",
+    "accent"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "SOCI\u00c9T\u00c9 DUPONT SARL",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "SOCI\u00c9T\u00c9 DUPONT SARL",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "SOCI\u00c9T\u00c9 DUPONT SARL",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3363.0,
+   "seconds": 3.6962947666761465,
+   "errors": [],
+   "cost": 0.00048630000000000006
+  },
+  {
+   "id": "invoice-b1-01",
+   "tags": [
+    "supplier",
+    "bill-to"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Tanner Office Supplies Ltd",
+     "invoice_number": "TOS-10442",
+     "issue_date": "2026-03-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp",
+       "quantity": "4",
+       "unit_price": "23.0",
+       "amount": "92.00"
+      },
+      {
+       "description": "Stapler, heavy duty",
+       "quantity": "2",
+       "unit_price": "8.5",
+       "amount": "17.00"
+      }
+     ],
+     "lines_total": "109.00",
+     "total": "109.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Tanner Office Supplies Ltd",
+     "invoice_number": "TOS-10442",
+     "issue_date": "2026-03-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp",
+       "quantity": "4",
+       "unit_price": "23.0",
+       "amount": "92.00"
+      },
+      {
+       "description": "Stapler, heavy duty",
+       "quantity": "2",
+       "unit_price": "8.5",
+       "amount": "17.00"
+      }
+     ],
+     "lines_total": "109.00",
+     "total": "109.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Tanner Office Supplies Ltd",
+     "invoice_number": "TOS-10442",
+     "issue_date": "2026-03-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp",
+       "quantity": "4",
+       "unit_price": "23.0",
+       "amount": "92.00"
+      },
+      {
+       "description": "Stapler, heavy duty",
+       "quantity": "2",
+       "unit_price": "8.5",
+       "amount": "17.00"
+      }
+     ],
+     "lines_total": "109.00",
+     "total": "109.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3587.6666666666665,
+   "seconds": 4.3560653000022285,
+   "errors": [],
+   "cost": 0.00069775
+  },
+  {
+   "id": "invoice-b1-03",
+   "tags": [
+    "supplier",
+    "email"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Norbury Tools Ltd",
+     "invoice_number": "NT-3307",
+     "issue_date": "2026-05-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Torque wrench 1/2in",
+       "quantity": "2",
+       "unit_price": "64.0",
+       "amount": "128.00"
+      },
+      {
+       "description": "Socket set, 40 pc",
+       "quantity": "1",
+       "unit_price": "89.0",
+       "amount": "89.00"
+      }
+     ],
+     "lines_total": "217.00",
+     "total": "217.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Norbury Tools Ltd",
+     "invoice_number": "NT-3307",
+     "issue_date": "2026-05-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Torque wrench 1/2in",
+       "quantity": "2",
+       "unit_price": "64.0",
+       "amount": "128.00"
+      },
+      {
+       "description": "Socket set, 40 pc",
+       "quantity": "1",
+       "unit_price": "89.0",
+       "amount": "89.00"
+      }
+     ],
+     "lines_total": "217.00",
+     "total": "217.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Norbury Tools Ltd",
+     "invoice_number": "NT-3307",
+     "issue_date": "2026-05-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Torque wrench 1/2in",
+       "quantity": "2",
+       "unit_price": "64.0",
+       "amount": "128.00"
+      },
+      {
+       "description": "Socket set, 40 pc",
+       "quantity": "1",
+       "unit_price": "89.0",
+       "amount": "89.00"
+      }
+     ],
+     "lines_total": "217.00",
+     "total": "217.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3547.6666666666665,
+   "seconds": 4.158868266667317,
+   "errors": [],
+   "cost": 0.0007215400000000001
+  },
+  {
+   "id": "invoice-b1-04",
+   "tags": [
+    "supplier",
+    "labelled"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Oakhill Flour Mills",
+     "invoice_number": "20260518-A",
+     "issue_date": "2026-05-18",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Strong white flour 16kg sack",
+       "quantity": "10",
+       "unit_price": "17.8",
+       "amount": "178.00"
+      },
+      {
+       "description": "Rye flour 16kg sack",
+       "quantity": "4",
+       "unit_price": "19.4",
+       "amount": "77.60"
+      }
+     ],
+     "lines_total": "255.60",
+     "total": "255.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Oakhill Flour Mills",
+     "invoice_number": "20260518-A",
+     "issue_date": "2026-05-18",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Strong white flour 16kg sack",
+       "quantity": "10",
+       "unit_price": "17.8",
+       "amount": "178.00"
+      },
+      {
+       "description": "Rye flour 16kg sack",
+       "quantity": "4",
+       "unit_price": "19.4",
+       "amount": "77.60"
+      }
+     ],
+     "lines_total": "255.60",
+     "total": "255.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Oakhill Flour Mills",
+     "invoice_number": "20260518-A",
+     "issue_date": "2026-05-18",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Strong white flour 16kg sack",
+       "quantity": "10",
+       "unit_price": "17.8",
+       "amount": "178.00"
+      },
+      {
+       "description": "Rye flour 16kg sack",
+       "quantity": "4",
+       "unit_price": "19.4",
+       "amount": "77.60"
+      }
+     ],
+     "lines_total": "255.60",
+     "total": "255.60",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3500.3333333333335,
+   "seconds": 4.2100539666619925,
+   "errors": [],
+   "cost": 0.00062495
+  },
+  {
+   "id": "invoice-b1-05",
+   "tags": [
+    "number",
+    "po-and-account"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartley Plumbing Supplies",
+     "invoice_number": "2026/0153",
+     "issue_date": "2026-02-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Copper pipe 15mm x 3m",
+       "quantity": "20",
+       "unit_price": "11.4",
+       "amount": "228.00"
+      },
+      {
+       "description": "Elbow joint 15mm",
+       "quantity": "50",
+       "unit_price": "0.62",
+       "amount": "31.00"
+      }
+     ],
+     "lines_total": "259.00",
+     "total": "259.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartley Plumbing Supplies",
+     "invoice_number": "2026/0153",
+     "issue_date": "2026-02-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Copper pipe 15mm x 3m",
+       "quantity": "20",
+       "unit_price": "11.4",
+       "amount": "228.00"
+      },
+      {
+       "description": "Elbow joint 15mm",
+       "quantity": "50",
+       "unit_price": "0.62",
+       "amount": "31.00"
+      }
+     ],
+     "lines_total": "259.00",
+     "total": "259.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartley Plumbing Supplies",
+     "invoice_number": "2026/0153",
+     "issue_date": "2026-02-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Copper pipe 15mm x 3m",
+       "quantity": "20",
+       "unit_price": "11.4",
+       "amount": "228.00"
+      },
+      {
+       "description": "Elbow joint 15mm",
+       "quantity": "50",
+       "unit_price": "0.62",
+       "amount": "31.00"
+      }
+     ],
+     "lines_total": "259.00",
+     "total": "259.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3766.0,
+   "seconds": 4.64949449999646,
+   "errors": [],
+   "cost": 0.0010111200000000001
+  },
+  {
+   "id": "invoice-b1-06",
+   "tags": [
+    "number",
+    "italian"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Rossi Forniture S.r.l.",
+     "invoice_number": "184/E",
+     "issue_date": "2026-03-12",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cavo elettrico 3x1,5 mm (rotolo)",
+       "quantity": "6",
+       "unit_price": "42.0",
+       "amount": "252.00"
+      },
+      {
+       "description": "Presa da incasso",
+       "quantity": "40",
+       "unit_price": "3.5",
+       "amount": "140.00"
+      }
+     ],
+     "lines_total": "392.00",
+     "total": "392.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Rossi Forniture S.r.l.",
+     "invoice_number": "184/E",
+     "issue_date": "2026-03-12",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cavo elettrico 3x1,5 mm (rotolo)",
+       "quantity": "6",
+       "unit_price": "42.0",
+       "amount": "252.00"
+      },
+      {
+       "description": "Presa da incasso",
+       "quantity": "40",
+       "unit_price": "3.5",
+       "amount": "140.00"
+      }
+     ],
+     "lines_total": "392.00",
+     "total": "392.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Rossi Forniture S.r.l.",
+     "invoice_number": "184/E",
+     "issue_date": "2026-03-12",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cavo elettrico 3x1,5 mm (rotolo)",
+       "quantity": "6",
+       "unit_price": "42.0",
+       "amount": "252.00"
+      },
+      {
+       "description": "Presa da incasso",
+       "quantity": "40",
+       "unit_price": "3.5",
+       "amount": "140.00"
+      }
+     ],
+     "lines_total": "392.00",
+     "total": "392.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3474.0,
+   "seconds": 3.7223312666562074,
+   "errors": [],
+   "cost": 0.0005637000000000001
+  },
+  {
+   "id": "invoice-b1-08",
+   "tags": [
+    "number",
+    "german"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kraus Elektrotechnik GmbH",
+     "invoice_number": "RE-2026-0311",
+     "issue_date": "2026-05-04",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Steckdosenleiste 6-fach",
+       "quantity": "30",
+       "unit_price": "6.9",
+       "amount": "207.00"
+      },
+      {
+       "description": "Kabeltrommel 25 m",
+       "quantity": "5",
+       "unit_price": "38.0",
+       "amount": "190.00"
+      }
+     ],
+     "lines_total": "397.00",
+     "total": "397.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kraus Elektrotechnik GmbH",
+     "invoice_number": "RE-2026-0311",
+     "issue_date": "2026-05-04",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Steckdosenleiste 6-fach",
+       "quantity": "30",
+       "unit_price": "6.9",
+       "amount": "207.00"
+      },
+      {
+       "description": "Kabeltrommel 25 m",
+       "quantity": "5",
+       "unit_price": "38.0",
+       "amount": "190.00"
+      }
+     ],
+     "lines_total": "397.00",
+     "total": "397.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kraus Elektrotechnik GmbH",
+     "invoice_number": "RE-2026-0311",
+     "issue_date": "2026-05-04",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Steckdosenleiste 6-fach",
+       "quantity": "30",
+       "unit_price": "6.9",
+       "amount": "207.00"
+      },
+      {
+       "description": "Kabeltrommel 25 m",
+       "quantity": "5",
+       "unit_price": "38.0",
+       "amount": "190.00"
+      }
+     ],
+     "lines_total": "397.00",
+     "total": "397.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3680.6666666666665,
+   "seconds": 4.546628599986434,
+   "errors": [],
+   "cost": 0.0008425300000000001
+  },
+  {
+   "id": "invoice-b1-09",
+   "tags": [
+    "description",
+    "sku-column"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Mackay Fixings Pty Ltd",
+     "invoice_number": "MF-77120",
+     "issue_date": "2026-08-06",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Hex bolt M10x40, zinc",
+       "quantity": "200",
+       "unit_price": "0.12",
+       "amount": "24.00"
+      },
+      {
+       "description": "Washer M10, zinc",
+       "quantity": "400",
+       "unit_price": "0.03",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "36.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Mackay Fixings Pty Ltd",
+     "invoice_number": "MF-77120",
+     "issue_date": "2026-08-06",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Hex bolt M10x40, zinc",
+       "quantity": "200",
+       "unit_price": "0.12",
+       "amount": "24.00"
+      },
+      {
+       "description": "Washer M10, zinc",
+       "quantity": "400",
+       "unit_price": "0.03",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "36.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Mackay Fixings Pty Ltd",
+     "invoice_number": "MF-77120",
+     "issue_date": "2026-08-06",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Hex bolt M10x40, zinc",
+       "quantity": "200",
+       "unit_price": "0.12",
+       "amount": "24.00"
+      },
+      {
+       "description": "Washer M10, zinc",
+       "quantity": "400",
+       "unit_price": "0.03",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "36.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3434.3333333333335,
+   "seconds": 3.684138566672724,
+   "errors": [],
+   "cost": 0.0005562500000000001
+  },
+  {
+   "id": "invoice-b1-10",
+   "tags": [
+    "description",
+    "service"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Fernhill Consulting LLP",
+     "invoice_number": "FC-2026-19",
+     "issue_date": "2026-01-28",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting - workshop facilitation (2 days)",
+       "quantity": "2",
+       "unit_price": "900.0",
+       "amount": "1800.00"
+      },
+      {
+       "description": "Travel expenses - rail, London return",
+       "quantity": "1",
+       "unit_price": "86.4",
+       "amount": "86.40"
+      }
+     ],
+     "lines_total": "1886.40",
+     "total": "1886.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Fernhill Consulting LLP",
+     "invoice_number": "FC-2026-19",
+     "issue_date": "2026-01-28",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting - workshop facilitation (2 days)",
+       "quantity": "2",
+       "unit_price": "900.0",
+       "amount": "1800.00"
+      },
+      {
+       "description": "Travel expenses - rail, London return",
+       "quantity": "1",
+       "unit_price": "86.4",
+       "amount": "86.40"
+      }
+     ],
+     "lines_total": "1886.40",
+     "total": "1886.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Fernhill Consulting LLP",
+     "invoice_number": "FC-2026-19",
+     "issue_date": "2026-01-28",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting - workshop facilitation (2 days)",
+       "quantity": "2",
+       "unit_price": "900.0",
+       "amount": "1800.00"
+      },
+      {
+       "description": "Travel expenses - rail, London return",
+       "quantity": "1",
+       "unit_price": "86.4",
+       "amount": "86.40"
+      }
+     ],
+     "lines_total": "1886.40",
+     "total": "1886.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3452.0,
+   "seconds": 3.8750227999892863,
+   "errors": [],
+   "cost": 0.00056598
+  },
+  {
+   "id": "invoice-b2-01",
+   "tags": [
+    "date",
+    "uk"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      }
+     ],
+     "lines_total": "294.00",
+     "total": "294.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      }
+     ],
+     "lines_total": "294.00",
+     "total": "294.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      }
+     ],
+     "lines_total": "294.00",
+     "total": "294.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3491.3333333333335,
+   "seconds": 4.281000366657584,
+   "errors": [],
+   "cost": 0.0006347
+  },
+  {
+   "id": "invoice-b2-02",
+   "tags": [
+    "date",
+    "australia"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Southern Cross Supplies Pty Ltd",
+     "invoice_number": "SC-10077",
+     "issue_date": "2026-05-04",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Coffee beans 1kg",
+       "quantity": "8",
+       "unit_price": "31.0",
+       "amount": "248.00"
+      }
+     ],
+     "lines_total": "248.00",
+     "total": "248.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Southern Cross Supplies Pty Ltd",
+     "invoice_number": "SC-10077",
+     "issue_date": "2026-05-04",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Coffee beans 1kg",
+       "quantity": "8",
+       "unit_price": "31.0",
+       "amount": "248.00"
+      }
+     ],
+     "lines_total": "248.00",
+     "total": "248.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Southern Cross Supplies Pty Ltd",
+     "invoice_number": "SC-10077",
+     "issue_date": "2026-05-04",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Coffee beans 1kg",
+       "quantity": "8",
+       "unit_price": "31.0",
+       "amount": "248.00"
+      }
+     ],
+     "lines_total": "248.00",
+     "total": "248.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3601.3333333333335,
+   "seconds": 4.649036366657431,
+   "errors": [],
+   "cost": 0.0007908500000000001
+  },
+  {
+   "id": "invoice-b2-03",
+   "tags": [
+    "date",
+    "ireland"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Liffey Print Ltd",
+     "invoice_number": "LP-5120",
+     "issue_date": "2026-07-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Posters A2",
+       "quantity": "100",
+       "unit_price": "1.85",
+       "amount": "185.00"
+      }
+     ],
+     "lines_total": "185.00",
+     "total": "185.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Liffey Print Ltd",
+     "invoice_number": "LP-5120",
+     "issue_date": "2026-07-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Posters A2",
+       "quantity": "100",
+       "unit_price": "1.85",
+       "amount": "185.00"
+      }
+     ],
+     "lines_total": "185.00",
+     "total": "185.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Liffey Print Ltd",
+     "invoice_number": "LP-5120",
+     "issue_date": "2026-07-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Posters A2",
+       "quantity": "100",
+       "unit_price": "1.85",
+       "amount": "185.00"
+      }
+     ],
+     "lines_total": "185.00",
+     "total": "185.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3421.0,
+   "seconds": 3.6026295666815713,
+   "errors": [],
+   "cost": 0.00055419
+  },
+  {
+   "id": "invoice-b2-04",
+   "tags": [
+    "date",
+    "india"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kaveri Textiles Pvt Ltd",
+     "invoice_number": "KT/26/0412",
+     "issue_date": "2026-11-05",
+     "currency": "INR",
+     "lines": [
+      {
+       "description": "Cotton fabric, metre",
+       "quantity": "250",
+       "unit_price": "4.2",
+       "amount": "1050.00"
+      }
+     ],
+     "lines_total": "1050.00",
+     "total": "1050.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kaveri Textiles Pvt Ltd",
+     "invoice_number": "KT/26/0412",
+     "issue_date": "2026-11-05",
+     "currency": "INR",
+     "lines": [
+      {
+       "description": "Cotton fabric, metre",
+       "quantity": "250",
+       "unit_price": "4.2",
+       "amount": "1050.00"
+      }
+     ],
+     "lines_total": "1050.00",
+     "total": "1050.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kaveri Textiles Pvt Ltd",
+     "invoice_number": "KT/26/0412",
+     "issue_date": "2026-11-05",
+     "currency": "INR",
+     "lines": [
+      {
+       "description": "Cotton fabric, metre",
+       "quantity": "250",
+       "unit_price": "4.2",
+       "amount": "1050.00"
+      }
+     ],
+     "lines_total": "1050.00",
+     "total": "1050.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3578.3333333333335,
+   "seconds": 4.33907106667175,
+   "errors": [],
+   "cost": 0.0007481300000000001
+  },
+  {
+   "id": "invoice-b2-05",
+   "tags": [
+    "date",
+    "new-zealand"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kiwi Timber Ltd",
+     "invoice_number": "KT-3310",
+     "issue_date": "2026-09-03",
+     "currency": "NZD",
+     "lines": [
+      {
+       "description": "Pine framing 90x45, 3m",
+       "quantity": "120",
+       "unit_price": "9.8",
+       "amount": "1176.00"
+      }
+     ],
+     "lines_total": "1176.00",
+     "total": "1176.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kiwi Timber Ltd",
+     "invoice_number": "KT-3310",
+     "issue_date": "2026-09-03",
+     "currency": "NZD",
+     "lines": [
+      {
+       "description": "Pine framing 90x45, 3m",
+       "quantity": "120",
+       "unit_price": "9.8",
+       "amount": "1176.00"
+      }
+     ],
+     "lines_total": "1176.00",
+     "total": "1176.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kiwi Timber Ltd",
+     "invoice_number": "KT-3310",
+     "issue_date": "2026-09-03",
+     "currency": "NZD",
+     "lines": [
+      {
+       "description": "Pine framing 90x45, 3m",
+       "quantity": "120",
+       "unit_price": "9.8",
+       "amount": "1176.00"
+      }
+     ],
+     "lines_total": "1176.00",
+     "total": "1176.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3615.6666666666665,
+   "seconds": 4.647724766672279,
+   "errors": [],
+   "cost": 0.00082354
+  },
+  {
+   "id": "invoice-b2-06",
+   "tags": [
+    "date",
+    "germany"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Alpenblick Tools GmbH",
+     "invoice_number": "AT-8841",
+     "issue_date": "2026-03-04",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cordless drill",
+       "quantity": "3",
+       "unit_price": "119.0",
+       "amount": "357.00"
+      }
+     ],
+     "lines_total": "357.00",
+     "total": "357.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Alpenblick Tools GmbH",
+     "invoice_number": "AT-8841",
+     "issue_date": "2026-03-04",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cordless drill",
+       "quantity": "3",
+       "unit_price": "119.0",
+       "amount": "357.00"
+      }
+     ],
+     "lines_total": "357.00",
+     "total": "357.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Alpenblick Tools GmbH",
+     "invoice_number": "AT-8841",
+     "issue_date": "2026-03-04",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cordless drill",
+       "quantity": "3",
+       "unit_price": "119.0",
+       "amount": "357.00"
+      }
+     ],
+     "lines_total": "357.00",
+     "total": "357.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3392.0,
+   "seconds": 3.678908733340601,
+   "errors": [],
+   "cost": 0.00048864
+  },
+  {
+   "id": "invoice-b2-07",
+   "tags": [
+    "date",
+    "usa"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lakeshore Paper Co.",
+     "invoice_number": "LP-20418",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Copy paper, case",
+       "quantity": "20",
+       "unit_price": "42.0",
+       "amount": "840.00"
+      }
+     ],
+     "lines_total": "840.00",
+     "total": "840.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lakeshore Paper Co.",
+     "invoice_number": "LP-20418",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Copy paper, case",
+       "quantity": "20",
+       "unit_price": "42.0",
+       "amount": "840.00"
+      }
+     ],
+     "lines_total": "840.00",
+     "total": "840.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lakeshore Paper Co.",
+     "invoice_number": "LP-20418",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Copy paper, case",
+       "quantity": "20",
+       "unit_price": "42.0",
+       "amount": "840.00"
+      }
+     ],
+     "lines_total": "840.00",
+     "total": "840.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3510.6666666666665,
+   "seconds": 4.096005799995813,
+   "errors": [],
+   "cost": 0.00068104
+  },
+  {
+   "id": "invoice-b2-08",
+   "tags": [
+    "date",
+    "usa",
+    "due-date-clue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Redwood Janitorial Supply",
+     "invoice_number": "RJ-3002",
+     "issue_date": "2026-03-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Floor cleaner 5 gal",
+       "quantity": "6",
+       "unit_price": "58.0",
+       "amount": "348.00"
+      }
+     ],
+     "lines_total": "348.00",
+     "total": "348.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Redwood Janitorial Supply",
+     "invoice_number": "RJ-3002",
+     "issue_date": "2026-03-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Floor cleaner 5 gal",
+       "quantity": "6",
+       "unit_price": "58.0",
+       "amount": "348.00"
+      }
+     ],
+     "lines_total": "348.00",
+     "total": "348.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Redwood Janitorial Supply",
+     "invoice_number": "RJ-3002",
+     "issue_date": "2026-03-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Floor cleaner 5 gal",
+       "quantity": "6",
+       "unit_price": "58.0",
+       "amount": "348.00"
+      }
+     ],
+     "lines_total": "348.00",
+     "total": "348.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3643.0,
+   "seconds": 5.085576999990735,
+   "errors": [],
+   "cost": 0.0008351400000000002
+  },
+  {
+   "id": "invoice-b3-01",
+   "tags": [
+    "currency",
+    "symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atelier Lambert SARL",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Carnet de croquis A4",
+       "quantity": "30",
+       "unit_price": "7.5",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Atelier Lambert SARL",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Carnet de croquis A4",
+       "quantity": "30",
+       "unit_price": "7.5",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Atelier Lambert SARL",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Carnet de croquis A4",
+       "quantity": "30",
+       "unit_price": "7.5",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3443.0,
+   "seconds": 4.323674200005674,
+   "errors": [],
+   "cost": 0.00059628
+  },
+  {
+   "id": "invoice-b3-02",
+   "tags": [
+    "currency",
+    "code"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Studio Verde S.r.l.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Stampa su tela 50x70",
+       "quantity": "6",
+       "unit_price": "48.0",
+       "amount": "288.00"
+      }
+     ],
+     "lines_total": "288.00",
+     "total": "288.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Studio Verde S.r.l.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Stampa su tela 50x70",
+       "quantity": "6",
+       "unit_price": "48.0",
+       "amount": "288.00"
+      }
+     ],
+     "lines_total": "288.00",
+     "total": "288.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Studio Verde S.r.l.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Stampa su tela 50x70",
+       "quantity": "6",
+       "unit_price": "48.0",
+       "amount": "288.00"
+      }
+     ],
+     "lines_total": "288.00",
+     "total": "288.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3377.3333333333335,
+   "seconds": 3.8525627000102154,
+   "errors": [],
+   "cost": 0.00049427
+  },
+  {
+   "id": "invoice-b3-03",
+   "tags": [
+    "currency",
+    "inferred"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Z\u00fcrcher Metallbau AG",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CHF",
+     "lines": [
+      {
+       "description": "Steel bracket, galvanised",
+       "quantity": "80",
+       "unit_price": "14.5",
+       "amount": "1160.00"
+      }
+     ],
+     "lines_total": "1160.00",
+     "total": "1160.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Z\u00fcrcher Metallbau AG",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CHF",
+     "lines": [
+      {
+       "description": "Steel bracket, galvanised",
+       "quantity": "80",
+       "unit_price": "14.5",
+       "amount": "1160.00"
+      }
+     ],
+     "lines_total": "1160.00",
+     "total": "1160.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Z\u00fcrcher Metallbau AG",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CHF",
+     "lines": [
+      {
+       "description": "Steel bracket, galvanised",
+       "quantity": "80",
+       "unit_price": "14.5",
+       "amount": "1160.00"
+      }
+     ],
+     "lines_total": "1160.00",
+     "total": "1160.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3468.6666666666665,
+   "seconds": 4.296622800000478,
+   "errors": [],
+   "cost": 0.00061567
+  },
+  {
+   "id": "invoice-b3-04",
+   "tags": [
+    "currency",
+    "inferred"
+   ],
+   "outcomes": [
+    true,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Nordlund Verkstad AB",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Hydraulic hose 2m",
+       "quantity": "15",
+       "unit_price": "385.0",
+       "amount": "5775.00"
+      }
+     ],
+     "lines_total": "5775.00",
+     "total": "5775.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Nordlund Verkstad AB",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Hydraulic hose 2m",
+       "quantity": "15",
+       "unit_price": "385.0",
+       "amount": "5775.00"
+      }
+     ],
+     "lines_total": "5775.00",
+     "total": "5775.00",
+     "status": "ok"
+    },
+    {
+     "error": "currency is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3518.3333333333335,
+   "seconds": 4.459531533328118,
+   "errors": [],
+   "cost": 0.00070106
+  },
+  {
+   "id": "invoice-b3-06",
+   "tags": [
+    "currency",
+    "dollar"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Outback Pumps Pty Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Submersible pump 0.5kW",
+       "quantity": "4",
+       "unit_price": "310.0",
+       "amount": "1240.00"
+      }
+     ],
+     "lines_total": "1240.00",
+     "total": "1240.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Outback Pumps Pty Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Submersible pump 0.5kW",
+       "quantity": "4",
+       "unit_price": "310.0",
+       "amount": "1240.00"
+      }
+     ],
+     "lines_total": "1240.00",
+     "total": "1240.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Outback Pumps Pty Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Submersible pump 0.5kW",
+       "quantity": "4",
+       "unit_price": "310.0",
+       "amount": "1240.00"
+      }
+     ],
+     "lines_total": "1240.00",
+     "total": "1240.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3387.6666666666665,
+   "seconds": 4.011959899992992,
+   "errors": [],
+   "cost": 0.00050122
+  },
+  {
+   "id": "invoice-b3-07",
+   "tags": [
+    "currency",
+    "inferred"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Wawel Meble Sp. z o.o.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Oak table 160 cm",
+       "quantity": "3",
+       "unit_price": "2150.0",
+       "amount": "6450.00"
+      }
+     ],
+     "lines_total": "6450.00",
+     "total": "6450.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Wawel Meble Sp. z o.o.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Oak table 160 cm",
+       "quantity": "3",
+       "unit_price": "2150.0",
+       "amount": "6450.00"
+      }
+     ],
+     "lines_total": "6450.00",
+     "total": "6450.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Wawel Meble Sp. z o.o.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Oak table 160 cm",
+       "quantity": "3",
+       "unit_price": "2150.0",
+       "amount": "6450.00"
+      }
+     ],
+     "lines_total": "6450.00",
+     "total": "6450.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3390.6666666666665,
+   "seconds": 3.530499000005269,
+   "errors": [],
+   "cost": 0.00050074
+  },
+  {
+   "id": "invoice-b3-08",
+   "tags": [
+    "currency",
+    "yen"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Sakura Seiko K.K.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Precision bearing 6204",
+       "quantity": "200",
+       "unit_price": "480",
+       "amount": "96000.00"
+      }
+     ],
+     "lines_total": "96000.00",
+     "total": "96000.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Sakura Seiko K.K.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Precision bearing 6204",
+       "quantity": "200",
+       "unit_price": "480",
+       "amount": "96000.00"
+      }
+     ],
+     "lines_total": "96000.00",
+     "total": "96000.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Sakura Seiko K.K.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Precision bearing 6204",
+       "quantity": "200",
+       "unit_price": "480",
+       "amount": "96000.00"
+      }
+     ],
+     "lines_total": "96000.00",
+     "total": "96000.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3390.3333333333335,
+   "seconds": 3.4881178000068758,
+   "errors": [],
+   "cost": 0.00049025
+  },
+  {
+   "id": "invoice-b3-10",
+   "tags": [
+    "currency",
+    "inferred"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Fjordvik Marine AS",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "NOK",
+     "lines": [
+      {
+       "description": "Anchor chain 10mm, per metre",
+       "quantity": "40",
+       "unit_price": "185.0",
+       "amount": "7400.00"
+      }
+     ],
+     "lines_total": "7400.00",
+     "total": "7400.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Fjordvik Marine AS",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "NOK",
+     "lines": [
+      {
+       "description": "Anchor chain 10mm, per metre",
+       "quantity": "40",
+       "unit_price": "185.0",
+       "amount": "7400.00"
+      }
+     ],
+     "lines_total": "7400.00",
+     "total": "7400.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Fjordvik Marine AS",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "NOK",
+     "lines": [
+      {
+       "description": "Anchor chain 10mm, per metre",
+       "quantity": "40",
+       "unit_price": "185.0",
+       "amount": "7400.00"
+      }
+     ],
+     "lines_total": "7400.00",
+     "total": "7400.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3385.3333333333335,
+   "seconds": 3.8844192000105977,
+   "errors": [],
+   "cost": 0.0005794800000000001
+  },
+  {
+   "id": "invoice-b3-11",
+   "tags": [
+    "currency",
+    "inferred"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hygge M\u00f8bler ApS",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "DKK",
+     "lines": [
+      {
+       "description": "Oak bench 120 cm",
+       "quantity": "5",
+       "unit_price": "1450.0",
+       "amount": "7250.00"
+      }
+     ],
+     "lines_total": "7250.00",
+     "total": "7250.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hygge M\u00f8bler ApS",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "DKK",
+     "lines": [
+      {
+       "description": "Oak bench 120 cm",
+       "quantity": "5",
+       "unit_price": "1450.0",
+       "amount": "7250.00"
+      }
+     ],
+     "lines_total": "7250.00",
+     "total": "7250.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hygge M\u00f8bler ApS",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "DKK",
+     "lines": [
+      {
+       "description": "Oak bench 120 cm",
+       "quantity": "5",
+       "unit_price": "1450.0",
+       "amount": "7250.00"
+      }
+     ],
+     "lines_total": "7250.00",
+     "total": "7250.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3371.0,
+   "seconds": 3.8413731999947536,
+   "errors": [],
+   "cost": 0.0005727400000000001
+  },
+  {
+   "id": "invoice-b3-12",
+   "tags": [
+    "currency",
+    "inferred"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pivovar Zlat\u00e1 Studna s.r.o.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CZK",
+     "lines": [
+      {
+       "description": "Beer keg 30 L",
+       "quantity": "20",
+       "unit_price": "1850.0",
+       "amount": "37000.00"
+      }
+     ],
+     "lines_total": "37000.00",
+     "total": "37000.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Pivovar Zlat\u00e1 Studna s.r.o.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CZK",
+     "lines": [
+      {
+       "description": "Beer keg 30 L",
+       "quantity": "20",
+       "unit_price": "1850.0",
+       "amount": "37000.00"
+      }
+     ],
+     "lines_total": "37000.00",
+     "total": "37000.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Pivovar Zlat\u00e1 Studna s.r.o.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "CZK",
+     "lines": [
+      {
+       "description": "Beer keg 30 L",
+       "quantity": "20",
+       "unit_price": "1850.0",
+       "amount": "37000.00"
+      }
+     ],
+     "lines_total": "37000.00",
+     "total": "37000.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3401.3333333333335,
+   "seconds": 3.8378068333355864,
+   "errors": [],
+   "cost": 0.00058888
+  },
+  {
+   "id": "invoice-b3-13",
+   "tags": [
+    "currency",
+    "dollar"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kauri Coast Joinery Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "NZD",
+     "lines": [
+      {
+       "description": "Window frame, cedar",
+       "quantity": "6",
+       "unit_price": "480.0",
+       "amount": "2880.00"
+      }
+     ],
+     "lines_total": "2880.00",
+     "total": "2880.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kauri Coast Joinery Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "NZD",
+     "lines": [
+      {
+       "description": "Window frame, cedar",
+       "quantity": "6",
+       "unit_price": "480.0",
+       "amount": "2880.00"
+      }
+     ],
+     "lines_total": "2880.00",
+     "total": "2880.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kauri Coast Joinery Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "NZD",
+     "lines": [
+      {
+       "description": "Window frame, cedar",
+       "quantity": "6",
+       "unit_price": "480.0",
+       "amount": "2880.00"
+      }
+     ],
+     "lines_total": "2880.00",
+     "total": "2880.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3494.6666666666665,
+   "seconds": 4.391835533334718,
+   "errors": [],
+   "cost": 0.0007467999999999999
+  },
+  {
+   "id": "invoice-b3-14",
+   "tags": [
+    "currency",
+    "dollar"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Merlion Trading Pte Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "SGD",
+     "lines": [
+      {
+       "description": "Server fan 120mm",
+       "quantity": "40",
+       "unit_price": "12.5",
+       "amount": "500.00"
+      }
+     ],
+     "lines_total": "500.00",
+     "total": "500.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Merlion Trading Pte Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "SGD",
+     "lines": [
+      {
+       "description": "Server fan 120mm",
+       "quantity": "40",
+       "unit_price": "12.5",
+       "amount": "500.00"
+      }
+     ],
+     "lines_total": "500.00",
+     "total": "500.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Merlion Trading Pte Ltd",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "SGD",
+     "lines": [
+      {
+       "description": "Server fan 120mm",
+       "quantity": "40",
+       "unit_price": "12.5",
+       "amount": "500.00"
+      }
+     ],
+     "lines_total": "500.00",
+     "total": "500.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3382.0,
+   "seconds": 3.7531332333358782,
+   "errors": [],
+   "cost": 0.00057426
+  },
+  {
+   "id": "invoice-b3-09",
+   "tags": [
+    "currency",
+    "dollar"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Great Lakes Fasteners Inc.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Anchor bolt 1/2in",
+       "quantity": "300",
+       "unit_price": "0.95",
+       "amount": "285.00"
+      }
+     ],
+     "lines_total": "285.00",
+     "total": "285.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Great Lakes Fasteners Inc.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Anchor bolt 1/2in",
+       "quantity": "300",
+       "unit_price": "0.95",
+       "amount": "285.00"
+      }
+     ],
+     "lines_total": "285.00",
+     "total": "285.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Great Lakes Fasteners Inc.",
+     "invoice_number": "2026-0417",
+     "issue_date": "2026-05-11",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Anchor bolt 1/2in",
+       "quantity": "300",
+       "unit_price": "0.95",
+       "amount": "285.00"
+      }
+     ],
+     "lines_total": "285.00",
+     "total": "285.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3666.6666666666665,
+   "seconds": 4.675801366674325,
+   "errors": [],
+   "cost": 0.0009176800000000001
+  },
+  {
+   "id": "invoice-b4-01",
+   "tags": [
+    "lines",
+    "delivery"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      },
+      {
+       "description": "Screws, box of 200",
+       "quantity": "10",
+       "unit_price": "6.2",
+       "amount": "62.00"
+      },
+      {
+       "description": "Delivery (pallet)",
+       "quantity": "1",
+       "unit_price": "35.0",
+       "amount": "35.00"
+      }
+     ],
+     "lines_total": "603.70",
+     "total": "603.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      },
+      {
+       "description": "Screws, box of 200",
+       "quantity": "10",
+       "unit_price": "6.2",
+       "amount": "62.00"
+      },
+      {
+       "description": "Delivery (pallet)",
+       "quantity": "1",
+       "unit_price": "35.0",
+       "amount": "35.00"
+      }
+     ],
+     "lines_total": "603.70",
+     "total": "603.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      },
+      {
+       "description": "Screws, box of 200",
+       "quantity": "10",
+       "unit_price": "6.2",
+       "amount": "62.00"
+      },
+      {
+       "description": "Delivery (pallet)",
+       "quantity": "1",
+       "unit_price": "35.0",
+       "amount": "35.00"
+      }
+     ],
+     "lines_total": "603.70",
+     "total": "603.70",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3805.3333333333335,
+   "seconds": 4.875528599998991,
+   "errors": [],
+   "cost": 0.00103925
+  },
+  {
+   "id": "invoice-b4-02",
+   "tags": [
+    "lines",
+    "subtotal"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      }
+     ],
+     "lines_total": "506.70",
+     "total": "506.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      }
+     ],
+     "lines_total": "506.70",
+     "total": "506.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      }
+     ],
+     "lines_total": "506.70",
+     "total": "506.70",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3504.6666666666665,
+   "seconds": 3.8136399666642924,
+   "errors": [],
+   "cost": 0.0006061600000000001
+  },
+  {
+   "id": "invoice-b4-03",
+   "tags": [
+    "lines",
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      },
+      {
+       "description": "Loyalty discount",
+       "quantity": "1",
+       "unit_price": "-25.0",
+       "amount": "-25.00"
+      }
+     ],
+     "lines_total": "481.70",
+     "total": "481.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      },
+      {
+       "description": "Loyalty discount",
+       "quantity": "1",
+       "unit_price": "-25.0",
+       "amount": "-25.00"
+      }
+     ],
+     "lines_total": "481.70",
+     "total": "481.70",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Plywood sheet 18mm",
+       "quantity": "12",
+       "unit_price": "31.5",
+       "amount": "378.00"
+      },
+      {
+       "description": "Timber batten 50x25",
+       "quantity": "40",
+       "unit_price": "2.1",
+       "amount": "84.00"
+      },
+      {
+       "description": "Wood glue 5L",
+       "quantity": "3",
+       "unit_price": "14.9",
+       "amount": "44.70"
+      },
+      {
+       "description": "Loyalty discount",
+       "quantity": "1",
+       "unit_price": "-25.0",
+       "amount": "-25.00"
+      }
+     ],
+     "lines_total": "481.70",
+     "total": "481.70",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3752.3333333333335,
+   "seconds": 4.499529466673266,
+   "errors": [],
+   "cost": 0.0009888499999999999
+  },
+  {
+   "id": "invoice-b4-05",
+   "tags": [
+    "lines",
+    "section-titles"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Fascia board 5m",
+       "quantity": "14",
+       "unit_price": "22.4",
+       "amount": "313.60"
+      },
+      {
+       "description": "Soffit board 5m",
+       "quantity": "14",
+       "unit_price": "18.9",
+       "amount": "264.60"
+      },
+      {
+       "description": "Roofing felt roll",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Fitting, per day",
+       "quantity": "2",
+       "unit_price": "240.0",
+       "amount": "480.00"
+      }
+     ],
+     "lines_total": "1181.20",
+     "total": "1181.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Fascia board 5m",
+       "quantity": "14",
+       "unit_price": "22.4",
+       "amount": "313.60"
+      },
+      {
+       "description": "Soffit board 5m",
+       "quantity": "14",
+       "unit_price": "18.9",
+       "amount": "264.60"
+      },
+      {
+       "description": "Roofing felt roll",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Fitting, per day",
+       "quantity": "2",
+       "unit_price": "240.0",
+       "amount": "480.00"
+      }
+     ],
+     "lines_total": "1181.20",
+     "total": "1181.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Fascia board 5m",
+       "quantity": "14",
+       "unit_price": "22.4",
+       "amount": "313.60"
+      },
+      {
+       "description": "Soffit board 5m",
+       "quantity": "14",
+       "unit_price": "18.9",
+       "amount": "264.60"
+      },
+      {
+       "description": "Roofing felt roll",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Fitting, per day",
+       "quantity": "2",
+       "unit_price": "240.0",
+       "amount": "480.00"
+      }
+     ],
+     "lines_total": "1181.20",
+     "total": "1181.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3779.3333333333335,
+   "seconds": 4.913212133338675,
+   "errors": [],
+   "cost": 0.00101699
+  },
+  {
+   "id": "invoice-b4-06",
+   "tags": [
+    "lines",
+    "wrapped"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties 300mm, bag of 100",
+       "quantity": "8",
+       "unit_price": "4.25",
+       "amount": "34.00"
+      },
+      {
+       "description": "Junction box IP65",
+       "quantity": "12",
+       "unit_price": "5.6",
+       "amount": "67.20"
+      },
+      {
+       "description": "Reinforced cable gland, brass, PG21, nickel plated",
+       "quantity": "10",
+       "unit_price": "3.4",
+       "amount": "34.00"
+      }
+     ],
+     "lines_total": "135.20",
+     "total": "135.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties 300mm, bag of 100",
+       "quantity": "8",
+       "unit_price": "4.25",
+       "amount": "34.00"
+      },
+      {
+       "description": "Junction box IP65",
+       "quantity": "12",
+       "unit_price": "5.6",
+       "amount": "67.20"
+      },
+      {
+       "description": "Reinforced cable gland, brass, PG21, nickel plated",
+       "quantity": "10",
+       "unit_price": "3.4",
+       "amount": "34.00"
+      }
+     ],
+     "lines_total": "135.20",
+     "total": "135.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties 300mm, bag of 100",
+       "quantity": "8",
+       "unit_price": "4.25",
+       "amount": "34.00"
+      },
+      {
+       "description": "Junction box IP65",
+       "quantity": "12",
+       "unit_price": "5.6",
+       "amount": "67.20"
+      },
+      {
+       "description": "Reinforced cable gland, brass, PG21, nickel plated",
+       "quantity": "10",
+       "unit_price": "3.4",
+       "amount": "34.00"
+      }
+     ],
+     "lines_total": "135.20",
+     "total": "135.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3699.6666666666665,
+   "seconds": 4.644288066667893,
+   "errors": [],
+   "cost": 0.0009169
+  },
+  {
+   "id": "invoice-b4-07",
+   "tags": [
+    "lines",
+    "fees"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Garden fence panel 1.8m",
+       "quantity": "20",
+       "unit_price": "27.0",
+       "amount": "540.00"
+      },
+      {
+       "description": "Fence post 2.4m",
+       "quantity": "22",
+       "unit_price": "8.9",
+       "amount": "195.80"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "747.80",
+     "total": "747.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Garden fence panel 1.8m",
+       "quantity": "20",
+       "unit_price": "27.0",
+       "amount": "540.00"
+      },
+      {
+       "description": "Fence post 2.4m",
+       "quantity": "22",
+       "unit_price": "8.9",
+       "amount": "195.80"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "747.80",
+     "total": "747.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Garden fence panel 1.8m",
+       "quantity": "20",
+       "unit_price": "27.0",
+       "amount": "540.00"
+      },
+      {
+       "description": "Fence post 2.4m",
+       "quantity": "22",
+       "unit_price": "8.9",
+       "amount": "195.80"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "747.80",
+     "total": "747.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3650.3333333333335,
+   "seconds": 4.860785566677805,
+   "errors": [],
+   "cost": 0.00085526
+  },
+  {
+   "id": "invoice-b4-08",
+   "tags": [
+    "lines",
+    "subtotal",
+    "sections"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, white 10L",
+       "quantity": "5",
+       "unit_price": "36.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Brushes, set",
+       "quantity": "4",
+       "unit_price": "9.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "Scaffold hire, week",
+       "quantity": "2",
+       "unit_price": "180.0",
+       "amount": "360.00"
+      },
+      {
+       "description": "Skip hire",
+       "quantity": "1",
+       "unit_price": "210.0",
+       "amount": "210.00"
+      }
+     ],
+     "lines_total": "786.00",
+     "total": "786.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, white 10L",
+       "quantity": "5",
+       "unit_price": "36.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Brushes, set",
+       "quantity": "4",
+       "unit_price": "9.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "Scaffold hire, week",
+       "quantity": "2",
+       "unit_price": "180.0",
+       "amount": "360.00"
+      },
+      {
+       "description": "Skip hire",
+       "quantity": "1",
+       "unit_price": "210.0",
+       "amount": "210.00"
+      }
+     ],
+     "lines_total": "786.00",
+     "total": "786.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, white 10L",
+       "quantity": "5",
+       "unit_price": "36.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Brushes, set",
+       "quantity": "4",
+       "unit_price": "9.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "Scaffold hire, week",
+       "quantity": "2",
+       "unit_price": "180.0",
+       "amount": "360.00"
+      },
+      {
+       "description": "Skip hire",
+       "quantity": "1",
+       "unit_price": "210.0",
+       "amount": "210.00"
+      }
+     ],
+     "lines_total": "786.00",
+     "total": "786.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3787.0,
+   "seconds": 4.7713122666755226,
+   "errors": [],
+   "cost": 0.00099234
+  },
+  {
+   "id": "invoice-b4-09",
+   "tags": [
+    "lines",
+    "delivery",
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Laminate flooring pack",
+       "quantity": "30",
+       "unit_price": "21.0",
+       "amount": "630.00"
+      },
+      {
+       "description": "Underlay roll",
+       "quantity": "6",
+       "unit_price": "15.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "40.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "-63.0",
+       "amount": "-63.00"
+      }
+     ],
+     "lines_total": "697.00",
+     "total": "697.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Laminate flooring pack",
+       "quantity": "30",
+       "unit_price": "21.0",
+       "amount": "630.00"
+      },
+      {
+       "description": "Underlay roll",
+       "quantity": "6",
+       "unit_price": "15.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "40.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "-63.0",
+       "amount": "-63.00"
+      }
+     ],
+     "lines_total": "697.00",
+     "total": "697.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Laminate flooring pack",
+       "quantity": "30",
+       "unit_price": "21.0",
+       "amount": "630.00"
+      },
+      {
+       "description": "Underlay roll",
+       "quantity": "6",
+       "unit_price": "15.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "40.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "-63.0",
+       "amount": "-63.00"
+      }
+     ],
+     "lines_total": "697.00",
+     "total": "697.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3722.0,
+   "seconds": 4.707390399989284,
+   "errors": [],
+   "cost": 0.0009598200000000001
+  },
+  {
+   "id": "invoice-b4-10",
+   "tags": [
+    "lines",
+    "fees"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Bulk heating oil, 500 litres (flat price)",
+       "quantity": "1",
+       "unit_price": "420.0",
+       "amount": "420.00"
+      },
+      {
+       "description": "Fuel surcharge",
+       "quantity": "1",
+       "unit_price": "18.5",
+       "amount": "18.50"
+      }
+     ],
+     "lines_total": "438.50",
+     "total": "438.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Bulk heating oil, 500 litres (flat price)",
+       "quantity": "1",
+       "unit_price": "420.0",
+       "amount": "420.00"
+      },
+      {
+       "description": "Fuel surcharge",
+       "quantity": "1",
+       "unit_price": "18.5",
+       "amount": "18.50"
+      }
+     ],
+     "lines_total": "438.50",
+     "total": "438.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Bulk heating oil, 500 litres (flat price)",
+       "quantity": "1",
+       "unit_price": "420.0",
+       "amount": "420.00"
+      },
+      {
+       "description": "Fuel surcharge",
+       "quantity": "1",
+       "unit_price": "18.5",
+       "amount": "18.50"
+      }
+     ],
+     "lines_total": "438.50",
+     "total": "438.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3434.0,
+   "seconds": 4.127037233333492,
+   "errors": [],
+   "cost": 0.0005634
+  },
+  {
+   "id": "invoice-b5-01",
+   "tags": [
+    "negative",
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Roller blind, 120cm",
+       "quantity": "6",
+       "unit_price": "34.0",
+       "amount": "204.00"
+      },
+      {
+       "description": "Curtain rail 2m",
+       "quantity": "6",
+       "unit_price": "19.5",
+       "amount": "117.00"
+      },
+      {
+       "description": "Bracket set",
+       "quantity": "6",
+       "unit_price": "4.2",
+       "amount": "25.20"
+      },
+      {
+       "description": "Loyalty discount",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "331.20",
+     "total": "331.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Roller blind, 120cm",
+       "quantity": "6",
+       "unit_price": "34.0",
+       "amount": "204.00"
+      },
+      {
+       "description": "Curtain rail 2m",
+       "quantity": "6",
+       "unit_price": "19.5",
+       "amount": "117.00"
+      },
+      {
+       "description": "Bracket set",
+       "quantity": "6",
+       "unit_price": "4.2",
+       "amount": "25.20"
+      },
+      {
+       "description": "Loyalty discount",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "331.20",
+     "total": "331.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Roller blind, 120cm",
+       "quantity": "6",
+       "unit_price": "34.0",
+       "amount": "204.00"
+      },
+      {
+       "description": "Curtain rail 2m",
+       "quantity": "6",
+       "unit_price": "19.5",
+       "amount": "117.00"
+      },
+      {
+       "description": "Bracket set",
+       "quantity": "6",
+       "unit_price": "4.2",
+       "amount": "25.20"
+      },
+      {
+       "description": "Loyalty discount",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "331.20",
+     "total": "331.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3795.0,
+   "seconds": 5.431341200009531,
+   "errors": [],
+   "cost": 0.00105903
+  },
+  {
+   "id": "invoice-b5-02",
+   "tags": [
+    "negative",
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Marlow Office Furniture Ltd",
+     "invoice_number": "CN-0044",
+     "issue_date": "2026-06-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair (returned, faulty)",
+       "quantity": "-2",
+       "unit_price": "120.0",
+       "amount": "-240.00"
+      }
+     ],
+     "lines_total": "-240.00",
+     "total": "-240.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Marlow Office Furniture Ltd",
+     "invoice_number": "CN-0044",
+     "issue_date": "2026-06-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair (returned, faulty)",
+       "quantity": "-2",
+       "unit_price": "120.0",
+       "amount": "-240.00"
+      }
+     ],
+     "lines_total": "-240.00",
+     "total": "-240.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Marlow Office Furniture Ltd",
+     "invoice_number": "CN-0044",
+     "issue_date": "2026-06-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair (returned, faulty)",
+       "quantity": "-2",
+       "unit_price": "120.0",
+       "amount": "-240.00"
+      }
+     ],
+     "lines_total": "-240.00",
+     "total": "-240.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3624.3333333333335,
+   "seconds": 5.016795733332401,
+   "errors": [],
+   "cost": 0.0008500700000000001
+  },
+  {
+   "id": "invoice-b5-03",
+   "tags": [
+    "negative",
+    "parentheses"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Server rack, 42U",
+       "quantity": "1",
+       "unit_price": "890.0",
+       "amount": "890.00"
+      },
+      {
+       "description": "Rack shelf",
+       "quantity": "4",
+       "unit_price": "32.5",
+       "amount": "130.00"
+      },
+      {
+       "description": "Cable management arm",
+       "quantity": "4",
+       "unit_price": "21.0",
+       "amount": "84.00"
+      },
+      {
+       "description": "Credit applied (invoice 1190)",
+       "quantity": "1",
+       "unit_price": "-50.0",
+       "amount": "-50.00"
+      }
+     ],
+     "lines_total": "1054.00",
+     "total": "1054.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Server rack, 42U",
+       "quantity": "1",
+       "unit_price": "890.0",
+       "amount": "890.00"
+      },
+      {
+       "description": "Rack shelf",
+       "quantity": "4",
+       "unit_price": "32.5",
+       "amount": "130.00"
+      },
+      {
+       "description": "Cable management arm",
+       "quantity": "4",
+       "unit_price": "21.0",
+       "amount": "84.00"
+      },
+      {
+       "description": "Credit applied (invoice 1190)",
+       "quantity": "1",
+       "unit_price": "-50.0",
+       "amount": "-50.00"
+      }
+     ],
+     "lines_total": "1054.00",
+     "total": "1054.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Server rack, 42U",
+       "quantity": "1",
+       "unit_price": "890.0",
+       "amount": "890.00"
+      },
+      {
+       "description": "Rack shelf",
+       "quantity": "4",
+       "unit_price": "32.5",
+       "amount": "130.00"
+      },
+      {
+       "description": "Cable management arm",
+       "quantity": "4",
+       "unit_price": "21.0",
+       "amount": "84.00"
+      },
+      {
+       "description": "Credit applied (invoice 1190)",
+       "quantity": "1",
+       "unit_price": "-50.0",
+       "amount": "-50.00"
+      }
+     ],
+     "lines_total": "1054.00",
+     "total": "1054.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3779.6666666666665,
+   "seconds": 5.112366233321761,
+   "errors": [],
+   "cost": 0.00103075
+  },
+  {
+   "id": "invoice-b5-04",
+   "tags": [
+    "negative",
+    "unicode-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hotel room, standard",
+       "quantity": "3",
+       "unit_price": "142.0",
+       "amount": "426.00"
+      },
+      {
+       "description": "Breakfast",
+       "quantity": "3",
+       "unit_price": "12.5",
+       "amount": "37.50"
+      },
+      {
+       "description": "Resort fee waived",
+       "quantity": "1",
+       "unit_price": "-12.5",
+       "amount": "-12.50"
+      }
+     ],
+     "lines_total": "451.00",
+     "total": "451.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hotel room, standard",
+       "quantity": "3",
+       "unit_price": "142.0",
+       "amount": "426.00"
+      },
+      {
+       "description": "Breakfast",
+       "quantity": "3",
+       "unit_price": "12.5",
+       "amount": "37.50"
+      },
+      {
+       "description": "Resort fee waived",
+       "quantity": "1",
+       "unit_price": "-12.5",
+       "amount": "-12.50"
+      }
+     ],
+     "lines_total": "451.00",
+     "total": "451.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hotel room, standard",
+       "quantity": "3",
+       "unit_price": "142.0",
+       "amount": "426.00"
+      },
+      {
+       "description": "Breakfast",
+       "quantity": "3",
+       "unit_price": "12.5",
+       "amount": "37.50"
+      },
+      {
+       "description": "Resort fee waived",
+       "quantity": "1",
+       "unit_price": "-12.5",
+       "amount": "-12.50"
+      }
+     ],
+     "lines_total": "451.00",
+     "total": "451.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3805.3333333333335,
+   "seconds": 5.406927466673854,
+   "errors": [],
+   "cost": 0.00110744
+  },
+  {
+   "id": "invoice-b5-06",
+   "tags": [
+    "negative",
+    "return-line"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Widget, grey",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Gadget, blue",
+       "quantity": "5",
+       "unit_price": "12.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Widget, grey (returned)",
+       "quantity": "-3",
+       "unit_price": "9.0",
+       "amount": "-27.00"
+      }
+     ],
+     "lines_total": "123.00",
+     "total": "123.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Widget, grey",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Gadget, blue",
+       "quantity": "5",
+       "unit_price": "12.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Widget, grey (returned)",
+       "quantity": "-3",
+       "unit_price": "9.0",
+       "amount": "-27.00"
+      }
+     ],
+     "lines_total": "123.00",
+     "total": "123.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Widget, grey",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Gadget, blue",
+       "quantity": "5",
+       "unit_price": "12.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Widget, grey (returned)",
+       "quantity": "-3",
+       "unit_price": "9.0",
+       "amount": "-27.00"
+      }
+     ],
+     "lines_total": "123.00",
+     "total": "123.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3667.3333333333335,
+   "seconds": 4.5685709333435325,
+   "errors": [],
+   "cost": 0.0008978
+  },
+  {
+   "id": "invoice-b5-07",
+   "tags": [
+    "negative",
+    "rebate"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Printer toner, black",
+       "quantity": "8",
+       "unit_price": "62.0",
+       "amount": "496.00"
+      },
+      {
+       "description": "Printer toner, colour",
+       "quantity": "4",
+       "unit_price": "78.0",
+       "amount": "312.00"
+      },
+      {
+       "description": "Volume rebate Q1",
+       "quantity": "1",
+       "unit_price": "-120.0",
+       "amount": "-120.00"
+      }
+     ],
+     "lines_total": "688.00",
+     "total": "688.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Printer toner, black",
+       "quantity": "8",
+       "unit_price": "62.0",
+       "amount": "496.00"
+      },
+      {
+       "description": "Printer toner, colour",
+       "quantity": "4",
+       "unit_price": "78.0",
+       "amount": "312.00"
+      },
+      {
+       "description": "Volume rebate Q1",
+       "quantity": "1",
+       "unit_price": "-120.0",
+       "amount": "-120.00"
+      }
+     ],
+     "lines_total": "688.00",
+     "total": "688.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Printer toner, black",
+       "quantity": "8",
+       "unit_price": "62.0",
+       "amount": "496.00"
+      },
+      {
+       "description": "Printer toner, colour",
+       "quantity": "4",
+       "unit_price": "78.0",
+       "amount": "312.00"
+      },
+      {
+       "description": "Volume rebate Q1",
+       "quantity": "1",
+       "unit_price": "-120.0",
+       "amount": "-120.00"
+      }
+     ],
+     "lines_total": "688.00",
+     "total": "688.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3513.6666666666665,
+   "seconds": 4.383958000000955,
+   "errors": [],
+   "cost": 0.00066556
+  },
+  {
+   "id": "invoice-b5-08",
+   "tags": [
+    "negative",
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Steel shelving bay",
+       "quantity": "8",
+       "unit_price": "92.0",
+       "amount": "736.00"
+      },
+      {
+       "description": "Shelf, extra",
+       "quantity": "24",
+       "unit_price": "11.5",
+       "amount": "276.00"
+      },
+      {
+       "description": "Trade discount (10% of goods)",
+       "quantity": "1",
+       "unit_price": "-101.2",
+       "amount": "-101.20"
+      }
+     ],
+     "lines_total": "910.80",
+     "total": "910.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Steel shelving bay",
+       "quantity": "8",
+       "unit_price": "92.0",
+       "amount": "736.00"
+      },
+      {
+       "description": "Shelf, extra",
+       "quantity": "24",
+       "unit_price": "11.5",
+       "amount": "276.00"
+      },
+      {
+       "description": "Trade discount (10% of goods)",
+       "quantity": "1",
+       "unit_price": "-101.2",
+       "amount": "-101.20"
+      }
+     ],
+     "lines_total": "910.80",
+     "total": "910.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartwell Builders Merchants Ltd",
+     "invoice_number": "HB-6620",
+     "issue_date": "2026-07-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Steel shelving bay",
+       "quantity": "8",
+       "unit_price": "92.0",
+       "amount": "736.00"
+      },
+      {
+       "description": "Shelf, extra",
+       "quantity": "24",
+       "unit_price": "11.5",
+       "amount": "276.00"
+      },
+      {
+       "description": "Trade discount (10% of goods)",
+       "quantity": "1",
+       "unit_price": "-101.2",
+       "amount": "-101.20"
+      }
+     ],
+     "lines_total": "910.80",
+     "total": "910.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3577.0,
+   "seconds": 4.2376967000115355,
+   "errors": [],
+   "cost": 0.0007570200000000001
+  },
+  {
+   "id": "invoice-b6-01",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Call-out fee",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Boiler service parts",
+       "quantity": "1",
+       "unit_price": "112.3",
+       "amount": "112.30"
+      },
+      {
+       "description": "Technician time (hours)",
+       "quantity": "7.5",
+       "unit_price": "85.0",
+       "amount": "637.50"
+      }
+     ],
+     "lines_total": "794.80",
+     "total": "794.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Call-out fee",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Boiler service parts",
+       "quantity": "1",
+       "unit_price": "112.3",
+       "amount": "112.30"
+      },
+      {
+       "description": "Technician time (hours)",
+       "quantity": "7.5",
+       "unit_price": "85.0",
+       "amount": "637.50"
+      }
+     ],
+     "lines_total": "794.80",
+     "total": "794.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Call-out fee",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Boiler service parts",
+       "quantity": "1",
+       "unit_price": "112.3",
+       "amount": "112.30"
+      },
+      {
+       "description": "Technician time (hours)",
+       "quantity": "7.5",
+       "unit_price": "85.0",
+       "amount": "637.50"
+      }
+     ],
+     "lines_total": "794.80",
+     "total": "794.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3689.0,
+   "seconds": 5.163333033327945,
+   "errors": [],
+   "cost": 0.00093327
+  },
+  {
+   "id": "invoice-b6-02",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Safety helmet",
+       "quantity": "6",
+       "unit_price": "11.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Hi-vis vest",
+       "quantity": "6",
+       "unit_price": "6.5",
+       "amount": "39.00"
+      },
+      {
+       "description": "Steel cable 4mm (metres)",
+       "quantity": "12.75",
+       "unit_price": "3.2",
+       "amount": "40.80"
+      }
+     ],
+     "lines_total": "145.80",
+     "total": "145.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Safety helmet",
+       "quantity": "6",
+       "unit_price": "11.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Hi-vis vest",
+       "quantity": "6",
+       "unit_price": "6.5",
+       "amount": "39.00"
+      },
+      {
+       "description": "Steel cable 4mm (metres)",
+       "quantity": "12.75",
+       "unit_price": "3.2",
+       "amount": "40.80"
+      }
+     ],
+     "lines_total": "145.80",
+     "total": "145.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Safety helmet",
+       "quantity": "6",
+       "unit_price": "11.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Hi-vis vest",
+       "quantity": "6",
+       "unit_price": "6.5",
+       "amount": "39.00"
+      },
+      {
+       "description": "Steel cable 4mm (metres)",
+       "quantity": "12.75",
+       "unit_price": "3.2",
+       "amount": "40.80"
+      }
+     ],
+     "lines_total": "145.80",
+     "total": "145.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3691.3333333333335,
+   "seconds": 4.615290133331048,
+   "errors": [],
+   "cost": 0.00092645
+  },
+  {
+   "id": "invoice-b6-03",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Delivery of samples",
+       "quantity": "1",
+       "unit_price": "9.0",
+       "amount": "9.00"
+      },
+      {
+       "description": "Mixed nuts (kg)",
+       "quantity": "2",
+       "unit_price": "14.8",
+       "amount": "29.60"
+      },
+      {
+       "description": "Basmati rice (kg)",
+       "quantity": "0.75",
+       "unit_price": "6.4",
+       "amount": "4.80"
+      }
+     ],
+     "lines_total": "43.40",
+     "total": "43.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Delivery of samples",
+       "quantity": "1",
+       "unit_price": "9.0",
+       "amount": "9.00"
+      },
+      {
+       "description": "Mixed nuts (kg)",
+       "quantity": "2",
+       "unit_price": "14.8",
+       "amount": "29.60"
+      },
+      {
+       "description": "Basmati rice (kg)",
+       "quantity": "0.75",
+       "unit_price": "6.4",
+       "amount": "4.80"
+      }
+     ],
+     "lines_total": "43.40",
+     "total": "43.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Delivery of samples",
+       "quantity": "1",
+       "unit_price": "9.0",
+       "amount": "9.00"
+      },
+      {
+       "description": "Mixed nuts (kg)",
+       "quantity": "2",
+       "unit_price": "14.8",
+       "amount": "29.60"
+      },
+      {
+       "description": "Basmati rice (kg)",
+       "quantity": "0.75",
+       "unit_price": "6.4",
+       "amount": "4.80"
+      }
+     ],
+     "lines_total": "43.40",
+     "total": "43.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3755.6666666666665,
+   "seconds": 4.72199359999892,
+   "errors": [],
+   "cost": 0.00101971
+  },
+  {
+   "id": "invoice-b6-04",
+   "tags": [
+    "fractional",
+    "decimal-comma"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Salumeria Conti S.n.c.",
+     "invoice_number": "77",
+     "issue_date": "2026-04-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pasta fresca",
+       "quantity": "3",
+       "unit_price": "5.2",
+       "amount": "15.60"
+      },
+      {
+       "description": "Prosciutto crudo (kg)",
+       "quantity": "2",
+       "unit_price": "28.0",
+       "amount": "56.00"
+      },
+      {
+       "description": "Parmigiano Reggiano (kg)",
+       "quantity": "1.5",
+       "unit_price": "12.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "89.60",
+     "total": "89.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Salumeria Conti S.n.c.",
+     "invoice_number": "77",
+     "issue_date": "2026-04-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pasta fresca",
+       "quantity": "3",
+       "unit_price": "5.2",
+       "amount": "15.60"
+      },
+      {
+       "description": "Prosciutto crudo (kg)",
+       "quantity": "2",
+       "unit_price": "28.0",
+       "amount": "56.00"
+      },
+      {
+       "description": "Parmigiano Reggiano (kg)",
+       "quantity": "1.5",
+       "unit_price": "12.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "89.60",
+     "total": "89.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Salumeria Conti S.n.c.",
+     "invoice_number": "77",
+     "issue_date": "2026-04-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pasta fresca",
+       "quantity": "3",
+       "unit_price": "5.2",
+       "amount": "15.60"
+      },
+      {
+       "description": "Prosciutto crudo (kg)",
+       "quantity": "2",
+       "unit_price": "28.0",
+       "amount": "56.00"
+      },
+      {
+       "description": "Parmigiano Reggiano (kg)",
+       "quantity": "1.5",
+       "unit_price": "12.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "89.60",
+     "total": "89.60",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3788.3333333333335,
+   "seconds": 4.796167399996193,
+   "errors": [],
+   "cost": 0.00104402
+  },
+  {
+   "id": "invoice-b6-05",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Scaffold inspection",
+       "quantity": "1",
+       "unit_price": "150.0",
+       "amount": "150.00"
+      },
+      {
+       "description": "Site supervision (days)",
+       "quantity": "0.5",
+       "unit_price": "640.0",
+       "amount": "320.00"
+      }
+     ],
+     "lines_total": "470.00",
+     "total": "470.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Scaffold inspection",
+       "quantity": "1",
+       "unit_price": "150.0",
+       "amount": "150.00"
+      },
+      {
+       "description": "Site supervision (days)",
+       "quantity": "0.5",
+       "unit_price": "640.0",
+       "amount": "320.00"
+      }
+     ],
+     "lines_total": "470.00",
+     "total": "470.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Scaffold inspection",
+       "quantity": "1",
+       "unit_price": "150.0",
+       "amount": "150.00"
+      },
+      {
+       "description": "Site supervision (days)",
+       "quantity": "0.5",
+       "unit_price": "640.0",
+       "amount": "320.00"
+      }
+     ],
+     "lines_total": "470.00",
+     "total": "470.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3700.3333333333335,
+   "seconds": 4.745245499992355,
+   "errors": [],
+   "cost": 0.00097406
+  },
+  {
+   "id": "invoice-b6-07",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Project set-up",
+       "quantity": "1",
+       "unit_price": "300.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Training session",
+       "quantity": "3",
+       "unit_price": "95.0",
+       "amount": "285.00"
+      },
+      {
+       "description": "Support (hrs)",
+       "quantity": "2.25",
+       "unit_price": "70.0",
+       "amount": "157.50"
+      }
+     ],
+     "lines_total": "742.50",
+     "total": "742.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Project set-up",
+       "quantity": "1",
+       "unit_price": "300.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Training session",
+       "quantity": "3",
+       "unit_price": "95.0",
+       "amount": "285.00"
+      },
+      {
+       "description": "Support (hrs)",
+       "quantity": "2.25",
+       "unit_price": "70.0",
+       "amount": "157.50"
+      }
+     ],
+     "lines_total": "742.50",
+     "total": "742.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Project set-up",
+       "quantity": "1",
+       "unit_price": "300.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Training session",
+       "quantity": "3",
+       "unit_price": "95.0",
+       "amount": "285.00"
+      },
+      {
+       "description": "Support (hrs)",
+       "quantity": "2.25",
+       "unit_price": "70.0",
+       "amount": "157.50"
+      }
+     ],
+     "lines_total": "742.50",
+     "total": "742.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3606.0,
+   "seconds": 4.38907796665444,
+   "errors": [],
+   "cost": 0.00081492
+  },
+  {
+   "id": "invoice-b6-08",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cotton thread, reel",
+       "quantity": "20",
+       "unit_price": "1.8",
+       "amount": "36.00"
+      },
+      {
+       "description": "Zip fastener 20cm",
+       "quantity": "50",
+       "unit_price": "0.45",
+       "amount": "22.50"
+      },
+      {
+       "description": "Curtain fabric (metres)",
+       "quantity": "3.5",
+       "unit_price": "17.9",
+       "amount": "62.65"
+      }
+     ],
+     "lines_total": "121.15",
+     "total": "121.15",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cotton thread, reel",
+       "quantity": "20",
+       "unit_price": "1.8",
+       "amount": "36.00"
+      },
+      {
+       "description": "Zip fastener 20cm",
+       "quantity": "50",
+       "unit_price": "0.45",
+       "amount": "22.50"
+      },
+      {
+       "description": "Curtain fabric (metres)",
+       "quantity": "3.5",
+       "unit_price": "17.9",
+       "amount": "62.65"
+      }
+     ],
+     "lines_total": "121.15",
+     "total": "121.15",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cotton thread, reel",
+       "quantity": "20",
+       "unit_price": "1.8",
+       "amount": "36.00"
+      },
+      {
+       "description": "Zip fastener 20cm",
+       "quantity": "50",
+       "unit_price": "0.45",
+       "amount": "22.50"
+      },
+      {
+       "description": "Curtain fabric (metres)",
+       "quantity": "3.5",
+       "unit_price": "17.9",
+       "amount": "62.65"
+      }
+     ],
+     "lines_total": "121.15",
+     "total": "121.15",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3741.0,
+   "seconds": 4.949248900006448,
+   "errors": [],
+   "cost": 0.0009965400000000002
+  },
+  {
+   "id": "invoice-b6-09",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Planning advice (hours)",
+       "quantity": "1.5",
+       "unit_price": "110.0",
+       "amount": "165.00"
+      }
+     ],
+     "lines_total": "285.00",
+     "total": "285.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Planning advice (hours)",
+       "quantity": "1.5",
+       "unit_price": "110.0",
+       "amount": "165.00"
+      }
+     ],
+     "lines_total": "285.00",
+     "total": "285.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Planning advice (hours)",
+       "quantity": "1.5",
+       "unit_price": "110.0",
+       "amount": "165.00"
+      }
+     ],
+     "lines_total": "285.00",
+     "total": "285.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3409.6666666666665,
+   "seconds": 3.7090964333328884,
+   "errors": [],
+   "cost": 0.00062246
+  },
+  {
+   "id": "invoice-b6-10",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Delivery pallet",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Landscaping labour (days)",
+       "quantity": "0.25",
+       "unit_price": "480.0",
+       "amount": "120.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Delivery pallet",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Landscaping labour (days)",
+       "quantity": "0.25",
+       "unit_price": "480.0",
+       "amount": "120.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Delivery pallet",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Landscaping labour (days)",
+       "quantity": "0.25",
+       "unit_price": "480.0",
+       "amount": "120.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3599.6666666666665,
+   "seconds": 4.481597533323414,
+   "errors": [],
+   "cost": 0.00090264
+  },
+  {
+   "id": "invoice-b6-11",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Olives, jar",
+       "quantity": "6",
+       "unit_price": "3.9",
+       "amount": "23.40"
+      },
+      {
+       "description": "Cheddar, mature (kg)",
+       "quantity": "0.5",
+       "unit_price": "11.6",
+       "amount": "5.80"
+      }
+     ],
+     "lines_total": "29.20",
+     "total": "29.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Olives, jar",
+       "quantity": "6",
+       "unit_price": "3.9",
+       "amount": "23.40"
+      },
+      {
+       "description": "Cheddar, mature (kg)",
+       "quantity": "0.5",
+       "unit_price": "11.6",
+       "amount": "5.80"
+      }
+     ],
+     "lines_total": "29.20",
+     "total": "29.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Olives, jar",
+       "quantity": "6",
+       "unit_price": "3.9",
+       "amount": "23.40"
+      },
+      {
+       "description": "Cheddar, mature (kg)",
+       "quantity": "0.5",
+       "unit_price": "11.6",
+       "amount": "5.80"
+      }
+     ],
+     "lines_total": "29.20",
+     "total": "29.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3576.3333333333335,
+   "seconds": 4.511103166655327,
+   "errors": [],
+   "cost": 0.0008656800000000002
+  },
+  {
+   "id": "invoice-b6-12",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hire of skip, per week",
+       "quantity": "2",
+       "unit_price": "95.0",
+       "amount": "190.00"
+      },
+      {
+       "description": "Gravel, 20mm (tonnes)",
+       "quantity": "0.4",
+       "unit_price": "52.0",
+       "amount": "20.80"
+      }
+     ],
+     "lines_total": "210.80",
+     "total": "210.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hire of skip, per week",
+       "quantity": "2",
+       "unit_price": "95.0",
+       "amount": "190.00"
+      },
+      {
+       "description": "Gravel, 20mm (tonnes)",
+       "quantity": "0.4",
+       "unit_price": "52.0",
+       "amount": "20.80"
+      }
+     ],
+     "lines_total": "210.80",
+     "total": "210.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hire of skip, per week",
+       "quantity": "2",
+       "unit_price": "95.0",
+       "amount": "190.00"
+      },
+      {
+       "description": "Gravel, 20mm (tonnes)",
+       "quantity": "0.4",
+       "unit_price": "52.0",
+       "amount": "20.80"
+      }
+     ],
+     "lines_total": "210.80",
+     "total": "210.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3529.0,
+   "seconds": 4.0348875999916345,
+   "errors": [],
+   "cost": 0.0007870000000000002
+  },
+  {
+   "id": "invoice-b6-13",
+   "tags": [
+    "fractional"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gift box",
+       "quantity": "10",
+       "unit_price": "2.2",
+       "amount": "22.00"
+      },
+      {
+       "description": "Satin ribbon (metres)",
+       "quantity": "0.5",
+       "unit_price": "4.0",
+       "amount": "2.00"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gift box",
+       "quantity": "10",
+       "unit_price": "2.2",
+       "amount": "22.00"
+      },
+      {
+       "description": "Satin ribbon (metres)",
+       "quantity": "0.5",
+       "unit_price": "4.0",
+       "amount": "2.00"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Calder Valley Services Ltd",
+     "invoice_number": "CV-2026-072",
+     "issue_date": "2026-04-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gift box",
+       "quantity": "10",
+       "unit_price": "2.2",
+       "amount": "22.00"
+      },
+      {
+       "description": "Satin ribbon (metres)",
+       "quantity": "0.5",
+       "unit_price": "4.0",
+       "amount": "2.00"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3554.0,
+   "seconds": 4.340276866666197,
+   "errors": [],
+   "cost": 0.00083482
+  },
+  {
+   "id": "invoice-b7-01",
+   "tags": [
+    "empty-description",
+    "space-table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pallet wrap, 500mm roll",
+       "quantity": "6",
+       "unit_price": "9.5",
+       "amount": "57.00"
+      },
+      {
+       "description": "Strapping band, 1000m",
+       "quantity": "2",
+       "unit_price": "36.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "14.0",
+       "amount": "28.00"
+      }
+     ],
+     "lines_total": "157.00",
+     "total": "157.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pallet wrap, 500mm roll",
+       "quantity": "6",
+       "unit_price": "9.5",
+       "amount": "57.00"
+      },
+      {
+       "description": "Strapping band, 1000m",
+       "quantity": "2",
+       "unit_price": "36.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "14.0",
+       "amount": "28.00"
+      }
+     ],
+     "lines_total": "157.00",
+     "total": "157.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pallet wrap, 500mm roll",
+       "quantity": "6",
+       "unit_price": "9.5",
+       "amount": "57.00"
+      },
+      {
+       "description": "Strapping band, 1000m",
+       "quantity": "2",
+       "unit_price": "36.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "14.0",
+       "amount": "28.00"
+      }
+     ],
+     "lines_total": "157.00",
+     "total": "157.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3785.3333333333335,
+   "seconds": 5.2836184000091935,
+   "errors": [],
+   "cost": 0.00107156
+  },
+  {
+   "id": "invoice-b7-02",
+   "tags": [
+    "empty-description",
+    "space-table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties 200mm",
+       "quantity": "4",
+       "unit_price": "3.6",
+       "amount": "14.40"
+      },
+      {
+       "description": "Cable clips",
+       "quantity": "10",
+       "unit_price": "1.2",
+       "amount": "12.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "51.40",
+     "total": "51.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties 200mm",
+       "quantity": "4",
+       "unit_price": "3.6",
+       "amount": "14.40"
+      },
+      {
+       "description": "Cable clips",
+       "quantity": "10",
+       "unit_price": "1.2",
+       "amount": "12.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "51.40",
+     "total": "51.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties 200mm",
+       "quantity": "4",
+       "unit_price": "3.6",
+       "amount": "14.40"
+      },
+      {
+       "description": "Cable clips",
+       "quantity": "10",
+       "unit_price": "1.2",
+       "amount": "12.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "51.40",
+     "total": "51.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3632.6666666666665,
+   "seconds": 4.461901600006968,
+   "errors": [],
+   "cost": 0.0008578600000000001
+  },
+  {
+   "id": "invoice-b7-04",
+   "tags": [
+    "empty-description",
+    "csv"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinge, brass 75mm",
+       "quantity": "8",
+       "unit_price": "2.9",
+       "amount": "23.20"
+      },
+      {
+       "description": "Door handle set",
+       "quantity": "4",
+       "unit_price": "17.5",
+       "amount": "70.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "60.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "153.20",
+     "total": "153.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinge, brass 75mm",
+       "quantity": "8",
+       "unit_price": "2.9",
+       "amount": "23.20"
+      },
+      {
+       "description": "Door handle set",
+       "quantity": "4",
+       "unit_price": "17.5",
+       "amount": "70.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "60.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "153.20",
+     "total": "153.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinge, brass 75mm",
+       "quantity": "8",
+       "unit_price": "2.9",
+       "amount": "23.20"
+      },
+      {
+       "description": "Door handle set",
+       "quantity": "4",
+       "unit_price": "17.5",
+       "amount": "70.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "60.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "153.20",
+     "total": "153.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3663.3333333333335,
+   "seconds": 4.631579599993226,
+   "errors": [],
+   "cost": 0.00089504
+  },
+  {
+   "id": "invoice-b7-05",
+   "tags": [
+    "empty-description",
+    "space-table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Packing tape, clear",
+       "quantity": "24",
+       "unit_price": "1.1",
+       "amount": "26.40"
+      },
+      {
+       "description": "Bubble wrap 50m",
+       "quantity": "3",
+       "unit_price": "21.0",
+       "amount": "63.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "8.75",
+       "amount": "17.50"
+      }
+     ],
+     "lines_total": "106.90",
+     "total": "106.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Packing tape, clear",
+       "quantity": "24",
+       "unit_price": "1.1",
+       "amount": "26.40"
+      },
+      {
+       "description": "Bubble wrap 50m",
+       "quantity": "3",
+       "unit_price": "21.0",
+       "amount": "63.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "8.75",
+       "amount": "17.50"
+      }
+     ],
+     "lines_total": "106.90",
+     "total": "106.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Packing tape, clear",
+       "quantity": "24",
+       "unit_price": "1.1",
+       "amount": "26.40"
+      },
+      {
+       "description": "Bubble wrap 50m",
+       "quantity": "3",
+       "unit_price": "21.0",
+       "amount": "63.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "8.75",
+       "amount": "17.50"
+      }
+     ],
+     "lines_total": "106.90",
+     "total": "106.90",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3675.6666666666665,
+   "seconds": 4.725007833340594,
+   "errors": [],
+   "cost": 0.0009167800000000002
+  },
+  {
+   "id": "invoice-b7-06",
+   "tags": [
+    "empty-description",
+    "csv"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Machine oil 1L",
+       "quantity": "12",
+       "unit_price": "6.3",
+       "amount": "75.60"
+      },
+      {
+       "description": "Grease cartridge",
+       "quantity": "20",
+       "unit_price": "2.4",
+       "amount": "48.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "165.60",
+     "total": "165.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Machine oil 1L",
+       "quantity": "12",
+       "unit_price": "6.3",
+       "amount": "75.60"
+      },
+      {
+       "description": "Grease cartridge",
+       "quantity": "20",
+       "unit_price": "2.4",
+       "amount": "48.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "165.60",
+     "total": "165.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Machine oil 1L",
+       "quantity": "12",
+       "unit_price": "6.3",
+       "amount": "75.60"
+      },
+      {
+       "description": "Grease cartridge",
+       "quantity": "20",
+       "unit_price": "2.4",
+       "amount": "48.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "165.60",
+     "total": "165.60",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3695.3333333333335,
+   "seconds": 4.819909466673077,
+   "errors": [],
+   "cost": 0.0009562700000000001
+  },
+  {
+   "id": "invoice-b7-07",
+   "tags": [
+    "empty-description",
+    "space-table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wall plug, pack of 100",
+       "quantity": "10",
+       "unit_price": "4.3",
+       "amount": "43.00"
+      },
+      {
+       "description": "Drill bit set",
+       "quantity": "2",
+       "unit_price": "18.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "",
+       "quantity": "5",
+       "unit_price": "3.2",
+       "amount": "16.00"
+      }
+     ],
+     "lines_total": "95.00",
+     "total": "95.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wall plug, pack of 100",
+       "quantity": "10",
+       "unit_price": "4.3",
+       "amount": "43.00"
+      },
+      {
+       "description": "Drill bit set",
+       "quantity": "2",
+       "unit_price": "18.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "",
+       "quantity": "5",
+       "unit_price": "3.2",
+       "amount": "16.00"
+      }
+     ],
+     "lines_total": "95.00",
+     "total": "95.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wall plug, pack of 100",
+       "quantity": "10",
+       "unit_price": "4.3",
+       "amount": "43.00"
+      },
+      {
+       "description": "Drill bit set",
+       "quantity": "2",
+       "unit_price": "18.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "",
+       "quantity": "5",
+       "unit_price": "3.2",
+       "amount": "16.00"
+      }
+     ],
+     "lines_total": "95.00",
+     "total": "95.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3678.0,
+   "seconds": 4.720679866654488,
+   "errors": [],
+   "cost": 0.00092205
+  },
+  {
+   "id": "invoice-b7-08",
+   "tags": [
+    "empty-description",
+    "pipe-table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Dust mask FFP2 (box)",
+       "quantity": "6",
+       "unit_price": "11.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Ear defenders",
+       "quantity": "6",
+       "unit_price": "8.4",
+       "amount": "50.40"
+      },
+      {
+       "description": "",
+       "quantity": "12",
+       "unit_price": "0.85",
+       "amount": "10.20"
+      }
+     ],
+     "lines_total": "126.60",
+     "total": "126.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Dust mask FFP2 (box)",
+       "quantity": "6",
+       "unit_price": "11.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Ear defenders",
+       "quantity": "6",
+       "unit_price": "8.4",
+       "amount": "50.40"
+      },
+      {
+       "description": "",
+       "quantity": "12",
+       "unit_price": "0.85",
+       "amount": "10.20"
+      }
+     ],
+     "lines_total": "126.60",
+     "total": "126.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brannock Industrial Supplies Ltd",
+     "invoice_number": "BI-9051",
+     "issue_date": "2026-09-16",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Dust mask FFP2 (box)",
+       "quantity": "6",
+       "unit_price": "11.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Ear defenders",
+       "quantity": "6",
+       "unit_price": "8.4",
+       "amount": "50.40"
+      },
+      {
+       "description": "",
+       "quantity": "12",
+       "unit_price": "0.85",
+       "amount": "10.20"
+      }
+     ],
+     "lines_total": "126.60",
+     "total": "126.60",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3681.0,
+   "seconds": 4.646185300002496,
+   "errors": [],
+   "cost": 0.0008892000000000001
+  },
+  {
+   "id": "invoice-b8-01",
+   "tags": [
+    "supplier-name",
+    "umlaut"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3355.3333333333335,
+   "seconds": 3.834167366672773,
+   "errors": [],
+   "cost": 0.00047687000000000006
+  },
+  {
+   "id": "invoice-b8-02",
+   "tags": [
+    "supplier-name",
+    "dots"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "ACME S.r.l.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "ACME S.r.l.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "ACME S.r.l.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3345.0,
+   "seconds": 3.793222300000101,
+   "errors": [],
+   "cost": 0.00047310000000000006
+  },
+  {
+   "id": "invoice-b8-03",
+   "tags": [
+    "supplier-name",
+    "trailing-dot"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3361.6666666666665,
+   "seconds": 3.8631282333420436,
+   "errors": [],
+   "cost": 0.00047929
+  },
+  {
+   "id": "invoice-b8-04",
+   "tags": [
+    "supplier-name",
+    "apostrophe",
+    "brackets"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "O'Hara & Daughters (Pty) Ltd",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "ZAR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "O'Hara & Daughters (Pty) Ltd",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "ZAR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "O'Hara & Daughters (Pty) Ltd",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "ZAR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3365.0,
+   "seconds": 3.711962200002745,
+   "errors": [],
+   "cost": 0.0004898700000000001
+  },
+  {
+   "id": "invoice-b8-06",
+   "tags": [
+    "supplier-name",
+    "lowercase-prefix"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "van der Berg B.V.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "van der Berg B.V.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "van der Berg B.V.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3351.3333333333335,
+   "seconds": 3.561448100003569,
+   "errors": [],
+   "cost": 0.00047291
+  },
+  {
+   "id": "invoice-b8-07",
+   "tags": [
+    "supplier-name",
+    "legal-suffix"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kallio Print Oy",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kallio Print Oy",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kallio Print Oy",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3351.0,
+   "seconds": 3.379754633332292,
+   "errors": [],
+   "cost": 0.00047328
+  },
+  {
+   "id": "invoice-b8-08",
+   "tags": [
+    "supplier-name",
+    "initials",
+    "comma"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "J. & P. Whitcombe, Ltd.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "J. & P. Whitcombe, Ltd.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "J. & P. Whitcombe, Ltd.",
+     "invoice_number": "4410",
+     "issue_date": "2026-10-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Service call",
+       "quantity": "2",
+       "unit_price": "75.0",
+       "amount": "150.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "150.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3367.6666666666665,
+   "seconds": 3.502652366665037,
+   "errors": [],
+   "cost": 0.00048535
+  }
+ ]
+}

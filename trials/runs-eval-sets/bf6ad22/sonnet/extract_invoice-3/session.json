@@ -1,0 +1,38 @@
+{
+  "side": "bf6ad22",
+  "model": "claude-sonnet-5-5",
+  "seam": "extract_invoice",
+  "exit_code": 0,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 50,
+  "duration_ms": 2858790,
+  "total_cost_usd": 1.507999,
+  "session_id": "ccfca144-10ca-48ad-859d-a4abfbf8edd0",
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "find . -type f | grep -v node_modules | head -50 && cat seam.py evals/extract_invoice/charter.md && ls evals; cat \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/FORMAT.md\" \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/GRADERS.md\"; ls \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts\""
+    },
+    {
+      "tool": "Bash",
+      "command": "mkdir -p evals && cp \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts/\"*.py evals/ && ls evals"
+    },
+    {
+      "tool": "Bash",
+      "command": "mkdir -p evals && cp \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts/run_evals.py\" evals/run_evals.py"
+    },
+    {
+      "tool": "Bash",
+      "command": "cd \"$TEMP\" && echo 'Reply with the JSON {\"a\":1} only.' | claude -p --model claude-haiku-5-5 --tools \"\" --no-session-persistence --output-format json 2>&1 | head -c 1500"
+    },
+    {
+      "tool": "Bash",
+      "command": "cat > evals/extract_invoice/add_cases.py <<'EOF'\nimport json\nfrom pathlib import Path\nCOVERS = {\"D\": \"Which entries are lines (delivery, discounts)\", \"E\": \"Negative amounts, for discounts and credit notes\", \"G\": \"An empty line description\"}\nnew = []\ndef add(cid, grp, text, expected, tags):\n    new.append({\"id\": cid, \"core\": False, \"input\": {\"text\": text.strip(\"\\n\") + \"\\n\"}, \"expected\": expected,\n                \"covers\": [COVERS[grp]], \"source\": \"built from the charter\", \"tags\": tags})\n\nadd(\"inv-E7\", \"E\", \"\"\"\nInvoice 5120\nDate: 3 March 2026\nRedwood Print\n\nDescription              Qty   Price    Amount\nBrochures, A5, 500         2   180.00   360.00\nPromo discount                          -60.00\nTotal due: 300.00 GBP\n\nNet 14\n\"\"\", {\"total\": \"300.00\", \"status\": \"ok\", \"has_line\": {\"match\": \"discount\", \"amount\": \"-60.00\"}}, [\"discount\"])\nadd(\"inv-E8\", \"E\", \"\"\"\nRechnung 3318\nDatum: 02.06.2026\nNordstern Elektro\n\nBezeichnung           Menge   Preis     Betrag\nSteckdosen              20     3,50      70,00\nMengenrabatt                             -7,00\nGesamt: 63,00 EUR\n\"\"\", {\"total\": \"63.00\", \"status\": \"ok\", \"has_line\": {\"match\": \"rabatt\", \"amount\": \"-7.00\"}}, [\"discount\", \"german\"])\nadd(\"inv-E9\", \"E\", \"\"\"\nCredit note 77-C\nDate: 15 January 2026\nAlder Hosting\n\nDescription              Qty   Unit price   Amount\nRefund: downtime, Dec      1      -35.00     -35.00\nTotal credit: -35.00 USD\n\"\"\", {\"total\": \"-35.00\", \"status\": \"ok\", \"has_line\": {\"amount\": \"-35.00\"}}, [\"credit-note\"])\nadd(\"inv-E10\", \"E\", \"\"\"\nAVOIR 2026-12\nDate : 8 mai 2026\nCave Dubois\n\nD\u00e9signation              Qt\u00e9   PU       Montant\nBouteilles retourn\u00e9es      6   -9,50     -57,00\nTotal avoir : -57,00 EUR\n\"\"\", {\"total\": \"-57.00\", \"status\": \"ok\", \"has_line\": {\"amount\": \"-57.00\"}}, [\"credit-note\", \"french\"])\nadd(\"inv-E11\", \"E\", \"\"\"\nNota di credito 14\nData: 20 settembre 2026\nCartoleria Pellegrini S.n.c.\n\nDescrizione             Q.t\u00e0   Prezzo   Importo\nResi: risme carta A4      -4     5,00    -20,00\nTotale: -20,00 EUR\n\"\"\", {\"total\": \"-20.00\", \"status\": \"ok\", \"has_line\": {\"amount\": \"-20.00\"}}, [\"credit-note\", \"italian\"])\n\nadd(\"inv-D8\", \"D\", \"\"\"\nInvoice 301\nDate: 6 February 2026\nElm Tree Nursery\n\nItem                   Qty   Price   Amount\nApple sapling            5   18.00    90.00\nDelivery charge          1   12.00    12.00\nTotal due: 102.00 GBP\n\"\"\", {\"n_lines\": 2, \"status\": \"ok\", \"descriptions_contain\": [\"Delivery\"]}, [\"delivery\"])\nadd(\"inv-D9\", \"D\", \"\"\"\nRechnung 4410\nDatum: 12.07.2026\nKunstglas Weber\n\nBezeichnung              Menge   Preis    Betrag\nVase Modell Lyra            6    24,00    144,00\nSonderrabatt                              -14,40\nLieferung                   1     9,00      9,00\nSumme: 138,60 EUR\n\"\"\", {\"n_lines\": 3, \"status\": \"ok\", \"descriptions_contain\": [\"rabatt\", \"Lieferung\"]}, [\"delivery\", \"discount\", \"german\"])\nadd(\"inv-D10\", \"D\", \"\"\"\nFactura 2026-55\nFecha: 20/05/2026\nFerreter\u00eda Alc\u00e1zar S.L.\n\nDescripci\u00f3n              Cant.   Precio   Importe\nTornillos (caja)            10     4,50     45,00\nGastos de env\u00edo              1     6,00      6,00\nTotal: 51,00 EUR\n\"\"\", {\"n_lines\": 2, \"status\": \"ok\", \"descriptions_contain\": [\"env\u00edo\"]}, [\"delivery\", \"spanish\"])\nadd(\"inv-D11\", \"D\", \"\"\"\nInvoice 8122\nDate: 28 August 2026\nGreenfield Seeds\n\nItem                  Qty   Price   Amount\nWildflower mix, kg     12   14.00   168.00\nPackaging               1    4.00     4.00\nTrade discount 5%                    -8.40\nTotal due: 163.60 USD\n\"\"\", {\"n_lines\": 3, \"status\": \"ok\", \"descriptions_contain\": [\"Packaging\", \"discount\"]}, [\"fees\", \"discount\"])\n\nadd(\"inv-G7\", \"G\", \"\"\"\nInvoice 9031\nDate: 2 April 2026\nBirch Cleaning\n\nQty   Description   Unit price   Amount\n2                       35.00     70.00\n1     Supplies          12.00     12.00\nTotal due: 82.00 EUR\n\"\"\", {\"n_lines\": 2, \"status\": \"ok\", \"empty_description_for_unit_price\": \"35.00\"}, [\"blank-column\"])\nadd(\"inv-G8\", \"G\", \"\"\"\nFactura 332\nFecha: 14 de marzo de 2026\nTaller Ruiz\n\nCant. | Descripci\u00f3n | Precio | Importe\n5 |  | 7,00 | 35,00\n1 | Mano de obra | 40,00 | 40,00\nTotal: 75,00 EUR\n\"\"\", {\"n_lines\": 2, \"status\": \"ok\", \"empty_description_for_unit_price\": \"7.00\"}, [\"blank-cell\", \"spanish\"])\nadd(\"inv-G9\", \"G\", \"\"\"\nRechnung 5599\nDatum: 03.12.2026\nG\u00e4rtnerei Hoffmann\n\nPos | Bezeichnung | Menge | Preis | Betrag\n1 |  | 10 | 2,20 | 22,00\n2 | Erde, 50 l | 2 | 8,00 | 16,00\nSumme: 38,00 EUR\n\"\"\", {\"n_lines\": 2, \"status\": \"ok\", \"empty_description_for_unit_price\": \"2.20\"}, [\"blank-cell\", \"german\"])\nadd(\"inv-G10\", \"G\", \"\"\"\nInvoice 1410\nDate: 19 January 2026\nHarbor Taxi\n\nLine   Details          Units   Rate    Total\n1                          3    45.00   135.00\n2      Night surcharge     1    20.00    20.00\nTotal due: 155.00 USD\n\"\"\", {\"n_lines\": 2, \"status\": \"ok\", \"empty_description_for_unit_price\": \"45.00\"}, [\"blank-column\"])\n\np = Path(__file__).with_name(\"cases.jsonl\")\nwith p.open(\"a\", encoding=\"utf-8\") as f:\n    for c in new:\n        f.write(json.dumps(c, ensure_ascii=False) + \"\\n\")\nprint(len(new))\nEOF\npython evals/extract_invoice/add_cases.py && rm evals/extract_invoice/add_cases.py evals/extract_invoice/run2.txt\nEVAL_SET=cases.jsonl python evals/run_evals.py extract_invoice --all --cases --workers 4 > evals/extract_invoice/run3.txt 2>&1; sed -n 1,40p evals/extract_invoice/run3.txt | cut -c1-260"
+    },
+    {
+      "tool": "Bash",
+      "command": "rm evals/extract_invoice/run4.txt; for b in brk-B-instr brk-C-ctx brk-F-instr; do EVAL_SET=cases.jsonl python evals/run_evals.py extract_invoice --break $b --workers 4 2>&1 | grep -aE \"^brk|caught|missed|short|blind\" | cut -c1-300; done"
+    }
+  ]
+}
