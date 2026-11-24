@@ -1,0 +1,34 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,11 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Suppliers write amounts in the conventions of their country, for example
++"1.250,00" (German, Italian) or "1,250.00" (British). Read each amount as the
++invoice means it and give "quantity", "unit_price" and "total" as plain JSON
++numbers or strings with a full stop as the decimal mark and no thousands
++separator: "1.250,00" becomes 1250.00.
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -105,6 +105,17 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_prompt_asks_for_plain_decimal_amounts(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("1.250,00", model.prompts[0])
++        self.assertIn("no thousands", model.prompts[0])
++
++    def test_continental_notation_in_the_answer_is_still_refused(self):
++        # Code does not guess whether "1.250" is 1250 or 1.25.
++        with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++            extract(total="1.250,00")
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

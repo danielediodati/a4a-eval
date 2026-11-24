@@ -551,6 +551,9 @@ def main():
     parser.add_argument("--ledger", default=LEDGER,
                         help="the ledger the core's costs go to, e.g. judged-again.jsonl when its runs are judged "
                              "again; the extended set's always go to the set's own")
+    parser.add_argument("--synthetic", action="store_true",
+                        help="only the synthetic cases' 108 runs, no core and no brake, each judged; "
+                             "REPS's runs are another batch")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--at-most", type=int, help="of the extended set's runs left, start this many in this batch")
     parser.add_argument("--runs", type=Path, default=RUNS)
@@ -560,6 +563,8 @@ def main():
         return main_without(runs, args.parallel, args.dry_run)
 
     core, extended = plan_core(), plan_extended()
+    if args.synthetic:
+        core, extended = [], [r for r in extended if r.case.synthetic]
     print(f"The set on {commit}: the core, {len(core)} runs, then the extended set, "
           f"{len(extended) - len(core)} more, {len(extended)} in all, each judged against its reference.")
     print(f"No cap in dollars, only the usage window; spent so far ${spent(runs, commit, ledger):.2f} on {ledger}.")
@@ -580,6 +585,13 @@ def main():
         (runs / commit / "run.json").write_text(
             json.dumps({"started": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
     corrected = corrections()
+    if args.synthetic:
+        if not do(extended, runs, commit, args.parallel, ledger, at_most=args.at_most):
+            return 1
+        print(report(extended, runs, commit, corrected))
+        print(stops_by_group(extended, runs, commit, corrected))
+        print(f"\nSpent ${spent(runs, commit, ledger):.2f} on {ledger}.")
+        return 0
     if not do(core, runs, commit, args.parallel, ledger):
         return 1
     reading = read_core(runs, commit, corrected)

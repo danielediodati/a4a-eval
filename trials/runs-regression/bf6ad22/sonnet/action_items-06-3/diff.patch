@@ -1,0 +1,52 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,7 +9,7 @@
+ MAX_TASK_CHARS = 120
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_weekday} {meeting_date}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -24,13 +24,21 @@
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
++Reading deadlines: the due date is the day the person agreed to, so "by
++Friday" is that Friday itself, not the day before it. A weekday on its own
++means its next occurrence after the meeting. Weeks run Monday to Sunday and
++"next week" is the week after the one the meeting is in. "The end of" a week
++is its last working day. Phrases like these are deadlines too: work them out
++from the meeting date and its weekday rather than answering "none".
++
+ If there are no action items, write only: NONE
+ 
+ Notes:
+ {notes}
+ """
+ 
+-_EMPTY = {"", "none", "n/a", "-", "?", "tbd", "unassigned"}
++_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
++_EMPTY ={"", "none", "n/a", "-", "?", "tbd", "unassigned"}
+ _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
+ 
+ 
+@@ -58,6 +66,7 @@
+         return []
+ 
+     prompt = PROMPT.format(
++        meeting_weekday=_WEEKDAYS[meeting_date.weekday()],
+         meeting_date=meeting_date.isoformat(),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,7 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++        self.assertIn("Tuesday 2026-03-03", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

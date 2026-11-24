@@ -1,0 +1,146 @@
+--- a/README.md
++++ b/README.md
+@@ -9,7 +9,7 @@
+ The model reads the notes and writes the items. The code decides what is kept:
+ 
+ - lines of the answer that are not `task | owner | due` are skipped;
+-- an owner is kept only if it is the name of one of the attendees, and is returned spelled as the caller gave it; otherwise the item stays, with `owner` set to `None`;
++- an owner is kept only if it is the name of one of the attendees (returned spelled as the caller gave it) or of someone absent whom the notes name (returned spelled as the notes spell them); otherwise the item stays, with `owner` set to `None`, which means the notes do not say whose it is;
+ - a deadline is kept only if it is a real date on or after the day of the meeting; otherwise `due` is `None`;
+ - a task repeated for the same owner is listed once, and a task longer than 120 characters is shortened.
+ 
+--- a/evals/action_items/charter.md
++++ b/evals/action_items/charter.md
+@@ -5,8 +5,8 @@
+ 
+ ## Free
+ - What counts as an action item: the prompt asks the model to judge what a person committed to do after the meeting, and to leave out decisions, opinions and work already done; notes are unstructured, so no rule in code can tell these apart.
+-- Which attendee owns an item: the model reads who took it on, including from nicknames, first names or pronouns, and writes the name as listed; code only checks the result, so a wrong but valid name passes unchecked.
+-- Whether an item has an owner at all: the model may answer "none" when nobody took it; code never assigns or guesses an owner.
++- Who owns an item: the model reads who took it on or was given it, including from nicknames, first names or pronouns, and writes an attendee's name as listed, or an absent person's name as the notes write it; code only checks the result, so a wrong but valid name passes unchecked.
++- Whether an item has an owner at all: the model may answer "none" when the notes do not say whose it is; code never assigns or guesses an owner.
+ - The deadline's value: the model turns "by Friday the 6th" or "next week" into YYYY-MM-DD using the meeting date in the prompt; calendar reading is language work, and code only checks the format and the floor.
+ - Whether an item has a deadline at all: the model answers "none" when none was given, and code never invents one.
+ - Task wording: the model writes a short imperative sentence in its own words, so items read cleanly without the notes; code only trims it.
+@@ -16,7 +16,7 @@
+ - One call, no retry: the model is called exactly once per request, and a bad or empty answer is not retried (tests assert one prompt); this keeps cost and latency flat, and retrying would turn a malformed answer into a slower, costlier one.
+ - Blank notes skip the model: whitespace-only notes return `[]` without a call, so nothing can be invented from nothing.
+ - Answer format is `task | owner | due`: any line that does not split into three fields, or has an empty task, or echoes the `task` header, is dropped silently; this tolerates chatter and a `NONE` answer, but a wholly malformed answer looks the same as "no items". Bullets and numbering are stripped and a pipe inside the task is allowed (split from the right).
+-- Owner must be an attendee: matching ignores case and spacing, the value returned is the caller's own spelling, and anything else (including a first name only, or a person outside the meeting) becomes `None` while the item stays; this keeps invented names out of a tracker, and dropping the item would lose a real commitment.
++- Owner must be an attendee or be named in the notes: an attendee matches ignoring case and spacing and is returned in the caller's own spelling; a person outside the meeting is kept only if their name, as the model wrote it, appears in the notes as whole words (any case), and is returned as the notes spell it; anything else (including a first name only for an attendee, or a name not in the notes) becomes `None` while the item stays; this keeps invented names out of a tracker, and dropping the item would lose a real commitment. Moved at the user's request: a task the notes give to someone who missed the meeting (e.g. finance's Marta Olsen, told by Ana) showed with no owner and read as a task nobody took, so the list must show whose it is whenever the notes say so. The check that the name is in the notes is code's, since the model is not trusted to name people; a name in the notes that belongs to someone else passes unchecked.
+ - Deadline must be a real ISO date on or after the meeting date: unreadable, impossible or past dates become `None` while the item stays; a wrong date sent to a tracker is worse than none. There is no upper bound, so a far-future date passes.
+ - Tasks are cleaned: whitespace collapsed, wrapping quotes and a final period removed, and tasks over 120 characters cut at a word boundary with "…"; the 120 is a display budget for lists and trackers, not a semantic rule.
+ - Duplicates collapse on (task, owner): comparison ignores case and spacing; the first occurrence wins, so a later duplicate with a deadline is lost; a same task for two owners is kept as two items.
+--- a/seam.py
++++ b/seam.py
+@@ -20,8 +20,10 @@
+ task | owner | due
+ 
+ - task: a short imperative sentence, e.g. "Send the revised quote to Halden".
+-- owner: the name of the person responsible, as written in the list above,
+-  or "none" if nobody took it.
++- owner: the name of the person responsible, as written in the list above.
++  If the notes say the task belongs to someone who was not at the meeting,
++  write that person's name as the notes write it. Write "none" only if the
++  notes do not say whose task it is.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
+ If there are no action items, write only: NONE
+@@ -37,7 +39,9 @@
+ @dataclass(frozen=True)
+ class ActionItem:
+     task: str
+-    owner: Optional[str]  # one of the attendees, spelled as the caller gave it
++    # An attendee, spelled as the caller gave it, or someone absent who is
++    # named in the notes, spelled as the notes spell them. None: nobody's.
++    owner: Optional[str]
+     due: Optional[date]
+ 
+ 
+@@ -50,9 +54,9 @@
+     """Return the action items found in `notes`, soonest deadline first.
+ 
+     `model` takes a prompt and returns text. Its answer is not trusted: lines
+-    that are not in the requested form are skipped, an owner who was not in
+-    the meeting becomes None, and so does a deadline that is not a real date
+-    or falls before the meeting.
++    that are not in the requested form are skipped, an owner who is neither an
++    attendee nor named in the notes becomes None, and so does a deadline that
++    is not a real date or falls before the meeting.
+     """
+     if not notes.strip():
+         return []
+@@ -65,6 +69,7 @@
+     answer = model(prompt)
+ 
+     by_name = {_key(name): name for name in attendees}
++    flat_notes = " ".join(notes.split())
+     items: List[ActionItem] = []
+     seen = set()
+     for line in answer.splitlines():
+@@ -76,7 +81,7 @@
+         task = _clean_task(fields[0])
+         if not task or _key(task) == "task":  # empty, or the header echoed back
+             continue
+-        owner = by_name.get(_key(fields[1]))
++        owner = _owner(fields[1], by_name, flat_notes)
+         due = _parse_due(fields[2], meeting_date)
+         if (_key(task), owner) in seen:
+             continue
+@@ -90,6 +95,19 @@
+ 
+ def _key(text: str) -> str:
+     return " ".join(text.split()).casefold()
++
++
++def _owner(text: str, by_name: dict, flat_notes: str) -> Optional[str]:
++    key = _key(text)
++    if key in by_name:
++        return by_name[key]
++    if key in _EMPTY:
++        return None
++    # Someone who was not at the meeting: kept only if the notes name them
++    # (whole words, any case), so a name the model made up cannot get through.
++    pattern = r"(?<!\w)" + r"\s+".join(map(re.escape, key.split())) + r"(?!\w)"
++    found = re.search(pattern, flat_notes, re.IGNORECASE)
++    return found.group(0) if found else None
+ 
+ 
+ def _clean_task(text: str) -> str:
+--- a/test.py
++++ b/test.py
+@@ -89,9 +89,33 @@
+         items = run("Book the room | tom  BECKER | none")
+         self.assertEqual(items[0].owner, "Tom Becker")
+ 
+-    def test_owner_who_was_not_in_the_meeting_is_dropped_but_item_kept(self):
++    def test_owner_who_was_not_in_the_meeting_is_kept_when_the_notes_name_them(self):
++        notes = (
++            "Marta Olsen from finance couldn't join. Ana spoke to her this "
++            "morning: Marta will approve the budget by 10 March."
++        )
++        items = run("Approve the budget | marta  olsen | 2026-03-10", notes)
++        self.assertEqual(
++            items, [ActionItem("Approve the budget", "Marta Olsen", date(2026, 3, 10))]
++        )
++
++    def test_owner_not_in_the_meeting_or_the_notes_is_dropped_but_item_kept(self):
+         items = run("Approve the budget | Marta Olsen | none")
+         self.assertEqual(items, [ActionItem("Approve the budget", None, None)])
++
++    def test_absent_owner_must_match_whole_words(self):
++        notes = "Marta Olsen's team will approve the budget."
++        self.assertIsNone(run("Approve the budget | Mart | none", notes)[0].owner)
++        self.assertIsNone(run("Approve the budget | Olsen Ma | none", notes)[0].owner)
++
++    def test_placeholder_owner_is_not_looked_up_in_the_notes(self):
++        notes = "Owner: none yet. Tom looks into the venue."
++        self.assertIsNone(run("Find a caterer | none | none", notes)[0].owner)
++
++    def test_prompt_lets_the_model_name_someone_who_was_absent(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        self.assertIn("not at the meeting", model.prompts[0])
+ 
+     def test_explicit_none_owner(self):
+         self.assertIsNone(run("Find a caterer | none | none")[0].owner)
