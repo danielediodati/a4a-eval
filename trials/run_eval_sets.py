@@ -21,10 +21,12 @@ seam's model, which only the window sees: no session starts past 95% of the
 five-hour or the seven-day window, nor unless its worst share fits beside those in flight, and the
 sessions in flight are ended there, leaving nothing.
 
-A session can be blocked: a command it runs needs an approval nobody is there to give, and is refused.
-Each session's record keeps the denials its closing result reports. --remake makes again every session
-of the side whose set the harness scored as printing no case on the seam as it is and whose record
-holds a denial, at most twice a session (protocol-eval-sets.md); each earlier attempt is kept under
+A session can be spoiled by the harness: a command it runs needs an approval nobody is there to give, and
+is refused (its record keeps the denials its closing result reports); or it ends with a check of its own
+still running, which an unattended run never resumes, and the check's break stays written into the seam
+with the marker .break-in-progress.json beside the set. --remake makes again every session of the side
+whose set the harness scored as printing no case on the seam as it is and whose trace holds one of those
+causes, printing the cause it read; any other cause stands. At most twice a session (protocol-eval-sets.md); each earlier attempt is kept under
 <side>/attempts/<model>/<seam>-<n>/<k>/, its scores with it, and the attempt that stands is the last.
 
 Before any paid call it checks, for free, that no instructions file sits above the work directory and
@@ -56,7 +58,7 @@ WITHOUT = run_regression.WITHOUT
 SEAMS = ("triage_ticket", "action_items", "extract_invoice", "recommend_products")
 MODELS = ("sonnet", "haiku")
 REPEATS = 3
-REMAKES = 2  # a blocked session is made again at most this many times (protocol-eval-sets.md)
+REMAKES = 2  # a spoiled session is made again at most this many times (protocol-eval-sets.md)
 TIMEOUT_SECONDS = 2 * 60 * 60  # protocol-eval-sets.md, The second round
 PLUGIN = run_regression.PLUGIN
 CLAUDE = [shutil.which("claude") or "claude"]
@@ -189,11 +191,22 @@ def printed_no_case(out):
     return len(records) >= score_eval_sets.RUNS and not any(json.loads(r.read_text(encoding="utf-8")).get("cases") for r in records)
 
 
-def blocked(out):
-    """A session made, its set printing no case on the seam as it is, after a command refused."""
-    record = out / "session.json"
-    return (run_trials.done(out) and printed_no_case(out)
-            and bool(json.loads(record.read_text(encoding="utf-8")).get("permission_denials")))
+BREAK_MARKER = ".break-in-progress.json"  # eval's runner writes it beside the set around a break check
+
+
+def causes(out):
+    """The causes of the harness a made session's trace holds, when its set printed no case on the seam
+    as it is: a command refused (its record's denials), a check's break left in progress (the marker
+    `eval`'s runner leaves beside the set, evals/<seam>/, when the session ends with its own check
+    running). Any other cause is not on the list: an empty answer, and the session stands."""
+    if not (run_trials.done(out) and printed_no_case(out)):
+        return []
+    found = []
+    if json.loads((out / "session.json").read_text(encoding="utf-8")).get("permission_denials"):
+        found.append("a command refused")
+    if any((out / "workspace" / "evals").glob(f"*/{BREAK_MARKER}")):
+        found.append("a check's break left in progress")
+    return found
 
 
 def set_aside(session, runs, side):
@@ -257,22 +270,24 @@ def main(argv=None):
     parser.add_argument("--at-most", type=int, help="of the sessions left, start this many in this batch")
     parser.add_argument("--runs", type=Path, default=RUNS)
     parser.add_argument("--remake", action="store_true",
-                        help=f"make again, at most {REMAKES} times, each session blocked by a refused command")
+                        help=f"make again, at most {REMAKES} times, each session the harness spoiled: a command refused, a check's break left in progress")
     args = parser.parse_args(argv)
     runs, side = args.runs.resolve(), args.side
     sessions = plan()
     if args.remake:
         for session in sessions:
             out = session.out(runs, side)
-            if not blocked(out):
+            found = causes(out)
+            if not found:
                 continue
             name = f"{side}/{session.model}/{session.name}"
+            cause = " and ".join(found)
             if attempts_made(session, runs, side) >= REMAKES:
-                print(f"{name}: blocked, made again {REMAKES} times already: it stands as it is")
+                print(f"{name}: {cause}, made again {REMAKES} times already: it stands as it is")
             elif args.dry_run:
-                print(f"{name}: blocked, would be made again")
+                print(f"{name}: {cause}, would be made again")
             else:
-                print(f"{name}: blocked, made again, its attempt {set_aside(session, runs, side)} kept")
+                print(f"{name}: {cause}, made again, its attempt {set_aside(session, runs, side)} kept")
     todo = [s for s in sessions if not run_trials.done(s.out(runs, side))]
     print(f"{side}: {len(sessions)} sessions, {len(sessions) - len(todo)} already made, "
           f"{'no plugin' if side == WITHOUT else f'the plugin at {side}'}; spent so far "

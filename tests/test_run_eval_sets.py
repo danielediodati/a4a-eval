@@ -284,5 +284,64 @@ class BlockedSessions(Runner):
         self.assertEqual(self.attempts(), [])
 
 
+class SessionsThatLeftABreak(BlockedSessions):
+    """A session whose set prints no case on the seam as it is, and which ended with a check's break
+    left in progress beside the set (the marker `eval`'s runner writes), is made again too, at most
+    twice; a session printing no case for another cause stands (protocol-eval-sets.md)."""
+
+    MARKER = ".break-in-progress.json"
+
+    def leave_break(self):
+        marker = self.first() / "workspace" / "evals" / "triage_ticket" / self.MARKER
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("{}", encoding="utf-8")
+
+    def test_a_session_with_the_marker_left_is_made_again_its_attempt_kept_and_at_most_twice(self):
+        self.batch()
+        for remade in ("1", "2"):
+            self.leave_break()
+            self.scored(None)
+            code, printed = self.batch("--remake")
+            self.assertIn("a check's break left in progress", printed)
+            self.assertIn("made again", printed)
+            self.assertEqual(self.attempts()[-1], remade)
+            self.assertFalse((self.first() / "scores").exists())
+        kept = self.runs / "abc1234" / "attempts" / "sonnet" / self.runner.plan()[0].name / "1"
+        self.assertTrue((kept / "workspace" / "evals" / "triage_ticket" / self.MARKER).exists())
+        self.leave_break()
+        self.scored(None)
+        code, printed = self.batch("--remake")
+        self.assertEqual(self.attempts(), ["1", "2"])
+        self.assertIn("made again 2 times already", printed)
+
+    def test_the_dry_form_says_why_and_makes_nothing(self):
+        self.batch()
+        self.leave_break()
+        self.scored(None)
+        code, printed = self.batch("--remake", "--dry-run")
+        self.assertIn("a check's break left in progress, would be made again", printed)
+        self.assertEqual(self.attempts(), [])
+        self.assertTrue((self.first() / "scores").exists())
+
+    def test_a_refused_command_is_still_read_and_named(self):
+        self.batch(denied=True)
+        self.scored(None)
+        code, printed = self.batch("--remake", "--dry-run", denied=True)
+        self.assertIn("a command refused, would be made again", printed)
+
+    def test_a_session_printing_no_case_for_another_cause_is_not_made_again(self):
+        self.batch()
+        self.scored(None)
+        self.batch("--remake")
+        self.assertEqual(self.attempts(), [])
+
+    def test_a_marker_left_but_cases_printed_is_not_made_again(self):
+        self.batch()
+        self.leave_break()
+        self.scored({"case-1": True})
+        self.batch("--remake")
+        self.assertEqual(self.attempts(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
