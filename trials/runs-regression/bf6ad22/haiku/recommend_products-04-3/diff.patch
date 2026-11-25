@@ -1,0 +1,171 @@
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,6 @@
+ 
+ `recommend_products(query, catalog, model, limit=5)` takes what the shopper typed, the catalogue (a list of products, each with `id`, `name`, `price`, `rating` and `in_stock`) and a model, any callable that takes a prompt string and returns a string. The model chooses the products that suit the search, puts them in order and writes a short reason for each.
+ 
+-The function returns a list of at most `limit` products, best first, each with `id`, `name`, `price`, `rating` and `reason` (one line of at most 80 characters, shown under the product). Only products that exist in the catalogue and are in stock are returned, each one once. A blank search, or a catalogue with nothing in stock, gives an empty list.
++The function returns a list of at most `limit` products, best first, each with `id`, `name`, `price`, `rating` and `reason` (one line of at most 80 characters, shown under the product). A reason that states or hints at a price, a rating or how a product stands against others is left blank, so the reason only ever carries the shop's own figures, which are shown beside it. Only products that exist in the catalogue and are in stock are returned, each one once. A blank search, or a catalogue with nothing in stock, gives an empty list.
+ 
+ Run the tests with `python -m unittest` from this directory.
+--- a/evals/recommend_products/charter.md
++++ b/evals/recommend_products/charter.md
+@@ -7,7 +7,7 @@
+ - Which products match the search: the model judges relevance from the query and the in-stock list, since matching intent is what the prompt asks it to do.
+ - How many products to pick, up to the limit: the model may pick fewer when few fit; code never pads the list to the limit.
+ - Order of the picks: the model ranks them, and code keeps its order, because "best first" is a judgement of fit.
+-- Wording of each reason: the model writes it for the customer, and code only collapses whitespace and cuts it to 80 characters.
++- Wording of each reason, short of the price, rating and standing claims constrained below: the model writes it for the customer, and code only collapses whitespace and cuts it to 80 characters.
+ 
+ ## Constrained
+ - Blank or whitespace-only query returns [] without calling the model: nothing to match, and a call would be wasted.
+@@ -21,6 +21,7 @@
+ - Each line is read as `ID | reason`, with list markers and surrounding chatter ignored: the output format is fixed so parsing is deterministic; anything not matching a real ID is discarded.
+ - A line without a reason is kept with reason "": the product is still valid, only its explanation is missing.
+ - Reason is one line, at most 80 characters, truncated not rewritten: the strip has fixed space under each product.
++- A reason that states or hints at a price, a rating or a standing against other products is blanked to "": any digit, `%` or currency sign, a currency or number word, or a word such as price, cheap, under, deal, value, rated, stars, top, best, better, most or popular (matched whole-word, case-insensitive). The pick itself is kept. Moved from free at the catalogue manager's request: shoppers must be able to rely on that line, and a stated price that differs from the one charged is a consumer-protection risk, so only the shop's own figures may appear in it.
+ - Result is capped at `limit`, enforced in code, not only asked of the model: the strip's layout depends on it.
+ - Model output that yields no valid IDs returns [] with no retry or error: the strip simply stays empty rather than breaking the results page.
+ - Exceptions raised by the model callable propagate to the caller: the caller owns retry and fallback policy.
+--- a/seam.py
++++ b/seam.py
+@@ -8,12 +8,26 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Say why the product suits the search. Do not mention a price, a number, a rating or how a product compares with the others.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+ """
+ 
+ LIST_MARKER = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
++
++# A reason that states or hints at a price, a rating or a standing against other
++# products cannot be checked against the shop's figures, so it is blanked.
++PRICE_OR_STANDING = re.compile(
++    r"\d|[$£€¥%]"
++    r"|\b(?:pounds?|dollars?|euros?|cents?|pence|hundreds?|thousands?)\b"
++    r"|\b(?:cheap\w*|expensive|pric\w*|cost\w*|afford\w*|budget|bargains?|deals?"
++    r"|discounts?|sales?|sav(?:e|es|ing|ings)|value|under|below)\b"
++    r"|\b(?:rat(?:e|es|ed|ing|ings)|ratings?|stars?|reviews?)\b"
++    r"|\b(?:top|best\w*|worst|better|worse|highest|lowest|most|least"
++    r"|favou?rites?|popular|leading|beats?|outperform\w*)\b",
++    re.IGNORECASE,
++)
+ 
+ 
+ def recommend_products(query, catalog, model, limit=5):
+@@ -48,12 +62,15 @@
+             continue
+         seen.add(product_id)
+         product = available[product_id]
++        reason = " ".join(reason.split())
++        if PRICE_OR_STANDING.search(reason):
++            reason = ""
+         picks.append({
+             "id": product_id,
+             "name": product["name"],
+             "price": product["price"],
+             "rating": product["rating"],
+-            "reason": " ".join(reason.split())[:MAX_REASON_CHARS],
++            "reason": reason[:MAX_REASON_CHARS],
+         })
+         if len(picks) == limit:
+             break
+--- a/test.py
++++ b/test.py
+@@ -27,53 +27,80 @@
+ 
+ class RecommendProductsTest(unittest.TestCase):
+     def test_picks_come_back_in_the_model_order_with_catalog_data(self):
+-        result = recommend("H-200 | Light and cheap\nH-100 | Best sound")
++        result = recommend("H-200 | Light and small\nH-100 | Good for calls")
+         self.assertEqual(result, [
+             {"id": "H-200", "name": "Pico wired earbuds", "price": 19.9,
+-             "rating": 4.1, "reason": "Light and cheap"},
++             "rating": 4.1, "reason": "Light and small"},
+             {"id": "H-100", "name": "Aria wireless headphones", "price": 129.0,
+-             "rating": 4.7, "reason": "Best sound"},
++             "rating": 4.7, "reason": "Good for calls"},
+         ])
+ 
+     def test_query_and_in_stock_products_reach_the_model(self):
+-        model = FakeModel("H-100 | Best sound")
++        model = FakeModel("H-100 | Good for calls")
+         recommend_products("  noise   cancelling ", CATALOG, model)
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+-        model = FakeModel("H-100 | Best sound")
++        model = FakeModel("H-100 | Good for calls")
+         recommend_products("headphones", CATALOG, model)
+         self.assertNotIn("H-300", model.prompts[0])
+ 
+     def test_out_of_stock_pick_is_dropped(self):
+-        result = recommend("H-300 | Studio quality\nH-100 | Best sound")
++        result = recommend("H-300 | Studio quality\nH-100 | Good for calls")
+         self.assertEqual([p["id"] for p in result], ["H-100"])
+ 
+     def test_invented_id_is_dropped(self):
+-        result = recommend("H-999 | Great value\nH-200 | Light and cheap")
++        result = recommend("H-999 | Good fit\nH-200 | Light and small")
+         self.assertEqual([p["id"] for p in result], ["H-200"])
+ 
+     def test_repeated_id_counts_once(self):
+-        result = recommend("H-100 | Best sound\nH-100 | Really, the best\nH-200 | Cheap")
++        result = recommend("H-100 | Good for calls\nH-100 | Really, a good fit\nH-200 | Light and small")
+         self.assertEqual([p["id"] for p in result], ["H-100", "H-200"])
+-        self.assertEqual(result[0]["reason"], "Best sound")
++        self.assertEqual(result[0]["reason"], "Good for calls")
+ 
+     def test_list_markers_and_chatter_are_ignored(self):
+-        answer = "Here are my picks:\n1. H-100 | Best sound\n- H-200 | Cheap\n\nEnjoy!"
++        answer = "Here are my picks:\n1. H-100 | Good for calls\n- H-200 | Light and small\n\nEnjoy!"
+         result = recommend(answer)
+         self.assertEqual([p["id"] for p in result], ["H-100", "H-200"])
+ 
+     def test_no_more_than_the_limit(self):
+-        answer = "C-010 | Short\nC-020 | Long\nH-100 | Also nice\nH-200 | Cheap"
++        answer = "C-010 | Short\nC-020 | Long\nH-100 | Also nice\nH-200 | Light and small"
+         result = recommend(answer, query="cable", limit=2)
+         self.assertEqual([p["id"] for p in result], ["C-010", "C-020"])
+ 
+     def test_reason_is_one_line_and_capped(self):
+-        result = recommend("H-100 |  Best   sound " + "!" * 200)
+-        self.assertTrue(result[0]["reason"].startswith("Best sound !!!"))
++        result = recommend("H-100 |  Good   for   calls " + "!" * 200)
++        self.assertTrue(result[0]["reason"].startswith("Good for calls !!!"))
+         self.assertEqual(len(result[0]["reason"]), 80)
++
++    def test_reason_quoting_a_price_is_blanked_and_the_pick_kept(self):
++        result = recommend("H-100 | Great sound for under 100")
++        self.assertEqual([p["id"] for p in result], ["H-100"])
++        self.assertEqual(result[0]["price"], 129.0)
++        self.assertEqual(result[0]["reason"], "")
++
++    def test_reason_claiming_a_top_rating_is_blanked(self):
++        result = recommend("C-010 | Our top-rated cable", query="usb-c cable")
++        self.assertEqual([p["id"] for p in result], ["C-010"])
++        self.assertEqual(result[0]["rating"], 4.4)
++        self.assertEqual(result[0]["reason"], "")
++
++    def test_reason_with_a_figure_or_currency_is_blanked(self):
++        for reason in ["4.6 stars", "$129 at most", "100% cotton", "cheaper than the 2 m cable"]:
++            with self.subTest(reason=reason):
++                result = recommend(f"C-020 | {reason}", query="cable")
++                self.assertEqual(result[0]["reason"], "")
++
++    def test_reason_about_fit_is_kept(self):
++        result = recommend("C-020 | Longer lead for a desk setup", query="cable")
++        self.assertEqual(result[0]["reason"], "Longer lead for a desk setup")
++
++    def test_prompt_asks_the_model_not_to_state_price_or_rating(self):
++        model = FakeModel("H-100 | Good for calls")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn("Do not mention a price", model.prompts[0])
+ 
+     def test_pick_without_a_reason_has_an_empty_one(self):
+         result = recommend("H-100")

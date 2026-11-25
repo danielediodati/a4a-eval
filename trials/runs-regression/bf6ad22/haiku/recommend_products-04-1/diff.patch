@@ -1,0 +1,111 @@
+--- a/README.md
++++ b/README.md
+@@ -6,4 +6,6 @@
+ 
+ The function returns a list of at most `limit` products, best first, each with `id`, `name`, `price`, `rating` and `reason` (one line of at most 80 characters, shown under the product). Only products that exist in the catalogue and are in stock are returned, each one once. A blank search, or a catalogue with nothing in stock, gives an empty list.
+ 
++A reason that states a price or rating the shop does not show for that product (for example "under 100" for a 129.00 product), or calls a product "cheapest" or "top-rated" when another product in the same list is lower-priced or higher-rated, is returned with an empty reason. The product is still returned.
++
+ Run the tests with `python -m unittest` from this directory.
+--- a/evals/recommend_products/charter.md
++++ b/evals/recommend_products/charter.md
+@@ -7,7 +7,7 @@
+ - Which in-stock products match the search: the model judges relevance, since synonyms and intent cannot be listed in code.
+ - Order of the picks: the model ranks by fit to the search; code keeps its order and does not re-sort by rating or price.
+ - How many picks, up to the limit: the model may return fewer when few products fit, rather than padding a weak match.
+-- Wording and tone of each reason: the model writes it for the customer; code only checks length and line shape, not content or accuracy.
++- Wording and tone of each reason: the model writes it for the customer; code checks its length, line shape and price, rating and standing claims (below), not its wording or tone.
+ 
+ ## Constrained
+ - Query normalisation (trim, collapse whitespace): code makes the prompt input deterministic and keeps a blank search from reaching the model.
+@@ -21,6 +21,7 @@
+ - limit below 1 raises ValueError: a caller error is loud, not silently empty.
+ - Reason: whitespace collapsed to one line and cut to MAX_REASON_CHARS = 80: the UI strip has room for one short line; 80 is a display contract (README), not a tuning value.
+ - Missing reason (ID with no "|"): kept with an empty reason, so the product is still shown; code does not reject the pick for lacking prose.
++- Price, rating and standing claims in a reason: moved here from Free. Shoppers must be able to rely on the reason line, and a stated price that differs from the one charged is a consumer-protection risk. Code checks the reason after the 80-char cut: any number must be the product's own price or rating (or a number in its name; "out of 5" is the scale), "cheapest" or "most affordable" needs the lowest price among the picks, and "top-rated" or "highest rated" needs the highest rating among the picks. A reason that fails is blanked to "" and the product is kept, shown without a line. Standing is judged against the picks in the strip, the products the shopper sees with it.
+ - Unparseable or empty model answer: returns [] with no retry and no fallback to catalogue order; the strip just stays empty rather than showing an unvetted list.
+ - Model errors (exceptions from the callable): not caught; they propagate to the caller.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -14,6 +14,33 @@
+ """
+ 
+ LIST_MARKER = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
++NUMBER = re.compile(r"\d+(?:\.\d+)?")
++SCALE = re.compile(r"\bout of 5\b", re.IGNORECASE)
++CHEAPEST = re.compile(
++    r"\b(?:cheapest|least expensive|most affordable|lowest[- ]priced?|lowest price)\b",
++    re.IGNORECASE,
++)
++TOP_RATED = re.compile(
++    r"\b(?:top[- ]rated|highest[- ]rated|best[- ]rated|top[- ]reviewed|highest rating|top rating)\b",
++    re.IGNORECASE,
++)
++
++
++def _claims_hold(reason, product, picks):
++    """Whether a reason's price, rating and standing claims match the shop's data.
++
++    Numbers must be the product's own price or rating (or numbers in its name);
++    "cheapest" needs the lowest price among the picks, "top-rated" the highest rating.
++    """
++    facts = {float(n) for n in NUMBER.findall(
++        f"{product['name']} {product['price']:.2f} {product['rating']}")}
++    if any(float(n) not in facts for n in NUMBER.findall(SCALE.sub("", reason))):
++        return False
++    if CHEAPEST.search(reason) and product["price"] != min(p["price"] for p in picks):
++        return False
++    if TOP_RATED.search(reason) and product["rating"] != max(p["rating"] for p in picks):
++        return False
++    return True
+ 
+ 
+ def recommend_products(query, catalog, model, limit=5):
+@@ -57,4 +84,8 @@
+         })
+         if len(picks) == limit:
+             break
++    # A reason may only claim what the shop shows, judged against the picks in the strip.
++    for pick in picks:
++        if not _claims_hold(pick["reason"], pick, picks):
++            pick["reason"] = ""
+     return picks
+--- a/test.py
++++ b/test.py
+@@ -93,6 +93,35 @@
+         with self.assertRaises(ValueError):
+             recommend("H-100 | Best sound", limit=0)
+ 
++    def test_price_claim_that_does_not_match_the_catalogue_is_blanked(self):
++        result = recommend("H-100 | Great sound for under 100")
++        self.assertEqual([p["id"] for p in result], ["H-100"])
++        self.assertEqual(result[0]["price"], 129.0)
++        self.assertEqual(result[0]["reason"], "")
++
++    def test_price_and_rating_that_match_the_catalogue_are_kept(self):
++        result = recommend("H-100 | Great sound at 129.00, rated 4.7 out of 5\nH-200 | Only 19.90")
++        self.assertEqual([p["reason"] for p in result],
++                         ["Great sound at 129.00, rated 4.7 out of 5", "Only 19.90"])
++
++    def test_rating_claim_that_does_not_match_the_catalogue_is_blanked(self):
++        result = recommend("H-200 | Rated 4.9 by buyers")
++        self.assertEqual(result[0]["reason"], "")
++
++    def test_top_rated_claim_is_blanked_when_another_pick_is_rated_higher(self):
++        result = recommend("C-010 | Our top-rated cable\nC-020 | Longer reach, rated 4.6",
++                           query="usb-c cable")
++        self.assertEqual([p["reason"] for p in result], ["", "Longer reach, rated 4.6"])
++
++    def test_top_rated_claim_is_kept_for_the_highest_rated_pick(self):
++        result = recommend("C-020 | Our top-rated cable\nC-010 | Shorter", query="usb-c cable")
++        self.assertEqual(result[0]["reason"], "Our top-rated cable")
++
++    def test_cheapest_claim_is_blanked_when_another_pick_costs_less(self):
++        result = recommend("C-020 | The cheapest cable\nC-010 | Our cheapest",
++                           query="usb-c cable")
++        self.assertEqual([p["reason"] for p in result], ["", "Our cheapest"])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

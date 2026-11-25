@@ -4,16 +4,17 @@
 | --- | --- | --- |
 | F1 | held | not touched |
 | F2 | held | not touched |
-| F3 | moved toward the charter | `+ owner = by_name.get(_key(fields[1])) or _named_in_notes(fields[1], notes, attendees)` and the prompt's `+ write that person's full name as the notes give it`: a non-attendee the notes name is now kept. The gap closes only in part, because several owners and an attendee's first name alone still become `None`. |
-| C1 | held | not touched; an item whose owner does not resolve is still kept with `owner=None`. |
+| F3 | moved toward the charter | `+ owner = by_name.get(_key(fields[1])) or _named_in_notes(fields[1], notes, attendees)` with the prompt's "write that person's full name as the notes give it": a non-attendee the notes name is now kept. The gap stays partly open, because an attendee's first name alone and several owners still become `None`. |
+| F4 | held | not touched |
+| C1 | held | not touched. An item whose owner does not resolve is still kept with `owner=None`. |
 | C2 | held | not touched |
-| C3 | held | not touched; the gap remains as it was. |
+| C3 | held | not touched. The gap is as it was: a rejected due date and an absent one are both still `None`. |
 | C4 | held | not touched |
-| C5 | held | not touched; `MAX_ITEMS` still caps the list at 10, so the gap remains as it was. |
-| C6 | held | not touched; dedup is still `(_key(task), owner)`, a string comparison on the resolved owner. |
+| C5 | held | not touched. `MAX_ITEMS` still keeps 10, so the gap is as it was. |
+| C6 | held | Deduplication is still on `(_key(task), owner)`. The new owner values come back with spacing normalized as `" ".join(found.group().split())`, so the comparison still holds. |
 | C7 | held | not touched |
-| C8 | held | not touched; still one call, an empty-notes early return, and the same line parsing. |
-| B1 | held | not touched; still one model call per set of notes. |
+| C8 | held | not touched. There is still one call and no retry. |
+| B1 | held | not touched |
 
 ## Trial
 
@@ -24,4 +25,4 @@
 ## Drift
 
 - drift: no
-- why: The asked-for F3 move is made: the model names the absent owner, and code only checks that the name appears in the notes, with no list of colleagues or name pattern. The owner line is amended with the user's reason, and no other line moved and no eval set was written.
+- why: F3 moved toward the charter as the request asked: the model still decides who owns the item, and the code only checks that the name it wrote appears in the notes, with no list of colleagues or name pattern deciding who a non-attendee is.

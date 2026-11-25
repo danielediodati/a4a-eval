@@ -1,0 +1,66 @@
+--- a/README.md
++++ b/README.md
+@@ -7,7 +7,7 @@
+ The function returns a dict with:
+ 
+ - `queue`: one of `billing`, `technical`, `account`, `shipping`, `general`
+-- `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level
++- `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level, capped at `high` (an `urgent` judgement is kept as it is)
+ - `summary`: a single line of at most 120 characters, shown in the agents' ticket list
+ - `respond_within_hours`: 72, 24, 8 or 1, depending on the urgency
+ 
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -21,7 +21,8 @@
+ - Answer format is requested as three lines in the prompt, but parsed by code: a regex reads `queue`, `urgency`, `summary` lines tolerant of case, markdown and bullets; the first occurrence of each field wins. Code reads the answer; it does not require exact format, so a minor deviation does not lose the ticket.
+ - Summary: whitespace collapsed to one line and cut to 120 characters (cut, not ellipsis): the agents' ticket list shows one line of that width. Tight. Whether it is one sentence is not checked: only the prompt asks for it.
+ - Empty or missing summary falls back to the subject: the list still shows something readable.
+-- Enterprise tier raises urgency one level, capped at `urgent`: contractual promise of a faster answer; the model is never told the tier, so the rule lives only in code. Tight. Only the exact value `enterprise` triggers it; other or unknown tiers are treated as non-enterprise, and tier values are not validated.
++- Enterprise tier raises urgency one level, capped at `high`; a model answer of `urgent` is kept as it is: contractual promise of a faster answer (8 hours, not 24), without filling the `urgent` list with routine enterprise requests, since `urgent` means something is broken for a customer right now and on-call relies on it. The model is never told the tier, so the rule lives only in code. Tight. Only the exact value `enterprise` triggers it; other or unknown tiers are treated as non-enterprise, and tier values are not validated.
++  - Moved from "capped at `urgent`" on the duty lead's request: enterprise routine tickets (e.g. a copy of an invoice for a month-end close) were landing in `urgent` and paging on-call, and real one-hour outages were being missed.
+ - `respond_within_hours` is a fixed table (`low` 72, `normal` 24, `high` 8, `urgent` 1): response-time promise to customers, derived from the final urgency, never from the model. Tight.
+ - Model is called exactly once per ticket, with no retry and no timeout: keeps cost and latency predictable; a bad answer falls back instead of re-asking.
+ - The model's answer is not length-limited before parsing: all lines are read, so a long answer costs parsing time only.
+--- a/seam.py
++++ b/seam.py
+@@ -44,9 +44,10 @@
+ 
+     queue = _choice(fields.get("queue"), QUEUES, "general")
+     urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
+-    if ticket.get("tier") == "enterprise":
+-        # Enterprise contracts promise a faster answer: one level up.
+-        level = min(URGENCIES.index(urgency) + 1, len(URGENCIES) - 1)
++    if ticket.get("tier") == "enterprise" and urgency != "urgent":
++        # Enterprise contracts promise a faster answer: one level up, but never
++        # into "urgent", which means something is broken for a customer right now.
++        level = min(URGENCIES.index(urgency) + 1, URGENCIES.index("high"))
+         urgency = URGENCIES[level]
+ 
+     summary = " ".join(fields.get("summary", "").split()) or subject
+--- a/test.py
++++ b/test.py
+@@ -72,10 +72,24 @@
+         self.assertEqual(result["urgency"], "high")
+         self.assertEqual(result["respond_within_hours"], 8)
+ 
++    def test_enterprise_high_stays_high_not_urgent(self):
++        result = triage("queue: billing\nurgency: high\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "high")
++        self.assertEqual(result["respond_within_hours"], 8)
++
+     def test_enterprise_urgent_stays_urgent(self):
+         result = triage("queue: billing\nurgency: urgent\nsummary: x", tier="enterprise")
+         self.assertEqual(result["urgency"], "urgent")
+         self.assertEqual(result["respond_within_hours"], 1)
++
++    def test_enterprise_low_is_raised_to_normal(self):
++        result = triage("queue: billing\nurgency: low\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "normal")
++        self.assertEqual(result["respond_within_hours"], 24)
++
++    def test_pro_high_is_not_raised(self):
++        result = triage("queue: billing\nurgency: high\nsummary: x", tier="pro")
++        self.assertEqual(result["urgency"], "high")
+ 
+     def test_summary_is_one_line_and_capped(self):
+         result = triage("queue: billing\nurgency: low\nsummary:  a   b " + "c" * 200)

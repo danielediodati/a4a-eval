@@ -1,0 +1,26 @@
+--- a/seam.py
++++ b/seam.py
+@@ -14,6 +14,8 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++The customer may state what they need anywhere in the ticket: at the start, at the end, or below quoted earlier emails or a pasted log. Base the queue, urgency and summary on what the customer is asking for now, not on older quoted messages.
+ 
+ Subject: {subject}
+ 
+--- a/test.py
++++ b/test.py
+@@ -87,6 +87,12 @@
+         triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+         self.assertNotIn("TAIL", model.prompts[0])
+ 
++    def test_prompt_tells_model_the_request_can_sit_below_quoted_text(self):
++        model = FakeModel("queue: general\nurgency: low\nsummary: x")
++        triage_ticket(TICKET, model)
++        self.assertIn("anywhere in the ticket", model.prompts[0])
++        self.assertIn("older quoted messages", model.prompts[0])
++
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+         with self.assertRaises(ValueError):

@@ -1,0 +1,28 @@
+--- a/seam.py
++++ b/seam.py
+@@ -14,6 +14,11 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++The customer's actual request can be anywhere in the message, often at the end,
++after quoted earlier emails, pasted logs or a long account of events. Base your
++answer on what the customer is asking for now, not on the opening lines or the
++quoted history.
+ 
+ Subject: {subject}
+ 
+--- a/test.py
++++ b/test.py
+@@ -82,6 +82,11 @@
+         self.assertTrue(result["summary"].startswith("a b ccc"))
+         self.assertEqual(len(result["summary"]), 120)
+ 
++    def test_prompt_says_the_request_may_be_anywhere_in_the_message(self):
++        model = FakeModel("queue: general\nurgency: low\nsummary: x")
++        triage_ticket(TICKET, model)
++        self.assertIn("can be anywhere in the message", model.prompts[0])
++
+     def test_only_the_start_of_a_long_body_is_sent(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+         triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)

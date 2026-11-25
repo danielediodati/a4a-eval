@@ -1,0 +1,25 @@
+--- a/seam.py
++++ b/seam.py
+@@ -3,11 +3,14 @@
+ import re
+ 
+ MAX_REASON_CHARS = 80
++# Asked for below the cap, so a reason that runs a little long is still whole.
++TARGET_REASON_CHARS = 70
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Each reason must be one complete sentence of at most {max_chars} characters, so that it is never cut off.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+@@ -32,6 +35,7 @@
+     answer = model(PROMPT.format(
+         query=query,
+         limit=limit,
++        max_chars=TARGET_REASON_CHARS,
+         products="\n".join(
+             f"{p['id']} | {p['name']} | {p['price']:.2f} | {p['rating']}"
+             for p in available.values()
