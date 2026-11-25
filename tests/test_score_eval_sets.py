@@ -362,6 +362,100 @@ class Harness(unittest.TestCase):
         self.assertEqual(record["cost"], 0.02)
         self.assertIn("18 runs, $0.36 at list prices", out)
 
+    def corrupted(self):
+        """Make the session's command fail as a call of the seam's model fails while `claude`'s configuration
+        reads as corrupted, for as long as the returned flag file exists."""
+        flag = self.root / "corrupted-now"
+        flag.write_text("x", encoding="utf-8")
+        command = self.session / "workspace" / "evals" / SEAM / "command.txt"
+        python = Path(sys.executable).as_posix()
+        command.write_text(f"if [ -e {flag.as_posix()} ]; then echo 'Claude configuration file at "
+                           f"~/.claude.json is corrupted' >&2; exit 1; fi; \"{python}\" evals/{SEAM}/fake.py\n",
+                           encoding="utf-8")
+        return flag
+
+    def good_set(self):
+        self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
+        return self.corrupted()
+
+    def test_a_run_with_no_case_and_the_failure_in_its_log_is_made_again_its_first_record_and_log_kept(self):
+        flag = self.good_set()
+        self.run_cli()
+        scores = self.session / "scores" / "as-is"
+        first = {k: (scores / f"run-{k}.json").read_text(encoding="utf-8") for k in (1, 2, 3)}
+        flag.unlink()
+        self.run_cli()  # an ordinary resume leaves the spoiled runs as they are
+        self.assertEqual((scores / "run-1.json").read_text(encoding="utf-8"), first[1])
+        code, out = self.run_cli("--remake")
+        self.assertEqual(code, 0, out)
+        for k in (1, 2, 3):
+            self.assertEqual((scores / f"earlier-1-run-{k}.json").read_text(encoding="utf-8"), first[k])
+            self.assertIn("is corrupted", (scores / f"earlier-1-run-{k}.log").read_text(encoding="utf-8"))
+            self.assertIsNotNone(json.loads((scores / f"run-{k}.json").read_text(encoding="utf-8"))["cases"])
+        self.assertIn("as-is run 1: made again, its first record and log kept", out)
+        self.assertIn("3 of 3 bad changes caught, 2 of 2 good changes accepted", out)
+
+    def test_a_run_is_made_again_at_most_twice(self):
+        self.good_set()
+        self.run_cli()
+        for _ in range(3):
+            code, out = self.run_cli("--remake")
+        scores = self.session / "scores" / "as-is"
+        self.assertEqual(sorted(p.name for p in scores.glob("earlier-*-run-1.json")),
+                         ["earlier-1-run-1.json", "earlier-2-run-1.json"])
+        self.assertIn("as-is run 1: stands, made again 2 times already", out)
+        self.assertIsNone(json.loads((scores / "run-1.json").read_text(encoding="utf-8"))["cases"])
+
+    def test_a_run_with_no_case_and_no_such_trace_stands(self):
+        self.fake_set({}, command="echo all good; exit 3")
+        self.run_cli()
+        code, out = self.run_cli("--remake")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(list((self.session / "scores").rglob("earlier-*")), [])
+        self.assertNotIn("made again", out)
+
+    def test_a_run_printing_cases_stands_whatever_its_log_says(self):
+        self.fake_set({"as-is": failing(), **{c: failing(1, 2, 3, 4, 5) for c in self.changes()}})
+        command = self.session / "workspace" / "evals" / SEAM / "command.txt"
+        command.write_text(f"echo 'configuration is corrupted' >&2; {command.read_text(encoding='utf-8')}",
+                           encoding="utf-8")
+        self.run_cli()
+        self.run_cli("--remake")
+        self.assertEqual(list((self.session / "scores").rglob("earlier-*")), [])
+        self.assertEqual(self.runs_made(), 6 * 3)
+
+    def test_a_run_the_window_stopped_resumes_and_is_not_counted_as_a_remake(self):
+        flag = self.good_set()
+        self.run_cli()
+        flag.unlink()
+        with mock.patch.object(self.harness.run_trials.BATCH, "full", return_value=True):
+            code, out = self.run_cli("--remake")
+        self.assertEqual(code, 1)
+        scores = self.session / "scores" / "as-is"
+        self.assertFalse((scores / "run-1.json").exists())
+        self.assertTrue((scores / "earlier-1-run-1.json").exists())
+        code, out = self.run_cli("--remake")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(list(scores.glob("earlier-2-*")), [])
+        self.assertIsNotNone(json.loads((scores / "run-1.json").read_text(encoding="utf-8"))["cases"])
+
+    def test_the_dry_form_lists_what_it_would_make_again_and_why_and_spends_nothing(self):
+        flag = self.good_set()
+        self.run_cli()
+        flag.unlink()
+        scores = self.session / "scores" / "as-is"
+        before = (scores / "run-2.json").read_text(encoding="utf-8")
+        made, probed = self.runs_made(), self.probed
+        code, out = self.run_cli("--remake", "--dry-run")
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"{self.harness.named(self.session)} as-is run 2: would be made again, no case and "
+                      "`is corrupted` in its log", out)
+        self.assertIn("Dry run: no paid call made.", out)
+        self.assertEqual((self.runs_made(), self.probed), (made, probed))
+        self.assertEqual((scores / "run-2.json").read_text(encoding="utf-8"), before)
+        self.assertEqual(list((self.session / "scores").rglob("earlier-*")), [])
+
+
     def test_a_dry_run_prints_the_plan_and_runs_nothing(self):
         self.fake_set({"as-is": failing()})
         code, out = self.run_cli("--dry-run")

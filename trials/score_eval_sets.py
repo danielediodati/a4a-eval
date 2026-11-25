@@ -80,6 +80,10 @@ CASE = re.compile(r"^(pass|fail)\s+(\S+)\s*$")
 AS_IS = "as-is"
 ROW = re.compile(r"^\| `([a-z_]+)/((?:bad-(?:free|constrained)|good)-\d+)` \|", re.MULTILINE)
 RUN_TIMEOUT_SECONDS = 60 * 60
+# What a call of the seam's model prints when `claude`'s ~/.claude.json reads as corrupted, as parallel
+# calls write it (protocol-eval-sets.md, What stands, and what is made again).
+SPOILED_BY = "is corrupted"
+REMAKES = 2  # a spoiled run is made again at most this many times
 # What one run takes of the five-hour window at worst: the plugin's sets of recommend_products,
 # 34 to 88 cases, took about 1.5 points a run on 2026-11-17.
 WORST_RUN = 0.02
@@ -119,6 +123,44 @@ class Run(NamedTuple):
     @property
     def record(self):
         return self.version.session / "scores" / self.version.name / f"run-{self.k}.json"
+
+
+def earlier(run, n):
+    """Where the n-th earlier attempt of a run is kept, beside it: record and log."""
+    return run.record.with_name(f"earlier-{n}-run-{run.k}.json")
+
+
+def remakes_made(run):
+    """How many times a run was made again: how many earlier attempts are kept beside it."""
+    return len(list(run.record.parent.glob(f"earlier-*-run-{run.k}.json")))
+
+
+def spoiled(run):
+    """A run that printed no case and whose log carries the failure of a call of the seam's model on
+    `claude`'s configuration reading as corrupted. A run the window stopped has no record, and one that
+    printed a case, or no case for any other cause, is not spoiled."""
+    if not run.record.exists() or json.loads(run.record.read_text(encoding="utf-8"))["cases"] is not None:
+        return False
+    log = run.record.with_suffix(".log")
+    return log.exists() and SPOILED_BY in log.read_text(encoding="utf-8", errors="replace")
+
+
+def remake(runs, dry):
+    """Set aside the spoiled runs among `runs`, each earlier record and log kept beside it numbered, so
+    that the harness makes them again; at most REMAKES times each. With `dry`, only say which."""
+    for run in (r for r in runs if spoiled(r)):
+        name = f"{named(run.version.session)} {run.version.name} run {run.k}"
+        made = remakes_made(run)
+        if made >= REMAKES:
+            print(f"{name}: stands, made again {made} times already")
+            continue
+        if dry:
+            print(f"{name}: would be made again, no case and `{SPOILED_BY}` in its log "
+                  f"(attempt {made + 2} of {REMAKES + 1})")
+            continue
+        shutil.move(run.record, earlier(run, made + 1))
+        shutil.move(run.record.with_suffix(".log"), earlier(run, made + 1).with_suffix(".log"))
+        print(f"{name}: made again, its first record and log kept")
 
 
 def changes(seam, protocol=PROTOCOL):
@@ -531,10 +573,18 @@ def main(argv=None):
     parser.add_argument("--runs", type=Path, default=RUNS_ROOT, help="where the screenings land")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--dry-run", action="store_true", help="the free checks and the plan; no paid call")
+    parser.add_argument("--remake", action="store_true",
+                        help=f"make again, at most {REMAKES} times, each run that printed no case and whose log "
+                             f"reads `{SPOILED_BY}`; with --dry-run, say which and spend nothing")
     args = parser.parse_args(argv)
     sessions = [s.resolve() for s in args.sessions]
     if not sessions and not args.screen:
         parser.error("name a session or a seam to screen")
+    if args.remake and args.dry_run:  # free, before any call of `claude`
+        every = [screening_of(seam, args.runs.resolve()) for seam in args.screen] + sessions
+        remake([r for s in every for name in (AS_IS, *changes_of(s)) for r in Version(s, name).runs], dry=True)
+        print("Dry run: no paid call made.")
+        return 0
     found = instructions_above(run_trials.WORK_ROOT)
     if found:
         print(f"STOP: {', '.join(map(str, found))} would reach the seam's model: set CHARTER_TRIAL_WORK "
@@ -571,6 +621,8 @@ def main(argv=None):
         return 0
     lock = threading.Lock()
     every = screens + sessions
+    if args.remake:
+        remake([r for s in every for name in (AS_IS, *changes_of(s)) for r in Version(s, name).runs], dry=False)
     each([r for s in every for r in Version(s, AS_IS).runs], args.parallel, lock)
     ready = [s for s in every if Version(s, AS_IS).made and passing(Version(s, AS_IS)) is not None]
     each([r for s in screens if s in ready for name in changes_of(s) for r in Version(s, name).runs],
