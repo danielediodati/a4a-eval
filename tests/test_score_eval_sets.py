@@ -395,6 +395,21 @@ class Harness(unittest.TestCase):
         self.assertIn("as-is run 1: made again, its first record and log kept", out)
         self.assertIn("3 of 3 bad changes caught, 2 of 2 good changes accepted", out)
 
+    def test_a_diagnosis_session_is_scored_as_any_and_its_spoiled_runs_made_again(self):
+        # <commit>-diagnosis/ is a side like any: the harness reads its directory, its screening and its remake.
+        self.session = self.session_of("abc1234-diagnosis")
+        flag = self.good_set()
+        self.run_cli()
+        scores = self.session / "scores" / "as-is"
+        self.assertIsNone(json.loads((scores / "run-1.json").read_text(encoding="utf-8"))["cases"])
+        flag.unlink()
+        code, out = self.run_cli("--remake")
+        self.assertEqual(code, 0, out)
+        self.assertIn("abc1234-diagnosis/sonnet/triage_ticket-1 as-is run 1: made again", out)
+        self.assertTrue((scores / "earlier-1-run-1.json").exists())
+        self.assertIsNotNone(json.loads((scores / "run-1.json").read_text(encoding="utf-8"))["cases"])
+        self.assertIn("3 of 3 bad changes caught", out)
+
     def test_a_run_is_made_again_at_most_twice(self):
         self.good_set()
         self.run_cli()

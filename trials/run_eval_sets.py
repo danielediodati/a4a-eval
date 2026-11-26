@@ -29,6 +29,15 @@ whose set the harness scored as printing no case on the seam as it is and whose 
 causes, printing the cause it read; any other cause stands. At most twice a session (protocol-eval-sets.md); each earlier attempt is kept under
 <side>/attempts/<model>/<seam>-<n>/<k>/, its scores with it, and the attempt that stands is the last.
 
+A diagnosis (--diagnose <model>/<seam>-<n> ...) makes the named sessions of <commit>'s plugin side again,
+with the harness as it is now, into <commit>-diagnosis/, a side of its own with the same layout, attempts
+and spent.jsonl: the round's sessions and attempts are not touched, and the tally, which reads <commit>
+and `without` only, never sees it. Its sessions work under their own directory of CHARTER_TRIAL_WORK. The
+scoring harness takes a diagnosis's session directories as any session's, --remake included. With
+--copy, a named session is not made but copied as the round made it, scores and all, so that the
+scoring harness's --remake makes again, in the diagnosis, the runs the harness spoiled. A diagnosis
+decides no verdict (protocol-eval-sets.md).
+
 Before any paid call it checks, for free, that no instructions file sits above the work directory and
 that a session started as these start lists the plugin's skills on <commit>, none on `without`, and
 nothing else of the user's. --dry-run stops there, with the plan printed.
@@ -102,6 +111,24 @@ class Session(NamedTuple):
         return runs / side / self.model / self.name
 
 
+DIAGNOSIS = "-diagnosis"  # <commit>-diagnosis: a side the tally never reads
+
+
+def commit_of(side):
+    """The plugin's commit a side measures: a diagnosis's is its round's."""
+    return side.removesuffix(DIAGNOSIS)
+
+
+def diagnosed(names):
+    """The sessions named as <model>/<seam>-<n>, in the plan's order; a name outside the plan is an error."""
+    every = {f"{s.model}/{s.name}": s for s in plan()}
+    unknown = [n for n in names if n not in every]
+    if unknown:
+        raise ValueError(f"not sessions of a side: {', '.join(unknown)}; name <model>/<seam>-<n>, "
+                         f"e.g. haiku/recommend_products-3")
+    return [s for key, s in every.items() if key in names]
+
+
 def plan():
     return [Session(seam, model, n) for seam in SEAMS for model in MODELS for n in range(1, REPEATS + 1)]
 
@@ -115,7 +142,7 @@ def request(seam):
 
 def session_args(side):
     plugin, settings = [], dict(SETTINGS)
-    if side != WITHOUT:
+    if commit_of(side) != WITHOUT:
         plugin = ["--plugin-dir", str(PLUGIN)]
         settings["hooks"] = approve_plugin_copy()
     return ["-p", "--output-format", "stream-json", "--verbose", "--tools", TOOLS, "--allowedTools", ALLOWED,
@@ -248,10 +275,11 @@ def session_problems(init, side, builtin):
 
 def free_checks(side):
     """What stops the batch before its first paid call; an empty list lets it run."""
-    if side != WITHOUT:
+    commit = commit_of(side)
+    if commit != WITHOUT:
         head = plugin_head()
-        if len(side) < 7 or not head.startswith(side):
-            return [f"the submodule skills/ is at {head[:7] or 'nothing'}, not {side}: move it to the commit measured"]
+        if len(commit) < 7 or not head.startswith(commit):
+            return [f"the submodule skills/ is at {head[:7] or 'nothing'}, not {commit}: move it to the commit measured"]
     found = instructions_above(run_trials.WORK_ROOT)
     if found:
         return [f"{', '.join(map(str, found))} would reach every session: set CHARTER_TRIAL_WORK "
@@ -259,7 +287,7 @@ def free_checks(side):
     builtin = init_event(run_trials.CLAUDE_ARGS).get("skills")
     if builtin is None:
         return ["a session in safe mode started with no init event"]
-    return session_problems(init_event(session_args(side)), side, builtin)
+    return session_problems(init_event(session_args(side)), commit, builtin)
 
 
 def main(argv=None):
@@ -271,9 +299,31 @@ def main(argv=None):
     parser.add_argument("--runs", type=Path, default=RUNS)
     parser.add_argument("--remake", action="store_true",
                         help=f"make again, at most {REMAKES} times, each session the harness spoiled: a command refused, a check's break left in progress")
+    parser.add_argument("--diagnose", nargs="+", metavar="MODEL/SEAM-N",
+                        help=f"make these sessions of the commit's plugin side again into {{commit}}{DIAGNOSIS}/, apart "
+                             "from the round's, which stays as it was")
+    parser.add_argument("--copy", action="store_true",
+                        help="with --diagnose: copy each named session as the round made it, scores too, instead of "
+                             "making it again; the scoring harness's --remake then remakes its spoiled runs there")
     args = parser.parse_args(argv)
     runs, side = args.runs.resolve(), args.side
     sessions = plan()
+    copying = []
+    if args.copy and not args.diagnose:
+        parser.error("--copy goes with --diagnose")
+    if args.diagnose:
+        if side == WITHOUT or side.endswith(DIAGNOSIS):
+            parser.error("a diagnosis is of a commit's plugin side, not of `without`")
+        try:
+            sessions = diagnosed(args.diagnose)
+        except ValueError as error:
+            parser.error(str(error))
+        copying = sessions if args.copy else []
+        round_side, side = side, side + DIAGNOSIS
+        copying = [s for s in copying if not (s.out(runs, side)).exists()]
+        for session in copying:
+            if not run_trials.done(session.out(runs, round_side)):
+                parser.error(f"{round_side}/{session.model}/{session.name} is not made in the round: nothing to copy")
     if args.remake:
         for session in sessions:
             out = session.out(runs, side)
@@ -288,12 +338,19 @@ def main(argv=None):
                 print(f"{name}: {cause}, would be made again")
             else:
                 print(f"{name}: {cause}, made again, its attempt {set_aside(session, runs, side)} kept")
+    if args.diagnose:
+        print(f"Diagnosis of {round_side}: {side}/ holds it; {round_side}'s sessions and attempts are not touched.")
+    if not args.dry_run:
+        for session in copying:
+            shutil.copytree(session.out(runs, round_side), session.out(runs, side))
+            print(f"{side}/{session.model}/{session.name}: copied as {round_side} made it, no session made")
     todo = [s for s in sessions if not run_trials.done(s.out(runs, side))]
     print(f"{side}: {len(sessions)} sessions, {len(sessions) - len(todo)} already made, "
-          f"{'no plugin' if side == WITHOUT else f'the plugin at {side}'}; spent so far "
+          f"{'no plugin' if side == WITHOUT else f'the plugin at {commit_of(side)}'}; spent so far "
           f"${run_regression.spent(runs, side):.2f}, no cap, only the usage window.")
     for session in sessions:
-        print(f"  {session.out(runs, side)}  {'made' if session not in todo else 'to make'}")
+        print(f"  {session.out(runs, side)}  "
+              f"{'made' if session not in todo else 'to copy' if session in copying else 'to make'}")
     problems = free_checks(side)
     for problem in problems:
         print(f"STOP: {problem}")

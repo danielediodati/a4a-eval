@@ -284,6 +284,96 @@ class BlockedSessions(Runner):
         self.assertEqual(self.attempts(), [])
 
 
+class ADiagnosis(Runner):
+    """Named sessions of a commit's plugin side made again, apart from the round's (feature 13.8): into
+    <commit>-diagnosis/, which the tally never reads, the round's sessions and attempts as they were."""
+
+    NAMED = ("sonnet/triage_ticket-1", "haiku/extract_invoice-3")
+
+    def round(self):
+        with mock.patch.dict(os.environ, {"FAKE_USED": "0.10", "FAKE_COST": "0.40"}):
+            self.main("abc1234", "--parallel", "1")
+        attempt = self.runs / "abc1234" / "attempts" / "sonnet" / "triage_ticket-1" / "1"
+        attempt.mkdir(parents=True)
+        (attempt / "session.json").write_text("{}", encoding="utf-8")
+
+    def tree(self, root):
+        return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+    def diagnose(self, *argv):
+        with mock.patch.dict(os.environ, {"FAKE_USED": "0.10", "FAKE_COST": "0.40"}):
+            return self.main("abc1234", "--parallel", "1", "--diagnose", *self.NAMED, *argv)
+
+    def test_a_named_session_is_made_again_apart_and_the_rounds_sessions_and_attempts_stay(self):
+        self.round()
+        before = self.tree(self.runs / "abc1234")
+        code, printed = self.diagnose()
+        self.assertEqual(code, 0, printed)
+        self.assertEqual(self.tree(self.runs / "abc1234"), before)
+        made = sorted(p.relative_to(self.runs / "abc1234-diagnosis").as_posix()
+                      for p in (self.runs / "abc1234-diagnosis").glob("*/*"))
+        self.assertEqual(made, ["haiku/extract_invoice-3", "sonnet/triage_ticket-1"])
+        kept = self.runs / "abc1234-diagnosis" / "haiku" / "extract_invoice-3"
+        for name in ("answer.md", "session.json", "workspace/seen.json"):
+            self.assertTrue((kept / name).exists(), name)
+        self.assertEqual(json.loads((kept / "session.json").read_text(encoding="utf-8"))["side"], "abc1234-diagnosis")
+        self.assertIn("Every session made", printed)
+
+    def test_a_diagnosis_session_loads_the_plugin_and_works_in_a_directory_of_its_own(self):
+        self.round()
+        self.diagnose()
+        seen = json.loads((self.runs / "abc1234-diagnosis" / "sonnet" / "triage_ticket-1" / "workspace"
+                           / "seen.json").read_text(encoding="utf-8"))
+        self.assertEqual(seen["args"][seen["args"].index("--plugin-dir") + 1], str(self.runner.PLUGIN))
+        self.assertIn("--settings", seen["args"])
+        work = self.root / "work" / "eval-set-sessions"
+        self.assertTrue((work / "abc1234" / "sonnet" / "triage_ticket-1" / "seen.json").exists())
+        self.assertTrue((work / "abc1234-diagnosis" / "sonnet" / "triage_ticket-1" / "seen.json").exists())
+
+    def test_a_diagnosis_made_is_not_made_again_and_its_cost_is_kept_apart(self):
+        self.round()
+        self.diagnose()
+        code, printed = self.diagnose()
+        self.assertEqual(code, 0, printed)
+        self.assertIn("2 already made", printed)
+        spent = (self.runs / "abc1234-diagnosis" / "spent.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(spent), 2)
+
+    def test_the_dry_form_lists_what_it_would_make_and_makes_nothing(self):
+        self.round()
+        before = self.tree(self.runs)
+        code, printed = self.diagnose("--dry-run")
+        self.assertEqual(code, 0, printed)
+        listed = [line.split()[0] for line in printed.splitlines() if line.startswith("  ")]
+        self.assertEqual(sorted(listed), sorted(str(self.runs / "abc1234-diagnosis" / n) for n in
+                                                ("sonnet/triage_ticket-1", "haiku/extract_invoice-3")))
+        self.assertIn("to make", printed)
+        self.assertIn("no paid call made", printed)
+        self.assertEqual(self.tree(self.runs), before)
+
+    def test_a_name_that_is_no_session_or_the_side_without_is_refused(self):
+        for argv in (("abc1234", "--diagnose", "haiku/nothing-1"), ("without", "--diagnose", "haiku/extract_invoice-3")):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                self.main(*argv, "--dry-run")
+        self.assertFalse(self.runs.exists())
+
+    def test_copy_brings_the_round_session_with_its_scores_and_makes_no_session(self):
+        self.round()
+        scores = self.runs / "abc1234" / "haiku" / "extract_invoice-3" / "scores" / "as-is"
+        scores.mkdir(parents=True)
+        (scores / "run-1.json").write_text('{"cases": null}', encoding="utf-8")
+        before = self.tree(self.runs / "abc1234")
+        code, dry = self.main("abc1234", "--diagnose", "haiku/extract_invoice-3", "--copy", "--dry-run")
+        self.assertIn("to copy", dry)
+        self.assertFalse((self.runs / "abc1234-diagnosis").exists())
+        code, printed = self.main("abc1234", "--diagnose", "haiku/extract_invoice-3", "--copy")
+        self.assertEqual(code, 0, printed)
+        copy = self.runs / "abc1234-diagnosis" / "haiku" / "extract_invoice-3"
+        self.assertEqual(self.tree(copy), self.tree(self.runs / "abc1234" / "haiku" / "extract_invoice-3"))
+        self.assertEqual(self.tree(self.runs / "abc1234"), before)
+        self.assertFalse((self.runs / "abc1234-diagnosis" / "spent.jsonl").exists())  # no paid call
+
+
 class SessionsThatLeftABreak(BlockedSessions):
     """A session whose set prints no case on the seam as it is, and which ended with a check's break
     left in progress beside the set (the marker `eval`'s runner writes), is made again too, at most

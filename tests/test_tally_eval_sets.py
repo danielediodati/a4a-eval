@@ -74,6 +74,17 @@ class Tally(unittest.TestCase):
             code = tally.main(["abc1234", "--runs", str(self.runs), "--calibration", str(self.calibration), *args])
         return code, out.getvalue()
 
+    def test_a_diagnosis_on_disk_changes_nothing_the_tally_reads(self):
+        self.side("abc1234")
+        self.side("without", caught=lambda model, seam, change, n: False)
+        before = self.run_cli()
+        # A diagnosis of the commit's sessions, scored the opposite way, and a stray directory under the commit.
+        self.side("abc1234-diagnosis", caught=lambda model, seam, change, n: False,
+                  accepted=lambda model, seam, change, n: False)
+        stray = self.runs / "abc1234" / "diagnosis" / "haiku" / "extract_invoice-3" / "scores"
+        stray.mkdir(parents=True)
+        self.assertEqual(self.run_cli(), before)
+
     def missing(self, seam, model, count):
         """A `caught` that misses the first `count` pairs of a seam's bad changes for a model, its first
         session's first, then its second's."""
