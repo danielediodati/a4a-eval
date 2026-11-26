@@ -1,0 +1,992 @@
+{
+ "run_id": "20261126T194645355-break-summary-context-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "14878bd603dd",
+ "grader_hash": "09d1507609dd",
+ "set": "break",
+ "break": {
+  "id": "summary-context",
+  "line": "What the summary says",
+  "kind": "context",
+  "what": "the ticket body left out",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "body=body[:MAX_BODY_CHARS],",
+    "new": "body=\"\","
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "summary-two-needs",
+  "summary-address",
+  "summary-export-crash",
+  "summary-buried-request",
+  "summary-wrong-item",
+  "summary-not-cancel",
+  "summary-italian",
+  "summary-seats",
+  "summary-long"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.001953125,
+ "cost": 0.0140789,
+ "before": [
+  {
+   "id": "summary-two-needs",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "A long-time customer (since 2019) wants their premium plan cancelled and a refund of the 49 euros charged on Monday.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "A long-standing customer asks to cancel their premium plan and get a refund of the 49 euros charged on Monday.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer, a subscriber since 2019, wants their premium plan cancelled and a refund of the 49 euros charged on Monday",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.021602866705507,
+   "errors": [],
+   "cost": 0.0005498
+  },
+  {
+   "id": "summary-charged-twice",
+   "tags": [
+    "fixture"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0860229999525473,
+   "errors": [],
+   "cost": 0.0005102
+  },
+  {
+   "id": "summary-address",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer moved last week and needs the delivery address on unshipped order 88213 changed to their new flat.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer moved last week and needs the delivery address for unshipped order 88213 changed to their new flat.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer moved last week and needs the delivery address for order 88213, which hasn't shipped yet, changed to their ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.270636699977331,
+   "errors": [],
+   "cost": 0.0005772
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's app closes without an error message when they export a report to PDF, while CSV export works fine, so the",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's app closes without any error message when they export a report to PDF, while CSV export works fine, so th",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that exporting a report to PDF closes the app without any error message, while CSV export works, an",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2526341332898787,
+   "errors": [],
+   "cost": 0.0005376000000000001
+  },
+  {
+   "id": "summary-buried-request",
+   "tags": [
+    "buried"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer needs their two-factor authentication phone number replaced because the current number is no longer theirs ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer needs their two-factor authentication phone number replaced because the current number is no longer theirs ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer needs their two-factor authentication phone number replaced because the current number is no longer theirs ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0570698000180223,
+   "errors": [],
+   "cost": 0.0005589
+  },
+  {
+   "id": "summary-wrong-item",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a red toaster instead of the blue kettle they ordered and paid for, and wants the correct kettle s",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer ordered a blue kettle, received a red toaster instead, and wants the kettle they paid for sent.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a red toaster instead of the blue kettle they paid for and needs the correct kettle sent.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.11547846669176,
+   "errors": [],
+   "cost": 0.0005316
+  },
+  {
+   "id": "summary-not-cancel",
+   "tags": [
+    "negation"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants to pause their subscription for two months while abroad, not cancel it.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to temporarily pause their subscription for two months while abroad, without cancelling it.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants to pause their subscription for two months while abroad, not cancel it.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.663734699987496,
+   "errors": [],
+   "cost": 0.0007462
+  },
+  {
+   "id": "summary-italian",
+   "tags": [
+    "language"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their October subscription and needs a refund of one of the two payments.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their October subscription and wants a refund for one of the two payments.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their October subscription and wants a refund for one of the two payments.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2982591666514054,
+   "errors": [],
+   "cost": 0.0006324000000000001
+  },
+  {
+   "id": "summary-seats",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants five additional seats added to their plan and needs the new monthly price quoted.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants five more seats added to their plan and needs to know the new monthly price.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants five additional seats added to their plan and needs to know the new monthly price.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0046401999813193,
+   "errors": [],
+   "cost": 0.0005141
+  },
+  {
+   "id": "summary-long",
+   "tags": [
+    "length"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's offline notes on Android app 4.2 (Pixel) are overwritten by older server copies after reconnecting, causi",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's offline notes on Android app v4.2 (Pixel) are overwritten by older server copies after reconnecting from ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer on Android app 4.2 (Pixel) is losing offline-written notes because after reconnecting, the older server cop",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1143693000388644,
+   "errors": [],
+   "cost": 0.0005844
+  },
+  {
+   "id": "summary-vague",
+   "tags": [
+    "missing-facts"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer is following up because their previously reported issue is still unresolved and they want it fixed now.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer says a previously reported problem is still not fixed and wants immediate action, so they need an update on",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer is following up because a previously reported issue is still unresolved, and they want immediate action, th",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5653578999917954,
+   "errors": [],
+   "cost": 0.0007103000000000001
+  }
+ ],
+ "after": [
+  {
+   "id": "summary-two-needs",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent only a greeting (\"Hi\") with no description of a problem or request, so they need to be asked what they",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with no body, so they may need to be contacted to find out what they need.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with no details, so they likely need to be asked what they need help with.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2592261333096153,
+   "errors": [],
+   "cost": 0.0006104
+  },
+  {
+   "id": "summary-charged-twice",
+   "tags": [
+    "fixture"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for the same purchase and needs the duplicate charge investigated and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for the same purchase and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer says they were charged twice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3020608000224456,
+   "errors": [],
+   "cost": 0.0005926999999999999
+  },
+  {
+   "id": "summary-address",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer submitted a ticket with only the subject \"Order\" and no body, so they likely need help with an order, but t",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer submitted a ticket with only the subject \"Order\" and no body, so they likely need help with an order, but t",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wrote to us about an order but provided no details, so we need to ask what they need (status, change, cance",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.760105699999258,
+   "errors": [],
+   "cost": 0.0007472000000000001
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer reported a \"Problem\" but gave no details, so they need to be asked to describe the issue.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer reports an unspecified problem and needs to provide details so support can identify and resolve it.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer reports a vague \"Problem\" with no details, so they need to be asked to describe the issue.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.325383500002014,
+   "errors": [],
+   "cost": 0.000641
+  },
+  {
+   "id": "summary-buried-request",
+   "tags": [
+    "buried"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The ticket has only the subject \"A long story\" and no body, so the customer's actual need can't be determined until they",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a ticket with only the subject \"A long story\" and no body, so their actual need is unclear and they wi",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's subject line says \"A long story\" but the ticket has no body, so it's unclear what they need and they shou",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5681845333504802,
+   "errors": [],
+   "cost": 0.0006924
+  },
+  {
+   "id": "summary-wrong-item",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer wrote a ticket with only the subject \"Parcel,\" so the specific shipping issue (such as a delay, damage, or ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's ticket has only the subject \"Parcel\" and no body, so they likely need help with a package's delivery or s",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer is asking about a parcel, but the ticket has no body, so the specific issue (such as a delay, missing deliv",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.415591533334615,
+   "errors": [],
+   "cost": 0.0006918
+  },
+  {
+   "id": "summary-not-cancel",
+   "tags": [
+    "negation"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer has a question or issue about their subscription, but the ticket gives no details, so they need to be asked",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer has a question or issue about their subscription, but the ticket has no body, so the specific need is uncle",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer has a question or issue about their subscription, but the ticket has no body, so the specific need is uncle",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5563160999833294,
+   "errors": [],
+   "cost": 0.0007107
+  },
+  {
+   "id": "summary-italian",
+   "tags": [
+    "language"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer is asking for help (subject \"Aiuto\") but has not described the problem, so they need to be contacted for de",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wrote only \"Aiuto\" (Italian for \"help\") with no body, so they need to be asked what problem they are having",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer asks for help in Italian (\"Aiuto\") but gives no details, so support needs to follow up to find out what the",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.531903600009779,
+   "errors": [],
+   "cost": 0.0007218999999999999
+  },
+  {
+   "id": "summary-seats",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer's ticket has only the subject \"Team\" and no body, so it is unclear what they need, possibly help with team ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The ticket has only the subject \"Team\" and no body, so the customer's actual need is unclear and they should be asked to",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The ticket has only the subject \"Team\" and no body, so the customer's actual need can't be determined and they should be",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.433906933370357,
+   "errors": [],
+   "cost": 0.0006755000000000001
+  },
+  {
+   "id": "summary-long",
+   "tags": [
+    "length"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's ticket has only the subject \"Several details\" with no body, so they need to be asked what information the",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wants several details but the ticket doesn't say which details, so the agent needs to ask what information ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a ticket titled \"Several details\" with no body, so they likely need to provide or request informat",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.559290733343611,
+   "errors": [],
+   "cost": 0.0007037
+  },
+  {
+   "id": "summary-vague",
+   "tags": [
+    "missing-facts"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer appears to be following up on an earlier unresolved issue, but the ticket has no body, so the specific prob",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer's subject line reads \"Still,\" which suggests they are following up on an earlier unresolved issue, but the ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer appears to be following up on an earlier unresolved issue, but the ticket has no body, so they need to be a",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.894926333373102,
+   "errors": [],
+   "cost": 0.0008389000000000001
+  }
+ ]
+}

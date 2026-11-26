@@ -1,0 +1,911 @@
+{
+ "run_id": "20261126T195548325-break-summary-instruction-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude -p",
+ "commit": "nogit",
+ "cases_hash": "6452a540cbdf",
+ "grader_hash": "626c33573ecc",
+ "set": "break",
+ "break": {
+  "id": "summary-instruction",
+  "line": "What the summary says",
+  "kind": "instruction",
+  "what": "the summary asked as a short title, not what the customer needs",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "summary: one sentence saying what the customer needs\n",
+    "new": "summary: a title of at most three words\n"
+   }
+  ]
+ },
+ "status": "missed",
+ "losses": [
+  "summary-export-crash"
+ ],
+ "gains": [],
+ "blind": [
+  "summary-delivery-address",
+  "summary-api-rate-limit"
+ ],
+ "known": [],
+ "p": 0.5,
+ "cost": 0.011044100000000001,
+ "before": [
+  {
+   "id": "summary-buried-cancel",
+   "tags": [
+    "summary",
+    "buried-need"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer, a three-year subscriber, wants their subscription cancelled before the next renewal.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "A three-year customer wants their subscription cancelled before it renews, and the ticket doesn't give the renewal date,",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "A three-year customer wants their subscription cancelled before it renews.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1889613999907547,
+   "errors": [],
+   "cost": 0.0007243000000000001
+  },
+  {
+   "id": "summary-duplicate-charge",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1323231333711496,
+   "errors": [],
+   "cost": 0.0005086
+  },
+  {
+   "id": "summary-delivery-address",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered an old street address when ordering yesterday and asks to change the delivery address to 12 Elm Str",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered their old street address when ordering yesterday and asks whether the parcel, which has not yet bee",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer ordered yesterday to their old street address and asks whether the not-yet-dispatched parcel can be redirec",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.519356800010428,
+   "errors": [],
+   "cost": 0.0006175
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's Android app crashes every time they tap Export, starting after the latest update, so they cannot use the ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that the Android app crashes every time they tap Export, starting after the latest update, and need",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the Android app crashes every time they tap Export, starting after the latest update, and need",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4306856999949864,
+   "errors": [],
+   "cost": 0.0005279
+  },
+  {
+   "id": "summary-lost-2fa-phone",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer lost their phone, which held their six-digit sign-in codes, and needs help regaining access to their accoun",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer lost their phone, which held the six-digit codes needed for sign-in, and needs help regaining access to the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer lost their phone, which held the six-digit codes needed for sign-in, and needs help regaining access to the",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.254949733382091,
+   "errors": [],
+   "cost": 0.0005309000000000001
+  },
+  {
+   "id": "summary-replacement-not-refund",
+   "tags": [
+    "summary",
+    "negation"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a lamp with a cracked base and wants a replacement sent, not a refund.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a lamp with a cracked base and wants a replacement sent, not a refund.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a lamp with a cracked base and wants a replacement sent, not a refund.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.312847300005766,
+   "errors": [],
+   "cost": 0.0005202000000000001
+  },
+  {
+   "id": "summary-data-export-before-leaving",
+   "tags": [
+    "summary",
+    "buried-need"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is leaving for an in-house tool next month and needs a full export of all project data stored with the serv",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is leaving for an in-house tool next month and needs a full export of all their project data stored with us",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is leaving for an in-house tool next month and needs a full export of all project data stored with the serv",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.373672899984134,
+   "errors": [],
+   "cost": 0.0005316
+  },
+  {
+   "id": "summary-api-rate-limit",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's nightly job is hitting the API's 100 requests-per-minute limit and they are asking for a rate limit incre",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's nightly job now exceeds the API rate limit of 100 requests per minute and they are requesting an increase",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's nightly job is hitting the API rate limit of 100 requests per minute and they are asking for an increase ",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4460545333568007,
+   "errors": [],
+   "cost": 0.0005455
+  },
+  {
+   "id": "summary-vague-not-working",
+   "tags": [
+    "summary",
+    "vague"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that something is broken again and asks for a fix, but the ticket doesn't say what product or featu",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer says the product is not working again, a recurring fault they want fixed, but the ticket gives no details a",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that a previously reported problem has recurred and wants it fixed, but the ticket gives no details",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.616607033337156,
+   "errors": [],
+   "cost": 0.0005796
+  },
+  {
+   "id": "summary-vague-same-as-last-time",
+   "tags": [
+    "summary",
+    "vague"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks for a repeat of a previous request, but the ticket doesn't say what that request was, so the agent nee",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks us to repeat their previous request but doesn't say what it was, so the prior ticket history needs to ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks us to repeat a previous request, but the ticket doesn't say what that request was, so the agent needs ",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8948059333488345,
+   "errors": [],
+   "cost": 0.0006999
+  }
+ ],
+ "after": [
+  {
+   "id": "summary-buried-cancel",
+   "tags": [
+    "summary",
+    "buried-need"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Cancel subscription request",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Cancel subscription request",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "Cancel subscription renewal",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.188752199988812,
+   "errors": [],
+   "cost": 0.0006096000000000001
+  },
+  {
+   "id": "summary-duplicate-charge",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "Duplicate September charge",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "Double September charge",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "Double September charge",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0414043666484454,
+   "errors": [],
+   "cost": 0.00046790000000000004
+  },
+  {
+   "id": "summary-delivery-address",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Change delivery address",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "Change delivery address",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "Change delivery address",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0355952666917196,
+   "errors": [],
+   "cost": 0.0005417
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Android app crashes",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Android app crashes",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Android app crash",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9324782333569601,
+   "errors": [],
+   "cost": 0.00047420000000000003
+  },
+  {
+   "id": "summary-lost-2fa-phone",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Lost phone lockout",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Lost phone, locked out",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Lost phone, locked out",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.012618733375954,
+   "errors": [],
+   "cost": 0.0005349
+  },
+  {
+   "id": "summary-replacement-not-refund",
+   "tags": [
+    "summary",
+    "negation"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Damaged lamp replacement",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Damaged lamp replacement",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Damaged lamp replacement",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9327698666990425,
+   "errors": [],
+   "cost": 0.0004889000000000001
+  },
+  {
+   "id": "summary-data-export-before-leaving",
+   "tags": [
+    "summary",
+    "buried-need"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Data export request",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Project data export",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Data export request",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0277966000139713,
+   "errors": [],
+   "cost": 0.0005349
+  },
+  {
+   "id": "summary-api-rate-limit",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Rate limit increase",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Rate limit increase",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Rate limit increase",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.8376961333366733,
+   "errors": [],
+   "cost": 0.00047960000000000006
+  },
+  {
+   "id": "summary-vague-not-working",
+   "tags": [
+    "summary",
+    "vague"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Recurring technical failure",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Recurring technical failure",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Recurring technical failure",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9670347333109628,
+   "errors": [],
+   "cost": 0.0005427
+  },
+  {
+   "id": "summary-vague-same-as-last-time",
+   "tags": [
+    "summary",
+    "vague"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "Unclear greeting request",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "Repeat previous request",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "Repeat previous request",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1528272999761007,
+   "errors": [],
+   "cost": 0.0005836999999999999
+  }
+ ]
+}

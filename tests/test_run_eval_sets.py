@@ -87,6 +87,13 @@ class Runner(unittest.TestCase):
 
 
 class ThePlan(Runner):
+    def test_a_plugin_a_session_wrote_into_stops_the_batch(self):
+        self.addCleanup(setattr, self.runner, "plugin_dirty", self.runner.plugin_dirty)
+        self.runner.plugin_dirty = lambda: " M a4a/skills/eval/scripts/run_evals.py"
+        code, printed = self.main("abc1234", "--dry-run")
+        self.assertEqual(code, 1, printed)
+        self.assertIn("STOP: the submodule skills/ is not clean", printed)
+
     def test_only_the_plugin_side_may_calibrate_its_judge(self):
         def allowed(side):
             args = self.runner.session_args(side)

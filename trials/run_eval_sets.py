@@ -254,6 +254,13 @@ def plugin_head():
                           capture_output=True, text=True).stdout.strip()
 
 
+def plugin_dirty():
+    """What a session wrote into the plugin's checkout, which the plugin side's hook lets a command reach:
+    `git status --porcelain` of the submodule skills/, empty while it is clean."""
+    return subprocess.run(["git", "-C", str(PLUGIN.parent), "status", "--porcelain"],
+                          capture_output=True, text=True).stdout.strip()
+
+
 def init_event(args):
     return run_regression.init_of([*CLAUDE, *args, "--model", run_trials.MODELS["haiku"]],
                                   run_trials.WORK_ROOT / "eval-set-sessions" / "init", session_env())
@@ -284,6 +291,8 @@ def free_checks(side):
         head = plugin_head()
         if len(commit) < 7 or not head.startswith(commit):
             return [f"the submodule skills/ is at {head[:7] or 'nothing'}, not {commit}: move it to the commit measured"]
+        if plugin_dirty():
+            return [f"the submodule skills/ is not clean, a session may have written into the plugin: {plugin_dirty()}"]
     found = instructions_above(run_trials.WORK_ROOT)
     if found:
         return [f"{', '.join(map(str, found))} would reach every session: set CHARTER_TRIAL_WORK "
@@ -379,8 +388,15 @@ def main(argv=None):
                   f"${run_regression.spent(runs, side):.2f} spent, window {window.shown(run_trials.BATCH)}",
                   flush=True)
 
-    stopped = run_regression.each_within(todo[:args.at_most], one, args.parallel, run_trials.BATCH.full,
+    def full():  # the window, or a plugin a session wrote into: no session starts after either
+        return run_trials.BATCH.full() or (commit_of(side) != WITHOUT and bool(plugin_dirty()))
+
+    stopped = run_regression.each_within(todo[:args.at_most], one, args.parallel, full,
                                          run_trials.BATCH.used, lambda s: WORST[s.model])
+    if commit_of(side) != WITHOUT and plugin_dirty():
+        print(f"STOP: the submodule skills/ is not clean, a session wrote into the plugin: {plugin_dirty()}. "
+              "Read which, put the plugin back, and decide before running again.", flush=True)
+        return 1
     left = [s for s in sessions if not run_trials.done(s.out(runs, side))]
     if left:
         print(f"{len(left)} of {len(sessions)} sessions not made ({stopped} not started): "

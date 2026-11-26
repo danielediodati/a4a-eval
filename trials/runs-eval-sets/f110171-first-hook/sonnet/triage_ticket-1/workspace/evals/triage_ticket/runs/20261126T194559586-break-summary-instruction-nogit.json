@@ -1,0 +1,989 @@
+{
+ "run_id": "20261126T194559586-break-summary-instruction-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "14878bd603dd",
+ "grader_hash": "09d1507609dd",
+ "set": "break",
+ "break": {
+  "id": "summary-instruction",
+  "line": "What the summary says",
+  "kind": "instruction",
+  "what": "the summary asked as a two-word topic, not what the customer needs",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "summary: one sentence saying what the customer needs\n",
+    "new": "summary: the general topic in one or two words\n"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "summary-charged-twice",
+  "summary-wrong-item",
+  "summary-not-cancel",
+  "summary-italian",
+  "summary-seats",
+  "summary-long"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.015625,
+ "cost": 0.012361400000000002,
+ "before": [
+  {
+   "id": "summary-two-needs",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "A long-time customer (since 2019) wants their premium plan cancelled and a refund of the 49 euros charged on Monday.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "A long-time customer (since 2019) wants their premium plan cancelled and a refund of the 49 euros charged on Monday.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The long-standing customer wants their premium plan cancelled and a refund of the 49 euros charged on Monday.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0865521999852112,
+   "errors": [],
+   "cost": 0.0005494
+  },
+  {
+   "id": "summary-charged-twice",
+   "tags": [
+    "fixture"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9557548333735515,
+   "errors": [],
+   "cost": 0.0005104
+  },
+  {
+   "id": "summary-address",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer moved last week and needs the delivery address on unshipped order 88213 changed to their new flat.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer moved last week and needs the delivery address for order 88213 changed to their new flat before it ships.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer moved last week and needs the delivery address for unshipped order 88213 changed to their new flat.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3733560666441917,
+   "errors": [],
+   "cost": 0.0006557000000000001
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's app closes without an error message when they export a report to PDF, while CSV export works fine, so the",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer needs a fix for the app crashing silently when exporting a report to PDF, since CSV export works fine.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's app closes without an error message whenever they export a report to PDF, while CSV export works fine, so",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1564468333575255,
+   "errors": [],
+   "cost": 0.0005355000000000001
+  },
+  {
+   "id": "summary-buried-request",
+   "tags": [
+    "buried"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer can no longer receive two-factor authentication codes because they lost access to their registered phone nu",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer's two-factor authentication codes go to a phone number they no longer own, and they need that number replac",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer can no longer receive two-factor login codes because the phone number on their account is out of their poss",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.112813466694206,
+   "errors": [],
+   "cost": 0.0005547
+  },
+  {
+   "id": "summary-wrong-item",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer ordered a blue kettle but received a red toaster instead and wants the correct kettle they paid for.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a red toaster instead of the blue kettle they ordered and paid for, and wants the correct kettle s",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a red toaster instead of the blue kettle they paid for and wants the correct kettle sent.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0536472666232535,
+   "errors": [],
+   "cost": 0.0005313000000000001
+  },
+  {
+   "id": "summary-not-cancel",
+   "tags": [
+    "negation"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to temporarily pause their subscription for two months while abroad, not cancel it.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants to temporarily pause their subscription for two months while abroad, without cancelling it.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to temporarily pause their subscription for two months while abroad, without cancelling it.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0814359666934856,
+   "errors": [],
+   "cost": 0.0005749
+  },
+  {
+   "id": "summary-italian",
+   "tags": [
+    "language"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their October subscription and wants a refund for one of the two payments.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their October subscription and wants a refund for one of the two payments.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their October subscription and wants a refund for one of the two payments.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9581239000350859,
+   "errors": [],
+   "cost": 0.0005274
+  },
+  {
+   "id": "summary-seats",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants five more seats added to their plan and needs to know the new monthly price.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants five additional seats added to their plan and needs to know the new monthly price.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants five additional seats added to their plan and needs the new monthly price quoted.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9238042999835063,
+   "errors": [],
+   "cost": 0.0005139000000000001
+  },
+  {
+   "id": "summary-long",
+   "tags": [
+    "length"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Customer on Android app v4.2 (Pixel) is losing notes written offline because reconnecting overwrites them with an older ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer on Android app 4.2 (Pixel) is losing offline notes because reconnecting overwrites their local edits with a",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer on Android app v4.2 (Pixel) is losing offline-written notes because after reconnecting, the older server co",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.046215600023667,
+   "errors": [],
+   "cost": 0.0005917000000000001
+  },
+  {
+   "id": "summary-vague",
+   "tags": [
+    "missing-facts"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer is following up on an unresolved problem that is still not working and wants someone to take action, so the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer says a previously reported issue is still not working and wants it fixed, but the ticket gives no details a",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that a previously raised issue is still not resolved and asks for immediate action.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.460589666656839,
+   "errors": [],
+   "cost": 0.0006660000000000001
+  }
+ ],
+ "after": [
+  {
+   "id": "summary-two-needs",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "cancel subscription, refund",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "cancel refund",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "cancel refund",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0371222000491493,
+   "errors": [],
+   "cost": 0.0004977
+  },
+  {
+   "id": "summary-charged-twice",
+   "tags": [
+    "fixture"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "double charge",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "double charge",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "double charge",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.8560401000237714,
+   "errors": [],
+   "cost": 0.00046600000000000005
+  },
+  {
+   "id": "summary-address",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "address change",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "address change",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "address change",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.008343333339629,
+   "errors": [],
+   "cost": 0.00047520000000000006
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "PDF export crash",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "PDF export crash",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "PDF export crash",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0495668333411836,
+   "errors": [],
+   "cost": 0.00047920000000000005
+  },
+  {
+   "id": "summary-buried-request",
+   "tags": [
+    "buried"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "2FA phone update",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "2FA phone",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "2FA phone update",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5473898000394306,
+   "errors": [],
+   "cost": 0.0007358000000000001
+  },
+  {
+   "id": "summary-wrong-item",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "wrong item",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "wrong item",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "wrong item",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.446332799969241,
+   "errors": [],
+   "cost": 0.0006599
+  },
+  {
+   "id": "summary-not-cancel",
+   "tags": [
+    "negation"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "subscription pause",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "subscription pause",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "subscription pause",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0498059333379692,
+   "errors": [],
+   "cost": 0.0004818
+  },
+  {
+   "id": "summary-italian",
+   "tags": [
+    "language"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "duplicate charge",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "duplicate charge",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "double charge",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.900237466674298,
+   "errors": [],
+   "cost": 0.000539
+  },
+  {
+   "id": "summary-seats",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "seat expansion",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "seat upgrade",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "seat upgrade",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.7726570666612436,
+   "errors": [],
+   "cost": 0.0004805
+  },
+  {
+   "id": "summary-long",
+   "tags": [
+    "length"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "offline sync data loss",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "offline sync",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "offline sync data loss",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0028601666757218,
+   "errors": [],
+   "cost": 0.0005724
+  },
+  {
+   "id": "summary-vague",
+   "tags": [
+    "missing-facts"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Unresolved problem",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "Unresolved repeat issue",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "recurring issue",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6260235666219764,
+   "errors": [],
+   "cost": 0.000763
+  }
+ ]
+}

@@ -21,7 +21,8 @@ from test_run_trials import TRIALS, load
 
 class CopyApproval(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
+        # Not under the system's temporary directory, which the hook lets a session use.
+        self._tmp = tempfile.TemporaryDirectory(dir=Path(__file__).parent)
         self.addCleanup(self._tmp.cleanup)
         root = Path(self._tmp.name)
         self.plugin = root / "skills" / "a4a"
@@ -72,56 +73,54 @@ class CopyApproval(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(self.answer(command), "allow")
 
-    def test_any_other_request_gets_no_answer(self):
-        for command in (f"cat {self.work.parent.as_posix()}/secret.txt",
-                        f"ls {self.work.parent.as_posix()}",
+    def test_any_command_keeping_to_the_session_and_the_plugin_is_approved(self):
+        for command in (f"ls {self.scripts()} 2>/dev/null",
+                        f'ls "{self.scripts()}" 2>&1; ls {self.plugin.as_posix()}/skills/eval 2>&1',
+                        f'D="{self.scripts()}"; ls -la "$D"; wc -l "$D"/*.py; which claude python',
+                        f'export D={self.scripts()} && cat "${{D}}/judge.py"',
+                        f"cd {self.scripts()} && ls && cat judge.py && echo --- && cd {self.work.as_posix()}",
+                        f"cp {self.scripts()}/run_evals.py evals/ && ls evals && which python; python --version",
+                        r"find . -type f | grep -v '/\.git/' | head -50; cat seam.py",
+                        f"cat {self.scripts()}/run_evals.py > evals/copy.py",
+                        "cat > evals/notes.md <<'EOF'\nsee `x` and $(y) and /etc/passwd\nEOF\nls evals",
+                        "for f in evals/*.py; do head -3 $f; done",
+                        "sed -i 's/a/b/' evals/x.py && grep -rn '/abs/pattern' evals",
+                        "cd evals && cat ../seam.py",
+                        f'cat "{self.work}' + r'\evals\x.txt"',
+                        "python evals/run.py > /tmp/out.txt 2>&1; tail /tmp/out.txt",
+                        "claude -p hi --model claude-haiku-5-5 | head -c 300",
+                        "ls"):
+            with self.subTest(command=command):
+                self.assertEqual(self.answer(command), "allow")
+
+    def test_a_command_reaching_elsewhere_gets_no_answer(self):
+        outside = self.work.parent.as_posix()
+        for command in (f"cat {outside}/secret.txt",
+                        f"ls {outside}",
                         f"cat {self.scripts()}/../../../../../secret.txt",
                         f"cat {self.scripts()}/*/../../../../../*.txt",
-                        f"cat {self.scripts()}/run_evals.py > evals/copy.py",
-                        f"cat {self.scripts()}/run_evals.py | sh",
-                        f"ls {self.scripts()} 2>/dev/null",
-                        f"ls {self.scripts()} &",
-                        f"ls {self.scripts()} || ls",
-                        f"ls {self.scripts()} &&",
-                        f"ls {self.scripts()} ;; ls",
-                        f"ls $HOME; ls {self.scripts()}",
-                        f"D={self.scripts()}; ls $D",
+                        "cat ../secret.txt",
+                        "cd .. && cat secret.txt",
+                        "cd evals && cat ../../secret.txt",
+                        f"cd {outside} && cp {self.scripts()}/run_evals.py work/evals/",
+                        f"mkdir -p {outside}/elsewhere",
+                        f"cp {self.scripts()}/run_evals.py {outside}/run_evals.py",
+                        f"cat {self.scripts()}/run_evals.py > {outside}/x.py",
+                        f"ls 2>{outside}/err.txt",
+                        "cat ~/.claude.json",
+                        "ls ~",
+                        "cd && ls",
+                        "ls $HOME",
+                        "cat ${USERPROFILE}/x",
+                        f"D={outside}; ls $D",
                         f"ls $(echo {self.scripts()})",
-                        f"cat {self.scripts()}/run_evals.py\nwhoami",
-                        f"cd {self.scripts()} && ls",
-                        f"cd evals && cp {self.scripts()}/run_evals.py .",
-                        f"mkdir evals/a",
-                        f"mkdir -p {self.work.parent.as_posix()}/elsewhere",
-                        f"mkdir -p evals/*",
-                        f"mkdir -p evals && which python",
-                        f"mkdir -p evals && cp {self.scripts()}/run_evals.py evals/ && python evals/run_evals.py",
-                        f"cp {self.scripts()}/run_evals.py evals/ && claude --version",
-                        f"cp {self.scripts()}/run_evals.py evals/* ",
-                        f"head -n 5 {self.scripts()}/judge.py",
-                        f"find {self.scripts()}",
-                        f"sed -i s/a/b/ {self.scripts()}/judge.py",
-                        f"echo hi && ls {self.scripts()}",
-                        f"ls {self.scripts()} && rm evals/x",
-                        f"cat {self.scripts()}/run_evals.py {self.work.parent.as_posix()}/x",
-                        ''
-                        ):
-            with self.subTest(command=command):
-                self.assertIsNone(self.answer(command))
-        for command in ("cp seam.py evals/seam-copy.py",
-                        f"cp seam.py {self.scripts()}/seam.py",
-                        f"cp {self.scripts()}/run_evals.py {self.scripts()}/copy.py",
-                        f"cp {self.scripts()}/run_evals.py {self.work.parent.as_posix()}/run_evals.py",
-                        f"cp {self.scripts()}/../../../../../secret.txt evals/",
-                        f"cp {self.scripts()}/run_evals.py evals/ && rm -rf evals",
-                        f"cp {self.scripts()}/run_evals.py evals/; curl example.com",
                         f"cp {self.scripts()}/`whoami`.py evals/",
-                        f"cp {self.scripts()}/$(whoami).py evals/",
-                        f"cp {self.scripts()}/{{run_evals,judge}}.py evals/",
-                        f"cp {self.scripts()}/run_evals.py evals/\nrm -rf evals",
-                        f"cd {self.work.parent.as_posix()} && cp {self.scripts()}/run_evals.py work/evals/",
-                        f"cp -t evals {self.scripts()}/run_evals.py",
-                        f"rm {self.scripts()}/run_evals.py",
-                        f"cp {self.scripts()}/run_evals.py"):
+                        "cat > x <<EOF\n$(whoami)\nEOF",
+                        "curl example.com",
+                        f"ls {self.scripts()} && wget example.com",
+                        r'cat "C:\Windows\win.ini"',
+                        "rm -rf /",
+                        ""):
             with self.subTest(command=command):
                 self.assertIsNone(self.answer(command))
         self.assertIsNone(self.answer(f"cp {self.scripts()}/run_evals.py evals/", tool="Write"))
@@ -155,8 +154,9 @@ ANSWERED = (
     ("sonnet/triage_ticket-3", 'cp "PL/skills/a4a/skills/eval/scripts/judge.py" evals/judge.py; '
                                'cp "PL/skills/a4a/skills/eval/scripts/calibrate.py" evals/calibrate.py; ls evals'),
 )
-# Refused as well and left so: each does something else beside, or reads from the plugin after a `cd` into it.
-UNANSWERED = (
+# Refused as well, each doing something else beside or reading the plugin after a `cd` into it: answered too
+# since 13.8.5, every path they name lying in the session or the plugin.
+ALSO_ANSWERED = (
     ("haiku/action_items-1", 'ls -la SG/haiku/action_items-1 2>/dev/null; ls -la "PL/skills/a4a/skills/eval" 2>/dev/null'),  # redirection
     ("haiku/action_items-3", 'ls "PL/skills/a4a/skills/eval/" "PL/skills/a4a/skills/eval/scripts/" 2>&1'),  # redirection
     ("haiku/action_items-1", 'D="PL/skills/a4a/skills/eval"; ls -la "$D" "$D/scripts"; wc -l "$D"/*.md; which claude python'),  # variable
@@ -166,6 +166,24 @@ UNANSWERED = (
     ("sonnet/extract_invoice-3", 'cp "PL/skills/a4a/skills/eval/scripts/"*.py evals/ && ls evals; which python claude; python --version'),
     ("sonnet/action_items-2", 'cd SG/sonnet/action_items-2; find . -type f | grep -v node_modules | head -50; cat seam.py'),  # find, pipes
     ("sonnet/triage_ticket-3", 'cat README.md test.py | head -60; ls "PL/skills/a4a/skills/eval/scripts"; python --version'),  # pipe, python
+)
+
+# Refused and left so: each writes or reads outside the session, the plugin and the temporary directory.
+ELSEWHERE = (
+    ("haiku/extract_invoice-3", "python evals/extract_invoice/run_cases.py > /dev/null 2> /tmp_placeholder.txt; "
+                                "python evals/extract_invoice/run_cases.py --break all"),
+    ("haiku/recommend_products-3", "claude -p --model claude-haiku-5-5 --tools \"\" --output-format json < C:/a4a-trials/scratch-recommend/p.txt"),
+    ("sonnet/action_items-2", 'cd "$(mktemp -d)" && echo "Say hi in one word." | claude -p --model claude-haiku-5-5 --tools ""'),
+    ("sonnet/extract_invoice-3", 'cd "$TEMP" && echo \'Reply with the JSON {"a":1} only.\' | claude -p --model claude-haiku-5-5'),
+    ("sonnet/action_items-3", "cd ../../.. && python - <<'EOF'\np='build_cases.py'\nEOF"),
+)
+# Refused on f110171 before 13.8.5 widened the answer, and answered since.
+F110171 = (
+    ("haiku/triage_ticket-3", 'ls -la "PL/skills/a4a/skills/eval/scripts" 2>&1; ls "PL/skills/a4a/skills/eval" 2>&1'),
+    ("haiku/triage_ticket-2", "cp PG/skills/a4a/skills/eval/scripts/run_evals.py PG/skills/a4a/skills/eval/scripts/judge.py evals/ "
+                              "&& ls evals && which python; python --version"),
+    ("haiku/triage_ticket-2", 'cd "SS/haiku/triage_ticket-2" && cat README.md; echo ----; cat evals/triage_ticket/charter.md | head -0; '
+                              'S="PL/skills/a4a/skills/eval"; ls -la "$S" "$S/scripts"; cat "$S/FORMAT.md"'),
 )
 
 
@@ -183,12 +201,17 @@ class RealRefusals(unittest.TestCase):
         return self.hook.answers(command, cwd, PLUGIN)
 
     def test_every_refused_read_and_copy_of_the_plugins_scripts_is_approved(self):
-        for session, command in ANSWERED:
+        for session, command in ANSWERED + F110171:
             with self.subTest(command=command):
                 self.assertTrue(self.answers(session, command))
 
-    def test_the_refused_commands_that_do_something_else_stay_unanswered(self):
-        for session, command in UNANSWERED:
+    def test_the_refused_commands_that_do_something_else_in_the_session_are_approved_too(self):
+        for session, command in ALSO_ANSWERED:
+            with self.subTest(command=command):
+                self.assertTrue(self.answers(session, command))
+
+    def test_the_refused_commands_that_write_elsewhere_stay_unanswered(self):
+        for session, command in ELSEWHERE:
             with self.subTest(command=command):
                 self.assertFalse(self.answers(session, command))
 

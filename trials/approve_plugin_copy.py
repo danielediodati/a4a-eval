@@ -4,12 +4,13 @@
 
 Claude Code asks before a Bash command copies from or reads the directory it loaded a plugin from,
 wherever that is, and no allow rule, added directory or PreToolUse hook lets it through: a session with
-nobody to answer is refused. This hook answers where the user would, and only as a user would when
-`eval` brings its scripts into the project. It allows a Bash command made only of these, chained with
-`&&` or `;`: a `cd` into the session's directory; `mkdir -p` of paths inside it; `cp` whose every source
-lies in the plugin's directory (a glob pattern included) and whose destination lies inside the session;
-`ls`, `cat`, `head` and `wc` of paths inside the plugin's directory or the session's. To any other request it gives no
-answer, and Claude Code refuses it as before.
+nobody to answer is refused. This hook answers where the user would: a user asked by `eval` lets the agent
+work on the project and read the plugin's files, whatever the command. It allows a Bash command when every
+path it names lies in the session's directory, the plugin's or the temporary one, `/dev/null` aside: absolute paths, `..`,
+`~`, `cd` followed along the chain, variables assigned in the command itself. To a command naming any other
+path, one reading a variable it did not assign, one with a command substitution, or one reaching the
+network, it gives no answer, and Claude Code refuses it as before. Writes into the plugin's directory are
+caught after the fact: the session runner stops when the submodule `skills/` is no longer clean.
 """
 
 from __future__ import annotations
@@ -19,14 +20,19 @@ import posixpath
 import re
 import shlex
 import sys
+import tempfile
 from pathlib import Path
 
-FLAGS = {"-r", "-R", "-p", "-f", "-v", "-a", "-rf", "-fr", "-rp", "-pr", "-rv", "-vr"}
-READERS = {"ls", "cat", "head", "wc"}
-READ_FLAG = re.compile(r"^-[A-Za-z0-9]+$")  # -la, -R, -n5, -20: no reader writes with any of them
-OPERATORS = {"&&", ";"}
-SHELL_PUNCTUATION = set("();<>|&")
-GLOB = set("*?[")
+OPERATORS = {"&&", ";", "||", "|", "&", "(", ")"}
+NETWORK = {"curl", "wget", "ssh", "scp", "sftp", "rsync", "nc", "ncat", "telnet", "ftp", "sudo",
+           "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe"}
+PATTERNED = {"grep", "egrep", "fgrep", "rg", "sed", "awk"}  # their first argument is a pattern, not a path
+KEYWORDS = {"do", "done", "then", "else", "fi", "if", "elif", "while", "until", "{", "}", "!", "time"}
+DEVICES = {"/dev/null", "/dev/stdout", "/dev/stderr"}
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1")
+ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)=(.*)$", re.DOTALL)
+VARIABLE = re.compile(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))")
+ABSOLUTE = re.compile(r"^(?:[A-Za-z]:[\\/]|[A-Za-z]:$|/|~)")
 
 
 def plain(path: str, cwd: str) -> str:
@@ -46,64 +52,103 @@ def inside(path: str, root: str) -> bool:
     return path == root or path.startswith(root.rstrip("/") + "/")
 
 
-def where(path: str, cwd: str, root: str, globs: bool) -> bool:
-    """Whether the path lies in `root`. A pattern is only for a source or a read, and never beside a `..`,
-    which a pattern could make lead anywhere."""
-    if GLOB.intersection(path) and (not globs or ".." in path.replace("\\", "/").split("/")):
-        return False
-    return inside(plain(path, cwd), root)
+def without_heredocs(command: str) -> str:
+    """The command with every quoted heredoc's body left out: text written into a file reaches no path."""
+    lines, kept, until = command.split("\n"), [], []
+    for line in lines:
+        if until:
+            if line.strip() == until[0]:
+                until.pop(0)
+            continue
+        kept.append(line)
+        # A quoted delimiter keeps the body as written; an unquoted one expands it, so it is read as commands.
+        until = [m.group(2) for m in HEREDOC.finditer(line) if m.group(1)]
+    return "\n".join(kept)
 
 
-def allowed(words: list[str], cwd: str, here: str, root: str) -> bool:
-    """One simple command of the chain."""
-    if not words:
-        return False
-    command, args = words[0], words[1:]
-    flags = [a for a in args if a.startswith("-")]
-    paths = [a for a in args if not a.startswith("-")]
-    if command == "cd":
-        return not flags and len(paths) == 1 and not GLOB.intersection(paths[0]) and plain(paths[0], cwd) == here
-    if command == "mkdir":
-        return flags == ["-p"] and bool(paths) and all(where(p, cwd, here, False) for p in paths)
-    if command == "cp":
-        if any(f not in FLAGS for f in flags) or len(paths) < 2:
-            return False
-        *sources, destination = paths
-        return all(where(s, cwd, root, True) for s in sources) and where(destination, cwd, here, False)
-    if command in READERS:
-        if not all(READ_FLAG.match(f) for f in flags):
-            return False
-        if command == "head" and "-n" in flags:  # `head -n 20 file`: the 20 is not a path
-            return False
-        if command == "ls" and not paths:  # the session's own directory
-            return True
-        return bool(paths) and all(where(p, cwd, root, True) or where(p, cwd, here, True) for p in paths)
-    return False
+def words_of(command: str) -> list[str] | None:
+    lexer = shlex.shlex(command.replace("\n", " ; "), posix=True, punctuation_chars=";&|()")
+    lexer.whitespace_split = True
+    try:
+        return list(lexer)
+    except ValueError:
+        return None
 
 
 def answers(command: str, cwd: str, plugin: str) -> bool:
-    """Whether the command is a chain of only what the module's docstring lists. A command that could
-    expand to another one (substitution, variables, braces, a second line) never is."""
-    if any(c in command for c in "`${}\n\r"):
+    """Whether every path the command names lies in the session or the plugin (the module's docstring)."""
+    command = without_heredocs(command)
+    if not command.strip() or "`" in command or "$(" in command:
         return False
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
-    lexer.whitespace_split = True
-    try:
-        words = list(lexer)
-    except ValueError:
+    # Windows paths as Git Bash reads them once quoted; the shell would eat their backslashes unquoted.
+    command = re.sub(r"[A-Za-z]:\\[^\s'\"]*", lambda m: m.group(0).replace("\\", "/"), command)
+    words = words_of(command)
+    if words is None:
         return False
-    if any(w not in OPERATORS and w and set(w) <= SHELL_PUNCTUATION for w in words):
-        return False  # a pipe, a redirection, a background `&`, a subshell, `||`
     here, root = plain(cwd, cwd), plain(plugin, cwd)
-    chain, current = [], []
-    for w in words:
-        if w in OPERATORS:
-            chain.append(current)
-            current = []
-        else:
-            current.append(w)
-    chain.append(current)
-    return all(allowed(c, cwd, here, root) for c in chain)
+    roots = (here, root, "/tmp", plain(tempfile.gettempdir(), cwd))
+    known: dict[str, str] = {}
+    at = cwd
+
+    def reach(token: str) -> bool:
+        """The token, a path or not, keeps within the session or the plugin."""
+        for name in (m.group(1) or m.group(2) for m in VARIABLE.finditer(token)):
+            if name not in known:
+                return False
+        token = VARIABLE.sub(lambda m: known[m.group(1) or m.group(2)], token)
+        for redirect in (">>", ">", "<"):  # 2>/dev/null, >out.txt
+            if redirect in token:
+                token = token.split(redirect, 1)[1].lstrip("&")
+        if not token or token.isdigit() or token.startswith("-"):
+            return True
+        names_a_path = ABSOLUTE.match(token) or ".." in token.replace("\\", "/").split("/")
+        if not names_a_path:
+            return True
+        if set("*?[").intersection(token) and ".." in token.replace("\\", "/").split("/"):
+            return False  # a pattern beside a `..` could lead anywhere
+        path = plain(token.split("*")[0].split("?")[0] or ".", at)
+        return path in DEVICES or any(inside(path, r) for r in roots)
+
+    segment: list[str] = []
+    for word in [*words, ";"]:
+        if word not in OPERATORS:
+            segment.append(word)
+            continue
+        while segment and ASSIGNMENT.match(segment[0]):
+            name, value = ASSIGNMENT.match(segment.pop(0)).groups()
+            if not reach(value):
+                return False
+            known[name] = VARIABLE.sub(lambda m: known.get(m.group(1) or m.group(2), ""), value)
+        while segment and segment[0] in KEYWORDS:
+            segment.pop(0)
+        if segment and segment[0] in ("export", "local", "declare", "readonly"):
+            for arg in segment[1:]:
+                if ASSIGNMENT.match(arg):
+                    name, value = ASSIGNMENT.match(arg).groups()
+                    if not reach(value):
+                        return False
+                    known[name] = VARIABLE.sub(lambda m: known.get(m.group(1) or m.group(2), ""), value)
+            segment = []
+        if segment:
+            name, args = segment[0], segment[1:]
+            if name in NETWORK or not reach(name):
+                return False
+            if name in ("for", "select") and len(args) >= 2 and args[1] == "in":
+                known[args[0]] = here
+                args = args[2:]
+            if name in PATTERNED:
+                flags = [a for a in args if a.startswith("-")]
+                rest = [a for a in args if not a.startswith("-")]
+                args = flags + rest[1:] if "-e" not in flags else args
+            if not all(reach(a) for a in args):
+                return False
+            if name == "cd":
+                target = [a for a in args if not a.startswith("-")]
+                if not target:  # home
+                    return False
+                at = plain(VARIABLE.sub(lambda m: known[m.group(1) or m.group(2)], target[0]), at)
+        segment = []
+    return True
 
 
 def main(argv=None) -> int:
