@@ -1,0 +1,1 @@
+The ADR now records both rounds of changes. The full break check is still running in the background, and I'll report its result when it exits.
