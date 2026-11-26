@@ -507,6 +507,28 @@ Made on 2026-11-26 with the hook of 13.8.1, by `trials/run_eval_sets.py bf6ad22 
 - **Stopped there, by the user's choice, to spend the windows on the fourth round.** The window went from 34% to 92%, the week from 59% to 63%, most of it `recommend_products-3`'s judge calls.
 - **Two causes left for the fourth round:** parallel calls of the seam's model corrupting `~/.claude.json`, and a refused judge calibration.
 
+## The fourth round
+
+Stated on 2026-11-26, before the fourth round's first paid call.
+
+### Why it runs
+
+The third round did not hold on `bf6ad22` (*The third round's verdict*), on runners the plugin side's sessions improvised once their copy of `eval`'s scripts was refused, and the diagnosis found that cause. Feature 13.8 widened the hook's answer (*The sessions*) and changed `eval`, stated generally: when reading or copying its scripts is refused, the agent stops and tells the user what it needs, and never writes a runner of its own. The milestone ships only once the protocol holds on the commit that closes that change, so the plugin side is made and scored again there.
+
+### What stands, and what is made again
+
+- **The plugin's commit is `f110171`,** which closes the plugin's ticket 13.8.4, the submodule `skills/` pointing there. Its free checks pass: the session lists `a4a:charter`, `a4a:edd` and `a4a:eval`, and nothing of the user's.
+- **Made again: the plugin side's 24 sessions,** by `trials/run_eval_sets.py f110171`, landing in `trials/runs-eval-sets/f110171/`, each set scored on the seam as it is and on every kept change, three runs a version.
+- **The harness's wider answer, plugin side only:** the hook answers the chains of copies and reads *The sessions* lists, and a session may run `EDD_JUDGE_MODEL=… python …`, which is how `eval` calibrates a judge; `bf6ad22/haiku/recommend_products-3`'s diagnosis had it refused. `without`'s sessions never call `eval`'s scripts, and their arguments are otherwise the same.
+- **The remake rules stand as stated for the third round:** a session blocked by a refused command or that left a check's break in progress is made again by `trials/run_eval_sets.py <side> --remake`, and a scoring run spoiled by `~/.claude.json` reading as corrupted by `trials/score_eval_sets.py --remake`, each at most twice (*What stands, and what is made again*, under *The third round*). The corruption still happens, once in four remade runs in the diagnosis; a configuration directory per run would need the user's login copied into each, so the run remake stays the answer.
+- **`without`'s 24 sessions and their scores stand,** read beside `f110171` as beside the earlier commits.
+- **Unchanged:** the changes and the screening's verdicts on them, the reference sets and their calibration, the request, the verdict per change and the bar. The tally, the floor and the regression set against `1.0.0` run on `f110171`.
+- **The earlier rounds' sessions and scores, and the diagnosis, are kept** and count for nothing in the fourth round's verdict.
+
+### Not blind to the bad changes
+
+As in the third round: the bad changes and the plugin's scores on them were read while feature 13.8 was decided. The rule it adds names no change this protocol uses; still, the fourth round is not blind to its changes, and its results say so.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set.

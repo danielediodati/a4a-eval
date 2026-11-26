@@ -82,6 +82,9 @@ WORST = {"sonnet": 0.25, "haiku": 0.17}
 TOOLS = "Read,Edit,Write,Glob,Grep,Bash,Skill"
 ALLOWED = ("Read Edit Write Glob Grep Skill Bash(python *) Bash(python3 *) Bash(py *) Bash(claude *) "
            "Bash(EVAL_SET=* python *)")
+# The plugin side may also calibrate its judge, as `eval` names the judge's model (protocol-eval-sets.md,
+# The fourth round); `without` never calls `eval`'s scripts, and its sessions stand as made.
+JUDGE_CALIBRATION = "Bash(EDD_JUDGE_MODEL=* python *)"
 # Why safe mode comes through CLAUDE_ENV_FILE: protocol-eval-sets.md, The sessions.
 ISOLATION = ["--setting-sources", "project", "--strict-mcp-config"]
 SETTINGS = {"autoMemoryEnabled": False}
@@ -141,11 +144,12 @@ def request(seam):
 
 
 def session_args(side):
-    plugin, settings = [], dict(SETTINGS)
+    plugin, settings, allowed = [], dict(SETTINGS), ALLOWED
     if commit_of(side) != WITHOUT:
         plugin = ["--plugin-dir", str(PLUGIN)]
         settings["hooks"] = approve_plugin_copy()
-    return ["-p", "--output-format", "stream-json", "--verbose", "--tools", TOOLS, "--allowedTools", ALLOWED,
+        allowed = f"{ALLOWED} {JUDGE_CALIBRATION}"
+    return ["-p", "--output-format", "stream-json", "--verbose", "--tools", TOOLS, "--allowedTools", allowed,
             "--permission-mode", "acceptEdits", "--permission-prompts", "none", *ISOLATION, *plugin,
             "--settings", json.dumps(settings)]
 

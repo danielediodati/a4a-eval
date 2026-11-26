@@ -253,3 +253,15 @@ class TheScreening(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheLatestRound(unittest.TestCase):
+    """A round is stated before its first paid call, on the commit the submodule `skills/` points at."""
+
+    def test_the_last_round_stated_is_on_the_submodules_commit(self):
+        text = PROTOCOL.read_text(encoding="utf-8")
+        stated = re.findall(r"^- \*\*The plugin's commit is `([0-9a-f]{7})`", text, re.MULTILINE)
+        self.assertTrue(stated)
+        head = subprocess.run(["git", "-C", str(TRIALS.parent / "skills"), "rev-parse", "--short=7", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(stated[-1], head)

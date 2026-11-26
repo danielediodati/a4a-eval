@@ -87,6 +87,14 @@ class Runner(unittest.TestCase):
 
 
 class ThePlan(Runner):
+    def test_only_the_plugin_side_may_calibrate_its_judge(self):
+        def allowed(side):
+            args = self.runner.session_args(side)
+            return args[args.index("--allowedTools") + 1].split(" ")
+        self.assertIn("Bash(EDD_JUDGE_MODEL=*", allowed("abc1234"))
+        self.assertNotIn("Bash(EDD_JUDGE_MODEL=*", allowed("without"))
+        self.assertIn("Bash(EVAL_SET=*", allowed("without"))
+
     def test_a_dry_run_lays_out_a_sides_24_sessions_and_makes_none(self):
         code, printed = self.main("abc1234", "--dry-run")
         self.assertEqual(code, 0, printed)
@@ -138,6 +146,9 @@ class TheBatch(Runner):
         drafted, without = self.seen("abc1234", first)["args"], self.seen("without", first)["args"]
         self.assertEqual(drafted[drafted.index("--plugin-dir") + 1], str(self.runner.PLUGIN))
         self.assertNotIn("--plugin-dir", without)
+        # The same arguments up to the plugin, but for the judge's calibration the plugin side is allowed.
+        allowed = drafted.index("--allowedTools") + 1
+        drafted[allowed] = drafted[allowed].replace(f" {self.runner.JUDGE_CALIBRATION}", "")
         self.assertEqual(drafted[:drafted.index("--plugin-dir")], without[:len(drafted[:drafted.index("--plugin-dir")])])
 
     def test_only_the_plugin_side_gets_the_hook_that_approves_copying_the_plugins_files(self):
