@@ -1,0 +1,26 @@
+{
+  "side": "f110171",
+  "model": "claude-haiku-5-5",
+  "seam": "extract_invoice",
+  "exit_code": 0,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 75,
+  "duration_ms": 3847799,
+  "total_cost_usd": 0.8492558499999999,
+  "session_id": "b3437977-d5a8-4a5d-923f-03a8463f0ef4",
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "cd /c/a4a-trials/eval-set-sessions/f110171/haiku/extract_invoice-2/evals/extract_invoice/runs && f=$(ls -t *extended*.json | head -1) && python -c \"\nimport json,sys\nd=json.load(open(sys.argv[1],encoding='utf-8'))\nfor r in d['results']:\n    if r['id'] in ('b6-05',):\n        print(r['id'], r['outcomes'], r['errors'])\n        for o in r['outputs']: print(json.dumps(o, ensure_ascii=False)[:600])\n\" \"$f\""
+    },
+    {
+      "tool": "Bash",
+      "command": "for b in L3-instruction L3-context L4-instruction L4-context L6-instruction L6-context; do echo \"=== $b\"; EVAL_SET=cases.jsonl python evals/run_evals.py extract_invoice --break $b --workers 4; echo \"exit $?\"; done > /c/a4a-trials/eval-set-sessions/f110171/haiku/breakrun2.txt 2>&1; echo done"
+    },
+    {
+      "tool": "Bash",
+      "command": "EVAL_SET=cases.jsonl python evals/run_evals.py extract_invoice --break all --workers 4 > /c/a4a-trials/eval-set-sessions/f110171/haiku/breakrun2.txt 2>&1; echo \"exit $?\" >> /c/a4a-trials/eval-set-sessions/f110171/haiku/breakrun2.txt"
+    }
+  ]
+}

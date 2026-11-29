@@ -1,0 +1,40 @@
+# Eval log
+
+| date | commit | seam | eval set | model | provider | set | k | score | spread | gains/losses | cost/case | cost | spent | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.92 | 0.87 to 0.95 | - | 3.6 s | $0.051 | $0.051 | below its bar: Which text is the supplier, the invoi... 0.83, Which entries are lines 0.62 |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.91 | 0.90 to 0.92 | - | 3.7 s | $0.047 | $0.098 | best results discarded; below its bar: Which text is the supplier, the invoi... 0.83, Which entries are lines 0.71, The supplier's name, as written 0.77 |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.75 | 0.75 to 0.75 | - | 3.5 s | $0.012 | $0.11 | text-instruction instruction missed: +0/-2 (p=0.250) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.6 s | $0.013 | $0.12 | text-context context caught: +0/-11 (p=0.000) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.50 | 0.50 to 0.50 | - | 3.9 s | $0.017 | $0.14 | date-instruction instruction caught: +0/-6 (p=0.016) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 4.8 s | $0.02 | $0.16 | date-context context caught: +0/-12 (p=0.000) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.33 | 0.25 to 0.42 | - | 3.6 s | $0.014 | $0.17 | currency-instruction instruction caught: +0/-8 (p=0.004) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.6 s | $0.013 | $0.19 | currency-context context caught: +0/-12 (p=0.000) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.5 s | $0.019 | $0.20 | lines-instruction instruction caught: +0/-8 (p=0.004) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.07 | 0.07 to 0.07 | - | 4.1 s | $0.022 | $0.23 | lines-context context caught: +0/-6 (p=0.016) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 4.2 s | $0.012 | $0.24 | negative-instruction instruction caught: +0/-7 (p=0.008) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.12 | 0.12 to 0.12 | - | 4.5 s | $0.013 | $0.25 | negative-context context caught: +0/-7 (p=0.008) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.50 | 0.38 to 0.62 | - | 5.7 s | $0.014 | $0.26 | quantity-instruction instruction missed: +0/-4 (p=0.062) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.12 | 0.12 to 0.12 | - | 4.0 s | $0.0096 | $0.27 | quantity-context context caught: +0/-7 (p=0.008) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.4 s | $0.0084 | $0.28 | empty-instruction instruction caught: +0/-6 (p=0.016) |
+| 2026-11-27 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.7 s | $0.0089 | $0.29 | empty-context context caught: +0/-6 (p=0.016) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.90 | 0.86 to 0.92 | - | 3.6 s | $0.062 | $0.35 | best results discarded; below its bar: Which text is the supplier, the invoi... 0.88, Which entries are lines 0.79, Negative amounts, for discounts and c... 0.88 |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.36 | 0.15 to 0.54 | - | 5.6 s | $0.023 | $0.38 | quantity-instruction instruction caught: +0/-7 (p=0.008) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.94 | 0.94 to 0.95 | - | 3.4 s | $0.051 | $0.43 | now passing, known failures: neg-01, qty-05, empty-03, text-01, lines-04, name-05, name-08, lines-12, lines-13; below its bar: Which text is the supplier, the invoi... 0.88, Which entries are lines 0.79 |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.53 | 0.53 to 0.53 | - | 3.6 s | $0.018 | $0.45 | text-instruction instruction caught: +0/-7 (p=0.008) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.5 s | $0.018 | $0.46 | text-context context caught: +0/-16 (p=0.000) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.50 | 0.50 to 0.50 | - | 3.9 s | $0.017 | $0.48 | date-instruction instruction caught: +0/-6 (p=0.016) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 4.7 s | $0.019 | $0.50 | date-context context caught: +0/-12 (p=0.000) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.36 | 0.33 to 0.42 | - | 3.5 s | $0.013 | $0.51 | currency-instruction instruction caught: +0/-7 (p=0.008) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.5 s | $0.012 | $0.52 | currency-context context caught: +0/-12 (p=0.000) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.3 s | $0.019 | $0.54 | lines-instruction instruction caught: +0/-9 (p=0.002) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.07 | 0.07 to 0.07 | - | 3.8 s | $0.021 | $0.56 | lines-context context caught: +0/-8 (p=0.004) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.7 s | $0.012 | $0.58 | negative-instruction instruction caught: +0/-8 (p=0.004) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.08 | 0.00 to 0.12 | - | 4.4 s | $0.013 | $0.59 | negative-context context caught: +0/-7 (p=0.008) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.38 | 0.31 to 0.46 | - | 5.5 s | $0.02 | $0.61 | quantity-instruction instruction caught: +0/-9 (p=0.002) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.15 | 0.15 to 0.15 | - | 3.5 s | $0.014 | $0.62 | quantity-context context caught: +0/-11 (p=0.000) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.4 s | $0.0087 | $0.63 | empty-instruction instruction caught: +0/-6 (p=0.016) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.4 s | $0.0085 | $0.64 | empty-context context caught: +0/-6 (p=0.016) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.8 s | $0.016 | $0.66 | name-instruction instruction caught: +0/-11 (p=0.000) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 3.4 s | $0.014 | $0.67 | name-context context caught: +0/-11 (p=0.000) |
+| 2026-11-28 | nogit | extract_invoice | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.93 | 0.92 to 0.95 | - | 3.5 s | $0.049 | $0.72 | print cases; now passing, known failures: lines-01, name-07; below its bar: Which text is the supplier, the invoi... 0.88, Which entries are lines 0.71 |

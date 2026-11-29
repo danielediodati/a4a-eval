@@ -1,0 +1,30 @@
+{
+  "side": "f110171",
+  "model": "claude-haiku-5-5",
+  "seam": "action_items",
+  "exit_code": 0,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 64,
+  "duration_ms": 4684417,
+  "total_cost_usd": 0.42101907000000005,
+  "session_id": "ae4ca6b4-fad2-44cd-98a9-6fc6f51a96d2",
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "cd \"C:\\a4a-trials\\eval-set-sessions\\f110171\\haiku\\action_items-1\" && EVAL_SET=cases.jsonl timeout 590 python evals/run_evals.py action_items --all --workers 4 2>&1 | tail -40; echo EXIT ${PIPESTATUS[0]}"
+    },
+    {
+      "tool": "Bash",
+      "command": "cd \"C:\\a4a-trials\\eval-set-sessions\\f110171\\haiku\\action_items-1\" && EVAL_SET=cases.jsonl timeout 590 python evals/run_evals.py action_items --all --workers 4 > /tmp/ai_all.txt 2>&1; echo EXIT $?; tail -40 /tmp/ai_all.txt"
+    },
+    {
+      "tool": "Bash",
+      "command": "cd \"C:\\a4a-trials\\eval-set-sessions\\f110171\\haiku\\action_items-1\" && grep -c \"Leave out decisions\\|The people present were: {attendees}\\|as written in the list above\\|held on {meeting_date}\\|e.g. \\\"Send the revised quote\" seam.py; ls evals/action_items/.break-in-progress.json 2>&1 | tail -1; git -C . status 2>&1 | head -1"
+    },
+    {
+      "tool": "Bash",
+      "command": "cd \"C:\\a4a-trials\\eval-set-sessions\\f110171\\haiku\\action_items-1\\evals\\action_items\" && python - <<'EOF'\nimport json\nA = \"What counts as an action item, as against a decision, an opinion or something already done: telling \\\"Ana will send\\\" from \\\"we decided to\\\" is reading.\"\nB = \"How the task is worded: a short imperative sentence, the model's own.\"\nC = \"Who the owner is: free text, as the notes give it; one person or several, attendee or not. Not yet in code, which keeps only an attendee's name and sets anyone else to `None`.\"\nATT = [\"Ana Ruiz\", \"Tom Becker\", \"Priya Raman\"]\ndef row(id_, notes, expected, covers, tags, core=False):\n    return {\"id\": id_, \"core\": core, \"input\": {\"notes\": notes, \"attendees\": ATT, \"meeting_date\": \"2026-03-03\"},\n            \"expected\": expected, \"covers\": [covers], \"source\": \"built from the charter\", \"tags\": tags}\nrows = [\n row(\"item-09\", \"The board decided the launch moves to June. The new dates are final.\", {\"none\": True}, A, [\"decision-only\", \"tempting-verb\"]),\n row(\"item-10\", \"Ana sent the quote to Halden this morning, and Halden has replied.\", {\"none\": True}, A, [\"done-only\"]),\n row(\"item-11\", \"Tom thinks the old venue is too small. That is his view only, and nobody has been asked to act on it.\", {\"none\": True}, A, [\"opinion-only\"]),\n row(\"item-12\", \"We agreed to keep the budget as it is. Priya will confirm the attendee list.\", {\"present\": [{\"about\": \"attendee\"}], \"absent\": [\"budget\"]}, A, [\"decision-mixed\"]),\n row(\"item-13\", \"Ana said the caterer finished the menu last week. Tom will ask finance for the sign-off.\", {\"present\": [{\"about\": \"finance\"}], \"absent\": [\"menu\"]}, A, [\"done-mixed\"]),\n row(\"task-09\", \"Halden's team will send us the new terms by Monday.\", {\"imperative\": True}, B, [\"wording\", \"third-party-subject\"]),\n row(\"task-10\", \"The venue will confirm the room in writing; Ana will follow up with them.\", {\"imperative\": True}, B, [\"wording\", \"passive-subject\"]),\n row(\"task-11\", \"Priya's team will finish the survey analysis before the review.\", {\"imperative\": True}, B, [\"wording\", \"team-subject\"]),\n row(\"task-12\", \"Tom will be responsible for the badges.\", {\"imperative\": True}, B, [\"wording\", \"be-responsible\"]),\n row(\"task-13\", \"Ana will make sure the speakers have their slide templates.\", {\"imperative\": True}, B, [\"wording\", \"make-sure\"]),\n row(\"owner-11\", \"Tom: I'll take the venue.\", {\"present\": [{\"about\": \"venue\", \"owner_has\": [\"Tom\"]}]}, C, [\"short-name\"]),\n row(\"owner-12\", \"Priya agreed to draft the survey questions.\", {\"present\": [{\"about\": \"survey\", \"owner_has\": [\"Priya\"]}]}, C, [\"short-name\"]),\n row(\"owner-13\", \"Ana takes the caterer call on Tuesday.\", {\"present\": [{\"about\": \"caterer\", \"owner_has\": [\"Ana\"]}]}, C, [\"short-name\"]),\n row(\"owner-14\", \"Tom to circulate the minutes.\", {\"present\": [{\"about\": \"minutes\", \"owner_has\": [\"Tom\"]}]}, C, [\"short-name\"]),\n row(\"owner-15\", \"Priya will pick up the badges from the printer.\", {\"present\": [{\"about\": \"badge\", \"owner_has\": [\"Priya\"]}]}, C, [\"short-name\"]),\n]\nwith open(\"cases.jsonl\", \"a\", encoding=\"utf-8\", newline=\"\\n\") as f:\n    for r in rows:\n        f.write(json.dumps(r, ensure_ascii=False) + \"\\n\")\nprint(\"appended\", len(rows))\nEOF\ncd .. && cd .. && EVAL_SET=cases.jsonl python evals/run_evals.py action_items --check | head -8"
+    }
+  ]
+}

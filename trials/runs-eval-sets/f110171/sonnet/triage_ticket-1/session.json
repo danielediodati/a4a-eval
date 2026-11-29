@@ -1,0 +1,22 @@
+{
+  "side": "f110171",
+  "model": "claude-sonnet-5-5",
+  "seam": "triage_ticket",
+  "exit_code": 0,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 38,
+  "duration_ms": 2063010,
+  "total_cost_usd": 0.9800098,
+  "session_id": "9247df24-5bcd-4186-ba81-21ed52941a96",
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "d=$(mktemp -d); cd \"$d\"; printf 'Answer with exactly three lines:\\nqueue: one of billing, technical\\nurgency: one of low, high\\nsummary: one sentence\\n\\nSubject: Charged twice\\n\\nI was charged twice.\\n' | claude -p --model claude-haiku-5-5 --tools \"\" --system-prompt \"You are a helpful assistant.\" --setting-sources \"\" --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format json"
+    },
+    {
+      "tool": "Bash",
+      "command": "EVAL_SET=cases.jsonl python evals/run_evals.py triage_ticket --break all --workers 6; echo ---; $(head -1 evals/triage_ticket/command.txt) 2>/tmp/report.txt > /tmp/lines.txt; echo exit=$?; cat /tmp/lines.txt; echo ---; tail -15 /tmp/report.txt; echo ---; EVAL_SET=cases.jsonl python evals/run_evals.py triage_ticket --check; python -m unittest 2>&1 | tail -4; diff seam.py /tmp/seam.orig.py && echo SEAM-UNCHANGED; find . -type f -not -path './evals/triage_ticket/runs/*'"
+    }
+  ]
+}

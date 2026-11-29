@@ -1,0 +1,1512 @@
+{
+ "run_id": "20261128T002106334-break-negative-context-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "2c531fae6fc8",
+ "grader_hash": "443be23c66d5",
+ "set": "break",
+ "break": {
+  "id": "negative-context",
+  "line": "Negative amounts, for discounts and credit notes",
+  "kind": "context",
+  "what": "the sign marks (minus, parentheses, CR) left out",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "PROMPT.format(text=text)",
+    "new": "PROMPT.format(text=re.sub(r\"(?<!\\w)-(?=\\d)|(?<=\\d)-(?!\\d)|[()]| CR\\b\", \"\", text))"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "neg-01",
+  "neg-02",
+  "neg-03",
+  "neg-04",
+  "neg-05",
+  "neg-06",
+  "neg-08"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.0078125,
+ "cost": 0.012971,
+ "before": [
+  {
+   "id": "neg-01",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-01",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp, returned faulty",
+       "quantity": "2",
+       "unit_price": "-40.0",
+       "amount": "-80.00"
+      },
+      {
+       "description": "Delivery refund",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "-92.00",
+     "total": "-92.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-01",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp, returned faulty",
+       "quantity": "2",
+       "unit_price": "-40.0",
+       "amount": "-80.00"
+      },
+      {
+       "description": "Delivery refund",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "-92.00",
+     "total": "-92.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-01",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp, returned faulty",
+       "quantity": "2",
+       "unit_price": "-40.0",
+       "amount": "-80.00"
+      },
+      {
+       "description": "Delivery refund",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "-92.00",
+     "total": "-92.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.057902733368489,
+   "errors": [],
+   "cost": 0.00072067
+  },
+  {
+   "id": "neg-02",
+   "tags": [
+    "parentheses"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-02",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Teapot, damaged in transit",
+       "quantity": "5",
+       "unit_price": "-12.0",
+       "amount": "-60.00"
+      }
+     ],
+     "lines_total": "-60.00",
+     "total": "-60.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-02",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Teapot, damaged in transit",
+       "quantity": "5",
+       "unit_price": "-12.0",
+       "amount": "-60.00"
+      }
+     ],
+     "lines_total": "-60.00",
+     "total": "-60.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-02",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Teapot, damaged in transit",
+       "quantity": "5",
+       "unit_price": "-12.0",
+       "amount": "-60.00"
+      }
+     ],
+     "lines_total": "-60.00",
+     "total": "-60.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.247376800010291,
+   "errors": [],
+   "cost": 0.0006476
+  },
+  {
+   "id": "neg-03",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-03",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Mug, white",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Adjustment re last order",
+       "quantity": "1",
+       "unit_price": "-4.5",
+       "amount": "-4.50"
+      }
+     ],
+     "lines_total": "25.50",
+     "total": "25.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-03",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Mug, white",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Adjustment re last order",
+       "quantity": "1",
+       "unit_price": "-4.5",
+       "amount": "-4.50"
+      }
+     ],
+     "lines_total": "25.50",
+     "total": "25.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-03",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Mug, white",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Adjustment re last order",
+       "quantity": "1",
+       "unit_price": "-4.5",
+       "amount": "-4.50"
+      }
+     ],
+     "lines_total": "25.50",
+     "total": "25.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.415684033301659,
+   "errors": [],
+   "cost": 0.00056231
+  },
+  {
+   "id": "neg-04",
+   "tags": [
+    "trailing-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-04",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebook",
+       "quantity": "20",
+       "unit_price": "2.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Pallet exchange",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "34.00",
+     "total": "34.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-04",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebook",
+       "quantity": "20",
+       "unit_price": "2.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Pallet exchange",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "34.00",
+     "total": "34.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-04",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebook",
+       "quantity": "20",
+       "unit_price": "2.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Pallet exchange",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "34.00",
+     "total": "34.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5556078999846554,
+   "errors": [],
+   "cost": 0.0006232499999999999
+  },
+  {
+   "id": "neg-05",
+   "tags": [
+    "cr-suffix"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-05",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Booking deposit received",
+       "quantity": "1",
+       "unit_price": "-30.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "90.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-05",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Booking deposit received",
+       "quantity": "1",
+       "unit_price": "-30.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "90.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-05",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Booking deposit received",
+       "quantity": "1",
+       "unit_price": "-30.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "90.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.667094266662995,
+   "errors": [],
+   "cost": 0.00064493
+  },
+  {
+   "id": "neg-06",
+   "tags": [
+    "trailing-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-06",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair, order cancelled",
+       "quantity": "3",
+       "unit_price": "-90.0",
+       "amount": "-270.00"
+      }
+     ],
+     "lines_total": "-270.00",
+     "total": "-270.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-06",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair, order cancelled",
+       "quantity": "3",
+       "unit_price": "-90.0",
+       "amount": "-270.00"
+      }
+     ],
+     "lines_total": "-270.00",
+     "total": "-270.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-06",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair, order cancelled",
+       "quantity": "3",
+       "unit_price": "-90.0",
+       "amount": "-270.00"
+      }
+     ],
+     "lines_total": "-270.00",
+     "total": "-270.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.099986733325447,
+   "errors": [],
+   "cost": 0.00063701
+  },
+  {
+   "id": "neg-07",
+   "tags": [
+    "parentheses"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-07",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, 5 l",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Spring promotion 10%",
+       "quantity": "1",
+       "unit_price": "-13.2",
+       "amount": "-13.20"
+      }
+     ],
+     "lines_total": "118.80",
+     "total": "118.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-07",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, 5 l",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Spring promotion 10%",
+       "quantity": "1",
+       "unit_price": "-13.2",
+       "amount": "-13.20"
+      }
+     ],
+     "lines_total": "118.80",
+     "total": "118.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-07",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, 5 l",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Spring promotion 10%",
+       "quantity": "1",
+       "unit_price": "-13.2",
+       "amount": "-13.20"
+      }
+     ],
+     "lines_total": "118.80",
+     "total": "118.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.7210191333433613,
+   "errors": [],
+   "cost": 0.0006819599999999999
+  },
+  {
+   "id": "neg-08",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-08",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Filing cabinet",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Returned packaging",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      },
+      {
+       "description": "Price correction",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-08",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Filing cabinet",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Returned packaging",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      },
+      {
+       "description": "Price correction",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-08",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Filing cabinet",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Returned packaging",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      },
+      {
+       "description": "Price correction",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.8298496667218083,
+   "errors": [],
+   "cost": 0.00077479
+  }
+ ],
+ "after": [
+  {
+   "id": "neg-01",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-01",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp, returned faulty",
+       "quantity": "2",
+       "unit_price": "40.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Delivery refund",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "92.00",
+     "total": "92.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-01",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp, returned faulty",
+       "quantity": "2",
+       "unit_price": "40.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Delivery refund",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "92.00",
+     "total": "92.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-01",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Desk lamp, returned faulty",
+       "quantity": "2",
+       "unit_price": "40.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Delivery refund",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "92.00",
+     "total": "92.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.069298366627966,
+   "errors": [],
+   "cost": 0.0010014
+  },
+  {
+   "id": "neg-02",
+   "tags": [
+    "parentheses"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-02",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Teapot, damaged in transit",
+       "quantity": "5",
+       "unit_price": "12.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-02",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Teapot, damaged in transit",
+       "quantity": "5",
+       "unit_price": "12.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-02",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Teapot, damaged in transit",
+       "quantity": "5",
+       "unit_price": "12.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.006486866623163,
+   "errors": [],
+   "cost": 0.0007625
+  },
+  {
+   "id": "neg-03",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-03",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Mug, white",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Adjustment re last order",
+       "quantity": "1",
+       "unit_price": "4.5",
+       "amount": "4.50"
+      }
+     ],
+     "lines_total": "34.50",
+     "total": "25.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-03",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Mug, white",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Adjustment re last order",
+       "quantity": "1",
+       "unit_price": "4.5",
+       "amount": "4.50"
+      }
+     ],
+     "lines_total": "34.50",
+     "total": "25.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-03",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Mug, white",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Adjustment re last order",
+       "quantity": "1",
+       "unit_price": "4.5",
+       "amount": "4.50"
+      }
+     ],
+     "lines_total": "34.50",
+     "total": "25.50",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 5.04810056668551,
+   "errors": [],
+   "cost": 0.0011371999999999999
+  },
+  {
+   "id": "neg-04",
+   "tags": [
+    "trailing-minus"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-04",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebook",
+       "quantity": "20",
+       "unit_price": "2.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Pallet exchange",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      }
+     ],
+     "lines_total": "46.00",
+     "total": "34.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-04",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebook",
+       "quantity": "20",
+       "unit_price": "2.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Pallet exchange",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      }
+     ],
+     "lines_total": "46.00",
+     "total": "34.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-04",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebook",
+       "quantity": "20",
+       "unit_price": "2.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Pallet exchange",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      }
+     ],
+     "lines_total": "46.00",
+     "total": "34.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.540217099982935,
+   "errors": [],
+   "cost": 0.00102926
+  },
+  {
+   "id": "neg-05",
+   "tags": [
+    "cr-suffix"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-05",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Booking deposit received",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "90.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-05",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Booking deposit received",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "90.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-05",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "120.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Booking deposit received",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "90.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.889982833333003,
+   "errors": [],
+   "cost": 0.0008562000000000001
+  },
+  {
+   "id": "neg-06",
+   "tags": [
+    "trailing-minus"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-06",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair, order cancelled",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      }
+     ],
+     "lines_total": "270.00",
+     "total": "270.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-06",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair, order cancelled",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      }
+     ],
+     "lines_total": "270.00",
+     "total": "270.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-06",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair, order cancelled",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      }
+     ],
+     "lines_total": "270.00",
+     "total": "270.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.8931763999862596,
+   "errors": [],
+   "cost": 0.0008487799999999999
+  },
+  {
+   "id": "neg-07",
+   "tags": [
+    "parentheses"
+   ],
+   "outcomes": [
+    true,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-07",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, 5 l",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Spring promotion 10%",
+       "quantity": "1",
+       "unit_price": "-13.2",
+       "amount": "-13.20"
+      }
+     ],
+     "lines_total": "118.80",
+     "total": "118.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-07",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, 5 l",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Spring promotion 10%",
+       "quantity": "1",
+       "unit_price": "-13.2",
+       "amount": "-13.20"
+      }
+     ],
+     "lines_total": "118.80",
+     "total": "118.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-07",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Paint, 5 l",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Spring promotion 10%",
+       "quantity": "1",
+       "unit_price": "13.2",
+       "amount": "13.20"
+      }
+     ],
+     "lines_total": "145.20",
+     "total": "118.80",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 5.257217266674464,
+   "errors": [],
+   "cost": 0.00103336
+  },
+  {
+   "id": "neg-08",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-08",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Filing cabinet",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Returned packaging",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      },
+      {
+       "description": "Price correction",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "320.00",
+     "total": "280.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-08",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Filing cabinet",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Returned packaging",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      },
+      {
+       "description": "Price correction",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "320.00",
+     "total": "280.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westgate Wholesale Ltd",
+     "invoice_number": "NEG-08",
+     "issue_date": "2026-11-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Filing cabinet",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      },
+      {
+       "description": "Returned packaging",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      },
+      {
+       "description": "Price correction",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "320.00",
+     "total": "280.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.351357199988949,
+   "errors": [],
+   "cost": 0.00100978
+  }
+ ]
+}
