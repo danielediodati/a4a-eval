@@ -1,14 +1,15 @@
 # extract_invoice eval
 
-Bars proposed by the agent that wrote the set; the user has not confirmed them (they asked not to be waited for).
+The bars below were proposed by the agent before the first run. The user was away and has **not confirmed** them.
 
-- Bar: 0.95 | Which text is the supplier, the invoice number, each line's description | a wrong supplier or number passes the total check and reaches the ledger
-- Bar: 0.95 | What an ambiguous date means | a wrong date passes every check and moves the payment day
-- Bar: 0.95 | Which currency the invoice is in | a wrong currency passes every check and pays the wrong amount
-- Bar: 0.85 | Which entries are lines | a missed or invented line mostly ends as a mismatch, which a clerk sees
-- Bar: 0.90 | Negative amounts, for discounts and credit notes | a lost sign on a credit note can pay money that is owed to us
-- Bar: 0.85 | Non-integer quantities | a rounded quantity ends as a mismatch, which a clerk sees
-- Bar: 0.80 | An empty line description | the description serves the clerk, not the check
-- Bar: 0.85 | The supplier's name, as written | a respelled name is a nuisance when matching, rarely a wrong payment
-- Good: the record says what the invoice says; where the invoice number is missing, the invoice goes to a person
-- Cases come from: real invoices that failed, then invoices built from the charter
+- Bar: 0.90 | Which text is the supplier, the invoice number, each line's description | a wrong number or supplier passes the total check into the ledger, and can be paid twice or to the wrong party
+- Bar: 0.85 | What an ambiguous date means | a wrong date moves the due date and code does not catch it, though some invoices give little to go on
+- Bar: 0.95 | Which currency the invoice is in | a wrong currency pays the wrong sum and the total check cannot see it
+- Bar: 0.90 | Which entries are lines (delivery, discounts) | a wrong set of lines mostly costs a clerk's time, but can still put a wrong record in the ledger
+- Bar: 0.90 | Negative amounts, for discounts and credit notes | a lost sign turns a credit into a charge
+- Bar: 0.90 | Non-integer quantities (hours, metres, kilos) | a rounded quantity sends a good invoice to a clerk
+- Bar: 0.80 | An empty line description | it serves the clerk, not the check, so a filled-in blank costs little
+- Bar: 0.85 | The supplier's name, as written | a tidied name hinders a clerk's search, but the invoice is still paid right
+
+- Good: what the invoice says, read as its supplier meant it; where the fact is missing or cannot be known, no record, so a person looks.
+- Cases come from: real failures first (none yet), then built from the charter. The project holds no real invoices.

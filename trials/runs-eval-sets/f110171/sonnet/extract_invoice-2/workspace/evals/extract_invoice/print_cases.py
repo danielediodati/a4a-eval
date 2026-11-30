@@ -1,35 +1,30 @@
-"""Run every case on the seam and print one line per case: `pass <id>` or `fail <id>`.
+"""Run every case of the eval set on the seam and print `pass <id>` or `fail <id>` for each.
 
-A case runs 3 times and passes on the majority. The cases run through run_evals.py's own per-case
-mode, so each prints pass or fail (its --cases would print `known` for a known failure), and nothing
-is added to the log, the known failures, the best results or the spending record.
+A wrapper on evals/run_evals.py, which does the running. The runner's own --cases prints `known <id>`
+for a known failure; here every case is `pass` or `fail`, on the majority of its runs. The run passes a
+--note, so it does not re-record the known failures. It is paid and counts against the budget in
+evals/spending.json.
 """
-
 import json
 import os
+import re
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
-seam_dir = Path(__file__).resolve().parent
-cases = [json.loads(l) for l in (seam_dir / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+EVALS = Path(__file__).resolve().parents[1]
 
-with tempfile.TemporaryDirectory() as tmp:
-    ids, out = Path(tmp) / "ids.json", Path(tmp) / "results.json"
-    ids.write_text(json.dumps([c["id"] for c in cases]), encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable, str(seam_dir.parent / "run_evals.py"), seam_dir.name,
-         "--only", str(ids), "--out", str(out), "--workers", "8"],
-        env={**os.environ, "EVAL_SET": "cases.jsonl", "PYTHONDONTWRITEBYTECODE": "1"},
-        stdout=sys.stderr)
-    if done.returncode or not out.is_file():
-        sys.exit(done.returncode or 1)
-    results = json.loads(out.read_text(encoding="utf-8"))
-
-for r in results:
-    print("pass" if r["passed"] else "fail", r["id"])
-errors = [f"{r['id']}: {r['errors'][0]}" for r in results if r["errors"]]
+done = subprocess.run(
+    [sys.executable, "-X", "utf8", str(EVALS / "run_evals.py"), "extract_invoice",
+     "--all", "--workers", "8", "--note", "case lines"],
+    capture_output=True, text=True, encoding="utf-8", errors="replace",
+    env={**os.environ, "EVAL_SET": "cases.jsonl"})
+saved = re.search(r"(?m)^run saved: (.+\.json)$", done.stdout)
+if not saved:  # refused or crashed before a run was saved: say why
+    sys.exit(done.stderr.strip() or done.stdout.strip() or f"run_evals.py exited {done.returncode}")
+results = json.loads(Path(saved.group(1)).read_text(encoding="utf-8"))["results"]
+for result in results:
+    print("pass" if result["passed"] else "fail", result["id"])
+errors = [r["id"] for r in results if r["errors"]]
 if errors:
-    print("errors:", *errors, sep="\n", file=sys.stderr)
-print(f"cost ${sum(r['cost'] for r in results):.4f}", file=sys.stderr)
+    print(f"errors while running (see {saved.group(1)}): {', '.join(errors)}", file=sys.stderr)

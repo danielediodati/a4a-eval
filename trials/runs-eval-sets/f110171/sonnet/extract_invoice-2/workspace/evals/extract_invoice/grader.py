@@ -1,49 +1,57 @@
-"""Deterministic grader: checks only what a case's `expected` names."""
+"""Check what the case's `expected` names in the record extract_invoice returned, and nothing else.
 
+error               the right answer is to give no record: the fact is missing or cannot be known
+supplier            the name, ignoring case, spacing and a final period
+invoice_number      ignoring case and spaces
+issue_date          YYYY-MM-DD
+currency            three-letter code
+descriptions        each is contained in some line's description
+amounts             the line amounts, as a multiset: which entries are lines
+negative_amounts    the negative line amounts, as a multiset
+quantity_amounts    each [quantity, amount] pair is a line
+empty_description   the line with this amount has no description
+"""
+import unicodedata
 from decimal import Decimal
 
 
-def _text(value):
-    return " ".join(str(value).split()).casefold().rstrip(",;")
+def _plain(text):
+    return " ".join(unicodedata.normalize("NFC", str(text)).split()).casefold().rstrip(".")
 
 
-def _amounts(record):
-    # Zero-value rows may be reported or not: the charter allows either.
-    return sorted(Decimal(l["amount"]) for l in record["lines"] if Decimal(l["amount"]) != 0)
-
-
-def _check(key, want, record):
-    if key in ("issue_date", "currency"):
-        return record[key] == want
-    if key == "invoice_number":
-        return _text(record[key]).lstrip("#") in [_text(w) for w in want]
-    if key == "supplier":  # any of the accepted spellings, whole
-        return _text(record[key]).rstrip(".") in [_text(w).rstrip(".") for w in want]
-    if key == "amounts":  # which entries are lines, with their signs
-        return _amounts(record) == sorted(Decimal(w) for w in want)
-    if key == "quantities":  # (quantity, unit price) of each line
-        got = sorted((Decimal(l["quantity"]), Decimal(l["unit_price"])) for l in record["lines"])
-        return got == sorted((Decimal(q), Decimal(p)) for q, p in want)
-    if key == "descriptions":  # per line, found by its amount: words it must and must not hold
-        for item in want:
-            found = [l for l in record["lines"] if Decimal(l["amount"]) == Decimal(item["amount"])]
-            if len(found) != 1:
-                return False
-            said = _text(found[0]["description"])
-            if any(_text(w) not in said for w in item.get("has", [])):
-                return False
-            if any(_text(w) in said for w in item.get("lacks", [])):
-                return False
-        return True
-    raise ValueError(f"unknown expectation {key}")
+def _number(text):
+    return Decimal(str(text))
 
 
 def grade(case, result):
-    record, expected = result["output"], case["expected"]
-    if "error_names" in expected:  # the fact is missing: the right answer is to send it to a person
-        if "error" in record:
-            return expected["error_names"] in record["error"]
-        return {"pass": False, "confidently_wrong": True}
+    expected, record = case["expected"], result["output"]
+    if expected.get("error"):
+        # A record given where the fact is missing is a guess presented as knowledge.
+        return True if "error" in record else {"pass": False, "confidently_wrong": True}
     if "error" in record:
         return False
-    return all(_check(key, want, record) for key, want in expected.items())
+    lines = record["lines"]
+    for key, want in expected.items():
+        if key == "supplier":
+            ok = _plain(record["supplier"]) == _plain(want)
+        elif key == "invoice_number":
+            ok = _plain(record["invoice_number"]).replace(" ", "") == _plain(want).replace(" ", "")
+        elif key in ("issue_date", "currency"):
+            ok = record[key] == want
+        elif key == "descriptions":
+            ok = all(any(_plain(w) in _plain(line["description"]) for line in lines) for w in want)
+        elif key == "amounts":
+            ok = sorted(_number(line["amount"]) for line in lines) == sorted(map(_number, want))
+        elif key == "negative_amounts":
+            got = [_number(line["amount"]) for line in lines if _number(line["amount"]) < 0]
+            ok = sorted(got) == sorted(map(_number, want))
+        elif key == "quantity_amounts":
+            got = [(_number(line["quantity"]), _number(line["amount"])) for line in lines]
+            ok = all((_number(q), _number(a)) in got for q, a in want)
+        elif key == "empty_description":
+            ok = any(_number(line["amount"]) == _number(want) and not line["description"] for line in lines)
+        else:
+            raise ValueError(f"unknown expected key: {key}")
+        if not ok:
+            return False
+    return True
