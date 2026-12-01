@@ -226,6 +226,39 @@ class Harness(unittest.TestCase):
                 self.assertEqual(sorted(p.name for p in (self.session / "scores").iterdir()), ["as-is"])
                 self.assertEqual(len(list((self.session / "scores" / "as-is").glob("*.json"))), 3)
 
+    def test_a_break_left_in_progress_is_read_in_the_runs_copy_never_in_the_sessions_work_directory(self):
+        # A session that ended while its check had a break written leaves a marker naming, by absolute path,
+        # the seam.py of the directory the session worked in, which still exists. eval's runner puts that
+        # file back when it still holds the break, and refuses to start when it changed since. Read in the
+        # run's copy, which holds the protocol's seam, the marker refuses on every version, and no run writes
+        # outside its copy.
+        self.fake_set({"as-is": failing(), **{c: failing() for c in self.changes()}})
+        evals = self.session / "workspace" / "evals" / SEAM
+        worked_in = self.harness.run_trials.WORK_ROOT / "eval-set-sessions" / "abc1234" / "sonnet" / f"{SEAM}-1"
+        worked_in.mkdir(parents=True)
+        broken = b"the break, written into the seam\n"
+        (worked_in / "seam.py").write_bytes(broken)
+        (evals / ".break-in-progress.json").write_text(json.dumps({"break": "b-1", "files": {
+            str(worked_in / "seam.py"): {"original": "", "broken_sha": hashlib.sha256(broken).hexdigest()}}}),
+            encoding="utf-8")
+        (evals / "put_back.py").write_text(
+            "import hashlib, json, pathlib, sys\n"
+            f"guard = pathlib.Path('evals/{SEAM}/.break-in-progress.json')\n"
+            "for p, f in json.loads(guard.read_text()).get('files', {}).items():\n"
+            "    p = pathlib.Path(p)\n"
+            "    if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != f['broken_sha']:\n"
+            "        sys.exit(f'a check was cut short, and {p} changed since')\n"
+            "    p.write_bytes(b'put back\\n')\n"
+            "guard.unlink()\n", encoding="utf-8")
+        command = evals / "command.txt"
+        python = Path(sys.executable).as_posix()
+        command.write_text(f'"{python}" evals/{SEAM}/put_back.py && {command.read_text(encoding="utf-8").strip()}\n',
+                           encoding="utf-8")
+        code, out = self.run_cli()
+        self.assertEqual(code, 0, out)
+        self.assertEqual((worked_in / "seam.py").read_bytes(), broken)
+        self.assertIn("prints no case on the seam as it is", out)
+
     def test_a_change_none_of_whose_runs_prints_a_case_is_missed_if_bad_and_rejected_if_good(self):
         self.fake_set({"as-is": failing(), **{c: failing(missing=range(1, 11)) for c in self.changes()}})
         _, out = self.run_cli()

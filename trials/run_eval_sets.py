@@ -222,7 +222,7 @@ def printed_no_case(out):
     return len(records) >= score_eval_sets.RUNS and not any(json.loads(r.read_text(encoding="utf-8")).get("cases") for r in records)
 
 
-BREAK_MARKER = ".break-in-progress.json"  # eval's runner writes it beside the set around a break check
+BREAK_MARKER = score_eval_sets.BREAK_IN_PROGRESS
 
 
 def causes(out):

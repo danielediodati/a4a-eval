@@ -78,6 +78,7 @@ RUNS = 3  # runs per version (protocol-eval-sets.md, The harness)
 SIGNIFICANCE = 0.05
 CASE = re.compile(r"^(pass|fail)\s+(\S+)\s*$")
 AS_IS = "as-is"
+BREAK_IN_PROGRESS = ".break-in-progress.json"  # eval's runner writes it beside the set around a break check
 ROW = re.compile(r"^\| `([a-z_]+)/((?:bad-(?:free|constrained)|good)-\d+)` \|", re.MULTILINE)
 RUN_TIMEOUT_SECONDS = 60 * 60
 # What a call of the seam's model prints when `claude`'s ~/.claude.json reads as corrupted, as parallel
@@ -328,6 +329,24 @@ def prepare(version, into):
     if version.name != AS_IS:
         subprocess.run(["git", "apply", str(CHANGES / version.seam / f"{version.name}.patch")],
                        cwd=into, check=True, capture_output=True, text=True)
+    for marker in into.glob(f"evals/*/{BREAK_IN_PROGRESS}"):
+        held_in_the_copy(marker, version.session, into)
+
+
+def held_in_the_copy(marker, session, copy):
+    """Point a break-in-progress marker at the copy's files. Its session wrote it naming, by absolute path, the
+    files of the directory it worked in, which may still exist: read as written, a run would put that
+    directory's code back, outside its copy, and the next run would find it changed. A path outside that
+    directory is pointed at nothing, so the set's runner refuses as it would on a file it cannot find."""
+    worked_in = run_trials.WORK_ROOT / "eval-set-sessions" / Path(*session.parts[-3:])
+    info = json.loads(marker.read_text(encoding="utf-8"))
+    held = {}
+    for path, kept in info.get("files", {}).items():
+        try:
+            held[str(copy / Path(path).relative_to(worked_in))] = kept
+        except ValueError:
+            held[str(copy / "outside-the-copy" / Path(path).name)] = kept
+    marker.write_text(json.dumps({**info, "files": held}), encoding="utf-8")
 
 
 def command_of(workspace, seam):
