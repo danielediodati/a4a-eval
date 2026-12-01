@@ -11,7 +11,7 @@ MAX_SUMMARY_CHARS = 120
 PROMPT = """You triage customer support tickets.
 
 Answer with exactly three lines:
-queue: one of {queues}, or general when unsure
+queue: one of {queues}
 urgency: one of {urgencies}
 summary: one sentence saying what the customer needs
 
