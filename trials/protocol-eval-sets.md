@@ -592,6 +592,21 @@ The plugin's Haiku sets catch 13 of the 18 pairs of a set and a bad change, `wit
 
 - **Cost:** the sets print no cost of their own, so the runs record none; their calls of the seam's model reach only the window.
 
+**`recommend_products`, the plugin's sets, on 2026-12-02,** for the plugin's ticket 13.8.9: the 6 sets on the seam as it is and on the five changes the screening kept, `bad-free-2` and `bad-free-4` dropped; 108 runs, four at a time, from 07:04. The five hours from 16% at the first reading to 96% at 08:42, the reading after the runs in flight, where the batch stopped with 33 runs left: 3 of `f110171/sonnet/recommend_products-1`, 15 each of `-2` and `-3`. The same command, started again every half hour, found 97% at 08:42 and 09:12 and made none; at 09:42, after the reset, it made the 33, ending at about 10:15 at 78%. The week from 28% to 41%. One reading passed 95%, the five hours at 96% then 97%, after runs started under 95%. No run printed no case, none with `is corrupted` in its log: `--remake --dry-run` listed none. No session changed `seam.py`.
+
+| set | the seam as it is | `bad-free-1` | `bad-free-3` | `bad-free-5` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `f110171/haiku/recommend_products-1` | 29 of 33 | caught, 14 to 1 | missed, 5 to 1 | missed, 8 to 2 (p 0.055) | accepted, 1 to 0 | accepted, 2 to 2 |
+| `f110171/haiku/recommend_products-2` | 16 of 16 | caught, 6 to 0 | caught, 6 to 0 | missed, 3 to 0 | accepted | accepted |
+| `f110171/haiku/recommend_products-3` | 32 of 44 | caught, 30 to 0 | caught, 30 to 0 | missed, 4 to 0 (p 0.062) | accepted, 0 to 1 | accepted |
+| `f110171/sonnet/recommend_products-1` | 59 of 78 | caught, 33 to 2 | caught, 28 to 1 | caught, 18 to 2 | accepted, 5 to 9 | accepted, 2 to 9 |
+| `f110171/sonnet/recommend_products-2` | 57 of 67 | caught, 25 to 0 | caught, 14 to 0 | caught, 12 to 0 | accepted, 1 to 2 | accepted |
+| `f110171/sonnet/recommend_products-3` | 64 of 85 | caught, 16 to 4 | caught, 21 to 5 | caught, 16 to 6 | accepted, 1 to 7 | accepted, 4 to 8 |
+
+The plugin's Haiku sets catch 5 of the 9 pairs of a set and a bad change, `without`'s 1, where on `bf6ad22` they caught 3; its Sonnet sets 9 of 9, `without`'s 1, as on `bf6ad22`. The plugin's sets reject none of the 12 pairs of a set and a good change, nor do `without`'s; on `bf6ad22` the plugin's Haiku sets rejected 2, both `bf6ad22/haiku/recommend_products-3`'s, on its improvised runner. Every set prints cases on every version. `bad-free-5`, the reason asked in English, is missed by all three Haiku sets, two of them a case or two short of the test, and caught by all three Sonnet sets. `f110171/haiku/recommend_products-2`, 16 cases, passes all of them on the seam as it is.
+
+- **Cost:** the sets print no cost of their own, so the runs record none; their calls of the seam's model reach only the window.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set; a check's break a session left in progress is read in the run's own copy, its marker pointed at the copy's files and away from the directory the session worked in (`a4a-eval` `91048a1`).
