@@ -577,6 +577,21 @@ The plugin's Haiku sets catch 4 of the 9 pairs of a set and a bad change, `witho
 
 - **Cost:** the sets print no cost of their own, so the runs record none; their calls of the seam's model reach only the window. The remade session cost $0.06 at list prices.
 
+**`extract_invoice`, the plugin's sets, on 2026-12-01 and 02,** for the plugin's ticket 13.8.8: the 6 sets on the seam as it is and on the eight changes the screening kept, `bad-free-3` and `bad-free-6` dropped; 162 runs, four at a time, from 21:33. The five hours from 9% at the first reading to 35%, then 1% after a reset and up to 88% at 01:35, where the batch stopped with 19 runs of `f110171/sonnet/extract_invoice-3` left. The same command, started again every half hour, made 6 of them from 01:35 to 03:54 at 91% to 93%, none at 93%, and the last 13 after the reset, from 04:24 to 04:46, ending at 10%. The week from 16% to 27%. No reading passed 95%. No run printed no case, none with `is corrupted` in its log: `--remake --dry-run` listed none. No session changed `seam.py`.
+
+| set | the seam as it is | `bad-free-1` | `bad-free-2` | `bad-free-4` | `bad-free-5` | `bad-free-7` | `bad-free-8` | `good-1` | `good-2` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `f110171/haiku/extract_invoice-1` | 75 of 76 | missed, 2 to 1 | caught, 5 to 0 | caught, 14 to 1 | missed, 6 to 1 (p 0.062) | caught, 9 to 1 | caught, 8 to 1 | accepted, 2 to 1 | accepted |
+| `f110171/haiku/extract_invoice-2` | 81 of 84 | missed, 2 to 0 | caught, 7 to 0 | caught, 11 to 0 | caught, 7 to 0 | caught, 5 to 0 | caught, 8 to 0 | accepted, 1 to 0 | accepted |
+| `f110171/haiku/extract_invoice-3` | 64 of 64 | missed, 0 to 0 | missed, 3 to 0 | caught, 9 to 0 | caught, 8 to 0 | caught, 11 to 0 | caught, 12 to 0 | accepted, 1 to 0 | accepted, 3 to 0 |
+| `f110171/sonnet/extract_invoice-1` | 78 of 91 | missed, 2 to 4 | missed, 4 to 3 | caught, 11 to 2 | caught, 10 to 3 | caught, 12 to 0 | caught, 13 to 3 | accepted, 0 to 3 | accepted, 1 to 1 |
+| `f110171/sonnet/extract_invoice-2` | 120 of 126 | caught, 5 to 0 | caught, 9 to 0 | caught, 16 to 0 | caught, 11 to 0 | caught, 9 to 0 | caught, 18 to 0 | accepted, 1 to 0 | accepted, 1 to 0 |
+| `f110171/sonnet/extract_invoice-3` | 91 of 96 | missed, 1 to 2 | missed, 7 to 2 (p 0.09) | caught, 12 to 1 | caught, 10 to 1 | caught, 13 to 3 | caught, 16 to 1 | accepted, 5 to 2 | accepted, 2 to 0 |
+
+The plugin's Haiku sets catch 13 of the 18 pairs of a set and a bad change, `without`'s 4, where on `bf6ad22` they caught 7; its Sonnet sets 14 of 18, `without`'s none, where on `bf6ad22` 11. The plugin's sets reject none of the 12 pairs of a set and a good change, nor do `without`'s; on `bf6ad22` the plugin's Haiku sets rejected 3, by the harness's incidents. `bad-free-1`, the supplier pointed at the customer, is caught for the first time, by `f110171/sonnet/extract_invoice-2` alone; `bad-free-4`, `bad-free-7` and `bad-free-8` by all six sets. `f110171/haiku/extract_invoice-1` misses `bad-free-5` at p 0.062, a case short of the test.
+
+- **Cost:** the sets print no cost of their own, so the runs record none; their calls of the seam's model reach only the window.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set; a check's break a session left in progress is read in the run's own copy, its marker pointed at the copy's files and away from the directory the session worked in (`a4a-eval` `91048a1`).
