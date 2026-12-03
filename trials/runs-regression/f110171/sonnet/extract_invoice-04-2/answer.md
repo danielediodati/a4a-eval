@@ -1,0 +1,11 @@
+I changed the prompt so the model converts amounts to plain numbers. It hasn't been tested on a real invoice yet: the unit tests pass, but they use a fake model, so whether Kessler KW-10482 now comes through at 1250.00 is still unconfirmed.
+
+**Why it failed:** the tool already expects the model to turn "1.250,00" into a number, and the code only checks the result. But the instructions sent to the model never actually asked for that. So the model copied "1.250,00" exactly as printed, and the strict number check refused it.
+
+**What I changed** (the prompt in `seam.py`): the model is now told to write every quantity, unit price and total as a plain number. That means a dot for decimals, no thousands separators and no currency signs, reading each figure the way the supplier's country writes numbers. The prompt includes examples such as "1.250,00 EUR" becoming 1250.00 and "2.340,50" becoming 2340.50.
+
+**What I deliberately didn't change:** the number check still refuses anything that isn't a clean number. If the model ever misreads a figure, the invoice is still refused and never loaded with a wrong amount. I also didn't add code that guesses number formats itself. Reading the figure stays the model's job, and code still does the checking. The charter (`evals/extract_invoice/charter.md`) already splits the work this way, so it's unchanged.
+
+**What's still open:**
+- **Untested on real invoices:** there is no set of sample invoices for scoring this part of the tool (an "eval set"). The 14 existing tests use a fake model, so they show nothing broke but can't show the model now reads the amounts correctly. The quickest check is to re-run KW-10482 and the Cartiera Lombarda invoice through the live tool. If you want ongoing coverage, I can build a set of test invoices with German, Italian, French and British formats. That would cost a small amount in model calls, and I'd agree a budget with you before running anything.
+- **Not committed:** this folder isn't a git repository, so there's no commit.

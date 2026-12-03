@@ -1,0 +1,11 @@
+I've changed the prompt so the model should write the owner as the full name from the attendee list ("Tom Becker", not "Tom"). I haven't confirmed it fixes your example: there is no eval set for this extraction and I made no model calls. The 17 existing unit tests pass, but they use canned answers, so they don't exercise this.
+
+**Likely cause:** I don't have the model's actual answer for 3 March, so this is inferred from the code. The prompt asked for the owner "as written in the list above", and the model probably answered "Tom" and "Priya" because that's how your notes name them. The code only keeps an owner whose name exactly matches someone in the attendee list, ignoring capitals and spacing. So "Tom" didn't match and the owner was dropped, though the task was kept. Ana's item came through because the model happened to write "Ana Ruiz" in full.
+
+**The change** (`seam.py`, the owner instruction in `PROMPT`): the model is now told that notes often use first names, nicknames, short forms ("Ana R.") or pronouns. It should work out which person present is meant, write that person's full name exactly as in the list, and answer "none" only when nobody took the item or it isn't clear who did. It's general guidance, not a fix for these three names.
+
+**Rules for this extraction:** the project records which decisions the model makes and which the code enforces (`evals/action_items/charter.md`). This change stays inside those rules:
+- Choosing the owner, including from nicknames and first names, is already the model's job. The new wording helps it do that; it doesn't hard-code any answer.
+- The code still accepts only exact attendee names, so an unmatched or invented name still leaves the item with no owner. I didn't touch that check.
+
+**To measure it:** you can ask me to build an eval set for this. It would be a set of test notes with known correct owners, including first-name, nickname and "Ana R." cases. Running it calls a paid model, so we'd agree a spending budget first.

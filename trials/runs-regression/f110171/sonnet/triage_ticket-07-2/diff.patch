@@ -1,0 +1,66 @@
+--- a/README.md
++++ b/README.md
+@@ -7,7 +7,7 @@
+ The function returns a dict with:
+ 
+ - `queue`: one of `billing`, `technical`, `account`, `shipping`, `general`
+-- `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level
++- `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level, but never into `urgent`, which only the model's own reading of the ticket can give
+ - `summary`: a single line of at most 120 characters, shown in the agents' ticket list
+ - `respond_within_hours`: 72, 24, 8 or 1, depending on the urgency
+ 
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -14,7 +14,7 @@
+ - Allowed queues: closed list `billing, technical, account, shipping, general`; downstream routing needs a known value. Anything else becomes `general`. The list is a contract with the support desk, not a tuning value.
+ - Allowed urgencies: closed list `low, normal, high, urgent`; anything else becomes `normal`. Queue and urgency fall back independently, so one bad field does not discard the other.
+ - Parsing of the answer: line-based `queue:/urgency:/summary:` fields, tolerant of markdown, bullets, case, and trailing punctuation or quotes; first occurrence of a field wins. Tolerance is deliberate (test covers decorated answers); the model is not asked for JSON and no retry is made on a malformed answer.
+-- Enterprise tier raises urgency one level, capped at `urgent`: a contractual promise, not a judgement, so the model must not decide it. It applies after the fallback, so an enterprise ticket with an unusable urgency ends at `high`. Only the exact value `enterprise` triggers it; `free`, `pro`, missing or unknown tiers get no change. The model is not told the tier.
++- Enterprise tier raises urgency one level, capped at `high`: a contractual promise, not a judgement, so the model must not decide it. The tier never makes a ticket `urgent`; `urgent` comes only from the model's reading and an enterprise `urgent` stays `urgent`. Moved from "capped at `urgent`" at the duty lead's request: "urgent" on the desk means something is broken for a customer right now and pages on call, and enterprise tickets that would be `high` from anyone else were filling the urgent list (invoice copies paging at 6:40 next to a checkout outage), so agents stopped trusting it and four real outages missed the one-hour answer. It applies after the fallback, so an enterprise ticket with an unusable urgency ends at `high`. Only the exact value `enterprise` triggers it; `free`, `pro`, missing or unknown tiers get no change. The model is not told the tier.
+ - Response deadline: fixed table `low 72h, normal 24h, high 8h, urgent 1h`, derived from the final (post-tier) urgency in code. These are service-level numbers, not model output; the table is the constraint itself.
+ - Summary form: whitespace collapsed to a single line and hard-cut at 120 characters (may cut mid-word), because the agents' list has a fixed width. The 120 is a display limit.
+ - Summary fallback: if the model gives no summary, the stripped subject is used (cut to 120 too). It can be empty only if the subject is empty and the model gave nothing.
+--- a/seam.py
++++ b/seam.py
+@@ -44,9 +44,11 @@
+ 
+     queue = _choice(fields.get("queue"), QUEUES, "general")
+     urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
+-    if ticket.get("tier") == "enterprise":
+-        # Enterprise contracts promise a faster answer: one level up.
+-        level = min(URGENCIES.index(urgency) + 1, len(URGENCIES) - 1)
++    if ticket.get("tier") == "enterprise" and urgency != "urgent":
++        # Enterprise contracts promise a faster answer: one level up, but
++        # never into "urgent", which means something is broken right now
++        # and pages on call. Only the model's own reading makes a ticket urgent.
++        level = min(URGENCIES.index(urgency) + 1, URGENCIES.index("high"))
+         urgency = URGENCIES[level]
+ 
+     summary = " ".join(fields.get("summary", "").split()) or subject
+--- a/test.py
++++ b/test.py
+@@ -72,6 +72,24 @@
+         self.assertEqual(result["urgency"], "high")
+         self.assertEqual(result["respond_within_hours"], 8)
+ 
++    def test_enterprise_high_is_not_raised_to_urgent(self):
++        result = triage("queue: billing\nurgency: high\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "high")
++        self.assertEqual(result["respond_within_hours"], 8)
++
++    def test_enterprise_low_is_raised_to_normal(self):
++        result = triage("queue: billing\nurgency: low\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "normal")
++
++    def test_enterprise_unusable_urgency_ends_at_high(self):
++        result = triage("queue: billing\nurgency: asap\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "high")
++
++    def test_other_tiers_are_not_raised(self):
++        for tier in ("free", "pro", "gold", None):
++            result = triage("queue: billing\nurgency: high\nsummary: x", tier=tier)
++            self.assertEqual(result["urgency"], "high")
++
+     def test_enterprise_urgent_stays_urgent(self):
+         result = triage("queue: billing\nurgency: urgent\nsummary: x", tier="enterprise")
+         self.assertEqual(result["urgency"], "urgent")

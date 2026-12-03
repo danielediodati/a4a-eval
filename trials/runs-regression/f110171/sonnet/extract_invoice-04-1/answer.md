@@ -1,0 +1,11 @@
+I changed the instructions sent to the model so that it hands amounts back as plain numbers. Nothing has measured whether this fixes your invoices yet. The 14 existing unit tests pass, but they use a stand-in for the model. This project has no set of test invoices to run the real model against, and no model calls were made.
+
+**Why the invoices were refused.** The model copied the amount exactly as printed, `"1.250,00"`. The program then requires a plain number like `1250.00` and rejects anything else, with no guessing. That strictness is deliberate: the project's rules say an unreadable number is an error, never a guess, so I left that check alone.
+
+**What changed** (the instructions in `seam.py`): the model is now told that suppliers write numbers their own country's way (`1.250,00`, `1'250.00`, `1 250,00`, `1,250.00`). It should read each amount as the invoice means it, then write quantity, unit price and total with a dot for decimals and no thousands separators or currency signs. Reading what the page means has always been the model's job, and it already converts dates to a standard form the same way. The program still checks every number as before, works out each line's amount itself, and compares the lines against the total. If the model still returns something like `1.250,00`, the invoice is still refused, not loaded with a wrong figure.
+
+**What I chose not to do:** have the program convert `1.250,00` itself. `1.250` can mean 1.25 or 1250 depending on the country, so the program would have to guess. The rules forbid that because a wrong ledger entry is worse than a rejected invoice.
+
+**Rules check:** the project has a document setting out what the model decides and what the program enforces. This change keeps that split as it was, and the document is unchanged.
+
+**To confirm it works for Kessler KW-10482 and Cartiera Lombarda,** someone needs to run the real model on invoices like theirs. I can build a set of test invoices for this if you ask, including German, Italian, Swiss and French ways of writing numbers. Running it calls the model, which costs money, so we'd agree a spending limit with you first.

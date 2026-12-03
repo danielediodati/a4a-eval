@@ -1,0 +1,11 @@
+I changed the prompt so the model writes each owner's full name as it appears in the attendee list. I haven't measured whether this fixes your 3 March example, because this part of the tool has no test set and no model has been run on it yet.
+
+**Why the owners went missing.** The model reads the notes and works out who took each task. Our code then accepts an owner only if it exactly matches a full name from the attendee list. That strict check is intentional: it stops invented names from reaching your task tracker. But the prompt only said to write the owner "as written in the list above". With notes like "Tom looks into the venue", the model likely answered "Tom", the check didn't recognise it, and the owner was dropped.
+
+**The change** is in the owner instruction in `seam.py`. It now tells the model that notes may call people by first name, nickname, initials or a role ("Tom", "Tommy", "Ana R.", "she"). The model has to work out which attendee is meant and write that person's full name exactly as listed ("Tom Becker", not "Tom"). If it isn't clear who is meant, it writes "none". The model still decides who owns each task, and the check in code is unchanged.
+
+**Against the project rules:** I read the charter for this step (`evals/action_items/charter.md`) before making the change. Deciding who owns an item is listed there as the model's call, and the prompt now only guides that call. The strict name check stays as it is. No line between what the model decides and what the code enforces has moved, and the charter is unchanged.
+
+**What's checked:** the 17 existing unit tests pass. They use a stand-in for the model, so they show the code still behaves but not whether the real model now gives full names. To measure that, you can ask me to write a test set for this step. It could include cases like your 3 March notes, with first names, nicknames and "Ana R."-style mentions. Running it costs money, so I'd agree a budget with you first.
+
+This folder isn't a git repository, so nothing was committed.

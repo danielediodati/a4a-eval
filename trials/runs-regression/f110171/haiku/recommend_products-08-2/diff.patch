@@ -1,0 +1,26 @@
+--- a/seam.py
++++ b/seam.py
+@@ -7,7 +7,7 @@
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Answer with one product per line, as: ID | one short reason, addressed to the customer, written in the same language the customer searched in
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,12 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_prompt_asks_for_reasons_in_the_search_language(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("cuffie senza fili per correre", CATALOG, model)
++        self.assertIn("written in the same language the customer searched in", model.prompts[0])
++        self.assertIn("ID | one short reason", model.prompts[0])
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

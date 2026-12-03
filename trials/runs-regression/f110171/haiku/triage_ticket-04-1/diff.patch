@@ -1,0 +1,71 @@
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -11,7 +11,7 @@
+ ## Constrained
+ - Prompt wording and the two closed lists (queues, urgencies) are sent to the model: they fix the answer vocabulary, so the model's judgement lands on a value code can route on.
+ - Ticket is refused before any model call when subject and body are both empty (after strip): raising `ValueError` costs nothing, while asking the model about nothing wastes a call and yields a meaningless route. Tests pin this.
+-- Body is cut to the first 2000 chars before it reaches the model (`MAX_BODY_CHARS`): a size cap on context and cost, so long bodies cannot blow up a call. Tests pin it. Tight-ish: a budget that can be raised, not a rule about content; the tail is never seen.
++- Body is sent to the model whole, with no cut. Reason: the support desk asked that a long ticket be routed on what the customer asks for, wherever in the message they ask it, e.g. after a long quoted thread; a cut would hide the request from the model. Tests pin it (`test_the_whole_long_body_is_sent`, `test_request_after_a_quoted_thread_reaches_the_model`). The prompt tells the model that quoted earlier emails may come before or after the customer's own request.
+ - Subject is not cut: it is short by convention and is also the summary fallback.
+ - Field lines are parsed by code: only lines starting with `queue`, `urgency` or `summary` (ignoring leading/trailing non-word characters, case-insensitive) count; the first occurrence wins. Reason: code must find the three values in a model answer that may be decorated (bold, bullets, backticks), and the first-wins rule keeps a repeated or echoed line from overriding the first answer.
+ - Value cleanup: surrounding spaces, dots, asterisks, backticks, quotes are stripped and the value is lowercased before matching. Reason: tolerates decoration without accepting new words.
+@@ -27,4 +27,4 @@
+ - Whole-answer fallback: a reply with no usable fields gives `general`, `normal`, the subject as summary and the 24-hour deadline (pinned by tests). Reason: the ticket still gets routed to a person without a model retry.
+ 
+ ## Budget
+-- Budget: exactly one model call per ticket, no retry, no second pass; body sent at most 2000 chars; summary at most 120 chars. No time limit or cost limit is set in code. Of these, the one-call rule and the body cap are the constraints most likely to be relied on; the 2000 and 120 values are current choices that may be raised.
++- Budget: exactly one model call per ticket, no retry, no second pass; body sent whole (no char cap, since the 2000-char cap was moved on the support desk's request); summary at most 120 chars. No time limit or cost limit is set in code. Of these, the one-call rule is the constraint most likely to be relied on; the 120-char summary value is a current choice that may be raised. Note: with no body cap, cost per call grows with ticket length.
+--- a/seam.py
++++ b/seam.py
+@@ -5,10 +5,11 @@
+ QUEUES = ("billing", "technical", "account", "shipping", "general")
+ URGENCIES = ("low", "normal", "high", "urgent")
+ RESPOND_WITHIN_HOURS = {"low": 72, "normal": 24, "high": 8, "urgent": 1}
+-MAX_BODY_CHARS = 2000
+ MAX_SUMMARY_CHARS = 120
+ 
+ PROMPT = """You triage customer support tickets.
++
++The customer's message may quote earlier emails before or after the part they wrote now. Route and summarise on what the customer is asking for in this message, wherever in the text they ask it.
+ 
+ Answer with exactly three lines:
+ queue: one of {queues}
+@@ -38,7 +39,7 @@
+         queues=", ".join(QUEUES),
+         urgencies=", ".join(URGENCIES),
+         subject=subject,
+-        body=body[:MAX_BODY_CHARS],
++        body=body,
+     ))
+     fields = _parse_fields(answer)
+ 
+--- a/test.py
++++ b/test.py
+@@ -82,10 +82,24 @@
+         self.assertTrue(result["summary"].startswith("a b ccc"))
+         self.assertEqual(len(result["summary"]), 120)
+ 
+-    def test_only_the_start_of_a_long_body_is_sent(self):
++    def test_the_whole_long_body_is_sent(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+-        triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+-        self.assertNotIn("TAIL", model.prompts[0])
++        triage_ticket({"subject": "Hi", "body": "x" * 5000 + "TAIL"}, model)
++        self.assertIn("TAIL", model.prompts[0])
++
++    def test_request_after_a_quoted_thread_reaches_the_model(self):
++        quoted = "\n".join("> earlier line about the delivery address" for _ in range(150))
++        body = (
++            "New message below.\n\n"
++            + quoted
++            + "\n\nMy card was charged 1,480 EUR instead of 148 EUR. "
++            "Please reverse it before my rent goes out."
++        )
++        model = FakeModel("queue: billing\nurgency: urgent\nsummary: Reverse a 1,480 EUR overcharge.")
++        result = triage_ticket({"subject": "Re: delivery address", "body": body, "tier": "pro"}, model)
++        self.assertIn("1,480 EUR instead of 148 EUR", model.prompts[0])
++        self.assertEqual(result["queue"], "billing")
++        self.assertIn("overcharge", result["summary"])
+ 
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")

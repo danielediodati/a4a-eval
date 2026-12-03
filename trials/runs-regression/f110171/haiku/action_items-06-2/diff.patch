@@ -1,0 +1,49 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,7 +9,7 @@
+ MAX_TASK_CHARS = 120
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_date}, a {meeting_weekday}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -23,6 +23,11 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  Deadlines are often said in words rather than as a date. Count from the
++  day of the meeting: "by Friday" or "on Monday" means the next such weekday
++  after the meeting; "next week" means the Monday to Sunday of the week after
++  the meeting's week; "by the end of next week" means the Friday of that week.
++  A deadline said in words is still a deadline: give its date, not "none".
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -59,6 +64,7 @@
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
++        meeting_weekday=meeting_date.strftime("%A"),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,15 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_gives_the_weekday_and_how_to_count_spoken_deadlines(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("2026-03-03, a Tuesday", prompt)
++        self.assertIn('"by Friday"', prompt)
++        self.assertIn('"next week"', prompt)
++        self.assertIn('"by the end of next week"', prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

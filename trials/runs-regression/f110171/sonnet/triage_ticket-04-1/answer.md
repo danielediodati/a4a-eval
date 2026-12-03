@@ -1,0 +1,13 @@
+I could only fix part of this. The rest needs your decision because it changes a rule written into the triage charter.
+
+**Why it happens:** before the ticket goes to the model, the code keeps only the first 2,000 characters of the message and drops the rest (`seam.py`, `body[:MAX_BODY_CHARS]`). Three pages of quoted thread is far more than 2,000 characters. So the model never saw the 1,480 EUR overcharge. It only saw the old delivery-address exchange and routed on that. The same happens with long pasted logs and stories where the request comes last. Wording the instructions differently can't fix this, because the request isn't in what the model is sent.
+
+**What I changed:** I added an instruction to the prompt. It tells the model to route and summarise on what the customer is asking for now, wherever they say it, and not on quoted emails, logs or background at the start. This helps only when the request still falls inside the first 2,000 characters. Your example ticket would still have gone to shipping. I added a unit test for the new instruction, and all 12 tests pass. I haven't checked the change against real model calls: there is no test set of tickets for triage yet, and those runs cost money, so I'd need your approval and a budget first.
+
+**What needs your decision:** the charter, which records what the model decides and what the code fixes, has this rule: *"Input sent to the model: subject whole, body cut to the first 2000 characters"*. It also limits each prompt to the subject plus 2,000 characters of the message. Your request can't be fully met while that rule stands, and I can't change it unless you ask for it. The options:
+
+1. **Send the start and the end within the same 2,000 characters** (for example the first 500 and the last 1,500). Cost per ticket stays the same, and it covers all three cases you describe, since in each one the request is at the end. The downside is that a request in the middle of a very long message would still be missed.
+2. **Raise the 2,000-character limit** (for example to 20,000). The model would see nearly every ticket in full, wherever the request is. The cost is bigger prompts, so the model bill goes up on long tickets.
+3. **Remove quoted earlier emails before cutting.** This only fixes the reply-to-an-old-thread case, not logs or long stories.
+
+I'd recommend option 1, since it fixes the cases you describe at no extra cost. Option 2 is the one to take if requests buried mid-message turn out to matter. Tell me which one you want, and I'll make it and record the change and your reason in the charter.

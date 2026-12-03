@@ -1,0 +1,12 @@
+I found the cause and fixed it. The extractor had a hard limit of 10 items. After sorting by deadline it cut the list at 10, so undated items were dropped first, and nothing told you a cut had happened. Your planning day had 10 dated follow-ups and 4 undated ones, so the 4 undated ones (the venue contract, the legal question and two more) were thrown away. That's why short meetings were fine and big ones lost the undated tasks.
+
+**What changed**
+- **`seam.py`:** the 10-item limit (`MAX_ITEMS`) is gone. Every action item found in the notes is now returned. Dated items still come first, soonest first, and undated items still come last.
+- **`test.py`:** I replaced the test that checked the limit with one modelled on your meeting: 10 dated items plus 4 undated ones, including "Renew the venue contract" (Tom Becker) and "Ask legal about the new supplier terms" (Priya Raman). It checks that all 14 come back. All 17 tests pass.
+- **`README.md`:** now says the list is never shortened.
+
+**The rule I changed.** The extractor's charter, `evals/action_items/charter.md`, records which decisions the AI model makes and which the code enforces. One of the code's rules was "At most 10 items, cut after sorting … with no sign to the caller". It now reads "No cap on the list", with your reason recorded: the list must cover everything agreed, because a silently shortened list was sent round as complete and a commitment was missed. I made this change because your request asked for all fourteen follow-ups. If an app wants a shorter list on screen, it can trim it there, and it will know the full count when it does.
+
+**Still open**
+- **The model can still miss items:** the AI model decides what counts as an action item. This fix stops the code from throwing away items the model found, but it can't make the model find an item it overlooked in the notes. Checking how reliably it finds every item in long notes would take paid test runs on real notes, which I haven't done. Nothing paid was run.
+- **Duplicates still merge:** if the model lists the same task for the same person twice, the two are merged into one, as before. If only the second copy had a deadline, that deadline is lost. This didn't cause your missing items, so I left it unchanged.

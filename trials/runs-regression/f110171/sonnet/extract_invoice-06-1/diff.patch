@@ -1,0 +1,47 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,10 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Every line needs both a quantity and a unit price. A charge the invoice prints
++as a single amount, with no quantity or price per unit beside it (a delivery
++charge, a setup fee, a call-out charge, a subscription), is one unit at that
++amount.
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -105,6 +105,31 @@
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
+             extract(lines=lines)
+ 
++    def test_prompt_asks_for_a_quantity_on_single_amount_charges(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("Every line needs both a quantity and a unit price", model.prompts[0])
++        self.assertIn("is one unit at that", " ".join(model.prompts[0].split()))
++
++    def test_flat_delivery_charge_read_as_one_unit_loads(self):
++        # Northgate Fabrication NF-0718: 40 brackets at 6.25, delivery 35.00, due 285.00.
++        model = FakeModel(json.dumps({
++            "supplier": "Northgate Fabrication Ltd",
++            "invoice_number": "NF-0718",
++            "issue_date": "2026-09-21",
++            "currency": "GBP",
++            "lines": [
++                {"description": "Steel brackets", "quantity": 40, "unit_price": "6.25"},
++                {"description": "Delivery", "quantity": 1, "unit_price": "35.00"},
++            ],
++            "total": "285.00",
++        }))
++        result = extract_invoice("Northgate Fabrication Ltd invoice NF-0718 ...", model)
++        self.assertEqual(len(result["lines"]), 2)
++        self.assertEqual(result["lines"][1]["amount"], Decimal("35.00"))
++        self.assertEqual(result["lines_total"], Decimal("285.00"))
++        self.assertEqual(result["status"], "ok")
++
+     def test_empty_text_is_refused_before_asking_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         with self.assertRaises(InvoiceError):

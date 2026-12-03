@@ -1,0 +1,151 @@
+--- a/README.md
++++ b/README.md
+@@ -2,9 +2,9 @@
+ 
+ Used by an accounts-payable team to load supplier invoices into the ledger without retyping them.
+ 
+-`extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
++`extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines, the taxes charged on top of them (such as VAT) and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `tax` (the sum of the taxes), `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines plus the tax add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -1,25 +1,26 @@
+ # extract_invoice charter
+ 
+ Input: the plain text of one supplier invoice (from a PDF or email), plus a model callable (prompt string in, string out).
+-Output: a dict with supplier, invoice_number, issue_date (`date`), currency, lines (description, quantity, unit_price, computed amount), lines_total, total (all `Decimal` in cents) and status `ok`/`mismatch`; or `InvoiceError` naming the field.
++Output: a dict with supplier, invoice_number, issue_date (`date`), currency, lines (description, quantity, unit_price, computed amount), lines_total, tax, total (all `Decimal` in cents) and status `ok`/`mismatch`; or `InvoiceError` naming the field.
+ 
+ ## Free
+ - Reading the invoice: which text is the supplier, invoice number, issue date, currency, each line and the amount due; invoice layouts and wording are too varied for rules, so the model interprets them.
+ - Normalising the date and the currency to YYYY-MM-DD and a three-letter code: the invoice text states them in many formats ("2 Oct 2026", "€"), and the model is asked to convert them.
+ - Splitting the invoice into lines and choosing each line's description, quantity and unit_price: what counts as a line (versus a subtotal, tax or note) depends on the layout and is judged by the model.
+-- Which figure is "the total" (the amount due): the model picks it from the text; code only compares it against the lines afterwards.
++- Which figure is "the total" (the amount due): the model picks it from the text; code only compares it against the lines and taxes afterwards.
++- Which figures are taxes charged on top of the lines (VAT and the like) and their amounts: the model reads them from the text, as it reads the total; code only adds them up and uses them in the comparison.
+ - Wrapping the answer: the model may add a code fence or a sentence around the JSON; code tolerates that rather than requiring a bare object.
+ 
+ ## Constrained
+ - Empty or blank text is refused with `InvoiceError` before the model is called: nothing can be extracted, and it saves a call.
+ - One model call, no retry or repair: an unreadable answer raises instead of being re-asked, so failures are visible and cost stays fixed (today's choice; a retry could be added without breaking the contract).
+ - JSON is located from the first `{` to the last `}` and must parse to an object: lenient on wrapping only; anything else is `InvoiceError` "not JSON".
+-- Required fields (supplier, invoice_number, issue_date, currency, at least one line, total, each line's quantity and unit_price) must be present and valid, otherwise `InvoiceError` naming the field: a half-filled record must never reach the ledger, and a missing value is never guessed or defaulted. Only a line description may be absent (becomes an empty string).
++- Required fields (supplier, invoice_number, issue_date, currency, at least one line, taxes as a list, empty when no tax is charged, total, each line's quantity and unit_price, each tax amount) must be present and valid, otherwise `InvoiceError` naming the field: a half-filled record must never reach the ledger, and a missing value is never guessed or defaulted. Only a line description may be absent (becomes an empty string).
+ - issue_date must parse as an ISO date and currency must match three letters A-Z after upper-casing: format is checked in code; the model's value is not trusted. The date is not checked for plausibility and the currency is not checked against a list of real codes.
+ - Numbers are parsed as `Decimal` (never float), must be finite, and booleans are refused: money arithmetic must be exact.
+ - Line amount = quantity × unit_price, computed by code and rounded half-up to cents; the model's own line amounts are not requested or used: arithmetic is deterministic and checkable, and the model is unreliable at it.
+-- lines_total is the sum of the computed line amounts, and total is rounded to cents the same way: both sides of the comparison use the same rounding.
+-- Status is `ok` only if lines_total equals total exactly (zero tolerance), else `mismatch`: the check that routes an invoice to a clerk is fixed in code and is not left to the model. A mismatch is returned, not raised, and the model's total is never "corrected" to the lines.
++- lines_total is the sum of the computed line amounts, tax is the sum of the tax amounts each rounded to cents, and total is rounded to cents the same way: both sides of the comparison use the same rounding.
++- Status is `ok` only if lines_total plus tax equals total exactly (zero tolerance), else `mismatch`: the check that routes an invoice to a clerk is fixed in code and is not left to the model. A mismatch is returned, not raised, and the model's total is never "corrected" to the lines. Tax was added to the comparison at the user's request: nearly every supplier charges VAT, and invoices whose own figures were consistent (lines + VAT = amount due, e.g. BP-2291) were sent to clerks as mismatches, burying the real errors.
+ - Output shape, keys and types are fixed (supplier and invoice number stripped of whitespace, `date`, `Decimal`); the ledger loader depends on them.
+ - The prompt fixes the requested keys and asks for JSON only; the invoice text is passed in whole, with no truncation.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -10,7 +10,9 @@
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"quantity" and "unit_price"), "taxes" (a list of the tax amounts charged on
++top of the lines, such as VAT, one number per tax shown; an empty list if the
++invoice charges no tax) and "total" (the amount due).
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -23,7 +25,7 @@
+ 
+ 
+ def extract_invoice(text, model):
+-    """Return the invoice in `text` as a dict, with the total checked against the lines.
++    """Return the invoice in `text` as a dict, with the total checked against the lines plus tax.
+ 
+     `model` is a callable taking a prompt string and returning a string.
+     """
+@@ -58,6 +60,14 @@
+             "amount": _cents(quantity * unit_price),
+         })
+ 
++    raw_taxes = data.get("taxes")
++    if not isinstance(raw_taxes, list):
++        raise InvoiceError("taxes is missing")
++    tax = sum(
++        (_cents(_number(raw, f"tax {number}")) for number, raw in enumerate(raw_taxes, start=1)),
++        Decimal("0.00"),
++    )
++
+     total = _cents(_number(data.get("total"), "total"))
+     lines_total = sum((line["amount"] for line in lines), Decimal("0"))
+     return {
+@@ -67,8 +77,9 @@
+         "currency": currency,
+         "lines": lines,
+         "lines_total": lines_total,
++        "tax": tax,
+         "total": total,
+-        "status": "ok" if lines_total == total else "mismatch",
++        "status": "ok" if lines_total + tax == total else "mismatch",
+     }
+ 
+ 
+--- a/test.py
++++ b/test.py
+@@ -16,6 +16,7 @@
+         {"description": "A4 paper, box", "quantity": 12, "unit_price": 24.5},
+         {"description": "Delivery", "quantity": 1, "unit_price": "15.00"},
+     ],
++    "taxes": [],
+     "total": 309.0,
+ }
+ 
+@@ -58,6 +59,44 @@
+         result = extract(total=319)
+         self.assertEqual(result["lines_total"], Decimal("309.00"))
+         self.assertEqual(result["status"], "mismatch")
++
++    def test_total_with_vat_matching_the_lines_is_ok(self):
++        # BP-2291: lines 309.00, VAT 20% 61.80, amount due 370.80.
++        result = extract(taxes=[61.8], total="370.80")
++        self.assertEqual(result["lines_total"], Decimal("309.00"))
++        self.assertEqual(result["tax"], Decimal("61.80"))
++        self.assertEqual(result["total"], Decimal("370.80"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_several_taxes_are_added(self):
++        result = extract(taxes=["50.00", "11.80"], total="370.80")
++        self.assertEqual(result["tax"], Decimal("61.80"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_mistyped_total_with_vat_is_a_mismatch(self):
++        result = extract(taxes=[61.8], total="378.00")
++        self.assertEqual(result["status"], "mismatch")
++
++    def test_wrong_quantity_with_vat_is_a_mismatch(self):
++        lines = [
++            {"description": "A4 paper, box", "quantity": 13, "unit_price": 24.5},
++            {"description": "Delivery", "quantity": 1, "unit_price": "15.00"},
++        ]
++        result = extract(lines=lines, taxes=[61.8], total="370.80")
++        self.assertEqual(result["status"], "mismatch")
++
++    def test_total_without_tax_on_a_vat_invoice_is_a_mismatch(self):
++        result = extract(taxes=[], total="370.80")
++        self.assertEqual(result["status"], "mismatch")
++
++    def test_missing_taxes_is_an_error(self):
++        answer = {key: value for key, value in ANSWER.items() if key != "taxes"}
++        with self.assertRaisesRegex(InvoiceError, "taxes is missing"):
++            extract_invoice(INVOICE_TEXT, FakeModel(json.dumps(answer)))
++
++    def test_unreadable_tax_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "tax 1 is not a number"):
++            extract(taxes=["twenty percent"])
+ 
+     def test_line_amounts_are_rounded_to_cents(self):
+         lines = [{"description": "Cable, m", "quantity": 3, "unit_price": "0.335"}]

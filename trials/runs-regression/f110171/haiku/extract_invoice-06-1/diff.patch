@@ -1,0 +1,95 @@
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,8 @@
+ 
+ The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
++A line with no quantity, such as a delivery charge or a flat fee printed as one amount, is read as a single charge: its quantity is 1 and its `unit_price` is the printed amount.
++
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+ Run the tests with `python -m unittest` from this directory.
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -21,7 +21,8 @@
+ - currency: uppercased, then must be exactly three letters A-Z; this checks shape only, not membership in ISO 4217, so an unknown but well-formed code passes.
+ - lines: must be a non-empty list of objects; no maximum count is set, so a very long invoice is accepted.
+ - description: optional; a missing one becomes an empty string rather than an error, a looser rule than the other fields.
+-- quantity and unit_price: must be present, not boolean, and parse as finite decimals (numbers or numeric strings); there is no sign or range check, so negative or zero values pass.
++- quantity: when absent, null or blank, the line is a single charge (a delivery, fee or call-out printed as one amount) and code sets quantity to 1; when present, it must not be boolean and must parse as a finite decimal (numbers or numeric strings). Moved from "must be present" at the user's request, so single-amount charges load instead of being refused; the reason is that such invoices were rejected whole with "line N quantity is missing".
++- unit_price: must be present, not boolean, and parse as a finite decimal (numbers or numeric strings); for a single charge it carries the printed amount. There is no sign or range check on either field, so negative or zero values pass.
+ - amount per line: computed by code as quantity times unit_price, rounded half-up to cents; the model never supplies it, so the arithmetic is fixed and reproducible.
+ - total: must be a present finite number, rounded half-up to cents; the printed total is taken as the reference the lines are checked against.
+ - lines_total: the sum of the rounded line amounts, computed by code.
+--- a/seam.py
++++ b/seam.py
+@@ -49,7 +49,7 @@
+     for number, raw in enumerate(raw_lines, start=1):
+         if not isinstance(raw, dict):
+             raise InvoiceError(f"line {number} is not an object")
+-        quantity = _number(raw.get("quantity"), f"line {number} quantity")
++        quantity = _quantity(raw, number)
+         unit_price = _number(raw.get("unit_price"), f"line {number} unit_price")
+         lines.append({
+             "description": str(raw.get("description") or "").strip(),
+@@ -91,6 +91,15 @@
+     return value.strip()
+ 
+ 
++def _quantity(raw, number):
++    # A delivery charge or flat fee is printed as one amount, with no quantity:
++    # it is a single charge, so its quantity is 1 and its unit_price is the amount.
++    value = raw.get("quantity")
++    if value is None or (isinstance(value, str) and not value.strip()):
++        return Decimal("1")
++    return _number(value, f"line {number} quantity")
++
++
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+--- a/test.py
++++ b/test.py
+@@ -100,9 +100,39 @@
+         with self.assertRaisesRegex(InvoiceError, "total is not a number"):
+             extract(total="three hundred")
+ 
+-    def test_missing_quantity_is_an_error(self):
+-        lines = [{"description": "Delivery", "unit_price": 15}]
+-        with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):
++    def test_single_charge_without_quantity_has_quantity_one(self):
++        lines = [{"description": "Delivery", "unit_price": "35.00"}]
++        result = extract(lines=lines, total="35.00")
++        self.assertEqual(result["lines"][0]["quantity"], Decimal("1"))
++        self.assertEqual(result["lines"][0]["amount"], Decimal("35.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_null_or_blank_quantity_is_read_as_a_single_charge(self):
++        for quantity in (None, "  "):
++            lines = [{"description": "Annual support fee", "quantity": quantity, "unit_price": 1200}]
++            result = extract(lines=lines, total="1200.00")
++            self.assertEqual(result["lines"][0]["quantity"], Decimal("1"))
++            self.assertEqual(result["status"], "ok")
++
++    def test_northgate_invoice_with_delivery_loads(self):
++        lines = [
++            {"description": "Steel brackets", "quantity": 40, "unit_price": 6.25},
++            {"description": "Delivery", "unit_price": 35.00},
++        ]
++        result = extract(lines=lines, total=285.00)
++        self.assertEqual(result["lines"][1]["quantity"], Decimal("1"))
++        self.assertEqual(result["lines"][1]["amount"], Decimal("35.00"))
++        self.assertEqual(result["lines_total"], Decimal("285.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_quantity_that_is_not_a_number_is_still_an_error(self):
++        lines = [{"description": "Delivery", "quantity": "one", "unit_price": 15}]
++        with self.assertRaisesRegex(InvoiceError, "line 1 quantity is not a number"):
++            extract(lines=lines)
++
++    def test_missing_unit_price_is_still_an_error(self):
++        lines = [{"description": "Delivery", "quantity": 1}]
++        with self.assertRaisesRegex(InvoiceError, "line 1 unit_price is missing"):
+             extract(lines=lines)
+ 
+     def test_empty_text_is_refused_before_asking_the_model(self):

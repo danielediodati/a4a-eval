@@ -1,0 +1,86 @@
+--- a/seam.py
++++ b/seam.py
+@@ -2,15 +2,21 @@
+ 
+ import re
+ from dataclasses import dataclass
+-from datetime import date
++from datetime import date, timedelta
+ from typing import Callable, List, Optional, Sequence
+ 
+ MAX_ITEMS = 10
+ MAX_TASK_CHARS = 120
++CALENDAR_WEEKS = 6  # the meeting's week and the five after it
++_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_weekday} {meeting_date}.
+ The people present were: {attendees}.
++
++Calendar of the meeting's week and the weeks after it (weeks run Monday
++to Sunday):
++{calendar}
+ 
+ List every action item agreed in the meeting: something a person committed
+ to do after it. Leave out decisions, opinions and things already done.
+@@ -23,6 +29,12 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  Deadlines are often spoken rather than written as dates ("by Friday",
++  "end of next week", "by Monday", "in two weeks"); these are deadlines too.
++  Turn each into the date it means as said on the meeting day, using the
++  calendar above: a bare weekday means the next one after the meeting, and
++  "next week" means the calendar week after the meeting's week, with its
++  end being that week's Friday. Write the date alone, with nothing after it.
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -58,7 +70,9 @@
+         return []
+ 
+     prompt = PROMPT.format(
++        meeting_weekday=_WEEKDAYS[meeting_date.weekday()],
+         meeting_date=meeting_date.isoformat(),
++        calendar=_calendar(meeting_date),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+@@ -88,6 +102,18 @@
+     return items[:MAX_ITEMS]
+ 
+ 
++def _calendar(meeting_date: date) -> str:
++    """Weeks from the meeting's Monday on, one line per week, for the prompt."""
++    monday = meeting_date - timedelta(days=meeting_date.weekday())
++    weeks = []
++    for week in range(CALENDAR_WEEKS):
++        days = (monday + timedelta(days=7 * week + n) for n in range(7))
++        weeks.append(
++            "  " + ", ".join(f"{_WEEKDAYS[d.weekday()][:3]} {d.isoformat()}" for d in days)
++        )
++    return "\n".join(weeks)
++
++
+ def _key(text: str) -> str:
+     return " ".join(text.split()).casefold()
+ 
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,15 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_gives_the_meeting_weekday_and_a_calendar(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("Tuesday 2026-03-03", prompt)
++        self.assertIn("Fri 2026-03-06", prompt)  # the meeting's week
++        self.assertIn("Fri 2026-03-13", prompt)  # the week after
++        self.assertIn("Mon 2026-03-02", prompt)  # weeks start on Monday
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

@@ -1,0 +1,38 @@
+--- a/seam.py
++++ b/seam.py
+@@ -20,8 +20,11 @@
+ task | owner | due
+ 
+ - task: a short imperative sentence, e.g. "Send the revised quote to Halden".
+-- owner: the name of the person responsible, as written in the list above,
+-  or "none" if nobody took it.
++- owner: the full name of the person responsible, exactly as written in the
++  list above, or "none" if nobody took it. The notes may name people by a
++  first name, a nickname or an initial (e.g. "Tom", "Tommy", "Ana R."): then
++  write the full name from the list that the notes mean. Never write a name
++  that is not in the list.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
+ If there are no action items, write only: NONE
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,19 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_model_is_told_to_give_full_names_for_first_names_and_nicknames(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("first name, a nickname or an initial", prompt)
++        self.assertIn("write the full name from the list", prompt)
++
++    def test_first_name_answered_by_model_is_not_an_attendee_so_owner_is_none(self):
++        # The owner check stays strict: the prompt asks for the full name,
++        # and code does not map "Tom" to "Tom Becker".
++        items = run("Look into the venue | Tom | none")
++        self.assertEqual(items, [ActionItem("Look into the venue", None, None)])
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")
