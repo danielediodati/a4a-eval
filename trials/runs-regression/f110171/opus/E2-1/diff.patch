@@ -1,0 +1,99 @@
+--- /dev/null
++++ b/docs/methodology.md
+@@ -0,0 +1,87 @@
++# Methodology
++
++> **DRAFT for the user to edit.** Written by an agent, 2026-12-03, for ticket 11.2. Every number is a proposal until the user keeps it. Sources are cited from memory and are **not yet checked**; each needs verifying before this counts as curated literature (TRAINER.md § Stores).
++
++What a good workout is, for the planner to judge against. The engine checks none of this (ADR-0001): it is criteria for the model's judgement, not rules for the validator. Legality stays in code; everything here is method.
++
++## 1. A working set
++
++| | proposal | source |
++|---|---|---|
++| what counts | a set taken close to failure: 0-3 reps in reserve | Refalo et al. 2023 |
++| what does not | warm-up and ramp-up sets; a set ended with 5+ reps left | Refalo et al. 2023 |
++| rep range | 6-20 by default; up to ~30 grows muscle as well if taken close to failure | Schoenfeld et al. 2017b |
++| too easy | more than ~25 clean reps: choose a harder variant (incline -> flat -> decline push-up, a heavier band), or prescribe seconds under tension | - |
++
++Body weight and bands have no load to raise, so **the variant is the load**. Choose the one that brings failure inside the range.
++
++## 2. How many exercises a group gets
++
++| | proposal | source |
++|---|---|---|
++| working sets per muscle per workout | 6-10 for a group the workout is for | Schoenfeld et al. 2017a (≥10 per week) |
++| exercises per group | **2-3**. A third only if it trains what the first two did not | - |
++| what makes two exercises different | a different pattern, angle or primary muscle. Hand placement alone does not count: four push-up variants are one exercise done four times | - |
++| `arms` | biceps **and** triceps; forearms optional. An arm day with no elbow flexion covers half the group | muscle-groups.md |
++
++**When time is left over, add sets before exercises.** Raise the rounds of the blocks you already have. Add an exercise only if it trains something new.
++
++## 3. Rest by intent
++
++| intent | rest | source |
++|---|---|---|
++| heavy compound, ≤6 reps | 2-3 min | Schoenfeld et al. 2016 |
++| compound, 6-15 reps | 90-120 s | Schoenfeld et al. 2016; Grgic et al. 2017 |
++| isolation | 60-90 s | Grgic et al. 2017 |
++| superset of non-competing muscles | 60-90 s after the pair | Iversen et al. 2021 |
++| conditioning circuit | 15-45 s between stations | ACSM 2009 |
++
++Short rest saves time and costs volume per set. It is a trade, not a free saving.
++
++## 4. Straight sets, superset or circuit
++
++| shape | right when | wrong when |
++|---|---|---|
++| **straight sets** | the main compound movement of each group; anything heavy | - |
++| **superset** | two muscles that do not compete: push/pull, biceps/triceps, upper/lower. Saves time at little cost to quality (Iversen et al. 2021) | two exercises for the same muscle, unless pre-fatigue is the stated aim |
++| **circuit** | conditioning; a session of 20 min or less; a short finisher at the end | the way to fit a strength or hypertrophy workout into its time |
++
++**The circuit is the cheap shape.** Five exercises as one circuit cost 14 min; as straight sets, 32 (ticket 11.2). A circuit whose consecutive stations hit the same muscle is a time saving disguised as a workout.
++
++## 5. Order
++
++1. The most demanding compound movement first, while fresh.
++2. Compound before isolation.
++3. Core and timed work last, unless core is the point of the workout.
++
++## 6. Worked example
++
++The request that opened this ticket: chest and arms, 45 min, body weight and bands.
++
++| what the bot gave | what this method asks for |
++|---|---|
++| 2 circuits, 9 exercises, 25 min of 45 | 4-5 blocks, 5-6 exercises, ~45 min |
++| 4 push-up variants for chest | 1 push-up variant hard enough for 6-15 reps, plus a band fly (`Cross Over - With Bands`) |
++| 5 triceps exercises, 0 biceps | 1-2 triceps, 1-2 biceps |
++| every block a circuit | push-up as straight sets; band fly; triceps/biceps as supersets |
++| 8-10 reps by default | reps chosen so the set ends 0-3 short of failure |
++
++## Open questions for the user
++
++- **The goal.** This draft assumes hypertrophy and general strength. A strength-first goal moves §1 and §3.
++- **Weekly sets per muscle.** §2 counts per workout; the mesocycle needs a weekly figure too.
++- **Proximity to failure.** 0-3 reps in reserve, or something more conservative?
++- **Circuits.** Are they ever wanted outside conditioning and short sessions?
++- **What to drop.** Anything here that is not how you train.
++
++## Sources
++
++To be checked before this draft is kept.
++
++- ACSM (2009). Progression models in resistance training for healthy adults. *Med Sci Sports Exerc* 41(3).
++- Grgic J. et al. (2017). Effects of short versus long inter-set rest intervals on muscle hypertrophy: a systematic review. *Eur J Sport Sci*.
++- Iversen V.M., Norum M., Schoenfeld B.J., Fimland M.S. (2021). No time to lift? Designing time-efficient training programs for strength and hypertrophy. *Sports Med*.
++- Refalo M.C. et al. (2023). Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. *Sports Med*.
++- Schoenfeld B.J. et al. (2016). Longer interset rest periods enhance muscle strength and hypertrophy in resistance-trained men. *J Strength Cond Res*.
++- Schoenfeld B.J., Ogborn D., Krieger J.W. (2017a). Dose-response relationship between weekly resistance training volume and increases in muscle mass. *J Sports Sci*.
++- Schoenfeld B.J., Grgic J., Ogborn D., Krieger J.W. (2017b). Strength and hypertrophy adaptations between low- vs. high-load resistance training. *J Strength Cond Res*.
+--- a/docs/work/11-a-plan-worth-doing/issues/02-nobody-ever-told-it-what-a-workout-is.md
++++ b/docs/work/11-a-plan-worth-doing/issues/02-nobody-ever-told-it-what-a-workout-is.md
+@@ -30,4 +30,6 @@
+ 
+ ## Comments
+ 
++**Draft, 2026-12-03**: [`docs/methodology.md`](../../../methodology.md), written by an agent at the user's request and waiting for their edit. Its numbers are proposals and its sources unchecked. Until the user keeps it, it is not the methodology this ticket needs, and nothing reads it: putting it in `PLANNING` is a change to the planner seam, made only after the edit.
++
+ Issue 03 puts a floor under the clock. It does not fix this: given a floor and no methodology, filling the time by adding a tenth exercise to a circuit is still the cheapest move available.

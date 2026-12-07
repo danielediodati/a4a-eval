@@ -1,0 +1,179 @@
+--- a/docs/work/09-the-report-in-the-chat/issues/05-the-log-eval-suite-on-the-graph.md
++++ b/docs/work/09-the-report-in-the-chat/issues/05-the-log-eval-suite-on-the-graph.md
+@@ -2,7 +2,7 @@
+ 
+ Status: ready-for-agent
+ 
+-Blocked by: nothing now. 02 pointed the suite at the graph; what is left is a pass against a real provider, and 03 does not change what it measures.
++Blocked by: 06. 02 pointed the suite at the graph and 03 does not change what it measures; the first pass has been run and held 24 of 90, and 06 is the contract it failed on. The number this ticket writes down is the one after it.
+ 
+ **02 did most of this, because it had to**: a module cannot be deleted while something imports it, so `log_evaluation.py` moved onto the graph with the loop. It enters at `logger.build`, answers the `interrupt()` with `UNANSWERED` and declines every proposed exclusion, scores a `Read` whose `questions` are a field rather than a reading of prose, and writes the ADR-0007 document into the eval runs directory. No marker is left anywhere in it.
+ 
+--- /dev/null
++++ b/docs/work/09-the-report-in-the-chat/issues/06-the-contract-the-report-is-emitted-under.md
+@@ -0,0 +1,165 @@
++# The contract the report is emitted under
++
++Status: ready-for-agent
++
++Blocked by: nothing. **05 is blocked by this one**: its number cannot be read
++while the form the document is emitted in asks for what the prompt forbids.
++
++The first pass of the log suite on the graph held **24 of 90** on
++`gpt-oss:20b`. Rescored on the document the engine would write, the 50
++determined runs that produced one go from **7 to 30**. Most of what failed is
++the contract the model answers under, not its reading of the sentence. Three
++things are wrong with that contract and none of them is the model.
++
++## 1. The emitted form requires every value, and the prompt forbids the only label left
++
++`tools.strict_schema` sets `required` to every property of every object, so a
++block on the wire carries `amount`, `amount_source`, `rounds`,
++`rounds_source`, `rest` and `rest_source` whether the report mentioned them or
++not. A whole block can be left out; a value inside one cannot.
++
++`coach/logger.LOGGING` says the opposite, twice -- *"Never `assumed`: that is
++the engine's"* and *"A value nobody gave is left out, not filled in"* -- and
++neither is available. Reporting *"di militari solo 2 serie"* means emitting a
++block, and the block has to say something about the 10 reps nobody mentioned.
++
++`assumed` is what is left, and it is what everything else already expects:
++
++| says it | where |
++|---|---|
++| the prescribed number, marked `assumed` | the set's U2, U5, U9, U12, U18 |
++| refuses `assumed` only where the prescription contradicts it | `log._nothing_assumed_the_prescription_does_not_say` |
++| *"Where the prescription is silent it stands"* | `evals/logger/charter.md` § Constrained |
++
++The prompt is stricter than the code and than the charter, and the only
++emission it leaves is `reported` on a number the user never gave -- the
++charter's *"one mistake nothing downstream can catch"*. The prompt is the
++thing to change; the shape is not. Nullable `amount`/`rounds`/`rest` would put
++a value with no value, and a provenance about it, in front of three readers
++that have no third state -- `to_performed`, `workouts.record_performed`, and
++migration 0006's `NOT NULL`s -- to express what leaving the block out already
++expresses.
++
++No line of the charter moves here: this is the prompt being made to say what
++the Constrained section already says.
++
++## 2. The scorer scores the emission, not the row the engine would write
++
++`log_evaluation._difference` compares the emitted document to the expected one
++field by field and block by block, positionally. So a run that restated the
++two blocks nobody asked about, with the prescription's own numbers marked
++`assumed`, fails on `3 blocks, expected 1` -- having resolved, through
++`to_performed`, to the identical row.
++
++Everything else in that module already scores the fact and not the wording:
++`_filled` reads provenance rather than block count, because *"writing it out
++and leaving it out are the same document"*; the volume columns are computed off
++`to_performed`; `log.flags` reads the resolved blocks and not the document, on
++purpose. The determined half is the one place left that scores the emission,
++and it is scoring a decision the charter gives the model -- *"what counts as a
++deviation worth emitting, and so what is left out for adherence to fill in"*.
++
++So: resolve both documents with `log.to_performed` against the fixture and
++compare what the engine would write. Provenance survives resolution, so
++`reported` where `assumed` was expected still fails, and so does a round count
++that moved. Two things need saying in the implementation:
++
++- **Resolved blocks are matched by the exercise ids in them, not by position.**
++  With a prescription behind the document, the order of the resolved blocks is
++  the engine's artifact -- reported blocks in the order they were talked about,
++  then the prescribed leftovers.
++- **Order is still compared where the report is the only thing that orders
++  them**, meaning `workout_id: null` (U8, where *"poi"* makes two sequential
++  blocks).
++
++**No row changes** -- not a report, not an expected document, not a volume
++figure. What changes is what equality is taken over.
++
++## 3. The exclusion vocabulary is nowhere in the context
++
++An exclusion's `value` has to be a `movement_pattern` or a `loaded_joints`
++value, character for character, or `exclusions.classify` refuses it. The
++logger's context carries neither: `KEEPS` trims both fields off every tool
++result, and `tools.INSTRUCTIONS` and the prompt between them offer two examples
++(`vertical push`, `shoulder`). U16 wants `lumbar spine`. Four of the eighteen
++determined rows -- U13, U14, U15, U16, so twelve runs of the pass -- turn on a
++word the model has never been shown.
++
++`brief()` carries it, read from the data, never a constant:
++`catalog.values(connection, "movement_pattern")` and
++`catalog.joint_values(connection)`, about twenty short strings. `confirm` is
++the precedent for opening a connection inside a node.
++
++In the brief and not a seventh tool: `TOOLS` is constrained at six by the
++charter, and a vocabulary of twenty words costs less than the turn it would
++take to ask for it. Which value the sentence names, whether to propose at all,
++and which day to re-test all stay the model's -- this shows it the closed
++vocabulary the code already enforces, which informs the judgement rather than
++taking it.
++
++## The line this ticket does not move
++
++**A refusal ends the run**, where the planner's goes back to the model. That is
++a Constrained line of the charter and the request does not name moving it, so
++it stays. Written down here because it came out of the same conversation: the
++determined runs that reached no scorable document at all (50 of 54 were scored)
++got no second attempt at the same report, and a repair turn is what the planner
++has instead. If it is ever wanted, it is a move the user has to name, with the
++charter's line amended in the same change.
++
++## What it costs
++
++- **Free, and first**: the unit tests, and the rescore below. Pass one's
++  records already hold the emitted document and the questions
++  (`record.of` writes `performed` and `questions`), so the scorer change is
++  checkable offline against the runs that have already happened.
++- **Free in money, expensive in hours**: one pass of 90 runs on `gpt-oss:20b`
++  at 10.3 tok/s generated. Budget the laptop for it.
++- **Paid**: nothing here needs a provider that charges. A Groq comparison is
++  not in this ticket; if it is wanted, agree the budget with the user before
++  the first call.
++
++This is a change to a stochastic seam -- its prompt, its brief and its
++measurement -- so it is measured with the `edd` skill against
++`evals/logger/charter.md`, not declared done on the unit tests.
++
++## What to build
++
++- The prompt's rule on provenance, saying what the shape actually allows: a
++  block you emit carries all of its values; the ones the user did not give are
++  the prescription's own numbers, marked `assumed`; a block you have nothing to
++  say about is left out whole; with no prescribed workout nothing can be
++  `assumed`, so ask instead.
++- `_difference` over the resolved documents, as above, with the per-row drop
++  still reported per row.
++- The exclusion vocabulary in `brief()`, from the catalog.
++- The three places that describe the old scoring, corrected:
++  `docs/logging/eval-set.md` § How to read a row, `log_evaluation.py`'s module
++  docstring, and `cli.eval_command`'s *"scored by equality on the document the
++  agent emitted"*.
++- **Open, for the user and not for the agent**: the charter's Budget line reads
++  *"Eighteen on document equality and the volume it produces"*, which is the
++  measurement in the words this ticket stops using. Ask before touching the
++  file; the Free and Constrained sections do not change either way.
++
++## Acceptance criteria
++
++- [ ] Pass one's records, rescored by the new scorer, come out at **30 of the
++      50** determined runs that produced a document -- run, not reasoned about.
++- [ ] A test over a recorded document: a document restating the prescription
++      with `assumed` at the prescribed values **holds**, because it resolves to
++      the row the engine would write; the same document with one round count
++      moved fails; the same document with `reported` where `assumed` was
++      expected fails.
++- [ ] A test that resolved block order is compared for a `workout_id: null`
++      document and not for one with a prescription behind it.
++- [ ] A test asserting the strict schema requires `amount_source`,
++      `rounds_source` and `rest_source` -- the contradiction this ticket exists
++      for would have failed it.
++- [ ] A test that `brief()` carries the catalog's own patterns and joints, read
++      from a fixture catalog and not from a constant in the test.
++- [ ] `trainer eval --suite log` **run** on `gpt-oss:20b`, the number written
++      into 05, and the drop reported per row.
++- [ ] Row by row against pass one's records: nothing that held then fails now.
++      U13-U16's own numbers reported, since they are what item 3 is for.
++- [ ] The full test suite and mypy are green.

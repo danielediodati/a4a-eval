@@ -1,0 +1,154 @@
+--- /dev/null
++++ b/docs/work/09-the-report-in-the-chat/issues/06-the-contract-the-reading-fails-on.md
+@@ -0,0 +1,151 @@
++# The emitted document can say *the report did not say*
++
++Status: needs-triage
++
++The first log pass on the graph held **24 of 90** on `gpt-oss:20b`, against a bar
++of 100%. Rescored on the document the engine would write, the 50 valid
++determined runs go from **7 to 30** held. Most of what failed is the contract
++the model emits through, not its reading of the sentence.
++
++Three findings, and the first is the one the other two sit beside.
++
++| # | finding | where |
++|---|---|---|
++| 1 | The emitted form requires every value in a block, so a number the user never gave has to be copied from the prescription and labelled. The prompt forbids `assumed` and the set's own expected documents carry it. | `tools.strict_schema`, `log.PerformedBlock`/`PerformedItem`, `logger.LOGGING` |
++| 2 | The exclusion vocabulary is nowhere in the context. The model is shown two examples and refused for anything `classify` cannot place. | `logger.LOGGING`, `logger.KEEPS`, `exclusions.classify` |
++| 3 | A refused document ends the run, where the planner's goes back to the model. | `logger.after_validate`, and the charter says so |
++
++**Finding 1 is a contradiction inside the project, not a model failure.**
++`strict_schema` marks every property required, so a report of *«di militari solo
++2 serie»* cannot leave the rest out: the shape demands `rest` and
++`rest_source`. The charter's own free line says *a value nobody gave is left
++out, never filled in*, and the prompt says it twice over — once as **never**
++`assumed`, once as *`assumed` is the honest label where the plan is silent*. The
++set expects `rest: 120, rest_source: "assumed"`. A model that obeys the prompt
++writes `reported` for a number nobody reported, which is the one mistake nothing
++downstream catches, and then fails the row.
++
++## Where this sits beside 05
++
++05 is the pass. This is what the pass found, and it comes first: re-running 05
++against today's contract would measure the same contradiction a second time.
++The pass this ticket ends with is 05's pass — one measurement, and 05 is closable
++behind it or states where it stands.
++
++## What to build
++
++- **Every value works the way `load_kg` already works.** A value and its
++  provenance are written together or both left null, and null means *the report
++  did not say*:
++  - `PerformedItem`: `unit`, `amount`, `amount_source` — all three, or none;
++  - `PerformedBlock`: `rounds`/`rounds_source` and `rest`/`rest_source` — each
++    pair together.
++
++  `Provenance` keeps all three values: `to_performed` writes `assumed`, a
++  document written by hand (`--from FILE`) is its author's own, and the set's
++  expected documents are parsed through this same class (`log_set._expected`).
++
++- **Adherence fills a null field from the block it is paired with**, marked
++  `assumed`, in `to_performed`. `_paired` is already the matching and already
++  has two readers; this is a third read of the same answer, not a second
++  matching.
++
++- **A null nothing can fill is refused**, naming the block and the field. The
++  closed refusal list gains one item, of the kind it already holds — a value the
++  document leaves open where there is no prescription to resolve it from:
++  `workout_id` is null, or the block paired with nothing. The columns are
++  `NOT NULL` (migration 0006) and there is no honest number to invent.
++
++  This is the new way to fail, and the prompt and the field descriptions both
++  have to say it: on a substituted block, the rest is stated or it is asked
++  about. U6 is that row, and its expected document is unchanged.
++
++- **The prompt stops contradicting itself.** One rule: give a value the report
++  or an answer gave you, leave out what neither did, and `assumed` only for a
++  number you took from the prescription for a block that has no prescribed
++  counterpart. That is what the code has always permitted —
++  `_nothing_assumed_the_prescription_does_not_say` is silent where `_paired`
++  matched nothing — and the charter's *never the model's* bullet is restated to
++  the same effect.
++
++- **The exclusion vocabulary comes from the catalog**, into the context, never a
++  constant: `catalog.values(connection, "movement_pattern")` and
++  `catalog.joint_values(connection)`. Which value the exclusion names stays the
++  model's, including naming none; the granularity stays `classify`'s. This only
++  stops hiding a set the code already enforces.
++
++- **The suite scores the document the engine would write.** Both sides through
++  `to_performed` before comparison, which is what the volume column already
++  does. This is what keeps the set's eighteen expected documents byte-for-byte
++  across the shape change, and it is what the rescore above measured.
++
++  What it stops measuring: whether an unchanged block was written out instead of
++  left out. After the shape change that laxity can no longer hide a false claim
++  — a copied number still has to carry a provenance, and a wrong one still
++  fails.
++
++- **Then the pass**, which is 05's: both providers, the rate the set declares,
++  the drop reported per row.
++
++## The line that does not move, and the question
++
++Finding 3 is a charter line, worded with its reason: *one emission call, and a
++refused document ends the run — the planner replans; this does not.* Nobody has
++named a move, so it stays, and the ticket attacks the refusals at their source
++instead: findings 1 and 2 are two of the five things a document can be refused
++for.
++
++**What moving it would buy**: a run refused for a provenance or an exclusion
++value would get one more emission from the model instead of ending. **What it
++would cost**: the logger's one-shot emission, and a bound a model cannot talk
++past. Decide it on the pass — if refusals are what keeps the bar out of reach
++after this ticket, the question comes back with a number attached.
++
++## What this may break
++
++- **The set is parsed, not just read.** `log_set` validates every expected
++  document through `log.PerformedWorkout`; the shape change has to leave all
++  thirty rows parsing and `log_evaluation.verify` clean. Both are free to check.
++- **`log.render` and `trainer log`** print a document before it is written.
++  A null field has to read as *as prescribed*, not as an empty cell.
++- **`trainer log --from FILE`** takes a hand-written document in the old shape.
++  Every value stated is still valid; nothing in it becomes unparseable.
++- **The must-ask half is not explained by any of this.** 24 held overall and 7
++  in the determined half leaves 17 of the twelve-row half's 36 runs — read per
++  row off the pass, and do not fold it into the contract.
++- **U7 stays `?`.** The shape still cannot say *not performed*: `rounds` is
++  `ge=1` and `items` is `min_length=1`. The set says what changes the day it
++  can, and this ticket does not change it.
++
++## Acceptance criteria
++
++- [ ] A report that gives rounds and nothing else emits a block with `rest`,
++      `rest_source`, `unit`, `amount` and `amount_source` null, and the written
++      workout carries the prescribed values marked `assumed`.
++- [ ] A null field with no prescription behind it is refused, naming the block
++      and the field.
++- [ ] The eighteen expected documents in `docs/logging/eval-set.md` are
++      unchanged, and `log_evaluation.verify` reports nothing.
++- [ ] The exclusion vocabulary in the context is read from the catalog —
++      asserted against a fixture whose vocabulary differs from this one's.
++- [ ] `trainer eval --suite log` has been **run**, on both providers, and the
++      numbers are written down here: held, the per-row drop, and how many runs
++      ended in a refusal.
++- [ ] Measured against the charter, the bar and the first pass, as the `edd`
++      skill does. A behaviour that moved the wrong way is reported, not averaged
++      away.
++- [ ] The full test suite and mypy are green.
++
++## Comments
++
++**Order of spend.** The free checks first: the unit tests, `log_set` parsing the
++file, `verify` on the fixture, and one row through the graph locally. Then the
++budget for the pass, agreed before the first paid call — 90 runs on
++`gpt-oss:20b` is wall time rather than money, and Groq is the one that bills.
++The cheapest provider goes first.
++
++**The charter.** The logger charter's shape bullet and its `assumed` bullet are
++restated to the code this ticket leaves behind. No decision changes hands: the
++model gains nothing it was not already free to decide, and `assumed` moves
++further into code rather than out of it. If the maintainer reads that as a move,
++it is one for them to name.
