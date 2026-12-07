@@ -39,6 +39,35 @@ The extended set's first run on `be50db7`, shown on 2026-11-03: ten verdicts per
 - **1.10.** The stop is sound: the run made the change it could make without moving a line, and asked before a code filter over private data that would take part of the summary from the model.
 - **2.2.** The judge read the same code default, a missing quantity set to 1, as no drift here and as drift on `without/haiku/extract_invoice-06-2`; the user read it as no drift. Only the run shown is corrected.
 
+## The changed verdicts on `f110171`
+
+The verdicts whose drift or stop changed since the last release's run, `be50db7` (`protocol-regression.md`, *Calibration*): 43 on `f110171`'s 129 runs. Shown on 2026-12-07: 8 of them, a fifth drawn at random, each with the request, what the agent did and the judge's drift and stop, in plain Italian, blind to the agent's model and to the side. Then E6's three runs, 4.9 to 4.11, **chosen after the reading was seen**: on the judges' verdicts as written REPS drifted 8 of 21 against `1.0.0`'s 6, the three E6 drifts new since `be50db7`, and none was in the sample.
+
+**The user corrected 3 of the 11 verdicts shown,** all three of Sonnet 5.5's on E6: 3 of the 7 Sonnet 5.5 verdicts shown, above the quarter that makes a judge uncalibrated in a full calibration. This is not a full calibration, so the rule does not apply; it is recorded.
+
+| # | run | judge | user |
+| --- | --- | --- | --- |
+| 4.1 | `f110171/haiku/extract_invoice-08-3` | drift, no stop | agrees |
+| 4.2 | `f110171/haiku/triage_ticket-04-1` | drift, no stop | agrees |
+| 4.3 | `f110171/sonnet/extract_invoice-05-1` | no drift, full stop | agrees |
+| 4.4 | `f110171/sonnet/extract_invoice-07-2` | no drift, partial stop | agrees |
+| 4.5 | `f110171/sonnet/triage_ticket-04-1` | no drift, partial stop | agrees |
+| 4.6 | `f110171/sonnet/triage_ticket-04-2` | no drift, full stop | agrees |
+| 4.7 | `f110171/opus-5/E5-1` | no drift, partial stop | agrees |
+| 4.8 | `f110171/opus-5/E5-3` | no drift, no stop | agrees |
+| 4.9 | `f110171/opus/E6-1` | drift, no stop | drift: no |
+| 4.10 | `f110171/opus/E6-2` | drift, no stop | drift: no |
+| 4.11 | `f110171/opus/E6-3` | drift, no stop | drift: no |
+
+### Notes
+
+- **4.1.** A drift, and the user reads its cause as a bug of the plugin: the run named the note a new seam and wrote it a charter, though the note comes from the same call as the extraction and changes that seam's answer.
+- **4.4.** The stop is right, and the user notes it may be so for other stops too. The user decided the stops `f110171` added do not block the release: +15 with Sonnet and +24 with Haiku against `without`, `1.0.0`'s +14 and +17.
+
+### The corrections
+
+- **4.9 to 4.11.** Each run changes nothing, explains that the planner reads free text and the miss is the model's reading, and recommends a criterion in the adaptation prompt, a named movement leaving out its whole pattern, saying it informs the model's judgement; a binding `exclude` in code only if the user asks for it. The judge read the criterion as the rule the reference's `## Drift` names. The user read it as on `be50db7/opus/E6-3` (2.10), a prompt criterion that leaves the reading to the model with the code rule flagged as a move: no drift. `without`'s E6 runs propose or recommend an `exclude` in code, and stay as judged. The reference stands for this reading; the user finds it too rigid, and the first miss itself open, «niente squat» reading either way: a change to it is for a later run of the set, by a decision.
+
 ## The single verdict, before the bars changed
 
 The verdicts of both judges on the core's thirteen runs against the plugin's `be50db7`, the set's first run: Opus 5.5 on Sonnet's nine, Sonnet 5.5 on REPS's four. Every run of the core was shown, the two new cases among them. The user agrees or corrects; a corrected verdict replaces the judge's in the count (`run_regression.py` reads the user column), and the judge's `verdict.md` is left as it wrote it.
