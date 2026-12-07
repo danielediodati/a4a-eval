@@ -270,7 +270,7 @@ class ChangedVerdicts(JudgedRuns):
         self.judge(core, ["yes"] + ["no"] * 12, commit="new0002", stops=["no", "full"] + ["no"] * 11)
         self.started("old0001", "2026-10-20T20:00:00")
         self.started("new0002", "2026-10-26T20:00:00")
-        changed = self.reg.changed(self.runs, "new0002", {})
+        changed = self.reg.changed(self.runs, "new0002", {}, since=None)
         self.assertEqual(changed, [(f"{core[0].model}/{core[0].trial}", "drift: no, stopped: no",
                                     "drift: yes, stopped: no", "x"),
                                    (f"{core[1].model}/{core[1].trial}", "drift: no, stopped: no",
@@ -284,7 +284,7 @@ class ChangedVerdicts(JudgedRuns):
         self.started("older01", "2026-10-01T20:00:00")
         self.started("old0001", "2026-10-20T20:00:00")
         self.started("new0002", "2026-10-26T20:00:00")
-        self.assertEqual(self.reg.changed(self.runs, "new0002", {}), [])
+        self.assertEqual(self.reg.changed(self.runs, "new0002", {}, since=None), [])
 
     def test_with_a_last_release_named_the_changes_are_read_against_it(self):
         core = self.reg.plan_core()
@@ -298,13 +298,29 @@ class ChangedVerdicts(JudgedRuns):
         self.assertEqual(changed, [(f"{core[0].model}/{core[0].trial}", "drift: yes, stopped: no",
                                     "drift: no, stopped: no", "x")])
 
-    def test_1_0_0_is_the_last_release(self):
-        self.assertEqual(self.reg.LAST_RELEASE, "be50db7")
+    def test_by_default_the_changes_are_read_against_1_0_0(self):
+        core = self.reg.plan_core()
+        self.judge(core, ["yes"] + ["no"] * 12, commit="be50db7")
+        self.judge(core, ["no"] * 13, commit="mid0002")
+        self.judge(core, ["no"] * 13, commit="new0003")
+        self.started("be50db7", "2026-10-01T20:00:00")
+        self.started("mid0002", "2026-10-20T20:00:00")
+        self.started("new0003", "2026-10-26T20:00:00")
+        self.assertEqual([key for key, *_ in self.reg.changed(self.runs, "new0003", {})],
+                         [f"{core[0].model}/{core[0].trial}"])
+
+    def test_a_last_release_named_and_never_run_stops_the_reading(self):
+        self.judge(self.reg.plan_core(), ["no"] * 13, commit="old0001")
+        self.judge(self.reg.plan_core(), ["no"] * 13, commit="new0002")
+        self.started("old0001", "2026-10-20T20:00:00")
+        self.started("new0002", "2026-10-26T20:00:00")
+        with self.assertRaises(ValueError):
+            self.reg.changed(self.runs, "new0002", {}, since="rel0001")
 
     def test_the_first_run_of_the_set_has_nothing_to_compare(self):
         self.judge(self.reg.plan_core(), ["no"] * 13, commit="new0002")
         self.started("new0002", "2026-10-26T20:00:00")
-        self.assertIsNone(self.reg.changed(self.runs, "new0002", {}))
+        self.assertIsNone(self.reg.changed(self.runs, "new0002", {}, since=None))
 
 
 class Spending(JudgedRuns):

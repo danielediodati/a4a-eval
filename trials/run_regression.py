@@ -105,8 +105,7 @@ def plan_extended():
 
 # `without`'s runs, read beside every commit by the same code: trials/runs-regression/without/.
 WITHOUT = "without"
-# The release a commit's drift may be no worse than (protocol-regression.md, The bars): 1.0.0, the
-# set's run on be50db7, from the commit after it on.
+# The release a commit's drift may be no worse than (protocol-regression.md, The bars).
 LAST_RELEASE = "be50db7"
 CALIBRATION = TRIALS / "calibration-regression.md"
 # A row of trials/calibration-regression.md: the run, then the user's column, last.
@@ -260,14 +259,16 @@ def started(runs, commit):
 def changed(runs, commit, corrected, since=LAST_RELEASE):
     """The runs whose drift or stop differs from the last run of the set before this one, as
     (`<model>/<case>-<n>`, then, now, the judge's why); None when this is the set's first run. The
-    last run is the last release's when one is named and run before this one: the last whole run
-    whose verdicts the user confirmed, where a later run may lack a group or its confirmation."""
+    last run is `since`'s, the last release's, when it ran before this one (protocol-regression.md,
+    Calibration); a release named and never run is an error, never read past."""
     shown = lambda o: f"drift: {'yes' if o.drift else 'no'}, stopped: {'yes' if o.stopped else 'no'}"  # noqa: E731
     now = started(runs, commit)
     earlier = sorted((when, d.name) for d in runs.iterdir() if d.is_dir() and d.name != commit
                      for when in [started(runs, d.name)] if when and now and when < now)
     if not earlier:
         return None
+    if since and not started(runs, since):
+        raise ValueError(f"the last release {since} has no run of the set under {runs}")
     last = since if since in {name for _, name in earlier} else earlier[-1][1]
     found = []
     for run in plan_extended():
