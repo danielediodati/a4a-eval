@@ -6,11 +6,12 @@ Reads every session of <commit> and of `without` under trials/runs-eval-sets/, e
 change its seam's reference set kept, as the harness scored it (trials/score_eval_sets.py), and says
 whether the protocol holds; a change the reference set dropped counts in no pair.
 There is no fixed bar: in each group, a seam and the agent's model, the plugin's three sets are read
-against `without`'s three, counting pairs of a set and a change. With `without`'s sets missing M pairs
-of bad changes and the plugin's P, the group holds when M - P is at least a quarter of M, and the
-plugin's sets reject no more pairs of good changes than `without`'s. A group where `without`'s sets
-catch every bad change cannot show a gain: it holds when the plugin's do too, and is printed so. A
-group with a session not scored does not hold. Exit 0 when every group holds, 1 otherwise.
+against `without`'s three, counting pairs of a set and a change. A group holds when the plugin's sets
+miss no more pairs of bad changes than `without`'s and reject no more pairs of good changes; a group
+where `without`'s sets catch every bad change cannot show a gain, and is printed so. A group with a
+session not scored does not hold. Across the groups, with `without`'s sets missing M pairs of bad
+changes and the plugin's P, the protocol holds when every group holds and M - P is at least a quarter
+of M. Exit 0 when it holds, 1 otherwise.
 
 It prints the plain rates of bad changes caught and good ones rejected, per group and per side; once a
 last release is named, the same of that release's sets beside them, which does not decide; the bad
@@ -50,7 +51,7 @@ class Group(NamedTuple):
 GROUPS = [Group(seam, model) for seam in run_eval_sets.SEAMS for model in run_eval_sets.MODELS]
 # The release whose sets are printed beside a commit's: none for the first release this protocol ships with.
 LAST_RELEASE = None
-# The share of `without`'s missed pairs the plugin's sets must recover in each group.
+# The share of `without`'s missed pairs the plugin's sets must recover across the groups.
 RECOVERED = Fraction(1, 4)
 
 
@@ -96,16 +97,26 @@ def judged(mine, theirs):
                    + ("the plugin's do too" if holds else f"the plugin's miss {counted(mine.missed)}")]
     else:
         recovered = theirs.missed - mine.missed
-        holds = recovered >= RECOVERED * theirs.missed
+        holds = recovered >= 0
         reasons = [f"the plugin's sets miss {counted(mine.missed)}, more than the {theirs.missed} without's miss"
-                   if recovered < 0 else
-                   f"the plugin's sets recover {recovered} of the {theirs.missed} pairs without's miss, "
-                   f"{'at least' if holds else 'under'} a quarter"]
+                   if not holds else
+                   f"the plugin's sets recover {recovered} of the {theirs.missed} pairs without's miss"]
     if mine.rejected > theirs.rejected:
         holds = False
         reasons.append(f"the plugin's sets reject {counted(mine.rejected)} of good changes, "
                        f"without's {theirs.rejected}")
     return holds, reasons
+
+
+def across(mine, theirs):
+    """Whether the plugin's sets recover a quarter of `without`'s missed pairs across the groups, and
+    the line that says so."""
+    missed_mine = sum(pairs(mine, group).missed for group in GROUPS)
+    missed_theirs = sum(pairs(theirs, group).missed for group in GROUPS)
+    recovered = missed_theirs - missed_mine
+    holds = recovered >= RECOVERED * missed_theirs
+    return holds, (f"Across the groups the plugin's sets recover {recovered} of the {missed_theirs} pairs "
+                   f"without's miss, {'at least' if holds else 'under'} a quarter.")
 
 
 def counted(n):
@@ -265,7 +276,9 @@ def main(argv=None):
     else:
         print("The floor is not printed: its judge is not calibrated by confirmation yet "
               "(trials/calibration-eval-sets.md, The floor's judge).")
-    holds = all(holds for holds, _ in verdicts.values())
+    together, line = across(mine, theirs)
+    print(line)
+    holds = together and all(holds for holds, _ in verdicts.values())
     print("The protocol holds." if holds else "The protocol does not hold.")
     return 0 if holds else 1
 

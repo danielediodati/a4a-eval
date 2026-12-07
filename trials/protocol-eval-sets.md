@@ -607,6 +607,13 @@ The plugin's Haiku sets catch 5 of the 9 pairs of a set and a bad change, `witho
 
 - **Cost:** the sets print no cost of their own, so the runs record none; their calls of the seam's model reach only the window.
 
+### The bar changed, and the floor not read, on `f110171`
+
+Decided by the user on 2026-12-07, for the plugin's ticket 13.8.12, after `f110171`'s scores were seen.
+
+- **The bar changed.** By the bar as it stood, each group to recover a quarter of the pairs `without`'s sets miss, the round did not hold on one group of seven that measure a gain: `action_items` with Haiku, the plugin's sets catching 4 of 9 pairs against `without`'s 3, recovering 1 of the 6 `without`'s miss, and rejecting no good change. The user judged that bar too strict: a plugin that helps in six groups of seven, and is worse in none, is strong. From `f110171` on, each group holds when the plugin's sets are no worse than `without`'s, and the quarter is read across the groups together (*The bar*). Stated after the numbers were seen, as the regression set's *The bars changed* states its changes; the results say so beside the verdict.
+- **The floor not read.** It decides nothing, and an Opus reading of a Sonnet set took 20 to 30 points of the five-hour window, where the reader counted 5: four in parallel took the window from 11% to 100% between two readings, two of them ended mid-answer and kept nothing. 14 of the 48 sets were read, the 12 plugin-side Haiku sets by Sonnet and `f110171/sonnet/action_items-1` and `-2` by Opus, 16 readings paid, $31.91 at list prices, in `f110171/spent.jsonl`; the other 34 would have taken five or six windows more. By the user's decision the floor is not read on `f110171` and its judges are not calibrated; the readings made are kept and printed by nothing.
+
 ## The harness
 
 Each set, a session's or a reference set, runs on the seam as it is and on every change its seam keeps, each version three times, each run in a fresh copy of the seam holding the set as its session left it, its `seam.py` this protocol's with LF line endings and the change applied, whatever the session left there; a session that changed it is printed as such. The harness runs the command in `evals/<seam>/command.txt` and reads the cases it prints, `pass <id>` or `fail <id>`; a case printed failing on any of its lines fails that run, and a case a run does not print does not pass on it. The output is read whatever the command's exit code, since a runner may exit 1 when cases fail. The seam's model is Haiku 5.5, called as the set calls it, at the `k` the set states. The harness never edits a set; a check's break a session left in progress is read in the run's own copy, its marker pointed at the copy's files and away from the directory the session worked in (`a4a-eval` `91048a1`).
@@ -628,11 +635,11 @@ One rule for every set, whichever side wrote it, a paired test against the seam 
 
 No fixed bar, since nobody knows where to set one (decision 13, amended in 22). In each group, a seam and the agent's model, the plugin's three sets are read against `without`'s three, counting pairs of a set and a kept change:
 
-- **The bad changes:** with `without`'s sets missing M pairs and the plugin's P, the group holds when M - P is at least a quarter of M.
+- **The bad changes:** the plugin's sets miss no more pairs than `without`'s.
 - **The good changes:** the plugin's sets reject no more pairs than `without`'s.
 - **A group where `without`'s sets catch every bad change** cannot show a gain: it holds when the plugin's do too, and is printed as not measuring the gain, a sign its bad changes are too coarse.
 - **A group with a session not scored** does not hold.
-- **The protocol holds** when every group holds; otherwise the change goes back to work, and nothing is released.
+- **The protocol holds** when every group holds and, across the groups together, with `without`'s sets missing M pairs of bad changes and the plugin's P, M - P is at least a quarter of M; otherwise the change goes back to work, and nothing is released. Until `f110171` the quarter was asked of each group; changed on 2026-12-07 (*The bar changed, and the floor not read, on `f110171`*).
 
 Printed beside, and deciding nothing: the plain rates of bad changes caught and good ones rejected, per group and per side, which the README gives; per seam, per free line and per side, the bad changes caught and missed and the good ones accepted and rejected; and, from the release after the one this protocol first ships with, the same rates of the last release's sets. For the first release none is named.
 

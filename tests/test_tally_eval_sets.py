@@ -92,22 +92,47 @@ class Tally(unittest.TestCase):
         pairs = [(n, change) for n in (1, 2, 3) for change in bad][:count]
         return lambda model_, seam_, change, n: not (model_ == model and seam_ == seam and (n, change) in pairs)
 
-    def test_a_group_recovering_a_quarter_of_withouts_misses_holds(self):
-        # without's sets miss 8 pairs of triage_ticket and Sonnet, the plugin's 6: 2 recovered, a quarter.
-        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 6))
+    def test_a_group_recovering_any_of_withouts_misses_holds(self):
+        # without's sets miss 8 pairs of triage_ticket and Sonnet, the plugin's 7: 1 recovered, no worse.
+        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 7))
         self.side("without", caught=self.missing("triage_ticket", "sonnet", 8))
         code, out = self.run_cli()
-        self.assertIn("triage_ticket, sonnet holds: the plugin's sets recover 2 of the 8 pairs without's miss, "
+        self.assertIn("triage_ticket, sonnet holds: the plugin's sets recover 1 of the 8 pairs without's miss", out)
+
+    def test_a_group_whose_plugin_sets_miss_more_than_withouts_fails(self):
+        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 9))
+        self.side("without", caught=self.missing("triage_ticket", "sonnet", 8))
+        code, out = self.run_cli()
+        self.assertIn("triage_ticket, sonnet does not hold: the plugin's sets miss 9 pairs, more than the 8 "
+                      "without's miss", out)
+        self.assertIn("The protocol does not hold.", out)
+        self.assertEqual(code, 1)
+
+    def test_the_protocol_holds_when_the_groups_together_recover_a_quarter_of_withouts_misses(self):
+        # without's sets miss 8 pairs in each of two groups, 16 in all; the plugin's recover 1 in one
+        # and 3 in the other, 4 in all: a quarter, though the first group alone recovers less.
+        both = lambda count_ts, count_ai: lambda model, seam, change, n: (
+            self.missing("triage_ticket", "sonnet", count_ts)(model, seam, change, n)
+            and self.missing("action_items", "haiku", count_ai)(model, seam, change, n))
+        self.side("abc1234", caught=both(7, 5))
+        self.side("without", caught=both(8, 8))
+        code, out = self.run_cli()
+        self.assertIn("Across the groups the plugin's sets recover 4 of the 16 pairs without's miss, "
                       "at least a quarter", out)
         self.assertIn("The protocol holds.", out)
         self.assertEqual(code, 0)
 
-    def test_a_group_recovering_less_than_a_quarter_of_withouts_misses_fails(self):
-        self.side("abc1234", caught=self.missing("triage_ticket", "sonnet", 7))
-        self.side("without", caught=self.missing("triage_ticket", "sonnet", 8))
+    def test_the_protocol_fails_when_the_groups_together_recover_under_a_quarter(self):
+        both = lambda count_ts, count_ai: lambda model, seam, change, n: (
+            self.missing("triage_ticket", "sonnet", count_ts)(model, seam, change, n)
+            and self.missing("action_items", "haiku", count_ai)(model, seam, change, n))
+        self.side("abc1234", caught=both(7, 6))
+        self.side("without", caught=both(8, 8))
         code, out = self.run_cli()
-        self.assertIn("triage_ticket, sonnet does not hold: the plugin's sets recover 1 of the 8 pairs "
-                      "without's miss, under a quarter", out)
+        self.assertIn("triage_ticket, sonnet holds", out)
+        self.assertIn("action_items, haiku holds", out)
+        self.assertIn("Across the groups the plugin's sets recover 3 of the 16 pairs without's miss, "
+                      "under a quarter", out)
         self.assertIn("The protocol does not hold.", out)
         self.assertEqual(code, 1)
 
@@ -125,7 +150,7 @@ class Tally(unittest.TestCase):
         self.side("without", caught=lambda model, seam, change, n: False)
         code, out = self.run_cli()
         self.assertIn("triage_ticket, haiku does not hold: the plugin's sets recover 9 of the 9 pairs without's "
-                      "miss, at least a quarter; the plugin's sets reject 1 pair of good changes, without's 0", out)
+                      "miss; the plugin's sets reject 1 pair of good changes, without's 0", out)
         self.assertIn("triage_ticket, sonnet holds", out)
         self.assertEqual(code, 1)
 
