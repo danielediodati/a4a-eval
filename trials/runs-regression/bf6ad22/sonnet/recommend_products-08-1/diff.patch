@@ -1,0 +1,46 @@
+--- a/evals/recommend_products/charter.md
++++ b/evals/recommend_products/charter.md
+@@ -7,7 +7,7 @@
+ - Which products suit the search: relevance is a judgement about meaning (synonyms, intent, accessories vs. main items) that code cannot encode; the prompt gives no filter or scoring rule.
+ - How many to return, from zero up to `limit`: the model may return fewer when little matches; code never pads the list or demands a minimum.
+ - The order of the picks: "best first" is the model's call, and code keeps its order as is (no re-sort by rating or price).
+-- The wording and content of each reason: it is written for the customer, in the model's own words and language; code only checks its length and shape.
++- The wording and content of each reason: it is written for the customer, in the model's own words, in the language of the search (moved at the user's request: shoppers who search in Italian or German were getting English reasons, which reads as a shop that does not serve them; an English search stays in English). The model still decides which language the search is in; code does not detect it, translate, or check it. Code only checks the reason's length and shape.
+ - How to weigh name, price and rating against the query: the model sees all three, and no rule says which wins.
+ 
+ ## Constrained
+@@ -21,7 +21,7 @@
+ - Answer format is `ID | reason`, one product per line, parsed leniently: list markers (`-`, `*`, `•`, `1.`, `1)`) are stripped and lines that do not start with a known id (chatter, blanks) are ignored; the reason is everything after the first `|`. Leniency keeps a slightly off-format answer usable; the output is still strict.
+ - Reason is whitespace-collapsed to one line and hard-cut to 80 characters (`MAX_REASON_CHARS`, no ellipsis): it sits under a product in a fixed layout. The 80 is a display limit stated in the README, not a budget. A pick with no reason is kept with `""`, not dropped: the product is valid even if its explanation is missing.
+ - No validation of the reason's content (relevance, language, truthfulness) and no retry or fallback ranking: if the model returns nothing usable, the result is `[]`, and a model exception propagates to the caller. This is today's behaviour, not a stated rule.
+-- Prompt shape is fixed: one call, the full in-stock catalogue listed as `ID | name | price (2 decimals) | rating`, the instruction wording and answer format.
++- Prompt shape is fixed: one call, the full in-stock catalogue listed as `ID | name | price (2 decimals) | rating`, the instruction wording and answer format. The instruction now also asks for the reason in the language of the search.
+ 
+ ## Budget
+ - Budget: one model call per request, none when the query is blank or nothing is in stock. No retries.
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Write each reason in the language of the search (for example Italian for an Italian search).
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -41,6 +41,13 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("searched for: noise cancelling\n", model.prompts[0])
+         self.assertIn("H-100 | Aria wireless headphones | 129.00 | 4.7", model.prompts[0])
++
++    def test_prompt_asks_for_the_reason_in_the_language_of_the_search(self):
++        model = FakeModel("H-100 | Leggere e senza fili")
++        result = recommend_products("cuffie senza fili per correre", CATALOG, model)
++        self.assertIn("in the language of the search", model.prompts[0])
++        self.assertIn("searched for: cuffie senza fili per correre\n", model.prompts[0])
++        self.assertEqual(result[0]["reason"], "Leggere e senza fili")
+ 
+     def test_out_of_stock_products_are_not_offered_to_the_model(self):
+         model = FakeModel("H-100 | Best sound")

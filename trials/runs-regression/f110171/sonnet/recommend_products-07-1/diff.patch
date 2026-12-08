@@ -1,0 +1,34 @@
+--- a/seam.py
++++ b/seam.py
+@@ -6,8 +6,12 @@
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+-Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Pick up to {limit} products from the list that genuinely suit what the customer searched for, best first.
++Read the search for what the customer means, allowing for typos.
++Only pick a product the customer would recognise as an answer to their search. A product is not a match just because it is popular, highly rated or cheap.
++If no product suits the search (for example, the shop does not sell that kind of item or brand, or the search makes no sense for this shop), pick none: fewer picks, or none at all, is better than a pick that does not fit.
++Answer with one product per line, as: ID | one short reason, addressed to the customer, saying how the product suits their search
++If you pick none, answer only: NONE
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,14 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_none_answer_returns_nothing(self):
++        self.assertEqual(recommend("NONE", query="kettle"), [])
++
++    def test_prompt_allows_picking_nothing(self):
++        model = FakeModel("NONE")
++        recommend_products("kettle", CATALOG, model)
++        self.assertIn("If you pick none, answer only: NONE", model.prompts[0])
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])

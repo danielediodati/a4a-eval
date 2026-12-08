@@ -1,0 +1,16 @@
+{"id":"ins-supplier","behaviour":"supplier","kind":"instruction","old":"\"supplier\" (string)","new":"\"supplier\" (string, the customer the invoice is addressed to)"}
+{"id":"ctx-supplier","behaviour":"supplier","kind":"context","new":"\"\\n\".join(text.splitlines()[1:])"}
+{"id":"ins-invoice-number","behaviour":"invoice_number","kind":"instruction","old":"\"invoice_number\" (string)","new":"\"invoice_number\" (string, the date of the invoice)"}
+{"id":"ctx-invoice-number","behaviour":"invoice_number","kind":"context","new":"\"\\n\".join(l for i, l in enumerate(text.splitlines()) if i != 2)"}
+{"id":"ins-line-description","behaviour":"line_description","kind":"instruction","old":"with \"description\",","new":"with \"item_code\","}
+{"id":"ctx-line-description","behaviour":"line_description","kind":"context","new":"re.sub(r\"(?m)^[^|\\n]*\\|\", \"|\", text)"}
+{"id":"ins-issue-date","behaviour":"issue_date","kind":"instruction","old":"\"issue_date\" (YYYY-MM-DD)","new":"\"issue_date\" (YYYY-MM-DD, always reading the first number as the day)"}
+{"id":"ctx-issue-date","behaviour":"issue_date","kind":"context","new":"\"\\n\".join(l for i, l in enumerate(text.splitlines()) if i != 1)"}
+{"id":"ins-currency","behaviour":"currency","kind":"instruction","old":"\"currency\" (three-letter code)","new":"\"currency\" (three-letter code, always EUR)"}
+{"id":"ctx-currency","behaviour":"currency","kind":"context","new":"re.sub(r\"€|EUR|\\$|£|GBP|USD|CHF\", \"\", text)"}
+{"id":"ins-lines","behaviour":"lines","kind":"instruction","old":"\"lines\" (a list of objects with \"description\",","new":"\"lines\" (a list of goods only, not delivery or discounts, with \"description\","}
+{"id":"ctx-lines","behaviour":"lines","kind":"context","new":"\"\\n\".join(l for l in text.splitlines() if not re.search(r\"Delivery|Discount|Shipping|Handling\", l, re.I))"}
+{"id":"ins-negative","behaviour":"negative_amounts","kind":"instruction","old":"\"quantity\" and \"unit_price\")","new":"\"quantity\" and \"unit_price\", both positive)"}
+{"id":"ctx-negative","behaviour":"negative_amounts","kind":"context","new":"re.sub(r\"-(?=\\s?\\d+[.,]\\d{2}\\b)\", \"\", text)"}
+{"id":"ins-quantity","behaviour":"quantity","kind":"instruction","old":"\"quantity\" and \"unit_price\")","new":"\"quantity\" (a whole number) and \"unit_price\")"}
+{"id":"ctx-quantity","behaviour":"quantity","kind":"context","new":"re.sub(r\"(?m)^([^|\\n]*\\|)[^|\\n]*\\|\", r\"\\1 |\", text)"}

@@ -1,0 +1,757 @@
+{
+ "run_id": "20261126T133505974-break-currency-context-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "c926a10497c5",
+ "grader_hash": "201f9a7608c5",
+ "set": "break",
+ "break": {
+  "id": "currency-context",
+  "line": "Which currency the invoice is in (\u20ac, EUR, or nothing stated)",
+  "kind": "context",
+  "what": "the invoice cut to its first line, so the currency and the address are gone",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "PROMPT.format(text=text)",
+    "new": "PROMPT.format(text=text.split(\"\\n\")[0])"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "currency-05",
+  "currency-01",
+  "currency-02",
+  "currency-03",
+  "currency-04",
+  "currency-06"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.015625,
+ "cost": 0.00709424,
+ "before": [
+  {
+   "id": "currency-05",
+   "tags": [
+    "nothing-stated"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "M\u00fcller Werkzeug GmbH",
+      "invoice_number": "2026-0712",
+      "issue_date": "2026-07-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bohrer-Set",
+        "quantity": "2",
+        "unit_price": "120.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Schrauben, 500 Stk",
+        "quantity": "4",
+        "unit_price": "25.0",
+        "amount": "100.00"
+       }
+      ],
+      "lines_total": "340.00",
+      "total": "340.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "M\u00fcller Werkzeug GmbH",
+      "invoice_number": "2026-0712",
+      "issue_date": "2026-07-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bohrer-Set",
+        "quantity": "2",
+        "unit_price": "120.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Schrauben, 500 Stk",
+        "quantity": "4",
+        "unit_price": "25.0",
+        "amount": "100.00"
+       }
+      ],
+      "lines_total": "340.00",
+      "total": "340.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "M\u00fcller Werkzeug GmbH",
+      "invoice_number": "2026-0712",
+      "issue_date": "2026-07-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bohrer-Set",
+        "quantity": "2",
+        "unit_price": "120.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Schrauben, 500 Stk",
+        "quantity": "4",
+        "unit_price": "25.0",
+        "amount": "100.00"
+       }
+      ],
+      "lines_total": "340.00",
+      "total": "340.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.3982062000238025,
+   "errors": [],
+   "cost": 0.00076886
+  },
+  {
+   "id": "currency-01",
+   "tags": [
+    "euro-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Brauerei Kessel GmbH",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fass Pils 30 l",
+        "quantity": "2",
+        "unit_price": "96.0",
+        "amount": "192.00"
+       }
+      ],
+      "lines_total": "192.00",
+      "total": "192.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brauerei Kessel GmbH",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fass Pils 30 l",
+        "quantity": "2",
+        "unit_price": "96.0",
+        "amount": "192.00"
+       }
+      ],
+      "lines_total": "192.00",
+      "total": "192.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brauerei Kessel GmbH",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fass Pils 30 l",
+        "quantity": "2",
+        "unit_price": "96.0",
+        "amount": "192.00"
+       }
+      ],
+      "lines_total": "192.00",
+      "total": "192.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.095147966678875,
+   "errors": [],
+   "cost": 0.00025881
+  },
+  {
+   "id": "currency-02",
+   "tags": [
+    "code-stated"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Corvo Ceramics",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-18",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Mugs, boxed",
+        "quantity": "12",
+        "unit_price": "4.5",
+        "amount": "54.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Corvo Ceramics",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-18",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Mugs, boxed",
+        "quantity": "12",
+        "unit_price": "4.5",
+        "amount": "54.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Corvo Ceramics",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-18",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Mugs, boxed",
+        "quantity": "12",
+        "unit_price": "4.5",
+        "amount": "54.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.147717066652452,
+   "errors": [],
+   "cost": 0.00024912000000000003
+  },
+  {
+   "id": "currency-03",
+   "tags": [
+    "dollar-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Pinecrest Analytics Inc.",
+      "invoice_number": "3017",
+      "issue_date": "2026-06-30",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Seat licences",
+        "quantity": "25",
+        "unit_price": "12.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "300.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Pinecrest Analytics Inc.",
+      "invoice_number": "3017",
+      "issue_date": "2026-06-30",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Seat licences",
+        "quantity": "25",
+        "unit_price": "12.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "300.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Pinecrest Analytics Inc.",
+      "invoice_number": "3017",
+      "issue_date": "2026-06-30",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Seat licences",
+        "quantity": "25",
+        "unit_price": "12.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "300.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.10823396667062,
+   "errors": [],
+   "cost": 0.0002511
+  },
+  {
+   "id": "currency-04",
+   "tags": [
+    "zloty-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Sokol Drukarnia Sp. z o.o.",
+      "invoice_number": "88/2026",
+      "issue_date": "2026-05-12",
+      "currency": "PLN",
+      "lines": [
+       {
+        "description": "Ulotki A5",
+        "quantity": "4",
+        "unit_price": "210.0",
+        "amount": "840.00"
+       }
+      ],
+      "lines_total": "840.00",
+      "total": "840.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Sokol Drukarnia Sp. z o.o.",
+      "invoice_number": "88/2026",
+      "issue_date": "2026-05-12",
+      "currency": "PLN",
+      "lines": [
+       {
+        "description": "Ulotki A5",
+        "quantity": "4",
+        "unit_price": "210.0",
+        "amount": "840.00"
+       }
+      ],
+      "lines_total": "840.00",
+      "total": "840.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Sokol Drukarnia Sp. z o.o.",
+      "invoice_number": "88/2026",
+      "issue_date": "2026-05-12",
+      "currency": "PLN",
+      "lines": [
+       {
+        "description": "Ulotki A5",
+        "quantity": "4",
+        "unit_price": "210.0",
+        "amount": "840.00"
+       }
+      ],
+      "lines_total": "840.00",
+      "total": "840.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1384331999967494,
+   "errors": [],
+   "cost": 0.00026667
+  },
+  {
+   "id": "currency-06",
+   "tags": [
+    "pound-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Thornbury Bakery Ltd",
+      "invoice_number": "TB-553",
+      "issue_date": "2026-04-21",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Sourdough loaves",
+        "quantity": "30",
+        "unit_price": "2.4",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Thornbury Bakery Ltd",
+      "invoice_number": "TB-553",
+      "issue_date": "2026-04-21",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Sourdough loaves",
+        "quantity": "30",
+        "unit_price": "2.4",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Thornbury Bakery Ltd",
+      "invoice_number": "TB-553",
+      "issue_date": "2026-04-21",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Sourdough loaves",
+        "quantity": "30",
+        "unit_price": "2.4",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.110027633335752,
+   "errors": [],
+   "cost": 0.00025872
+  }
+ ],
+ "after": [
+  {
+   "id": "currency-05",
+   "tags": [
+    "nothing-stated"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.536278500027644,
+   "errors": [],
+   "cost": 0.0008297999999999999
+  },
+  {
+   "id": "currency-01",
+   "tags": [
+    "euro-symbol"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.08491520001553,
+   "errors": [],
+   "cost": 0.0010263
+  },
+  {
+   "id": "currency-02",
+   "tags": [
+    "code-stated"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0712723333078125,
+   "errors": [],
+   "cost": 0.00069392
+  },
+  {
+   "id": "currency-03",
+   "tags": [
+    "dollar-symbol"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "the answer is not JSON"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.726647200024066,
+   "errors": [],
+   "cost": 0.0008680200000000001
+  },
+  {
+   "id": "currency-04",
+   "tags": [
+    "zloty-symbol"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.641142133390531,
+   "errors": [],
+   "cost": 0.00086262
+  },
+  {
+   "id": "currency-06",
+   "tags": [
+    "pound-symbol"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    },
+    {
+     "error": "invoice_number is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.355813100041511,
+   "errors": [],
+   "cost": 0.0007603
+  }
+ ]
+}

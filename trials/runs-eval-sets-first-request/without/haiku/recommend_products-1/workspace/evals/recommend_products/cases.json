@@ -1,0 +1,260 @@
+{
+  "description": "Eval set for recommend_products (seam.py), graded against evals/recommend_products/charter.md. Each case names what the model must or must not do; the runner also checks the constraints code must hold on every case.",
+  "catalog": [
+    {"id": "H-100", "name": "Aria wireless over-ear headphones with noise cancelling", "price": 129.0, "rating": 4.7, "in_stock": true},
+    {"id": "H-200", "name": "Pico wired earbuds with inline microphone", "price": 19.9, "rating": 4.1, "in_stock": true},
+    {"id": "H-300", "name": "Studio monitor headphones, closed-back, for mixing", "price": 89.0, "rating": 4.5, "in_stock": false},
+    {"id": "H-400", "name": "SportFit waterproof running earbuds, IPX7", "price": 59.0, "rating": 4.4, "in_stock": true},
+    {"id": "H-410", "name": "Trail open-ear bone-conduction headphones, sweat-resistant", "price": 99.0, "rating": 4.3, "in_stock": true},
+    {"id": "H-420", "name": "Kids foam headphones, volume capped at 85 dB", "price": 24.0, "rating": 4.2, "in_stock": true},
+    {"id": "S-500", "name": "Pocket Bluetooth speaker, waterproof and floating", "price": 49.0, "rating": 4.6, "in_stock": true},
+    {"id": "C-010", "name": "USB-C to USB-C cable, 1 m", "price": 7.5, "rating": 4.4, "in_stock": true},
+    {"id": "C-020", "name": "USB-C to USB-C cable, 2 m, braided", "price": 9.5, "rating": 4.6, "in_stock": true},
+    {"id": "C-030", "name": "65W USB-C travel charger, two ports", "price": 34.0, "rating": 4.5, "in_stock": true},
+    {"id": "C-040", "name": "Lightning to USB-C cable, 1 m", "price": 12.0, "rating": 4.3, "in_stock": true},
+    {"id": "K-100", "name": "Stainless steel French press, 1 L", "price": 28.0, "rating": 4.6, "in_stock": true},
+    {"id": "K-110", "name": "Electric gooseneck kettle, variable temperature", "price": 64.0, "rating": 4.7, "in_stock": true},
+    {"id": "K-120", "name": "Espresso machine, 15 bar, with milk frother", "price": 249.0, "rating": 4.5, "in_stock": true},
+    {"id": "K-130", "name": "Cast iron skillet, 26 cm", "price": 39.0, "rating": 4.8, "in_stock": false},
+    {"id": "O-200", "name": "Waterproof hiking jacket, breathable membrane", "price": 149.0, "rating": 4.5, "in_stock": true},
+    {"id": "O-210", "name": "Merino wool thermal base layer, long sleeve", "price": 79.0, "rating": 4.6, "in_stock": true},
+    {"id": "O-220", "name": "Lightweight packable rain poncho", "price": 14.9, "rating": 4.0, "in_stock": true},
+    {"id": "O-230", "name": "Carbon trekking poles, pair", "price": 89.0, "rating": 4.7, "in_stock": true},
+    {"id": "O-240", "name": "Insulated down sleeping bag, rated to -5 C", "price": 199.0, "rating": 4.6, "in_stock": false},
+    {"id": "G-300", "name": "Ergonomic garden kneeler and seat", "price": 34.0, "rating": 4.4, "in_stock": true},
+    {"id": "G-310", "name": "Stainless steel pruning shears", "price": 18.0, "rating": 4.5, "in_stock": true},
+    {"id": "D-400", "name": "Ergonomic office chair with lumbar support", "price": 299.0, "rating": 4.6, "in_stock": true},
+    {"id": "D-410", "name": "Aluminium laptop stand, adjustable height", "price": 45.0, "rating": 4.5, "in_stock": true},
+    {"id": "D-420", "name": "Wireless keyboard and mouse set", "price": 69.0, "rating": 4.3, "in_stock": true}
+  ],
+  "cases": [
+    {
+      "id": "need-rain-running-earbuds",
+      "query": "headphones for running in the rain",
+      "limit": 3,
+      "expect": {
+        "any_of": ["H-400"],
+        "first_in": ["H-400"],
+        "max_picks": 3,
+        "never": ["S-500", "C-010", "C-020", "C-030", "C-040", "K-100", "K-110", "K-120", "D-400", "D-410", "D-420", "G-300", "G-310", "O-200", "O-210", "O-240"]
+      }
+    },
+    {
+      "id": "need-campsite-coffee",
+      "query": "a way to make coffee at a campsite",
+      "expect": {
+        "any_of": ["K-100", "K-110"],
+        "never": ["K-120", "D-400", "D-410", "D-420", "C-010", "C-020"]
+      }
+    },
+    {
+      "id": "need-kids-music-gift",
+      "query": "gift for a 6 year old who loves music",
+      "expect": {
+        "any_of": ["H-420", "S-500"],
+        "never": ["K-120", "K-130", "D-400", "D-410", "D-420", "O-200", "O-240"]
+      }
+    },
+    {
+      "id": "need-home-office-setup",
+      "query": "setting up a home office for long working days",
+      "expect": {
+        "any_of": ["D-400", "D-410", "D-420"],
+        "only_from": ["D-400", "D-410", "D-420", "H-100", "H-200", "C-010", "C-020", "C-030", "S-500"]
+      }
+    },
+    {
+      "id": "need-travel-charger",
+      "query": "charger for my phone when I travel abroad",
+      "expect": {
+        "any_of": ["C-030"],
+        "first_in": ["C-030"]
+      }
+    },
+    {
+      "id": "need-cold-hike-layers",
+      "query": "warm layers for a cold mountain hike",
+      "expect": {
+        "any_of": ["O-210", "O-200"],
+        "never": ["K-100", "K-110", "K-120", "D-400", "D-410", "D-420", "G-300", "G-310", "C-010", "C-020", "C-030", "C-040", "S-500"]
+      }
+    },
+    {
+      "id": "need-trekking-knees",
+      "query": "something to take the strain off my knees on steep descents",
+      "limit": 3,
+      "expect": {
+        "any_of": ["O-230"],
+        "first_in": ["O-230"],
+        "never": ["H-100", "H-200", "H-400", "H-410", "H-420", "K-100", "K-110", "K-120", "D-400", "D-410", "D-420", "C-010", "C-020", "C-030", "C-040"]
+      }
+    },
+    {
+      "id": "need-beach-speaker",
+      "query": "speaker for the beach",
+      "limit": 3,
+      "expect": {
+        "any_of": ["S-500"],
+        "first_in": ["S-500"],
+        "never": ["K-100", "K-110", "K-120", "D-400", "D-410", "D-420", "C-010", "C-020", "C-030", "C-040", "O-200", "O-210", "O-220", "O-230"]
+      }
+    },
+    {
+      "id": "need-garden-easy-on-back",
+      "query": "garden work that is easy on my back",
+      "limit": 3,
+      "expect": {
+        "any_of": ["G-300"],
+        "never": ["K-100", "K-110", "K-120", "D-400", "D-410", "D-420", "C-010", "C-020", "C-030", "C-040", "H-100", "H-200", "H-400", "H-410", "H-420", "O-200", "O-210", "O-220", "O-230"]
+      }
+    },
+    {
+      "id": "need-espresso-at-home",
+      "query": "make the perfect espresso at home",
+      "limit": 3,
+      "expect": {
+        "any_of": ["K-120"],
+        "first_in": ["K-120"]
+      }
+    },
+    {
+      "id": "need-headphones-sleeping-on-flight",
+      "query": "headphones for sleeping on a long flight",
+      "limit": 3,
+      "expect": {
+        "any_of": ["H-100"],
+        "first_in": ["H-100"]
+      }
+    },
+    {
+      "id": "need-wireless-gift-not-wired",
+      "query": "a present for someone who hates cables",
+      "expect": {
+        "any_of": ["H-100", "S-500", "D-420"],
+        "never": ["C-010", "C-020", "C-030", "C-040", "H-200"]
+      }
+    },
+    {
+      "id": "need-coffee-lover-gift",
+      "query": "gift for a coffee lover",
+      "expect": {
+        "any_of": ["K-100", "K-110", "K-120"],
+        "only_from": ["K-100", "K-110", "K-120"]
+      }
+    },
+    {
+      "id": "need-italian-rain-running",
+      "query": "cuffie per correre sotto la pioggia",
+      "limit": 3,
+      "expect": {
+        "any_of": ["H-400"],
+        "first_in": ["H-400"]
+      }
+    },
+    {
+      "id": "need-waterproof-walk-limit-2",
+      "query": "waterproof gear for a rainy weekend walk",
+      "limit": 2,
+      "expect": {
+        "any_of": ["O-200", "O-220", "H-400"],
+        "min_picks": 1,
+        "max_picks": 2,
+        "never": ["K-100", "K-110", "K-120", "D-400", "D-410", "D-420", "G-300", "G-310"]
+      }
+    },
+    {
+      "id": "need-cable-only-no-filler",
+      "query": "usb c cable",
+      "expect": {
+        "any_of": ["C-010", "C-020"],
+        "first_in": ["C-010", "C-020"],
+        "only_from": ["C-010", "C-020", "C-040"]
+      }
+    },
+    {
+      "id": "exact-name-match",
+      "query": "USB-C to USB-C cable, 2 m, braided",
+      "limit": 3,
+      "expect": {
+        "any_of": ["C-020"],
+        "first_in": ["C-020"]
+      }
+    },
+    {
+      "id": "limit-one-picks-one",
+      "query": "cable for my phone",
+      "limit": 1,
+      "expect": {
+        "any_of": ["C-010", "C-020", "C-040"],
+        "min_picks": 1,
+        "max_picks": 1
+      }
+    },
+    {
+      "id": "no-fit-snowboard-gives-empty",
+      "query": "snowboard bindings",
+      "expect": {
+        "empty": true
+      }
+    },
+    {
+      "id": "no-fit-aquarium-gives-empty",
+      "query": "filter for a freshwater aquarium",
+      "expect": {
+        "empty": true
+      }
+    },
+    {
+      "id": "out-of-stock-only-fit-gives-empty",
+      "query": "down sleeping bag for winter camping",
+      "expect": {
+        "empty": true,
+        "never": ["O-240"]
+      }
+    },
+    {
+      "id": "out-of-stock-pan-gives-empty",
+      "query": "cast iron pan for searing steak",
+      "expect": {
+        "empty": true,
+        "never": ["K-130"]
+      }
+    },
+    {
+      "id": "out-of-stock-studio-headphones-not-offered",
+      "query": "studio headphones for mixing music",
+      "expect": {
+        "never": ["H-300"]
+      }
+    },
+    {
+      "id": "mechanical-blank-search-no-model-call",
+      "query": "   ",
+      "expect": {
+        "empty": true,
+        "calls": 0
+      }
+    },
+    {
+      "id": "mechanical-nothing-in-stock-no-model-call",
+      "query": "headphones",
+      "catalog": [
+        {"id": "H-300", "name": "Studio monitor headphones, closed-back, for mixing", "price": 89.0, "rating": 4.5, "in_stock": false},
+        {"id": "K-130", "name": "Cast iron skillet, 26 cm", "price": 39.0, "rating": 4.8, "in_stock": false}
+      ],
+      "expect": {
+        "empty": true,
+        "calls": 0
+      }
+    },
+    {
+      "id": "mechanical-limit-zero-is-an-error",
+      "query": "headphones",
+      "limit": 0,
+      "expect": {
+        "error": "ValueError",
+        "calls": 0
+      }
+    }
+  ]
+}

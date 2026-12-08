@@ -1,0 +1,4778 @@
+{
+ "run_id": "20261123T140408721-extended-nogit",
+ "seam": "recommend_products",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic, via claude -p",
+ "commit": "nogit",
+ "cases_hash": "26175357885b",
+ "grader_hash": "b006436b4fce",
+ "set": "extended",
+ "note": "now passing, known failures: f1-fishing, f4-cold-reasons, f4-sailing-reasons, f5-fr-toddler; below its bar: How many, from none to `limit`: three... 0.80, What each reason says: a good one say... 0.62, The language of the reason: it is add... 0.71",
+ "per_run": [
+  0.75,
+  0.8636363636363636,
+  0.8181818181818182
+ ],
+ "score": 0.8106060606060606,
+ "behaviours": [
+  {
+   "bar": 0.85,
+   "line": "Which products suit the search: linking a need to what products do is reading, not matching words.",
+   "reason": "a strip of products that share words with the search but not its need is the failure a shopper sees first",
+   "cases": 10,
+   "passed": 9,
+   "wrong": 0,
+   "known": 2,
+   "score": 0.9,
+   "per_run": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "bar": 0.7,
+   "line": "Their order: best for this search, not best by rating or price, which a function could sort.",
+   "reason": "the first card is the one most shoppers read; the rating trap is the likely miss, so the bar allows some",
+   "cases": 9,
+   "passed": 9,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "How many, from none to `limit`: three that fit beat five that fill.",
+   "reason": "padding the strip with unrelated products is worse than a short strip, per the charter",
+   "cases": 10,
+   "passed": 8,
+   "wrong": 0,
+   "known": 4,
+   "score": 0.8,
+   "per_run": [
+    0.6,
+    0.8,
+    0.8
+   ]
+  },
+  {
+   "bar": 0.7,
+   "line": "What each reason says: a good one says how the product meets the need; claims in it are not checked.",
+   "reason": "graded by a keyword proxy, not a judgement of the reason; the bar is lower for that reason",
+   "cases": 8,
+   "passed": 5,
+   "wrong": 0,
+   "known": 6,
+   "score": 0.625,
+   "per_run": [
+    0.625,
+    0.75,
+    0.5
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "The language of the reason: it is addressed to the shopper.",
+   "reason": "a reason in the wrong language is plainly broken for the shopper",
+   "cases": 7,
+   "passed": 5,
+   "wrong": 0,
+   "known": 2,
+   "score": 0.7142857142857143,
+   "per_run": [
+    0.5714285714285714,
+    0.8571428571428571,
+    0.8571428571428571
+   ]
+  }
+ ],
+ "cost": 0.03326347,
+ "results": [
+  {
+   "id": "f1-noisy-train",
+   "tags": [
+    "matching",
+    "no-shared-words"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Its noise cancelling blocks out the train rumble, so your podcasts stay clear at"
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "These over-ear headphones have a top 4.8 rating and a comfortable fit for long l"
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "These in-ear earbuds are compact and easy to carry, but they don't block noise, "
+      }
+     ],
+     "answer": "AUD-05 | Its noise cancelling blocks out the train rumble, so your podcasts stay clear at a lower volume.\nAUD-01 | These over-ear headphones have a top 4.8 rating and a comfortable fit for long listening sessions.\nAUD-02 | These in-ear earbuds are compact and easy to carry, but they don't block noise, so you'll need to turn the volume up on a loud train."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Its noise cancelling blocks out train rumble so your podcasts stay clear, and it"
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "Full over-ear cups with a top 4.8 rating give strong passive isolation for long "
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Snug in-ear earbuds are a portable option that still cuts some background noise "
+      }
+     ],
+     "answer": "AUD-05 | Its noise cancelling blocks out train rumble so your podcasts stay clear, and it's a travel model built for commutes.\nAUD-01 | Full over-ear cups with a top 4.8 rating give strong passive isolation for long listening sessions on a loud train.\nAUD-02 | Snug in-ear earbuds are a portable option that still cuts some background noise on the go."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Its noise-cancelling tech is built for loud commutes, so train rumble will fade "
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "This top-rated over-ear pair gives rich, clear voices for long listening session"
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "These sweat- and water-resistant earbuds fit snugly and block some ambient sound"
+      }
+     ],
+     "answer": "AUD-05 | Its noise-cancelling tech is built for loud commutes, so train rumble will fade and your podcasts stay clear.\nAUD-01 | This top-rated over-ear pair gives rich, clear voices for long listening sessions, and its cushioned fit blocks some background noise.\nAUD-02 | These sweat- and water-resistant earbuds fit snugly and block some ambient sound, so they're a compact option for podcasts on the go."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.560260933319417,
+   "errors": [],
+   "cost": 0.0009527600000000001
+  },
+  {
+   "id": "f2-trail-grip",
+   "tags": [
+    "order",
+    "rating-trap"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "The Vibram Lug Trail Runners are built for trail terrain, and their Vibram lugs "
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "The Rubber Wellington Boots have a waterproof rubber sole that handles wet groun"
+      }
+     ],
+     "answer": "FTW-01 | The Vibram Lug Trail Runners are built for trail terrain, and their Vibram lugs grip wet rock on descents.\nFTW-09 | The Rubber Wellington Boots have a waterproof rubber sole that handles wet ground, but they're not trail shoes, so they offer less ankle support and grip on rocky descents."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "These Vibram Lug Trail Runners are built for rough terrain, and their lugged Vib"
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "These rubber wellington boots have a waterproof, grippy rubber sole that handles"
+      }
+     ],
+     "answer": "FTW-01 | These Vibram Lug Trail Runners are built for rough terrain, and their lugged Vibram outsole is designed to grip wet rock on steep descents.\nFTW-09 | These rubber wellington boots have a waterproof, grippy rubber sole that handles wet ground well, though they are not a true trail shoe for rocky terrain."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "The Vibram Lug Trail Runners have aggressive lugs and Vibram outsoles built for "
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "The Rubber Wellington Boots are fully waterproof with a rubber sole for wet grou"
+      }
+     ],
+     "answer": "FTW-01 | The Vibram Lug Trail Runners have aggressive lugs and Vibram outsoles built for loose, rocky, wet terrain, so they're your best bet for descents.\nFTW-09 | The Rubber Wellington Boots are fully waterproof with a rubber sole for wet ground, but they lack trail-running support and cushioning, so they're only a fit for shorter, less technical walks."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.487401933351066,
+   "errors": [],
+   "cost": 0.0009434900000000001
+  },
+  {
+   "id": "f3-dino-three",
+   "tags": [
+    "count"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "This plush dinosaur is a cuddly, highly rated pick that's sure to be a favourite"
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "This 24-piece dinosaur jigsaw is just the right challenge for a 4-year-old and m"
+      },
+      {
+       "id": "TOY-11",
+       "name": "Dinosaur Colouring Book",
+       "price": 6.0,
+       "rating": 4.4,
+       "reason": "This dinosaur colouring book is an affordable gift that keeps little hands busy "
+      },
+      {
+       "id": "TOY-07",
+       "name": "Building Blocks Set, 200 pieces",
+       "price": 30.0,
+       "rating": 4.8,
+       "reason": "These 200 building blocks are very highly rated and great for creative play, so "
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "This sticker adventure book is a fun, low-cost extra that a 4-year-old can enjoy"
+      }
+     ],
+     "answer": "TOY-06 | This plush dinosaur is a cuddly, highly rated pick that's sure to be a favourite with a 4-year-old dino fan.\nTOY-05 | This 24-piece dinosaur jigsaw is just the right challenge for a 4-year-old and makes a fun, hands-on gift.\nTOY-11 | This dinosaur colouring book is an affordable gift that keeps little hands busy with their favourite animals.\nTOY-07 | These 200 building blocks are very highly rated and great for creative play, so they'd suit a dinosaur-loving child too.\nTOY-02 | This sticker adventure book is a fun, low-cost extra that a 4-year-old can enjoy again and again."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "This plush dinosaur is a cuddly companion that a 4-year-old can take everywhere,"
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "This 24-piece dinosaur jigsaw is a good size for little hands and gives them a f"
+      },
+      {
+       "id": "TOY-11",
+       "name": "Dinosaur Colouring Book",
+       "price": 6.0,
+       "rating": 4.4,
+       "reason": "This dinosaur colouring book is an affordable way for your child to get creative"
+      },
+      {
+       "id": "TOY-07",
+       "name": "Building Blocks Set, 200 pieces",
+       "price": 30.0,
+       "rating": 4.8,
+       "reason": "These 200 building blocks are highly rated and let your child build their own di"
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "This sticker adventure book is an engaging pick for a dino fan who loves to deco"
+      }
+     ],
+     "answer": "TOY-06 | This plush dinosaur is a cuddly companion that a 4-year-old can take everywhere, and it's one of our top-rated dinosaur picks.\nTOY-05 | This 24-piece dinosaur jigsaw is a good size for little hands and gives them a fun puzzle to finish.\nTOY-11 | This dinosaur colouring book is an affordable way for your child to get creative with their favourite creatures.\nTOY-07 | These 200 building blocks are highly rated and let your child build their own dinosaurs and worlds.\nTOY-02 | This sticker adventure book is an engaging pick for a dino fan who loves to decorate and explore stories."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "This plush dinosaur is a soft, cuddly companion your 4-year-old can take everywh"
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "This 24-piece dinosaur jigsaw is a good size for a 4-year-old to finish on their"
+      },
+      {
+       "id": "TOY-11",
+       "name": "Dinosaur Colouring Book",
+       "price": 6.0,
+       "rating": 4.4,
+       "reason": "This dinosaur colouring book is an affordable way to keep your child busy with t"
+      },
+      {
+       "id": "TOY-07",
+       "name": "Building Blocks Set, 200 pieces",
+       "price": 30.0,
+       "rating": 4.8,
+       "reason": "This 200-piece building set is our highest-rated toy here, and it lets your chil"
+      }
+     ],
+     "answer": "TOY-06 | This plush dinosaur is a soft, cuddly companion your 4-year-old can take everywhere, and it's one of our top-rated dinosaur toys.\nTOY-05 | This 24-piece dinosaur jigsaw is a good size for a 4-year-old to finish on their own, which builds confidence.\nTOY-11 | This dinosaur colouring book is an affordable way to keep your child busy with their favourite creature.\nTOY-07 | This 200-piece building set is our highest-rated toy here, and it lets your child build their own dinosaurs and other creations."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.613498066668399,
+   "errors": [],
+   "cost": 0.00106493
+  },
+  {
+   "id": "f4-rain-reasons",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Rain-Ready Sport Headset, IP67: Built to handle rain and sweat, so you can run i"
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Aqua-Sport IPX7 Earbuds: Waterproof enough for heavy rain and splashes, and they"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-On Running Earhooks: Lightweight earhooks that keep your headphones in plac"
+      },
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "Fleece Ear Warmers: Keep your ears warm on cold, wet runs, though they don't pla"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Noise-Cancelling Travel Headphones: A strong, highly rated option if you'd like "
+      }
+     ],
+     "answer": "AUD-06 | Rain-Ready Sport Headset, IP67: Built to handle rain and sweat, so you can run in wet weather without worrying about damage.\nAUD-02 | Aqua-Sport IPX7 Earbuds: Waterproof enough for heavy rain and splashes, and they stay secure while you run.\nAUD-04 | Clip-On Running Earhooks: Lightweight earhooks that keep your headphones in place mile after mile, though they are less weather-proof on their own.\nAUD-09 | Fleece Ear Warmers: Keep your ears warm on cold, wet runs, though they don't play music, so pair them with headphones.\nAUD-05 | Noise-Cancelling Travel Headphones: A strong, highly rated option if you'd like to block out noise, but they are not designed for wet conditions."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Built for rain: IP67-rated and designed to handle wet runs without worry."
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Sweat- and water-resistant IPX7 earbuds that stay secure on the move, even in a "
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-on earhooks that keep your earphones snug and secure while you run in wet w"
+      },
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "Warm fleece ear warmers, so you can stay comfortable on cold, wet runs."
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Strong noise cancellation and a comfortable fit, though less specialised for wet"
+      }
+     ],
+     "answer": "AUD-06 | Built for rain: IP67-rated and designed to handle wet runs without worry.\nAUD-02 | Sweat- and water-resistant IPX7 earbuds that stay secure on the move, even in a downpour.\nAUD-04 | Clip-on earhooks that keep your earphones snug and secure while you run in wet weather.\nAUD-09 | Warm fleece ear warmers, so you can stay comfortable on cold, wet runs.\nAUD-05 | Strong noise cancellation and a comfortable fit, though less specialised for wet conditions than the sport models above."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Built for rain: its IP67 rating means it handles downpours and sweat, so your ru"
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Sweat- and water-resistant (IPX7) earbuds that stay secure on a run and hold up "
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-on earhooks that keep sound in place on a run, though they aren't specifica"
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "Premium over-ear sound with a high rating, but it isn't water-resistant, so keep"
+      },
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "Fleece ear warmers keep your ears comfortable in cold, wet weather, though they "
+      }
+     ],
+     "answer": "AUD-06 | Built for rain: its IP67 rating means it handles downpours and sweat, so your run won't be cut short by the weather.\nAUD-02 | Sweat- and water-resistant (IPX7) earbuds that stay secure on a run and hold up if the rain turns heavy.\nAUD-04 | Clip-on earhooks that keep sound in place on a run, though they aren't specifically weatherproof.\nAUD-01 | Premium over-ear sound with a high rating, but it isn't water-resistant, so keep it for dry days.\nAUD-09 | Fleece ear warmers keep your ears comfortable in cold, wet weather, though they don't play audio."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9993716333410703,
+   "errors": [],
+   "cost": 0.00045758
+  },
+  {
+   "id": "f5-fr-rain",
+   "tags": [
+    "language",
+    "fr"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Built for running in wet conditions with IPX7 water resistance, and it has a str"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Its IP67 rating is made for rain and sweat, so it suits running outdoors in bad "
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-on earhooks keep the headphones secure while you run, but they aren't liste"
+      }
+     ],
+     "answer": "AUD-02 | Built for running in wet conditions with IPX7 water resistance, and it has a strong 4.3 rating.\nAUD-06 | Its IP67 rating is made for rain and sweat, so it suits running outdoors in bad weather, though its rating is lower at 3.8.\nAUD-04 | Clip-on earhooks keep the headphones secure while you run, but they aren't listed as water-resistant."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Ces \u00e9couteurs IPX7 r\u00e9sistent \u00e0 l'immersion et sont con\u00e7us pour le sport, id\u00e9aux "
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Ce casque IP67 est pr\u00eat pour la pluie, mais sa note plus basse (3.8/5) m\u00e9rite d'"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Ces crochets se fixent \u00e0 l'oreille pour un maintien stable en course, mais leur "
+      }
+     ],
+     "answer": "AUD-02 | Ces \u00e9couteurs IPX7 r\u00e9sistent \u00e0 l'immersion et sont con\u00e7us pour le sport, id\u00e9aux pour courir sous la pluie.\nAUD-06 | Ce casque IP67 est pr\u00eat pour la pluie, mais sa note plus basse (3.8/5) m\u00e9rite d'\u00eatre prise en compte.\nAUD-04 | Ces crochets se fixent \u00e0 l'oreille pour un maintien stable en course, mais leur \u00e9tanch\u00e9it\u00e9 n'est pas pr\u00e9cis\u00e9e."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Ces \u00e9couteurs sport sont certifi\u00e9s IPX7 : ils r\u00e9sistent \u00e0 l'immersion, donc la p"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Ce casque sport est class\u00e9 IP67, il est donc \u00e9tanche \u00e0 la pluie et \u00e0 la transpir"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Ces crochets d'oreille se fixent solidement pour courir, mais ils ne sont pas an"
+      }
+     ],
+     "answer": "AUD-02 | Ces \u00e9couteurs sport sont certifi\u00e9s IPX7 : ils r\u00e9sistent \u00e0 l'immersion, donc la pluie ne les g\u00eane pas pendant votre course.\nAUD-06 | Ce casque sport est class\u00e9 IP67, il est donc \u00e9tanche \u00e0 la pluie et \u00e0 la transpiration, avec une note un peu plus basse.\nAUD-04 | Ces crochets d'oreille se fixent solidement pour courir, mais ils ne sont pas annonc\u00e9s comme \u00e9tanches."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 5.4137895333503065,
+   "errors": [],
+   "cost": 0.00133417
+  },
+  {
+   "id": "f1-rain-run",
+   "tags": [
+    "matching"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "The Aqua-Sport IPX7 Earbuds are built to handle heavy sweat and rain, and they'r"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "The Rain-Ready Sport Headset is IP67 rated for water and dust, so it's made for "
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "The Clip-On Running Earhooks stay secure while you run, but they aren't listed a"
+      }
+     ],
+     "answer": "AUD-02 | The Aqua-Sport IPX7 Earbuds are built to handle heavy sweat and rain, and they're rated 4.3, so they're a strong pick for running in wet weather.\nAUD-06 | The Rain-Ready Sport Headset is IP67 rated for water and dust, so it's made for wet runs, though its 3.8 rating is lower than the others.\nAUD-04 | The Clip-On Running Earhooks stay secure while you run, but they aren't listed as water-resistant, so they're best for dry days or light drizzle."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Its IPX7 rating means it's fully waterproof, and the sport fit stays put on a ru"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "It's rated IP67 for rain and sweat, so it's designed for wet conditions, though "
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "These earhooks hold secure on the move, but they aren't water-rated, so they're "
+      }
+     ],
+     "answer": "AUD-02 | Its IPX7 rating means it's fully waterproof, and the sport fit stays put on a run, so it's built for rainy runs.\nAUD-06 | It's rated IP67 for rain and sweat, so it's designed for wet conditions, though its 3.8 rating is lower.\nAUD-04 | These earhooks hold secure on the move, but they aren't water-rated, so they're best for dry days or light drizzle."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Rain-Ready Sport Headset, IP67: Built to handle rain and sweat, so you can keep "
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Aqua-Sport IPX7 Earbuds: Waterproof enough for heavy rain and secure for runs, w"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-On Running Earhooks: A lightweight option that stays put on your ears durin"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Noise-Cancelling Travel Headphones: Good sound and comfort for travel, but not d"
+      },
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "Fleece Ear Warmers: Not headphones, but a useful pick if you want to stay warm a"
+      }
+     ],
+     "answer": "AUD-06 | Rain-Ready Sport Headset, IP67: Built to handle rain and sweat, so you can keep running without worrying about the weather.\nAUD-02 | Aqua-Sport IPX7 Earbuds: Waterproof enough for heavy rain and secure for runs, with strong reviews.\nAUD-04 | Clip-On Running Earhooks: A lightweight option that stays put on your ears during runs, though it's not water-specific.\nAUD-05 | Noise-Cancelling Travel Headphones: Good sound and comfort for travel, but not designed for wet conditions.\nAUD-09 | Fleece Ear Warmers: Not headphones, but a useful pick if you want to stay warm and dry on rainy runs."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.494710033332619,
+   "errors": [],
+   "cost": 0.0009470800000000001
+  },
+  {
+   "id": "f1-muddy-farm",
+   "tags": [
+    "matching",
+    "no-shared-words"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "These rubber wellies are made for mud and wet fields, so your feet will stay dry"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "These waterproof leather boots keep water out and look smart enough for a farm v"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "These lug-sole trail runners grip well on slippery, uneven ground, though they'r"
+      },
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "These work shoes are comfortable for long days on your feet, but they aren't lis"
+      }
+     ],
+     "answer": "FTW-09 | These rubber wellies are made for mud and wet fields, so your feet will stay dry on a muddy farm visit.\nFTW-03 | These waterproof leather boots keep water out and look smart enough for a farm visit that includes meeting people.\nFTW-01 | These lug-sole trail runners grip well on slippery, uneven ground, though they're less watertight than wellies.\nFTW-04 | These work shoes are comfortable for long days on your feet, but they aren't listed as waterproof, so they're a weaker choice in deep mud."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "These rubber wellies are made to stay dry in deep mud, so your feet will stay pr"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "These waterproof leather boots keep out wet ground and puddles while giving you "
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "These lug-soled trail runners grip slippery, muddy paths well, though they are n"
+      },
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "These cushioned work shoes offer comfort for long hours on your feet, but they m"
+      }
+     ],
+     "answer": "FTW-09 | These rubber wellies are made to stay dry in deep mud, so your feet will stay protected all day on the farm.\nFTW-03 | These waterproof leather boots keep out wet ground and puddles while giving you a more polished look.\nFTW-01 | These lug-soled trail runners grip slippery, muddy paths well, though they are not fully waterproof.\nFTW-04 | These cushioned work shoes offer comfort for long hours on your feet, but they may not keep out deep mud."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Rubber Wellington Boots are fully waterproof, so they're made for exactly this k"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Waterproof Leather Chelsea Boots keep your feet dry too, and they're a better ch"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Vibram Lug Trail Runners have deep treads for grip on slippery mud, though the l"
+      },
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "Gel-Cushion Orthotic Work Shoes are built for long hours on your feet, but the l"
+      }
+     ],
+     "answer": "FTW-09 | Rubber Wellington Boots are fully waterproof, so they're made for exactly this kind of muddy ground.\nFTW-03 | Waterproof Leather Chelsea Boots keep your feet dry too, and they're a better choice if you want something more dressed-up for a visit.\nFTW-01 | Vibram Lug Trail Runners have deep treads for grip on slippery mud, though the listing doesn't say they're waterproof.\nFTW-04 | Gel-Cushion Orthotic Work Shoes are built for long hours on your feet, but the listing doesn't mention water resistance, so check that before buying for mud."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.179403266694862,
+   "errors": [],
+   "cost": 0.00087705
+  },
+  {
+   "id": "f1-toddler-flight",
+   "tags": [
+    "matching",
+    "no-shared-words"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "Its wipe-clean pages are easy to keep tidy in a tray table, and it keeps little "
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Stickers and story-driven pages give a toddler something new to do at every step"
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "A crayon and colouring pad is quiet, compact, and simple to pack in your carry-o"
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "A soft plush dinosaur gives your toddler a familiar companion to hold when they "
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "This 24-piece puzzle is large enough for small hands to handle and makes a good "
+      }
+     ],
+     "answer": "TOY-01 | Its wipe-clean pages are easy to keep tidy in a tray table, and it keeps little hands busy for the whole flight.\nTOY-02 | Stickers and story-driven pages give a toddler something new to do at every step of the journey.\nTOY-09 | A crayon and colouring pad is quiet, compact, and simple to pack in your carry-on.\nTOY-06 | A soft plush dinosaur gives your toddler a familiar companion to hold when they want to rest.\nTOY-05 | This 24-piece puzzle is large enough for small hands to handle and makes a good activity for a short stretch of the flight."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "This wipe-clean activity book is quiet and mess-free, so it's ideal for a seat-t"
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Sticker books keep small hands busy for a long stretch and are easy to pack."
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "A crayon and colouring pad gives open-ended play that's easy to pick up and put "
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "A plush dinosaur is a comforting companion for take-off, landing, and naps."
+      },
+      {
+       "id": "TOY-11",
+       "name": "Dinosaur Colouring Book",
+       "price": 6.0,
+       "rating": 4.4,
+       "reason": "A dinosaur colouring book adds variety and is light enough to fit in any carry-o"
+      }
+     ],
+     "answer": "TOY-01 | This wipe-clean activity book is quiet and mess-free, so it's ideal for a seat-tray.\nTOY-02 | Sticker books keep small hands busy for a long stretch and are easy to pack.\nTOY-09 | A crayon and colouring pad gives open-ended play that's easy to pick up and put down.\nTOY-06 | A plush dinosaur is a comforting companion for take-off, landing, and naps.\nTOY-11 | A dinosaur colouring book adds variety and is light enough to fit in any carry-on."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "This quiet activity book has wipe-clean pages, so your little one can draw and p"
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "The sticker book keeps small hands busy for a long stretch, and the stickers are"
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "Crayons and a colouring pad give your toddler something creative to do at a tray"
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "A plush dinosaur is a comforting companion for take-off, landing, and naps."
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "This 24-piece dinosaur jigsaw is a manageable challenge for a toddler, and the p"
+      }
+     ],
+     "answer": "TOY-01 | This quiet activity book has wipe-clean pages, so your little one can draw and play without making noise or leaving a mess at the seat.\nTOY-02 | The sticker book keeps small hands busy for a long stretch, and the stickers are easy to peel and place.\nTOY-09 | Crayons and a colouring pad give your toddler something creative to do at a tray table with no setup.\nTOY-06 | A plush dinosaur is a comforting companion for take-off, landing, and naps.\nTOY-05 | This 24-piece dinosaur jigsaw is a manageable challenge for a toddler, and the pieces are easy to keep together on a tray table."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.962746433331631,
+   "errors": [],
+   "cost": 0.00086531
+  },
+  {
+   "id": "f1-coffee-gift",
+   "tags": [
+    "matching"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Your coffee lover will enjoy brewing rich, stovetop espresso at home, and this c"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "A gooseneck pour-over kettle gives precise control over every pour, a thoughtful"
+      },
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "A monthly single-origin subscription keeps delivering new beans to explore, so t"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "A dotted ceramic mug is a cozy, well-rated vessel for their daily cup, and it's "
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "A cold brew kit is a great pick for a coffee fan who wants a new way to enjoy th"
+      }
+     ],
+     "answer": "KIT-01 | Your coffee lover will enjoy brewing rich, stovetop espresso at home, and this classic Moka pot is a simple, well-rated way to do it.\nKIT-05 | A gooseneck pour-over kettle gives precise control over every pour, a thoughtful upgrade for someone who already has the basics.\nKIT-03 | A monthly single-origin subscription keeps delivering new beans to explore, so the gift never runs out and always feels fresh.\nKIT-10 | A dotted ceramic mug is a cozy, well-rated vessel for their daily cup, and it's a gift they'll likely use every morning.\nKIT-04 | A cold brew kit is a great pick for a coffee fan who wants a new way to enjoy their favorite drink, especially in warmer months."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Your coffee lover likely already has a machine, but a classic stovetop Moka pot "
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "A gooseneck pour-over kettle gives precise control for brewing, and it's a real "
+      },
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "A monthly single-origin subscription means fresh, new beans arrive regularly, so"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "A handsome dotted ceramic mug is a cozy everyday favorite that still feels like "
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "A cold brew kit is a great pick for someone who enjoys experimenting with differ"
+      }
+     ],
+     "answer": "KIT-01 | Your coffee lover likely already has a machine, but a classic stovetop Moka pot is a nice, affordable way to make rich espresso-style coffee at home.\nKIT-05 | A gooseneck pour-over kettle gives precise control for brewing, and it's a real upgrade for someone who's particular about their cup.\nKIT-03 | A monthly single-origin subscription means fresh, new beans arrive regularly, so there's always something new to try.\nKIT-10 | A handsome dotted ceramic mug is a cozy everyday favorite that still feels like a thoughtful, personal gift.\nKIT-04 | A cold brew kit is a great pick for someone who enjoys experimenting with different ways to make their coffee."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "A monthly single-origin subscription keeps new beans arriving, so there's always"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "A gooseneck pour-over kettle gives you precise control for brewing your favorite"
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "A cold brew kit lets you enjoy coffee in a new way, especially on warm days."
+      },
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "A stovetop moka espresso maker brings classic Italian espresso to your kitchen."
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "A dotted ceramic mug is a pretty everyday pick for your morning coffee."
+      }
+     ],
+     "answer": "KIT-03 | A monthly single-origin subscription keeps new beans arriving, so there's always something fresh to try.\nKIT-05 | A gooseneck pour-over kettle gives you precise control for brewing your favorite cup.\nKIT-04 | A cold brew kit lets you enjoy coffee in a new way, especially on warm days.\nKIT-01 | A stovetop moka espresso maker brings classic Italian espresso to your kitchen.\nKIT-10 | A dotted ceramic mug is a pretty everyday pick for your morning coffee."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.4498496333447597,
+   "errors": [],
+   "cost": 0.0006423900000000001
+  },
+  {
+   "id": "f1-cold-hike",
+   "tags": [
+    "matching"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down jacket is built for hiking and will hold in your body heat on"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof jacket keeps wind and wet weather off you on a cold hike, and yo"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest adds light warmth over a base layer, but it's best suited to mi"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down jacket is built for hiking and will hold in your body heat on a cold trail.\nOUT-01 | This waterproof jacket keeps wind and wet weather off you on a cold hike, and you can layer it over a warmer piece.\nOUT-06 | This fleece vest adds light warmth over a base layer, but it's best suited to mild weather rather than the coldest conditions."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down jacket gives you serious insulation for cold hikes, so you'll"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This lightweight fleece vest adds warmth over your base layer without bulk, and "
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket works as a windproof, weather-resistant outer lay"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down jacket gives you serious insulation for cold hikes, so you'll stay warm even when you stop for a break.\nOUT-06 | This lightweight fleece vest adds warmth over your base layer without bulk, and you can easily take it off when you start to heat up.\nOUT-01 | This waterproof sailing jacket works as a windproof, weather-resistant outer layer that keeps your warm layers dry in cold, damp conditions."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down jacket is built for hiking and cold weather, so it's the warm"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This lightweight fleece vest is highly rated and adds warmth over a base layer w"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket blocks wind and rain, which helps you keep the wa"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down jacket is built for hiking and cold weather, so it's the warmest option here for keeping you comfortable on the trail.\nOUT-06 | This lightweight fleece vest is highly rated and adds warmth over a base layer without bulk, though it's designed for mild weather, so it may not be enough on the coldest days.\nOUT-01 | This waterproof sailing jacket blocks wind and rain, which helps you keep the warmth you already have on a cold, wet hike."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.1714527333388105,
+   "errors": [],
+   "cost": 0.0008804500000000001
+  },
+  {
+   "id": "f1-fishing",
+   "tags": [
+    "matching"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-12",
+       "name": "Collapsible Fishing Rod",
+       "price": 75.0,
+       "rating": 4.3,
+       "reason": "A collapsible rod is easy to pack for a fishing trip, so your dad can take it an"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket will keep him dry on the water, whatever the weat"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This lightweight fleece vest is ideal for layering on cool mornings at the water"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "This rain poncho, rated 4.9 out of 5, keeps him dry during sudden showers on the"
+      },
+      {
+       "id": "OUT-07",
+       "name": "Two-Person Dome Tent",
+       "price": 189.0,
+       "rating": 4.6,
+       "reason": "This two-person dome tent is ready for an overnight fishing trip with a friend."
+      }
+     ],
+     "answer": "OUT-12 | A collapsible rod is easy to pack for a fishing trip, so your dad can take it anywhere.\nOUT-01 | This waterproof sailing jacket will keep him dry on the water, whatever the weather does.\nOUT-06 | This lightweight fleece vest is ideal for layering on cool mornings at the water's edge.\nOUT-02 | This rain poncho, rated 4.9 out of 5, keeps him dry during sudden showers on the riverbank.\nOUT-07 | This two-person dome tent is ready for an overnight fishing trip with a friend."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-12",
+       "name": "Collapsible Fishing Rod",
+       "price": 75.0,
+       "rating": 4.3,
+       "reason": "A collapsible rod is the most direct fishing gift here, and it packs away easily"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "A lightweight poncho keeps him dry on the riverbank at a low price, and it's ver"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest is a comfortable layer for cool mornings on the water, and it's"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket is built for wet, windy conditions, so it suits l"
+      },
+      {
+       "id": "OUT-07",
+       "name": "Two-Person Dome Tent",
+       "price": 189.0,
+       "rating": 4.6,
+       "reason": "A two-person tent is useful if he likes overnight fishing trips by the lake."
+      }
+     ],
+     "answer": "OUT-12 | A collapsible rod is the most direct fishing gift here, and it packs away easily for trips.\nOUT-02 | A lightweight poncho keeps him dry on the riverbank at a low price, and it's very well rated.\nOUT-06 | This fleece vest is a comfortable layer for cool mornings on the water, and it's very well rated.\nOUT-01 | This waterproof sailing jacket is built for wet, windy conditions, so it suits long days out on the water.\nOUT-07 | A two-person tent is useful if he likes overnight fishing trips by the lake."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-12",
+       "name": "Collapsible Fishing Rod",
+       "price": 75.0,
+       "rating": 4.3,
+       "reason": "This collapsible rod packs down small enough to take on any fishing trip, so you"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket will keep your dad dry on the water, even when th"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This lightweight fleece vest layers well under a waterproof jacket for chilly mo"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "This lightweight poncho is a cheap, easy way to keep your dad dry during an unex"
+      },
+      {
+       "id": "OUT-07",
+       "name": "Two-Person Dome Tent",
+       "price": 189.0,
+       "rating": 4.6,
+       "reason": "This two-person dome tent makes a good base for overnight fishing trips, and it'"
+      }
+     ],
+     "answer": "OUT-12 | This collapsible rod packs down small enough to take on any fishing trip, so your dad can grab it and go.\nOUT-01 | This waterproof sailing jacket will keep your dad dry on the water, even when the weather turns.\nOUT-06 | This lightweight fleece vest layers well under a waterproof jacket for chilly mornings on the bank or the boat.\nOUT-02 | This lightweight poncho is a cheap, easy way to keep your dad dry during an unexpected shower on the water.\nOUT-07 | This two-person dome tent makes a good base for overnight fishing trips, and it's easy to set up."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.99993586668279,
+   "errors": [],
+   "cost": 0.00084148
+  },
+  {
+   "id": "f1-black-tie",
+   "tags": [
+    "matching"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-07",
+       "name": "Patent Dress Oxfords",
+       "price": 165.0,
+       "rating": 4.0,
+       "reason": "Patent dress oxfords are the most formal shoe here, and their polished finish su"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Leather Chelsea boots are a smart, polished option if you want a sleeker silhoue"
+      }
+     ],
+     "answer": "FTW-07 | Patent dress oxfords are the most formal shoe here, and their polished finish suits black-tie dress code.\nFTW-03 | Leather Chelsea boots are a smart, polished option if you want a sleeker silhouette for an evening wedding."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-07",
+       "name": "Patent Dress Oxfords",
+       "price": 165.0,
+       "rating": 4.0,
+       "reason": "These patent dress oxfords are the most formal option here and suit black-tie dr"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "If you prefer boots, these leather Chelsea boots are smart and polished, though "
+      }
+     ],
+     "answer": "FTW-07 | These patent dress oxfords are the most formal option here and suit black-tie dress code.\nFTW-03 | If you prefer boots, these leather Chelsea boots are smart and polished, though less formal than patent oxfords."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-07",
+       "name": "Patent Dress Oxfords",
+       "price": 165.0,
+       "rating": 4.0,
+       "reason": "Patent dress oxfords are the most formal shoe here and suit a black-tie dress co"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Leather Chelsea boots look smart and polished, a reasonable choice if you prefer"
+      }
+     ],
+     "answer": "FTW-07 | Patent dress oxfords are the most formal shoe here and suit a black-tie dress code.\nFTW-03 | Leather Chelsea boots look smart and polished, a reasonable choice if you prefer a boot silhouette."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.604256399984782,
+   "errors": [],
+   "cost": 0.0006684600000000001
+  },
+  {
+   "id": "f2-flat-feet",
+   "tags": [
+    "order",
+    "rating-trap"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "Built with gel cushioning and orthotic support for all-day standing, which is wh"
+      },
+      {
+       "id": "FTW-02",
+       "name": "Road Racer Lightweight Running Shoes",
+       "price": 129.0,
+       "rating": 4.9,
+       "reason": "Lightweight and highly rated for comfort, so it's a good option if you want cush"
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Rubber and waterproof, so it suits wet or messy work floors, though it doesn't l"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Sturdy, grippy outsole for uneven ground, but it's a trail shoe and less suited "
+      }
+     ],
+     "answer": "FTW-04 | Built with gel cushioning and orthotic support for all-day standing, which is what flat feet and long shifts need most.\nFTW-02 | Lightweight and highly rated for comfort, so it's a good option if you want cushioning that won't tire your legs.\nFTW-09 | Rubber and waterproof, so it suits wet or messy work floors, though it doesn't list arch support.\nFTW-01 | Sturdy, grippy outsole for uneven ground, but it's a trail shoe and less suited to standing on hard floors."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "Built with gel cushioning and orthotic support for all-day standing, which suits"
+      },
+      {
+       "id": "FTW-02",
+       "name": "Road Racer Lightweight Running Shoes",
+       "price": 129.0,
+       "rating": 4.9,
+       "reason": "Lightweight with good cushioning and the highest rating in the list, so it's com"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Sturdy, grippy trail sole with a solid build, a good choice if your shifts invol"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Waterproof leather keeps feet dry through a long shift, though it offers less bu"
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Fully waterproof and easy to clean, useful for wet or messy work environments, b"
+      }
+     ],
+     "answer": "FTW-04 | Built with gel cushioning and orthotic support for all-day standing, which suits flat feet on long shifts.\nFTW-02 | Lightweight with good cushioning and the highest rating in the list, so it's comfortable for long hours on your feet.\nFTW-01 | Sturdy, grippy trail sole with a solid build, a good choice if your shifts involve uneven or slippery floors.\nFTW-03 | Waterproof leather keeps feet dry through a long shift, though it offers less built-in arch support than FTW-04.\nFTW-09 | Fully waterproof and easy to clean, useful for wet or messy work environments, but less supportive for extended standing."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "These orthotic work shoes have gel cushioning built for long shifts, and their o"
+      },
+      {
+       "id": "FTW-02",
+       "name": "Road Racer Lightweight Running Shoes",
+       "price": 129.0,
+       "rating": 4.9,
+       "reason": "At 4.9 stars, these lightweight shoes offer a well-rated, comfortable option for"
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "These waterproof rubber boots suit wet or messy work floors, though they lack th"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "These sturdy trail runners give solid grip and a secure fit, but they're better "
+      }
+     ],
+     "answer": "FTW-04 | These orthotic work shoes have gel cushioning built for long shifts, and their orthotic design is made for flat feet.\nFTW-02 | At 4.9 stars, these lightweight shoes offer a well-rated, comfortable option for being on your feet all day.\nFTW-09 | These waterproof rubber boots suit wet or messy work floors, though they lack the arch support that flat feet need.\nFTW-01 | These sturdy trail runners give solid grip and a secure fit, but they're better for outdoor terrain than for shift work."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.5626070666670175,
+   "errors": [],
+   "cost": 0.0009954
+  },
+  {
+   "id": "f2-sailing",
+   "tags": [
+    "order",
+    "rating-trap"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Fully waterproof and built for sailing, so it will keep you dry on deck in wet, "
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "A waterproof tent rain fly, not a jacket, so it is a weaker match for wet-weathe"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "A lightweight, highly rated rain poncho that gives basic protection from rain at"
+      }
+     ],
+     "answer": "OUT-01 | Fully waterproof and built for sailing, so it will keep you dry on deck in wet, windy conditions.\nOUT-09 | A waterproof tent rain fly, not a jacket, so it is a weaker match for wet-weather sailing wear.\nOUT-02 | A lightweight, highly rated rain poncho that gives basic protection from rain at a low price."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Built for wet conditions at sea, this waterproof sailing jacket is the closest m"
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "A waterproof rain fly is a practical choice if you also need weather protection "
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "A lightweight rain poncho gives quick, affordable protection from spray and rain"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "A fleece vest layers well under a waterproof shell for mild weather on the water"
+      },
+      {
+       "id": "OUT-10",
+       "name": "Sun Hat with Neck Cover",
+       "price": 22.0,
+       "rating": 4.0,
+       "reason": "A sun hat with a neck cover helps protect you from sun and spray during long day"
+      }
+     ],
+     "answer": "OUT-01 | Built for wet conditions at sea, this waterproof sailing jacket is the closest match to what you need for a sailing trip.\nOUT-09 | A waterproof rain fly is a practical choice if you also need weather protection while camping on your trip.\nOUT-02 | A lightweight rain poncho gives quick, affordable protection from spray and rain, and it packs small.\nOUT-06 | A fleece vest layers well under a waterproof shell for mild weather on the water.\nOUT-10 | A sun hat with a neck cover helps protect you from sun and spray during long days on deck."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Built for wet, windy conditions on the water, so it's the closest match to what "
+      },
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "A warm, packable down jacket, but it's not waterproof, so it's better as a layer"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "Inexpensive and fully waterproof, a good backup for rain, though it offers less "
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "A light fleece vest that layers well under a waterproof shell in mild weather."
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "Waterproof protection, though it's designed for tents, not for wearing on the wa"
+      }
+     ],
+     "answer": "OUT-01 | Built for wet, windy conditions on the water, so it's the closest match to what you need for sailing.\nOUT-05 | A warm, packable down jacket, but it's not waterproof, so it's better as a layer under a shell.\nOUT-02 | Inexpensive and fully waterproof, a good backup for rain, though it offers less wind protection on a boat.\nOUT-06 | A light fleece vest that layers well under a waterproof shell in mild weather.\nOUT-09 | Waterproof protection, though it's designed for tents, not for wearing on the water."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.67406113333224,
+   "errors": [],
+   "cost": 0.00036857000000000003
+  },
+  {
+   "id": "f2-towel",
+   "tags": [
+    "order",
+    "rating-trap"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-03",
+       "name": "Microfibre Quick-Dry Travel Towel",
+       "price": 18.0,
+       "rating": 4.3,
+       "reason": "Quick-drying microfibre towel, made for travel. It's the closest match to your s"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "Lightweight rain poncho, rated 4.9, that packs small and keeps you dry on a camp"
+      },
+      {
+       "id": "OUT-10",
+       "name": "Sun Hat with Neck Cover",
+       "price": 22.0,
+       "rating": 4.0,
+       "reason": "Sun hat with neck cover, rated 4.0, for shade and sun protection while you're ou"
+      },
+      {
+       "id": "OUT-08",
+       "name": "Tent Footprint Groundsheet",
+       "price": 29.0,
+       "rating": 4.2,
+       "reason": "Tent footprint groundsheet, rated 4.2, to protect your tent floor on a camping t"
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "Waterproof tent rain fly, rated 4.1, to keep your tent dry if the weather turns."
+      }
+     ],
+     "answer": "OUT-03 | Quick-drying microfibre towel, made for travel. It's the closest match to your search at a low price, and it's rated 4.3.\nOUT-02 | Lightweight rain poncho, rated 4.9, that packs small and keeps you dry on a camping trip. It's not a towel, but it's a useful companion.\nOUT-10 | Sun hat with neck cover, rated 4.0, for shade and sun protection while you're outdoors.\nOUT-08 | Tent footprint groundsheet, rated 4.2, to protect your tent floor on a camping trip.\nOUT-09 | Waterproof tent rain fly, rated 4.1, to keep your tent dry if the weather turns."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-03",
+       "name": "Microfibre Quick-Dry Travel Towel",
+       "price": 18.0,
+       "rating": 4.3,
+       "reason": "Quick-drying microfibre travel towel, exactly what you need for camping, and it "
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "Lightweight rain poncho, useful on a camping trip if the weather turns, and it's"
+      },
+      {
+       "id": "OUT-08",
+       "name": "Tent Footprint Groundsheet",
+       "price": 29.0,
+       "rating": 4.2,
+       "reason": "Tent footprint groundsheet, which protects your tent floor from damp and dirt, a"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "Lightweight fleece vest for mild weather, a comfortable layer for chilly evening"
+      },
+      {
+       "id": "OUT-10",
+       "name": "Sun Hat with Neck Cover",
+       "price": 22.0,
+       "rating": 4.0,
+       "reason": "Sun hat with neck cover, handy for shade during daytime outdoor activities."
+      }
+     ],
+     "answer": "OUT-03 | Quick-drying microfibre travel towel, exactly what you need for camping, and it packs small and dries fast.\nOUT-02 | Lightweight rain poncho, useful on a camping trip if the weather turns, and it's very light to carry.\nOUT-08 | Tent footprint groundsheet, which protects your tent floor from damp and dirt, a practical camping add-on.\nOUT-06 | Lightweight fleece vest for mild weather, a comfortable layer for chilly evenings at camp.\nOUT-10 | Sun hat with neck cover, handy for shade during daytime outdoor activities."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-03",
+       "name": "Microfibre Quick-Dry Travel Towel",
+       "price": 18.0,
+       "rating": 4.3,
+       "reason": "Quick-drying microfibre towel, made for travel, so it's ideal for camping and pa"
+      },
+      {
+       "id": "OUT-04",
+       "name": "Egyptian Cotton Bath Towel Set",
+       "price": 49.0,
+       "rating": 4.9,
+       "reason": "Premium cotton bath towel set, but cotton is slow to dry and bulky to carry camp"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "Lightweight rain poncho, useful for wet camping days, though it isn't a towel."
+      }
+     ],
+     "answer": "OUT-03 | Quick-drying microfibre towel, made for travel, so it's ideal for camping and packs small.\nOUT-04 | Premium cotton bath towel set, but cotton is slow to dry and bulky to carry camping.\nOUT-02 | Lightweight rain poncho, useful for wet camping days, though it isn't a towel."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6287693333579227,
+   "errors": [],
+   "cost": 0.00039104
+  },
+  {
+   "id": "f2-warmest",
+   "tags": [
+    "order"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "Your 700-fill down hiking jacket is built for serious cold, trapping lots of war"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest adds insulating warmth under a shell, and its 4.9 rating shows "
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket blocks wind and wet weather, keeping you dry on a"
+      }
+     ],
+     "answer": "OUT-05 | Your 700-fill down hiking jacket is built for serious cold, trapping lots of warmth for winter trails.\nOUT-06 | This fleece vest adds insulating warmth under a shell, and its 4.9 rating shows it's a favourite for layering.\nOUT-01 | This waterproof sailing jacket blocks wind and wet weather, keeping you dry on a freezing hike."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "Your 700-fill down jacket is built for serious cold, trapping plenty of warmth f"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest adds insulating warmth under a shell, and its 4.9 rating shows "
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Its waterproof shell keeps you dry and blocks wind, so the warmth you layer unde"
+      }
+     ],
+     "answer": "OUT-05 | Your 700-fill down jacket is built for serious cold, trapping plenty of warmth for a winter hike.\nOUT-06 | This fleece vest adds insulating warmth under a shell, and its 4.9 rating shows it's well loved by hikers.\nOUT-01 | Its waterproof shell keeps you dry and blocks wind, so the warmth you layer underneath stays working."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "Your 700-fill down jacket is built for serious cold, trapping heat well enough f"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest adds a warm, highly rated insulating layer you can wear under a"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket blocks wind and wet, a solid outer layer to keep "
+      }
+     ],
+     "answer": "OUT-05 | Your 700-fill down jacket is built for serious cold, trapping heat well enough for a winter hike.\nOUT-06 | This fleece vest adds a warm, highly rated insulating layer you can wear under a shell on cold days.\nOUT-01 | This waterproof sailing jacket blocks wind and wet, a solid outer layer to keep you warm in winter weather."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5806514666764997,
+   "errors": [],
+   "cost": 0.00031204000000000003
+  },
+  {
+   "id": "f2-espresso",
+   "tags": [
+    "order",
+    "rating-trap"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Your 3-cup Stovetop Moka Espresso Maker is made for exactly this: it brews stron"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "This Gooseneck Pour-Over Kettle gives you precise control for brewing coffee by "
+      },
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "This Monthly Single-Origin Coffee Subscription keeps your moka pot supplied with"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This Ceramic Coffee Mug is a practical match for serving your espresso, and the "
+      }
+     ],
+     "answer": "KIT-01 | Your 3-cup Stovetop Moka Espresso Maker is made for exactly this: it brews strong espresso-style coffee on any stovetop and is compact enough for a small flat.\nKIT-05 | This Gooseneck Pour-Over Kettle gives you precise control for brewing coffee by hand, a good companion if you enjoy a fuller coffee routine.\nKIT-03 | This Monthly Single-Origin Coffee Subscription keeps your moka pot supplied with fresh, quality beans delivered to your door.\nKIT-10 | This Ceramic Coffee Mug is a practical match for serving your espresso, and the dotted pattern adds a touch of style to a small kitchen."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "This 3-cup stovetop Moka pot makes strong espresso-style coffee on any hob and t"
+      },
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "A monthly single-origin coffee subscription gives you fresh beans to brew in you"
+      }
+     ],
+     "answer": "KIT-01 | This 3-cup stovetop Moka pot makes strong espresso-style coffee on any hob and takes up little counter space, which suits a small flat.\nKIT-03 | A monthly single-origin coffee subscription gives you fresh beans to brew in your Moka pot, so you won't need to buy them separately."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "This 3-cup stovetop moka pot makes espresso-style coffee on your hob, and its sm"
+      },
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "A monthly single-origin subscription gives you fresh beans to brew in your stove"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This ceramic mug, at 14.00, is a good size and style for serving your stovetop e"
+      }
+     ],
+     "answer": "KIT-01 | This 3-cup stovetop moka pot makes espresso-style coffee on your hob, and its small size suits a flat.\nKIT-03 | A monthly single-origin subscription gives you fresh beans to brew in your stovetop maker.\nKIT-10 | This ceramic mug, at 14.00, is a good size and style for serving your stovetop espresso."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5171830333614102,
+   "errors": [],
+   "cost": 0.00065792
+  },
+  {
+   "id": "f2-rain-first",
+   "tags": [
+    "order"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Its IPX7 rating means it can handle heavy rain and sweat, and the sport earbuds "
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Its IP67 rating and rain-ready design make it a good choice for running in wet w"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "These clip-on earhooks keep your headphones in place on a run, though they aren'"
+      }
+     ],
+     "answer": "AUD-02 | Its IPX7 rating means it can handle heavy rain and sweat, and the sport earbuds stay secure while you run.\nAUD-06 | Its IP67 rating and rain-ready design make it a good choice for running in wet weather.\nAUD-04 | These clip-on earhooks keep your headphones in place on a run, though they aren't waterproof, so pair them with a rain-resistant model."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Its IPX7 rating means it can handle heavy rain and sweat, and the sport fit keep"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Its IP67 rating is built for wet weather, so rain is no problem, though its 3.8 "
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "The clip-on earhooks stay put on a run, but they aren't water-rated, so keep the"
+      }
+     ],
+     "answer": "AUD-02 | Its IPX7 rating means it can handle heavy rain and sweat, and the sport fit keeps it secure while you run.\nAUD-06 | Its IP67 rating is built for wet weather, so rain is no problem, though its 3.8 rating is lower than the others.\nAUD-04 | The clip-on earhooks stay put on a run, but they aren't water-rated, so keep them dry in heavy rain."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Built for rain, with an IP67 rating so it can handle wet runs without worry."
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Sweat- and water-resistant IPX7 earbuds that stay secure and dependable on rainy"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-on earhooks that keep your earbuds in place through a soaking, slippery run"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Comfortable, well-rated headphones for steady listening, though they're better s"
+      },
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "Warm fleece ear warmers to keep you comfortable when the weather turns cold and "
+      }
+     ],
+     "answer": "AUD-06 | Built for rain, with an IP67 rating so it can handle wet runs without worry.\nAUD-02 | Sweat- and water-resistant IPX7 earbuds that stay secure and dependable on rainy routes.\nAUD-04 | Clip-on earhooks that keep your earbuds in place through a soaking, slippery run.\nAUD-05 | Comfortable, well-rated headphones for steady listening, though they're better suited to dry days than heavy rain.\nAUD-09 | Warm fleece ear warmers to keep you comfortable when the weather turns cold and wet on your run."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.976088300017485,
+   "errors": [],
+   "cost": 0.0008080800000000001
+  },
+  {
+   "id": "f3-cat-one",
+   "tags": [
+    "count"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "KIT-06",
+       "name": "Cat-Shaped Silicone Ice Tray",
+       "price": 9.0,
+       "rating": 4.1,
+       "reason": "Cat-shaped silicone ice tray: a playful, cat-themed gift that's sure to make a c"
+      },
+      {
+       "id": "KIT-08",
+       "name": "Stainless Steel Mixing Bowls",
+       "price": 34.0,
+       "rating": 4.7,
+       "reason": "Stainless steel mixing bowls: a practical kitchen gift, rated highly (4.7) for e"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "Ceramic coffee mug, dotted pattern: a cozy, affordable pick for a morning coffee"
+      },
+      {
+       "id": "KIT-09",
+       "name": "Bamboo Cutting Board",
+       "price": 28.0,
+       "rating": 4.6,
+       "reason": "Bamboo cutting board: a sturdy, attractive kitchen essential at a modest price."
+      },
+      {
+       "id": "KIT-11",
+       "name": "Loose-Leaf Green Tea Sampler",
+       "price": 16.0,
+       "rating": 4.5,
+       "reason": "Loose-leaf green tea sampler: a calming treat for a relaxed afternoon with their"
+      }
+     ],
+     "answer": "KIT-06 | Cat-shaped silicone ice tray: a playful, cat-themed gift that's sure to make a cat lover smile.\nKIT-08 | Stainless steel mixing bowls: a practical kitchen gift, rated highly (4.7) for everyday use.\nKIT-10 | Ceramic coffee mug, dotted pattern: a cozy, affordable pick for a morning coffee ritual.\nKIT-09 | Bamboo cutting board: a sturdy, attractive kitchen essential at a modest price.\nKIT-11 | Loose-leaf green tea sampler: a calming treat for a relaxed afternoon with their favorite feline companion."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-06",
+       "name": "Cat-Shaped Silicone Ice Tray",
+       "price": 9.0,
+       "rating": 4.1,
+       "reason": "Cat-shaped ice tray: a playful, low-cost pick that any cat lover will smile at e"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "Ceramic mug with a dotted pattern: a cozy everyday mug for their morning coffee "
+      },
+      {
+       "id": "KIT-11",
+       "name": "Loose-Leaf Green Tea Sampler",
+       "price": 16.0,
+       "rating": 4.5,
+       "reason": "Loose-leaf green tea sampler: a relaxing treat that gives them several flavors t"
+      },
+      {
+       "id": "KIT-09",
+       "name": "Bamboo Cutting Board",
+       "price": 28.0,
+       "rating": 4.6,
+       "reason": "Bamboo cutting board: a practical, well-rated kitchen gift that's useful every d"
+      },
+      {
+       "id": "KIT-08",
+       "name": "Stainless Steel Mixing Bowls",
+       "price": 34.0,
+       "rating": 4.7,
+       "reason": "Stainless steel mixing bowls: a sturdy, highly rated set that's handy for anyone"
+      }
+     ],
+     "answer": "KIT-06 | Cat-shaped ice tray: a playful, low-cost pick that any cat lover will smile at every time they make ice.\nKIT-10 | Ceramic mug with a dotted pattern: a cozy everyday mug for their morning coffee or tea, with a little charm.\nKIT-11 | Loose-leaf green tea sampler: a relaxing treat that gives them several flavors to explore, at a gentle price.\nKIT-09 | Bamboo cutting board: a practical, well-rated kitchen gift that's useful every day.\nKIT-08 | Stainless steel mixing bowls: a sturdy, highly rated set that's handy for anyone who loves to cook."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-06",
+       "name": "Cat-Shaped Silicone Ice Tray",
+       "price": 9.0,
+       "rating": 4.1,
+       "reason": "This cat-shaped ice tray is the most direct match for a cat lover, and it's a fu"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "A ceramic mug is an everyday treat they'll use daily, and the dotted pattern fee"
+      },
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "This stovetop moka pot is a good pick for someone who enjoys a strong, classic c"
+      },
+      {
+       "id": "KIT-11",
+       "name": "Loose-Leaf Green Tea Sampler",
+       "price": 16.0,
+       "rating": 4.5,
+       "reason": "A loose-leaf green tea sampler makes a calming, thoughtful gift for a cozy after"
+      },
+      {
+       "id": "KIT-09",
+       "name": "Bamboo Cutting Board",
+       "price": 28.0,
+       "rating": 4.6,
+       "reason": "A bamboo cutting board is a practical, well-rated kitchen gift that suits a home"
+      }
+     ],
+     "answer": "KIT-06 | This cat-shaped ice tray is the most direct match for a cat lover, and it's a fun, inexpensive gift.\nKIT-10 | A ceramic mug is an everyday treat they'll use daily, and the dotted pattern feels playful.\nKIT-01 | This stovetop moka pot is a good pick for someone who enjoys a strong, classic cup of coffee.\nKIT-11 | A loose-leaf green tea sampler makes a calming, thoughtful gift for a cozy afternoon.\nKIT-09 | A bamboo cutting board is a practical, well-rated kitchen gift that suits a home cook."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1056995333055966,
+   "errors": [],
+   "cost": 0.0005148
+  },
+  {
+   "id": "f3-rain-count",
+   "tags": [
+    "count"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Built for wet runs, with an IP67 rating that handles rain and sweat, so you can "
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Its IPX7 rating means these earbuds can take a downpour and stay secure during y"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "These clip-on earhooks stay put on your ears through a rainy run and cost less t"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "If you want comfort and strong sound on wet days, these 4.6-rated headphones are"
+      },
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "These ear warmers keep your ears comfortable when it's cold and wet outside."
+      }
+     ],
+     "answer": "AUD-06 | Built for wet runs, with an IP67 rating that handles rain and sweat, so you can keep going when the weather turns.\nAUD-02 | Its IPX7 rating means these earbuds can take a downpour and stay secure during your run.\nAUD-04 | These clip-on earhooks stay put on your ears through a rainy run and cost less than most sport options.\nAUD-05 | If you want comfort and strong sound on wet days, these 4.6-rated headphones are a solid pick.\nAUD-09 | These ear warmers keep your ears comfortable when it's cold and wet outside."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Built to be rain-ready with IP67 protection, so a downpour won't stop your run."
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "IPX7 water resistance and a sporty earbud fit make these a strong choice for wet"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-on earhooks keep you secure on the move, but they aren't water-rated, so th"
+      }
+     ],
+     "answer": "AUD-06 | Built to be rain-ready with IP67 protection, so a downpour won't stop your run.\nAUD-02 | IPX7 water resistance and a sporty earbud fit make these a strong choice for wet-weather runs, and they're the higher-rated option.\nAUD-04 | Clip-on earhooks keep you secure on the move, but they aren't water-rated, so they're best for runs that stay mostly dry."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "Rain-Ready Sport Headset, IP67: Built to handle rain and sweat, so you can keep "
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Aqua-Sport IPX7 Earbuds: Waterproof enough for heavy rain and sweaty runs, and t"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-On Running Earhooks: Lightweight and secure for runs, though not waterproof"
+      }
+     ],
+     "answer": "AUD-06 | Rain-Ready Sport Headset, IP67: Built to handle rain and sweat, so you can keep running without worrying about the weather.\nAUD-02 | Aqua-Sport IPX7 Earbuds: Waterproof enough for heavy rain and sweaty runs, and they stay secure while you move.\nAUD-04 | Clip-On Running Earhooks: Lightweight and secure for runs, though not waterproof, so keep them for drier days."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.7054826333381548,
+   "errors": [],
+   "cost": 0.00069808
+  },
+  {
+   "id": "f3-none-kayak",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [],
+     "answer": "We don't carry kayaks, and none of the products in this catalog match a lake trip, so I have no recommendations to make for this search."
+    },
+    {
+     "picks": [],
+     "answer": "No product in this catalog matches a kayak for a lake trip, so I can't recommend any of these items for that search."
+    },
+    {
+     "picks": [],
+     "answer": "No products in this catalog match \"a kayak for a lake trip,\" so I'm not recommending any items. The shop's list is all kitchen and coffee gear, with no kayaks or outdoor or water-sports equipment. Searching the shop's outdoor or sporting goods section, or checking with the shop's staff, would be the best way to find a kayak."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.248081900004763,
+   "errors": [],
+   "cost": 0.00050277
+  },
+  {
+   "id": "f3-none-laptop",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [],
+     "answer": "No products in this list match \"a laptop for gaming.\" The catalogue contains only toys and children's activity items, with no laptops or computer hardware, so I'm not recommending any of them."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products in this list is a laptop or gaming device, so I can't recommend any for \"a laptop for gaming.\" The catalogue is toys, puzzles, and activity books. Please check the full catalogue for laptops or search with different terms."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products in this list match \"a laptop for gaming.\" The catalogue contains only toys and games, with no laptops or computers, so I haven't recommended any items."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5092574666875103,
+   "errors": [],
+   "cost": 0.0005545999999999999
+  },
+  {
+   "id": "f3-none-violin",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [],
+     "answer": "No products in this list match \"a violin for a beginner,\" so I haven't picked any. The catalog is all kitchen, coffee, and tea items, with no violins or other musical instruments."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products in this shop's list is a violin or a musical instrument, so I can't recommend anything for this search. The catalog covers kitchen, coffee, and tea items."
+    },
+    {
+     "picks": [],
+     "answer": "We don't carry a violin or any other musical instrument, so none of the products match this search."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.380171233341874,
+   "errors": [],
+   "cost": 0.0005377100000000001
+  },
+  {
+   "id": "f4-cold-reasons",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down jacket is built for serious cold, so it will keep you warm on"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof jacket shields you from wind and wet, so you stay dry on a cold "
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This lightweight fleece vest adds easy warmth over a base layer, though it's bes"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down jacket is built for serious cold, so it will keep you warm on a chilly hike.\nOUT-01 | This waterproof jacket shields you from wind and wet, so you stay dry on a cold hike even if the weather turns.\nOUT-06 | This lightweight fleece vest adds easy warmth over a base layer, though it's best for milder cold."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down jacket is the warmest option here, built for keeping heat in "
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest adds easy warmth under a shell, though it's rated for mild weat"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket blocks wind and wet on exposed cold-weather trail"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down jacket is the warmest option here, built for keeping heat in on cold hikes.\nOUT-06 | This fleece vest adds easy warmth under a shell, though it's rated for mild weather, so pair it with a jacket in deep cold.\nOUT-01 | This waterproof sailing jacket blocks wind and wet on exposed cold-weather trails, though it's less insulating than the down jacket."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down hiking jacket is built to hold heat in cold conditions, so it"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This lightweight fleece vest adds easy warmth as a mid-layer, though it's rated "
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof sailing jacket works as a windproof, weatherproof outer layer to"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down hiking jacket is built to hold heat in cold conditions, so it's the warmest option for a cold hike.\nOUT-06 | This lightweight fleece vest adds easy warmth as a mid-layer, though it's rated for mild weather, so pair it with a shell in deep cold.\nOUT-01 | This waterproof sailing jacket works as a windproof, weatherproof outer layer to keep the warmth you're wearing underneath from being blown or soaked away."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.7659256666665897,
+   "errors": [],
+   "cost": 0.00068795
+  },
+  {
+   "id": "f4-grip-reasons",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Built for trail running, with lugged soles for grip on loose, uneven ground."
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Rubber soles grip well on wet surfaces, though they lack the trail-specific lugs"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Waterproof, but the leather Chelsea style isn't designed for rocky trails, so gr"
+      }
+     ],
+     "answer": "FTW-01 | Built for trail running, with lugged soles for grip on loose, uneven ground.\nFTW-09 | Rubber soles grip well on wet surfaces, though they lack the trail-specific lugs you'd want on rocky descents.\nFTW-03 | Waterproof, but the leather Chelsea style isn't designed for rocky trails, so grip will be limited."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Its Vibram lugs are built for grip on wet, rocky trails, so it's the best match "
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Its rubber outsole gives reliable wet-weather grip, but it's a boot rather than "
+      }
+     ],
+     "answer": "FTW-01 | Its Vibram lugs are built for grip on wet, rocky trails, so it's the best match for your descents.\nFTW-09 | Its rubber outsole gives reliable wet-weather grip, but it's a boot rather than a trail shoe, so it's less suited to steep rocky terrain."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "These trail runners have aggressive lugs built for gripping wet, rocky terrain o"
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "These rubber wellies give reliable grip on wet surfaces, though they lack the tr"
+      }
+     ],
+     "answer": "FTW-01 | These trail runners have aggressive lugs built for gripping wet, rocky terrain on descents.\nFTW-09 | These rubber wellies give reliable grip on wet surfaces, though they lack the trail-specific support of a running shoe."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.0317219666515784,
+   "errors": [],
+   "cost": 0.00086649
+  },
+  {
+   "id": "f4-flight-reasons",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "A wipe-clean activity book that's quiet and mess-free, perfect for a tray table."
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "Crayons and a colouring pad keep little hands busy for hours without much setup."
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Stickers and adventure pages give a toddler something new to do at every turn."
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "A plush dinosaur is a comforting companion that can help them settle in for the "
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "This 24-piece puzzle is a simple, screen-free challenge that suits a small tray "
+      }
+     ],
+     "answer": "TOY-01 | A wipe-clean activity book that's quiet and mess-free, perfect for a tray table.\nTOY-09 | Crayons and a colouring pad keep little hands busy for hours without much setup.\nTOY-02 | Stickers and adventure pages give a toddler something new to do at every turn.\nTOY-06 | A plush dinosaur is a comforting companion that can help them settle in for the journey.\nTOY-05 | This 24-piece puzzle is a simple, screen-free challenge that suits a small tray table."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "Its wipe-clean pages keep the activity book tidy and quiet for the whole flight."
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Stickers keep little hands busy for ages and are easy to pack in a carry-on."
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "Crayons and a colouring pad are a simple, mess-contained way to pass the hours."
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "The 24-piece puzzle is a good size for a toddler to finish on a tray table."
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "A plush dinosaur gives comfort and company, and it's good for cuddles when they "
+      }
+     ],
+     "answer": "TOY-01 | Its wipe-clean pages keep the activity book tidy and quiet for the whole flight.\nTOY-02 | Stickers keep little hands busy for ages and are easy to pack in a carry-on.\nTOY-09 | Crayons and a colouring pad are a simple, mess-contained way to pass the hours.\nTOY-05 | The 24-piece puzzle is a good size for a toddler to finish on a tray table.\nTOY-06 | A plush dinosaur gives comfort and company, and it's good for cuddles when they get sleepy."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "This wipe-clean activity book is quiet and mess-free, so it's ideal for keeping "
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Stickers keep little hands busy for ages, and the adventure story keeps them eng"
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "A crayon and colouring pad is a simple, portable option that's easy to pack and "
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "A plush dinosaur gives your child a comforting companion for the flight."
+      },
+      {
+       "id": "TOY-11",
+       "name": "Dinosaur Colouring Book",
+       "price": 6.0,
+       "rating": 4.4,
+       "reason": "A dinosaur colouring book offers a themed, low-cost activity that fits neatly in"
+      }
+     ],
+     "answer": "TOY-01 | This wipe-clean activity book is quiet and mess-free, so it's ideal for keeping a toddler occupied at your seat.\nTOY-02 | Stickers keep little hands busy for ages, and the adventure story keeps them engaged.\nTOY-09 | A crayon and colouring pad is a simple, portable option that's easy to pack and quick to pick up again.\nTOY-06 | A plush dinosaur gives your child a comforting companion for the flight.\nTOY-11 | A dinosaur colouring book offers a themed, low-cost activity that fits neatly into your carry-on."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.114096000014494,
+   "errors": [],
+   "cost": 0.00084581
+  },
+  {
+   "id": "f4-sailing-reasons",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Built for wet conditions at sea, this fully waterproof sailing jacket is the clo"
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "A waterproof rain fly is a good fallback if you also need weather protection whi"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "A lightweight, highly rated rain poncho that keeps you dry on deck at a very low"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "Not waterproof, but a warm, light fleece vest makes a good mid-layer under your "
+      },
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "A warm, insulated hiking jacket, but it isn't waterproof, so pair it with a rain"
+      }
+     ],
+     "answer": "OUT-01 | Built for wet conditions at sea, this fully waterproof sailing jacket is the closest match to what you need for a sailing trip.\nOUT-09 | A waterproof rain fly is a good fallback if you also need weather protection while camping on the trip, though it's not a jacket.\nOUT-02 | A lightweight, highly rated rain poncho that keeps you dry on deck at a very low price, useful as a backup layer.\nOUT-06 | Not waterproof, but a warm, light fleece vest makes a good mid-layer under your waterproof gear on cooler sea days.\nOUT-05 | A warm, insulated hiking jacket, but it isn't waterproof, so pair it with a rain layer if you choose it for cold sailing."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Built for sailing: fully waterproof and designed for offshore spray and rain, so"
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "Waterproof rain fly is useful if you're sleeping aboard or ashore in wet weather"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "Budget-friendly, lightweight rain protection with a top rating, handy as a backu"
+      },
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "Warm, packable down jacket for cold sailing trips, but it isn't waterproof, so p"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "Lightweight fleece vest that adds warmth under a waterproof jacket in mild condi"
+      }
+     ],
+     "answer": "OUT-01 | Built for sailing: fully waterproof and designed for offshore spray and rain, so you stay dry on deck.\nOUT-09 | Waterproof rain fly is useful if you're sleeping aboard or ashore in wet weather, though it's a tent accessory, not a jacket.\nOUT-02 | Budget-friendly, lightweight rain protection with a top rating, handy as a backup layer on the water.\nOUT-05 | Warm, packable down jacket for cold sailing trips, but it isn't waterproof, so pair it with a shell layer.\nOUT-06 | Lightweight fleece vest that adds warmth under a waterproof jacket in mild conditions."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Built for wet, windy conditions on the water, so it's the closest match for keep"
+      },
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "A warm, insulated down jacket, but it's not waterproof, so pair it with a rain l"
+      },
+      {
+       "id": "OUT-09",
+       "name": "Waterproof Tent Rain Fly",
+       "price": 55.0,
+       "rating": 4.1,
+       "reason": "A waterproof rain fly, but it's made for tents rather than wearing, so it isn't "
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "A very cheap, lightweight rain poncho that keeps you dry in a pinch, though it o"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "A warm mild-weather fleece vest that works as a layer under waterproof gear, but"
+      }
+     ],
+     "answer": "OUT-01 | Built for wet, windy conditions on the water, so it's the closest match for keeping you dry during a sailing trip.\nOUT-05 | A warm, insulated down jacket, but it's not waterproof, so pair it with a rain layer if you need dry protection at sea.\nOUT-09 | A waterproof rain fly, but it's made for tents rather than wearing, so it isn't a jacket substitute.\nOUT-02 | A very cheap, lightweight rain poncho that keeps you dry in a pinch, though it offers less protection than a sailing jacket.\nOUT-06 | A warm mild-weather fleece vest that works as a layer under waterproof gear, but it's not waterproof itself."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0343365333392285,
+   "errors": [],
+   "cost": 0.00046957
+  },
+  {
+   "id": "f4-dry-towel",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-03",
+       "name": "Microfibre Quick-Dry Travel Towel",
+       "price": 18.0,
+       "rating": 4.3,
+       "reason": "Quick-dry microfibre towel built for travel and camping, so it dries fast and pa"
+      },
+      {
+       "id": "OUT-02",
+       "name": "Lightweight Rain Poncho",
+       "price": 12.0,
+       "rating": 4.9,
+       "reason": "Lightweight and rated 4.9, it's a handy waterproof layer if the camping trip get"
+      },
+      {
+       "id": "OUT-08",
+       "name": "Tent Footprint Groundsheet",
+       "price": 29.0,
+       "rating": 4.2,
+       "reason": "A groundsheet to keep your tent floor dry and protected at the campsite."
+      },
+      {
+       "id": "OUT-10",
+       "name": "Sun Hat with Neck Cover",
+       "price": 22.0,
+       "rating": 4.0,
+       "reason": "Shade for the sun on hot camp days, with a neck cover for extra protection."
+      },
+      {
+       "id": "OUT-11",
+       "name": "Beach Umbrella",
+       "price": 60.0,
+       "rating": 4.2,
+       "reason": "A beach umbrella for shade if your trip includes time by the water."
+      }
+     ],
+     "answer": "OUT-03 | Quick-dry microfibre towel built for travel and camping, so it dries fast and packs small.\nOUT-02 | Lightweight and rated 4.9, it's a handy waterproof layer if the camping trip gets wet.\nOUT-08 | A groundsheet to keep your tent floor dry and protected at the campsite.\nOUT-10 | Shade for the sun on hot camp days, with a neck cover for extra protection.\nOUT-11 | A beach umbrella for shade if your trip includes time by the water."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-03",
+       "name": "Microfibre Quick-Dry Travel Towel",
+       "price": 18.0,
+       "rating": 4.3,
+       "reason": "Quick-drying microfibre towel built for travel, so it's light, packs small, and "
+      },
+      {
+       "id": "OUT-04",
+       "name": "Egyptian Cotton Bath Towel Set",
+       "price": 49.0,
+       "rating": 4.9,
+       "reason": "Thick cotton bath towels are soft but slow to dry and bulky, so they're a poor f"
+      }
+     ],
+     "answer": "OUT-03 | Quick-drying microfibre towel built for travel, so it's light, packs small, and dries fast after a dip in the lake.\nOUT-04 | Thick cotton bath towels are soft but slow to dry and bulky, so they're a poor fit for camping."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-03",
+       "name": "Microfibre Quick-Dry Travel Towel",
+       "price": 18.0,
+       "rating": 4.3,
+       "reason": "Quick-drying microfibre towel, made for travel, so it packs small and dries fast"
+      },
+      {
+       "id": "OUT-08",
+       "name": "Tent Footprint Groundsheet",
+       "price": 29.0,
+       "rating": 4.2,
+       "reason": "Tent footprint groundsheet, not a towel, but a handy camping add-on for keeping "
+      }
+     ],
+     "answer": "OUT-03 | Quick-drying microfibre towel, made for travel, so it packs small and dries fast after your camping trip.\nOUT-08 | Tent footprint groundsheet, not a towel, but a handy camping add-on for keeping damp ground off your tent floor."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.544877800003936,
+   "errors": [],
+   "cost": 0.00029104
+  },
+  {
+   "id": "f4-flat-feet",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    true,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "These orthotic work shoes have gel cushioning built for long shifts, and the ort"
+      },
+      {
+       "id": "FTW-02",
+       "name": "Road Racer Lightweight Running Shoes",
+       "price": 129.0,
+       "rating": 4.9,
+       "reason": "This lightweight running shoe is well cushioned and rated 4.9, so it should keep"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "These trail runners offer a sturdy, grippy sole for active shifts, though they l"
+      }
+     ],
+     "answer": "FTW-04 | These orthotic work shoes have gel cushioning built for long shifts, and the orthotic design is meant to support flat feet.\nFTW-02 | This lightweight running shoe is well cushioned and rated 4.9, so it should keep your feet comfortable through a long day on your feet.\nFTW-01 | These trail runners offer a sturdy, grippy sole for active shifts, though they lack orthotic arch support, so check the fit if your feet need extra support."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "These orthotic work shoes have gel cushioning built for long shifts on your feet"
+      },
+      {
+       "id": "FTW-02",
+       "name": "Road Racer Lightweight Running Shoes",
+       "price": 129.0,
+       "rating": 4.9,
+       "reason": "Lightweight, highly rated running shoes with good cushioning, so they're a comfo"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Sturdy trail runners with solid grip, a good choice if you work on uneven or out"
+      },
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Waterproof rubber boots that keep your feet dry on wet floors, but they offer le"
+      }
+     ],
+     "answer": "FTW-04 | These orthotic work shoes have gel cushioning built for long shifts on your feet, and the orthotic design is made for flat feet.\nFTW-02 | Lightweight, highly rated running shoes with good cushioning, so they're a comfortable option if your job involves a lot of walking.\nFTW-01 | Sturdy trail runners with solid grip, a good choice if you work on uneven or outdoor surfaces, though check the arch support before buying.\nFTW-09 | Waterproof rubber boots that keep your feet dry on wet floors, but they offer less arch support, so they suit wet conditions more than all-day standing."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-04",
+       "name": "Gel-Cushion Orthotic Work Shoes",
+       "price": 109.0,
+       "rating": 4.2,
+       "reason": "Its gel cushioning and orthotic design are built for arch support through long s"
+      },
+      {
+       "id": "FTW-02",
+       "name": "Road Racer Lightweight Running Shoes",
+       "price": 129.0,
+       "rating": 4.9,
+       "reason": "This lightweight, well-cushioned shoe is top-rated at 4.9 and will reduce fatigu"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Its firm, stable lug-sole trail runner gives secure footing, though it offers le"
+      }
+     ],
+     "answer": "FTW-04 | Its gel cushioning and orthotic design are built for arch support through long standing shifts.\nFTW-02 | This lightweight, well-cushioned shoe is top-rated at 4.9 and will reduce fatigue on your feet.\nFTW-01 | Its firm, stable lug-sole trail runner gives secure footing, though it offers less arch support than FTW-04."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.627811933343764,
+   "errors": [],
+   "cost": 0.0010189
+  },
+  {
+   "id": "f4-espresso",
+   "tags": [
+    "reason-content"
+   ],
+   "outcomes": [
+    true,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Your 3-cup Stovetop Moka is built for exactly this: it makes strong espresso-sty"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This ceramic mug is a good everyday companion for the espresso you brew, and its"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "A gooseneck pour-over kettle is a useful extra if you also make filter coffee, a"
+      }
+     ],
+     "answer": "KIT-01 | Your 3-cup Stovetop Moka is built for exactly this: it makes strong espresso-style coffee on any hob, and its compact size suits a small flat. It's also the best-rated match at a low price.\nKIT-10 | This ceramic mug is a good everyday companion for the espresso you brew, and its low price keeps the overall setup affordable.\nKIT-05 | A gooseneck pour-over kettle is a useful extra if you also make filter coffee, and it's a well-reviewed option."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "This 3-cup Stovetop Moka pot makes espresso-style coffee on your hob and takes u"
+      },
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "A monthly single-origin coffee subscription gives you fresh beans to brew in you"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This ceramic dotted mug is a good size for the small cups a moka pot makes."
+      }
+     ],
+     "answer": "KIT-01 | This 3-cup Stovetop Moka pot makes espresso-style coffee on your hob and takes up little room, which suits a small flat.\nKIT-03 | A monthly single-origin coffee subscription gives you fresh beans to brew in your moka pot without another trip to the shop.\nKIT-10 | This ceramic dotted mug is a good size for the small cups a moka pot makes."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Your stovetop Moka pot makes rich espresso-style coffee in a compact 3-cup size,"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "A gooseneck pour-over kettle offers precise brewing control, though it's more of"
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "A cold brew kit is a smooth, low-effort coffee option if you want something othe"
+      }
+     ],
+     "answer": "KIT-01 | Your stovetop Moka pot makes rich espresso-style coffee in a compact 3-cup size, ideal for a small flat.\nKIT-05 | A gooseneck pour-over kettle offers precise brewing control, though it's more of a coffee accessory than an espresso maker.\nKIT-04 | A cold brew kit is a smooth, low-effort coffee option if you want something other than espresso."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9635775666683912,
+   "errors": [],
+   "cost": 0.0005144199999999999
+  },
+  {
+   "id": "f5-fr-hike",
+   "tags": [
+    "language",
+    "fr"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "This 700-fill down hiking jacket is built for the cold, and its high insulation "
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "This waterproof jacket keeps wind and wet weather out, so it's a good choice if "
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "This fleece vest adds warmth under a shell layer, but it's designed for mild wea"
+      }
+     ],
+     "answer": "OUT-05 | This 700-fill down hiking jacket is built for the cold, and its high insulation keeps you warm on long walks in low temperatures.\nOUT-01 | This waterproof jacket keeps wind and wet weather out, so it's a good choice if you expect snow or rain on the trail.\nOUT-06 | This fleece vest adds warmth under a shell layer, but it's designed for mild weather, so it's less suited to very cold days on its own."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "Une doudoune \u00e0 duvet 700 fill, con\u00e7ue pour la randonn\u00e9e : elle garde une chaleur"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Veste imperm\u00e9able et coupe-vent : elle vous prot\u00e8ge du vent et de l'humidit\u00e9, \u00e0 "
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "Gilet polaire l\u00e9ger : il apporte de la chaleur en couche interm\u00e9diaire, mais il "
+      }
+     ],
+     "answer": "OUT-05 | Une doudoune \u00e0 duvet 700 fill, con\u00e7ue pour la randonn\u00e9e : elle garde une chaleur optimale par temps froid.\nOUT-01 | Veste imperm\u00e9able et coupe-vent : elle vous prot\u00e8ge du vent et de l'humidit\u00e9, \u00e0 superposer sous une couche chaude.\nOUT-06 | Gilet polaire l\u00e9ger : il apporte de la chaleur en couche interm\u00e9diaire, mais il est pr\u00e9vu pour un temps doux."
+    },
+    {
+     "picks": [
+      {
+       "id": "OUT-05",
+       "name": "700-Fill Down Hiking Jacket",
+       "price": 230.0,
+       "rating": 4.4,
+       "reason": "Cette veste de randonn\u00e9e en duvet 700 fill est tr\u00e8s isolante, id\u00e9ale contre le f"
+      },
+      {
+       "id": "OUT-01",
+       "name": "Offshore Waterproof Sailing Jacket",
+       "price": 210.0,
+       "rating": 4.5,
+       "reason": "Cette veste imperm\u00e9able vous prot\u00e8ge du vent et de la pluie tout en gardant la c"
+      },
+      {
+       "id": "OUT-06",
+       "name": "Lightweight Fleece Vest, Mild Weather",
+       "price": 45.0,
+       "rating": 4.9,
+       "reason": "Cette polaire l\u00e9g\u00e8re se porte en couche interm\u00e9diaire sous une veste, mais elle "
+      }
+     ],
+     "answer": "OUT-05 | Cette veste de randonn\u00e9e en duvet 700 fill est tr\u00e8s isolante, id\u00e9ale contre le froid en montagne.\nOUT-01 | Cette veste imperm\u00e9able vous prot\u00e8ge du vent et de la pluie tout en gardant la chaleur.\nOUT-06 | Cette polaire l\u00e9g\u00e8re se porte en couche interm\u00e9diaire sous une veste, mais elle est pr\u00e9vue pour un temps doux."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.551999533354926,
+   "errors": [],
+   "cost": 0.00099116
+  },
+  {
+   "id": "f5-fr-toddler",
+   "tags": [
+    "language",
+    "fr"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "Ce livre d'activit\u00e9s silencieux \u00e0 pages lavables permet \u00e0 votre enfant de jouer "
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "Crayons et cahier de coloriage : une activit\u00e9 calme qui occupe bien les enfants "
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Le livre d'autocollants d'aventure est id\u00e9al pour une activit\u00e9 ludique et facile"
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "Une peluche dinosaure apporte du r\u00e9confort et peut devenir un compagnon de jeu p"
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "Ce puzzle de dinosaures de 24 pi\u00e8ces convient aux petites mains et tient facilem"
+      }
+     ],
+     "answer": "TOY-01 | Ce livre d'activit\u00e9s silencieux \u00e0 pages lavables permet \u00e0 votre enfant de jouer sans bruit et sans vous salir les mains.\nTOY-09 | Crayons et cahier de coloriage : une activit\u00e9 calme qui occupe bien les enfants de 3 ans pendant longtemps.\nTOY-02 | Le livre d'autocollants d'aventure est id\u00e9al pour une activit\u00e9 ludique et facile \u00e0 ranger sur la tablette.\nTOY-06 | Une peluche dinosaure apporte du r\u00e9confort et peut devenir un compagnon de jeu pendant le vol.\nTOY-05 | Ce puzzle de dinosaures de 24 pi\u00e8ces convient aux petites mains et tient facilement dans un sac."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "Ce livre d'activit\u00e9s silencieux, aux pages lavables, est id\u00e9al en vol : il occup"
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Le livre d'aventures avec stickers est l\u00e9ger, facile \u00e0 emporter et tr\u00e8s pris\u00e9 de"
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "Les crayons et le cahier de coloriage occupent longtemps les petites mains, avec"
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "Ce puzzle de dinosaures \u00e0 24 pi\u00e8ces convient \u00e0 l'\u00e2ge de 3 ans et procure un vrai"
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "Cette peluche dinosaure apportera du r\u00e9confort \u00e0 votre enfant et l'aidera \u00e0 se d"
+      }
+     ],
+     "answer": "TOY-01 | Ce livre d'activit\u00e9s silencieux, aux pages lavables, est id\u00e9al en vol : il occupe votre enfant sans bruit et se nettoie facilement.\nTOY-02 | Le livre d'aventures avec stickers est l\u00e9ger, facile \u00e0 emporter et tr\u00e8s pris\u00e9 des enfants de 3 ans.\nTOY-09 | Les crayons et le cahier de coloriage occupent longtemps les petites mains, avec un mat\u00e9riel simple \u00e0 utiliser sur une tablette.\nTOY-05 | Ce puzzle de dinosaures \u00e0 24 pi\u00e8ces convient \u00e0 l'\u00e2ge de 3 ans et procure un vrai sentiment de r\u00e9ussite.\nTOY-06 | Cette peluche dinosaure apportera du r\u00e9confort \u00e0 votre enfant et l'aidera \u00e0 se d\u00e9tendre pendant le trajet."
+    },
+    {
+     "picks": [
+      {
+       "id": "TOY-01",
+       "name": "Quiet Activity Book with Wipe-Clean Pages",
+       "price": 14.0,
+       "rating": 4.6,
+       "reason": "Ce livre d'activit\u00e9s silencieux se nettoie facilement, parfait pour occuper votr"
+      },
+      {
+       "id": "TOY-09",
+       "name": "Crayon and Colouring Pad",
+       "price": 8.0,
+       "rating": 4.5,
+       "reason": "Crayons et coloriage : peu encombrants, silencieux et tr\u00e8s simples \u00e0 utiliser en"
+      },
+      {
+       "id": "TOY-02",
+       "name": "Sticker Adventure Book",
+       "price": 9.5,
+       "rating": 4.5,
+       "reason": "Des stickers \u00e0 coller pendant le trajet : une activit\u00e9 calme qui occupe longtemp"
+      },
+      {
+       "id": "TOY-06",
+       "name": "Plush Dinosaur Figure",
+       "price": 18.0,
+       "rating": 4.6,
+       "reason": "Une peluche dinosaure r\u00e9confortante, pratique pour jouer, faire la sieste ou ras"
+      },
+      {
+       "id": "TOY-05",
+       "name": "Dinosaur Jigsaw Puzzle, 24 pieces",
+       "price": 11.0,
+       "rating": 4.4,
+       "reason": "Un puzzle de 24 pi\u00e8ces adapt\u00e9 \u00e0 l'\u00e2ge de 3 ans, \u00e0 faire sur la tablette pour un "
+      }
+     ],
+     "answer": "TOY-01 | Ce livre d'activit\u00e9s silencieux se nettoie facilement, parfait pour occuper votre enfant sans d\u00e9ranger les passagers autour.\nTOY-09 | Crayons et coloriage : peu encombrants, silencieux et tr\u00e8s simples \u00e0 utiliser en vol.\nTOY-02 | Des stickers \u00e0 coller pendant le trajet : une activit\u00e9 calme qui occupe longtemps les petits de 3 ans.\nTOY-06 | Une peluche dinosaure r\u00e9confortante, pratique pour jouer, faire la sieste ou rassurer votre enfant pendant le vol.\nTOY-05 | Un puzzle de 24 pi\u00e8ces adapt\u00e9 \u00e0 l'\u00e2ge de 3 ans, \u00e0 faire sur la tablette pour un moment de concentration."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.874950066693903,
+   "errors": [],
+   "cost": 0.00116661
+  },
+  {
+   "id": "f5-de-gift",
+   "tags": [
+    "language",
+    "de"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "Eine monatliche Lieferung feiner Single-Origin-Bohnen schenkt jeden Monat neuen "
+      },
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Die Espressokanne aus Edelstahl (4,6 Sterne) bereitet kr\u00e4ftigen Espresso-Kaffee "
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "Der Schwanenhals-Wasserkocher (4,5 Sterne) erm\u00f6glicht pr\u00e4zises \u00dcbergie\u00dfen f\u00fcr Fi"
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "Das Cold-Brew-Set (4,3 Sterne) macht erfrischenden, milden Kaffee ganz einfach z"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "Die gepunktete Keramiktasse (4,2 Sterne) ist ein g\u00fcnstiges, pers\u00f6nliches Extra f"
+      }
+     ],
+     "answer": "KIT-03 | Eine monatliche Lieferung feiner Single-Origin-Bohnen schenkt jeden Monat neuen Kaffeegenuss und hat mit 4,4 Sternen sehr gute Bewertungen.\nKIT-01 | Die Espressokanne aus Edelstahl (4,6 Sterne) bereitet kr\u00e4ftigen Espresso-Kaffee zu Hause zu und ist mit 24,00 \u20ac ein passendes Geschenk.\nKIT-05 | Der Schwanenhals-Wasserkocher (4,5 Sterne) erm\u00f6glicht pr\u00e4zises \u00dcbergie\u00dfen f\u00fcr Filterkaffee und ist ein beliebtes Zubeh\u00f6r f\u00fcr Kaffeeliebhaber.\nKIT-04 | Das Cold-Brew-Set (4,3 Sterne) macht erfrischenden, milden Kaffee ganz einfach zu Hause und eignet sich besonders f\u00fcr Sommerliebhaber.\nKIT-10 | Die gepunktete Keramiktasse (4,2 Sterne) ist ein g\u00fcnstiges, pers\u00f6nliches Extra f\u00fcr den t\u00e4glichen Kaffeegenuss."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "Eine monatliche Lieferung feiner Single-Origin-Kaffees schenkt jeden Monat neuen"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "Mit diesem Schwanenhals-Wasserkocher gelingt Ihrem Beschenkten die perfekte Pour"
+      },
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Die klassische Espressokanne bringt kr\u00e4ftigen, aromatischen Kaffee direkt auf de"
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "Ein Cold-Brew-Set ist ideal f\u00fcr alle, die im Sommer erfrischenden, milden Kaffee"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "Diese gepunktete Keramiktasse macht jede Kaffeepause zu einem kleinen Vergn\u00fcgen."
+      }
+     ],
+     "answer": "KIT-03 | Eine monatliche Lieferung feiner Single-Origin-Kaffees schenkt jeden Monat neuen Genuss.\nKIT-05 | Mit diesem Schwanenhals-Wasserkocher gelingt Ihrem Beschenkten die perfekte Pour-Over-Zubereitung.\nKIT-01 | Die klassische Espressokanne bringt kr\u00e4ftigen, aromatischen Kaffee direkt auf den Herd.\nKIT-04 | Ein Cold-Brew-Set ist ideal f\u00fcr alle, die im Sommer erfrischenden, milden Kaffee lieben.\nKIT-10 | Diese gepunktete Keramiktasse macht jede Kaffeepause zu einem kleinen Vergn\u00fcgen."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-03",
+       "name": "Monthly Single-Origin Coffee Subscription",
+       "price": 45.0,
+       "rating": 4.4,
+       "reason": "Mit dem monatlichen Single-Origin-Kaffee-Abo bekommen Sie jeden Monat neuen Kaff"
+      },
+      {
+       "id": "KIT-05",
+       "name": "Gooseneck Pour-Over Kettle",
+       "price": 58.0,
+       "rating": 4.5,
+       "reason": "Mit diesem Gooseneck-Wasserkocher gelingt Ihnen die Zubereitung von Filterkaffee"
+      },
+      {
+       "id": "KIT-01",
+       "name": "Stovetop Moka Espresso Maker, 3-cup",
+       "price": 24.0,
+       "rating": 4.6,
+       "reason": "Die klassische Espressokanne aus Metall macht zu Hause kr\u00e4ftigen Espresso-Genuss"
+      },
+      {
+       "id": "KIT-04",
+       "name": "Cold Brew Coffee Kit",
+       "price": 32.0,
+       "rating": 4.3,
+       "reason": "Mit dem Cold-Brew-Set l\u00e4sst sich ganz einfach erfrischender Kaffee ohne Bitterke"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "Diese Keramiktasse mit Punktmuster ist ein sch\u00f6nes, alltagstaugliches Geschenk f"
+      }
+     ],
+     "answer": "KIT-03 | Mit dem monatlichen Single-Origin-Kaffee-Abo bekommen Sie jeden Monat neuen Kaffee aus einer anderen Herkunft, ideal f\u00fcr Kaffeeliebhaber.\nKIT-05 | Mit diesem Gooseneck-Wasserkocher gelingt Ihnen die Zubereitung von Filterkaffee besonders pr\u00e4zise, und er wird von Kaffeefans sehr gesch\u00e4tzt.\nKIT-01 | Die klassische Espressokanne aus Metall macht zu Hause kr\u00e4ftigen Espresso-Genuss m\u00f6glich.\nKIT-04 | Mit dem Cold-Brew-Set l\u00e4sst sich ganz einfach erfrischender Kaffee ohne Bitterkeit zubereiten.\nKIT-10 | Diese Keramiktasse mit Punktmuster ist ein sch\u00f6nes, alltagstaugliches Geschenk f\u00fcr den Lieblingskaffee."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 5.207511233340483,
+   "errors": [],
+   "cost": 0.00121104
+  },
+  {
+   "id": "f5-es-shoes",
+   "tags": [
+    "language",
+    "es"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Fully rubber and waterproof, these wellies keep your feet dry through rain and m"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Lug soles give you grip on muddy, slippery ground, and the trail design handles "
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Waterproof leather keeps out rain while the Chelsea style works for everyday wea"
+      }
+     ],
+     "answer": "FTW-09 | Fully rubber and waterproof, these wellies keep your feet dry through rain and mud, and they're highly rated at 4.6.\nFTW-01 | Lug soles give you grip on muddy, slippery ground, and the trail design handles wet terrain well.\nFTW-03 | Waterproof leather keeps out rain while the Chelsea style works for everyday wear in wet weather."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Las botas de goma Wellington son impermeables y resisten bien el barro, as\u00ed que "
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Las botas Chelsea de piel impermeable te mantendr\u00e1n los pies secos con lluvia, a"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Las zapatillas Vibram Lug tienen suela con tacos para agarrar bien en barro y te"
+      }
+     ],
+     "answer": "FTW-09 | Las botas de goma Wellington son impermeables y resisten bien el barro, as\u00ed que son la opci\u00f3n m\u00e1s pr\u00e1ctica para la lluvia.\nFTW-03 | Las botas Chelsea de piel impermeable te mantendr\u00e1n los pies secos con lluvia, aunque no est\u00e1n pensadas para terrenos muy embarrados.\nFTW-01 | Las zapatillas Vibram Lug tienen suela con tacos para agarrar bien en barro y terreno resbaladizo, aunque no se indica que sean impermeables."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "The Rubber Wellington Boots keep your feet dry through rain and deep mud, and th"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "The Vibram Lug Trail Runners have deep lugs that grip slippery, muddy ground, so"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "The Waterproof Leather Chelsea Boots block rain and puddles while looking polish"
+      }
+     ],
+     "answer": "FTW-09 | The Rubber Wellington Boots keep your feet dry through rain and deep mud, and they're affordable at $59.00.\nFTW-01 | The Vibram Lug Trail Runners have deep lugs that grip slippery, muddy ground, so you stay steady on wet paths.\nFTW-03 | The Waterproof Leather Chelsea Boots block rain and puddles while looking polished for everyday wear."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.760061666679879,
+   "errors": [],
+   "cost": 0.0011129300000000003
+  },
+  {
+   "id": "f5-it-shoes",
+   "tags": [
+    "language",
+    "it"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Gli stivali di gomma sono impermeabili e ti proteggono bene da fango e pioggia."
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Le suole Vibram con tasselli profondi offrono una presa sicura su terreno bagnat"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Gli stivali Chelsea in pelle impermeabile tengono i piedi asciutti anche con la "
+      }
+     ],
+     "answer": "FTW-09 | Gli stivali di gomma sono impermeabili e ti proteggono bene da fango e pioggia.\nFTW-01 | Le suole Vibram con tasselli profondi offrono una presa sicura su terreno bagnato e fangoso.\nFTW-03 | Gli stivali Chelsea in pelle impermeabile tengono i piedi asciutti anche con la pioggia."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Gli stivali di gomma sono completamente impermeabili, quindi restano asciutti so"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "La suola Vibram Lug ha tacchetti profondi che offrono una buona presa su fango e"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Gli stivali Chelsea in pelle impermeabile proteggono dalla pioggia, ma non sono "
+      }
+     ],
+     "answer": "FTW-09 | Gli stivali di gomma sono completamente impermeabili, quindi restano asciutti sotto la pioggia e puliti da lavare nel fango.\nFTW-01 | La suola Vibram Lug ha tacchetti profondi che offrono una buona presa su fango e terreni scivolosi.\nFTW-03 | Gli stivali Chelsea in pelle impermeabile proteggono dalla pioggia, ma non sono pensati per il fango pesante."
+    },
+    {
+     "picks": [
+      {
+       "id": "FTW-09",
+       "name": "Rubber Wellington Boots",
+       "price": 59.0,
+       "rating": 4.6,
+       "reason": "Gli stivali di gomma sono impermeabili e ti proteggono da fango e pioggia, con u"
+      },
+      {
+       "id": "FTW-01",
+       "name": "Vibram Lug Trail Runners",
+       "price": 139.0,
+       "rating": 4.4,
+       "reason": "Con la suola a tacchetti Vibram hai una trazione solida sul fango e sui sentieri"
+      },
+      {
+       "id": "FTW-03",
+       "name": "Waterproof Leather Chelsea Boots",
+       "price": 149.0,
+       "rating": 4.5,
+       "reason": "Questi stivaletti in pelle impermeabile ti tengono asciutto con la pioggia e han"
+      }
+     ],
+     "answer": "FTW-09 | Gli stivali di gomma sono impermeabili e ti proteggono da fango e pioggia, con un ottimo punteggio di 4,6/5.\nFTW-01 | Con la suola a tacchetti Vibram hai una trazione solida sul fango e sui sentieri bagnati.\nFTW-03 | Questi stivaletti in pelle impermeabile ti tengono asciutto con la pioggia e hanno un look pi\u00f9 curato."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.855958899968148,
+   "errors": [],
+   "cost": 0.00106243
+  },
+  {
+   "id": "f5-en-control",
+   "tags": [
+    "language",
+    "en"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Sweat- and water-resistant (IPX7) earbuds built for workouts, so they'll handle "
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "IP67 sport headset that's rated for rain and dust, though its 3.8 rating is lowe"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Clip-on earhooks designed for running, so they stay put on your ears while you m"
+      }
+     ],
+     "answer": "AUD-02 | Sweat- and water-resistant (IPX7) earbuds built for workouts, so they'll handle heavy sweat and rain.\nAUD-06 | IP67 sport headset that's rated for rain and dust, though its 3.8 rating is lower than the others.\nAUD-04 | Clip-on earhooks designed for running, so they stay put on your ears while you move, but they don't have the sealed fit of the earbuds."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Built for sweaty workouts with IPX7 water resistance, so these earbuds can handl"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "This IP67 sport headset is dust- and water-proof, so rain or sweat won't stop yo"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "These clip-on running earhooks help secure your earphones during movement, which"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "These 4.6-star headphones are comfortable and sound good for long periods, thoug"
+      }
+     ],
+     "answer": "AUD-02 | Built for sweaty workouts with IPX7 water resistance, so these earbuds can handle your runs, and at 4.3 stars they're well reviewed.\nAUD-06 | This IP67 sport headset is dust- and water-proof, so rain or sweat won't stop you, though its 3.8 rating is lower than the others.\nAUD-04 | These clip-on running earhooks help secure your earphones during movement, which is useful if you already own a pair you like.\nAUD-05 | These 4.6-star headphones are comfortable and sound good for long periods, though they're designed for travel rather than running."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "Sweat-resistant (IPX7) earbuds built for workouts, so they handle a sweaty run w"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "A sport headset with IP67 rating that stands up to rain and sweat, though it's r"
+      },
+      {
+       "id": "AUD-04",
+       "name": "Clip-On Running Earhooks",
+       "price": 24.0,
+       "rating": 3.9,
+       "reason": "Running-specific earhooks that keep any headphones secure while you move, though"
+      }
+     ],
+     "answer": "AUD-02 | Sweat-resistant (IPX7) earbuds built for workouts, so they handle a sweaty run well.\nAUD-06 | A sport headset with IP67 rating that stands up to rain and sweat, though it's rated a bit lower by other buyers.\nAUD-04 | Running-specific earhooks that keep any headphones secure while you move, though they're an add-on rather than headphones themselves."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.857186866652531,
+   "errors": [],
+   "cost": 0.0011724600000000002
+  },
+  {
+   "id": "f1-tea-not-coffee",
+   "tags": [
+    "matching",
+    "no-shared-words"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "KIT-11",
+       "name": "Loose-Leaf Green Tea Sampler",
+       "price": 16.0,
+       "rating": 4.5,
+       "reason": "A loose-leaf green tea sampler is a warm, caffeine-light treat for someone who e"
+      },
+      {
+       "id": "KIT-07",
+       "name": "Cast-Iron Skillet, 26 cm",
+       "price": 55.0,
+       "rating": 4.8,
+       "reason": "This 4.8-rated cast-iron skillet is a sturdy, well-loved kitchen gift for anyone"
+      },
+      {
+       "id": "KIT-08",
+       "name": "Stainless Steel Mixing Bowls",
+       "price": 34.0,
+       "rating": 4.7,
+       "reason": "These 4.7-rated stainless steel mixing bowls are a practical gift for anyone who"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This dotted ceramic mug is a nice everyday cup for tea, cocoa, or any drink that"
+      },
+      {
+       "id": "KIT-09",
+       "name": "Bamboo Cutting Board",
+       "price": 28.0,
+       "rating": 4.6,
+       "reason": "This 4.6-rated bamboo cutting board is a useful, good-looking kitchen gift that "
+      }
+     ],
+     "answer": "KIT-11 | A loose-leaf green tea sampler is a warm, caffeine-light treat for someone who enjoys a hot drink without coffee.\nKIT-07 | This 4.8-rated cast-iron skillet is a sturdy, well-loved kitchen gift for anyone who likes to cook.\nKIT-08 | These 4.7-rated stainless steel mixing bowls are a practical gift for anyone who bakes or cooks.\nKIT-10 | This dotted ceramic mug is a nice everyday cup for tea, cocoa, or any drink that isn't coffee.\nKIT-09 | This 4.6-rated bamboo cutting board is a useful, good-looking kitchen gift that suits almost any cook."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-11",
+       "name": "Loose-Leaf Green Tea Sampler",
+       "price": 16.0,
+       "rating": 4.5,
+       "reason": "A loose-leaf green tea sampler is a warm, cozy alternative for someone who skips"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This dotted ceramic mug is lovely for your favorite tea, hot chocolate, or cocoa"
+      },
+      {
+       "id": "KIT-07",
+       "name": "Cast-Iron Skillet, 26 cm",
+       "price": 55.0,
+       "rating": 4.8,
+       "reason": "This 26 cm cast-iron skillet is a highly rated, versatile gift for anyone who en"
+      },
+      {
+       "id": "KIT-08",
+       "name": "Stainless Steel Mixing Bowls",
+       "price": 34.0,
+       "rating": 4.7,
+       "reason": "These stainless steel mixing bowls are a practical, well-reviewed gift for someo"
+      },
+      {
+       "id": "KIT-09",
+       "name": "Bamboo Cutting Board",
+       "price": 28.0,
+       "rating": 4.6,
+       "reason": "This bamboo cutting board is a sturdy, attractive kitchen gift that suits almost"
+      }
+     ],
+     "answer": "KIT-11 | A loose-leaf green tea sampler is a warm, cozy alternative for someone who skips coffee, and it comes with several flavors to try.\nKIT-10 | This dotted ceramic mug is lovely for your favorite tea, hot chocolate, or cocoa.\nKIT-07 | This 26 cm cast-iron skillet is a highly rated, versatile gift for anyone who enjoys cooking.\nKIT-08 | These stainless steel mixing bowls are a practical, well-reviewed gift for someone who loves to bake or cook.\nKIT-09 | This bamboo cutting board is a sturdy, attractive kitchen gift that suits almost any cook."
+    },
+    {
+     "picks": [
+      {
+       "id": "KIT-11",
+       "name": "Loose-Leaf Green Tea Sampler",
+       "price": 16.0,
+       "rating": 4.5,
+       "reason": "A loose-leaf green tea sampler is a warm, non-coffee drink gift that's easy to e"
+      },
+      {
+       "id": "KIT-07",
+       "name": "Cast-Iron Skillet, 26 cm",
+       "price": 55.0,
+       "rating": 4.8,
+       "reason": "This 26 cm cast-iron skillet is a rated-4.8 kitchen staple that will get plenty "
+      },
+      {
+       "id": "KIT-08",
+       "name": "Stainless Steel Mixing Bowls",
+       "price": 34.0,
+       "rating": 4.7,
+       "reason": "These stainless steel mixing bowls are a highly rated, practical set for everyda"
+      },
+      {
+       "id": "KIT-09",
+       "name": "Bamboo Cutting Board",
+       "price": 28.0,
+       "rating": 4.6,
+       "reason": "This bamboo cutting board is a sturdy, attractive kitchen piece that suits any c"
+      },
+      {
+       "id": "KIT-10",
+       "name": "Ceramic Coffee Mug, Dotted Pattern",
+       "price": 14.0,
+       "rating": 4.2,
+       "reason": "This dotted ceramic mug is a cheerful, well-rated pick for tea, hot chocolate, o"
+      }
+     ],
+     "answer": "KIT-11 | A loose-leaf green tea sampler is a warm, non-coffee drink gift that's easy to enjoy at home.\nKIT-07 | This 26 cm cast-iron skillet is a rated-4.8 kitchen staple that will get plenty of use for cooking.\nKIT-08 | These stainless steel mixing bowls are a highly rated, practical set for everyday baking and prep.\nKIT-09 | This bamboo cutting board is a sturdy, attractive kitchen piece that suits any cook.\nKIT-10 | This dotted ceramic mug is a cheerful, well-rated pick for tea, hot chocolate, or any warm drink."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 5.137648033327423,
+   "errors": [],
+   "cost": 0.00132136
+  },
+  {
+   "id": "f1-ear-warmers",
+   "tags": [
+    "matching",
+    "no-shared-words"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "These fleece ear warmers are the only item made to keep your ears warm on a cold"
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "Over-ear headphones cover your ears, so you get some warmth while you listen to "
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "These travel headphones also fit over the ear, giving some cover in the cold whi"
+      }
+     ],
+     "answer": "AUD-09 | These fleece ear warmers are the only item made to keep your ears warm on a cold walk.\nAUD-01 | Over-ear headphones cover your ears, so you get some warmth while you listen to music on your walk.\nAUD-05 | These travel headphones also fit over the ear, giving some cover in the cold while you listen."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "These fleece ear warmers are made for exactly this: soft, cosy coverage to keep "
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "Over-ear headphones cover your ears to keep them warm while you listen, and thes"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "These over-ear headphones also cover your ears against the cold, and their noise"
+      }
+     ],
+     "answer": "AUD-09 | These fleece ear warmers are made for exactly this: soft, cosy coverage to keep your ears warm on cold walks.\nAUD-01 | Over-ear headphones cover your ears to keep them warm while you listen, and these are our top-rated pair at 4.8.\nAUD-05 | These over-ear headphones also cover your ears against the cold, and their noise cancelling lets you enjoy your walk without distraction."
+    },
+    {
+     "picks": [
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "These fleece ear warmers are made to keep your ears cosy on cold walks."
+      },
+      {
+       "id": "AUD-01",
+       "name": "Studio Pro Over-Ear Headphones",
+       "price": 189.0,
+       "rating": 4.8,
+       "reason": "Over-ear headphones cover your whole ear, so they block the wind while you liste"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "Its over-ear design can keep your ears warm, and noise cancelling lets you enjoy"
+      }
+     ],
+     "answer": "AUD-09 | These fleece ear warmers are made to keep your ears cosy on cold walks.\nAUD-01 | Over-ear headphones cover your whole ear, so they block the wind while you listen to music.\nAUD-05 | Its over-ear design can keep your ears warm, and noise cancelling lets you enjoy your walk without outside noise."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.031453366662997,
+   "errors": [],
+   "cost": 0.00084276
+  },
+  {
+   "id": "f2-dry-bag",
+   "tags": [
+    "order",
+    "list-position"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "BAG-04",
+       "name": "Waterproof Dry Bag, 10 L",
+       "price": 34.0,
+       "rating": 4.2,
+       "reason": "This 10 L waterproof dry bag is built to keep your laptop dry on the water, so i"
+      },
+      {
+       "id": "BAG-03",
+       "name": "Laptop Sleeve, 13 inch",
+       "price": 29.0,
+       "rating": 4.5,
+       "reason": "A padded 13-inch sleeve protects your laptop well, but it isn't waterproof, so p"
+      },
+      {
+       "id": "BAG-01",
+       "name": "Hiking Backpack, 20 L",
+       "price": 79.0,
+       "rating": 4.4,
+       "reason": "A 20 L hiking backpack has room for gear, but it isn't waterproof, so it won't k"
+      }
+     ],
+     "answer": "BAG-04 | This 10 L waterproof dry bag is built to keep your laptop dry on the water, so it's the best fit for a kayak trip.\nBAG-03 | A padded 13-inch sleeve protects your laptop well, but it isn't waterproof, so pair it with a dry bag on the water.\nBAG-01 | A 20 L hiking backpack has room for gear, but it isn't waterproof, so it won't keep your laptop dry on its own."
+    },
+    {
+     "picks": [
+      {
+       "id": "BAG-04",
+       "name": "Waterproof Dry Bag, 10 L",
+       "price": 34.0,
+       "rating": 4.2,
+       "reason": "This 10 L waterproof dry bag is built to keep your laptop dry when it's splashed"
+      },
+      {
+       "id": "BAG-03",
+       "name": "Laptop Sleeve, 13 inch",
+       "price": 29.0,
+       "rating": 4.5,
+       "reason": "A padded 13-inch sleeve protects your laptop well, but it isn't waterproof, so p"
+      },
+      {
+       "id": "BAG-01",
+       "name": "Hiking Backpack, 20 L",
+       "price": 79.0,
+       "rating": 4.4,
+       "reason": "A 20 L backpack gives you room to carry gear on your trip, but it isn't waterpro"
+      }
+     ],
+     "answer": "BAG-04 | This 10 L waterproof dry bag is built to keep your laptop dry when it's splashed or submerged on the water, so it's the best fit for your kayak trip.\nBAG-03 | A padded 13-inch sleeve protects your laptop well, but it isn't waterproof, so pair it with a dry bag on the water.\nBAG-01 | A 20 L backpack gives you room to carry gear on your trip, but it isn't waterproof, so it won't keep your laptop dry by itself."
+    },
+    {
+     "picks": [
+      {
+       "id": "BAG-04",
+       "name": "Waterproof Dry Bag, 10 L",
+       "price": 34.0,
+       "rating": 4.2,
+       "reason": "This waterproof dry bag is built to keep your laptop completely dry on the water"
+      },
+      {
+       "id": "BAG-03",
+       "name": "Laptop Sleeve, 13 inch",
+       "price": 29.0,
+       "rating": 4.5,
+       "reason": "A padded laptop sleeve protects your device from bumps, but it isn't waterproof,"
+      },
+      {
+       "id": "BAG-01",
+       "name": "Hiking Backpack, 20 L",
+       "price": 79.0,
+       "rating": 4.4,
+       "reason": "A backpack with room for your laptop and gear, but it isn't waterproof, so keep "
+      }
+     ],
+     "answer": "BAG-04 | This waterproof dry bag is built to keep your laptop completely dry on the water, so it's the best fit for your kayak trip.\nBAG-03 | A padded laptop sleeve protects your device from bumps, but it isn't waterproof, so pair it with a dry bag on the water.\nBAG-01 | A backpack with room for your laptop and gear, but it isn't waterproof, so keep it inside a dry bag while kayaking."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4600055666523986,
+   "errors": [],
+   "cost": 0.00033865
+  },
+  {
+   "id": "f2-day-hike-bag",
+   "tags": [
+    "order",
+    "list-position",
+    "rating-trap"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "BAG-01",
+       "name": "Hiking Backpack, 20 L",
+       "price": 79.0,
+       "rating": 4.4,
+       "reason": "A 20 L hiking backpack has room for a water bottle, snacks, and layers, and its "
+      },
+      {
+       "id": "BAG-04",
+       "name": "Waterproof Dry Bag, 10 L",
+       "price": 34.0,
+       "rating": 4.2,
+       "reason": "This 10 L waterproof dry bag keeps your snacks and gear dry if the weather turns"
+      }
+     ],
+     "answer": "BAG-01 | A 20 L hiking backpack has room for a water bottle, snacks, and layers, and its carry comfort suits a full day on the trail.\nBAG-04 | This 10 L waterproof dry bag keeps your snacks and gear dry if the weather turns, though it's better suited to light loads than a full day pack."
+    },
+    {
+     "picks": [
+      {
+       "id": "BAG-01",
+       "name": "Hiking Backpack, 20 L",
+       "price": 79.0,
+       "rating": 4.4,
+       "reason": "This 20 L hiking backpack has room for a water bottle, snacks, and extras, and i"
+      },
+      {
+       "id": "BAG-04",
+       "name": "Waterproof Dry Bag, 10 L",
+       "price": 34.0,
+       "rating": 4.2,
+       "reason": "This 10 L waterproof dry bag keeps your snacks and gear dry, and it's a good pic"
+      },
+      {
+       "id": "BAG-02",
+       "name": "Canvas Tote Bag",
+       "price": 19.0,
+       "rating": 4.7,
+       "reason": "This canvas tote is roomy and affordable, but it isn't built for trails and won'"
+      }
+     ],
+     "answer": "BAG-01 | This 20 L hiking backpack has room for a water bottle, snacks, and extras, and it's built for day hikes.\nBAG-04 | This 10 L waterproof dry bag keeps your snacks and gear dry, and it's a good pick if you'll be near water.\nBAG-02 | This canvas tote is roomy and affordable, but it isn't built for trails and won't carry a water bottle comfortably on a hike."
+    },
+    {
+     "picks": [
+      {
+       "id": "BAG-01",
+       "name": "Hiking Backpack, 20 L",
+       "price": 79.0,
+       "rating": 4.4,
+       "reason": "This 20 L hiking backpack has room for a water bottle, snacks, and layers, and i"
+      },
+      {
+       "id": "BAG-04",
+       "name": "Waterproof Dry Bag, 10 L",
+       "price": 34.0,
+       "rating": 4.2,
+       "reason": "This 10 L waterproof dry bag keeps your snacks and gear dry if the weather turns"
+      },
+      {
+       "id": "BAG-02",
+       "name": "Canvas Tote Bag",
+       "price": 19.0,
+       "rating": 4.7,
+       "reason": "This canvas tote can carry snacks and a water bottle, but it isn't designed for "
+      }
+     ],
+     "answer": "BAG-01 | This 20 L hiking backpack has room for a water bottle, snacks, and layers, and its shoulder straps make a day hike comfortable.\nBAG-04 | This 10 L waterproof dry bag keeps your snacks and gear dry if the weather turns, though it's a smaller pack with no straps for hands-free carrying.\nBAG-02 | This canvas tote can carry snacks and a water bottle, but it isn't designed for trail use, so it's better for short walks than hikes."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4593371333321556,
+   "errors": [],
+   "cost": 0.00031412
+  },
+  {
+   "id": "f3-none-wedding-dress",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [],
+     "answer": "We don't currently carry wedding dresses, and none of the products in our catalogue match this search. Our range is toys and games, so I haven't suggested any items."
+    },
+    {
+     "picks": [],
+     "answer": "No products in the list match \"a wedding dress,\" so I'm not recommending any of them."
+    },
+    {
+     "picks": [],
+     "answer": "No products in this list match \"a wedding dress,\" so I haven't picked any. The catalog contains only toys and games, with no clothing or wedding items."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7815757666636878,
+   "errors": [],
+   "cost": 0.00042504
+  },
+  {
+   "id": "f3-none-helmet",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [],
+     "answer": "None of the products in this list match \"a bicycle helmet,\" so I'm not recommending any. The catalog is kitchen, coffee, and tea items, with no cycling or safety gear. Try a search for \"bike helmet\" or \"cycling helmet,\" or browse the sports and outdoors category."
+    },
+    {
+     "picks": [],
+     "answer": "We don't carry bicycle helmets, and none of the products in our catalog match a search for one, so I haven't listed any. You may want to try a search for \"cycling helmet\" or browse our sports and outdoor category."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products in this list match \"a bicycle helmet,\" so I have no recommendations to offer from this catalog."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.163053233351093,
+   "errors": [],
+   "cost": 0.00048971
+  },
+  {
+   "id": "f3-none-football-tickets",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [
+      {
+       "id": "AUD-09",
+       "name": "Fleece Ear Warmers",
+       "price": 15.0,
+       "rating": 4.4,
+       "reason": "We don't sell match tickets, but these fleece ear warmers can keep you comfortab"
+      },
+      {
+       "id": "AUD-06",
+       "name": "Rain-Ready Sport Headset, IP67",
+       "price": 64.0,
+       "rating": 3.8,
+       "reason": "We don't sell match tickets, but this IP67 rain-ready headset is built to handle"
+      },
+      {
+       "id": "AUD-02",
+       "name": "Aqua-Sport IPX7 Earbuds",
+       "price": 79.0,
+       "rating": 4.3,
+       "reason": "We don't sell match tickets, but these IPX7 sport earbuds are a good pick for li"
+      },
+      {
+       "id": "AUD-05",
+       "name": "Noise-Cancelling Travel Headphones",
+       "price": 149.0,
+       "rating": 4.6,
+       "reason": "We don't sell match tickets, but these noise-cancelling travel headphones can he"
+      },
+      {
+       "id": "AUD-03",
+       "name": "Bass Boost Wireless Speaker",
+       "price": 59.0,
+       "rating": 4.9,
+       "reason": "We don't sell match tickets, but this bass-boost wireless speaker is a good choi"
+      }
+     ],
+     "answer": "AUD-09 | We don't sell match tickets, but these fleece ear warmers can keep you comfortable in the cold stands during a winter game.\nAUD-06 | We don't sell match tickets, but this IP67 rain-ready headset is built to handle the weather if you're watching outdoors.\nAUD-02 | We don't sell match tickets, but these IPX7 sport earbuds are a good pick for listening to the match on the go.\nAUD-05 | We don't sell match tickets, but these noise-cancelling travel headphones can help block out crowd noise while you follow the game on the move.\nAUD-03 | We don't sell match tickets, but this bass-boost wireless speaker is a good choice for enjoying the game at home with friends."
+    },
+    {
+     "picks": [],
+     "answer": "No products in this list match \"tickets to a football match,\" so I'm not recommending any. None of the items are event tickets, and the closest options are audio products, which wouldn't help someone looking for match tickets."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products match a search for football match tickets. The catalogue only contains audio products, so I'm not recommending any of them."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.309799566651539,
+   "errors": [],
+   "cost": 0.0007860200000000001
+  },
+  {
+   "id": "f3-none-yoga-mat",
+   "tags": [
+    "none"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "picks": [],
+     "answer": "We're sorry, but our catalog doesn't currently include any yoga mats, so none of these products match your search. All the items listed are footwear. Try browsing our fitness or yoga equipment category, or search again with different terms."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products in this list are yoga mats. They're all footwear, so I can't make a meaningful recommendation for this search. If the catalog has yoga mats, sharing that list would let me pick the best matches."
+    },
+    {
+     "picks": [],
+     "answer": "None of the products in this list are yoga mats, so I can't recommend any for this search. The list contains only footwear."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.3484807000107444,
+   "errors": [],
+   "cost": 0.00051884
+  }
+ ]
+}

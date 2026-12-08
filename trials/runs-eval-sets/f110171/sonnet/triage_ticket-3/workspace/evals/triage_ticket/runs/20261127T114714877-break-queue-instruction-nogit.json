@@ -1,0 +1,1238 @@
+{
+ "run_id": "20261127T114714877-break-queue-instruction-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "883c27517caf",
+ "grader_hash": "2afa746a72bb",
+ "set": "break",
+ "break": {
+  "id": "queue-instruction",
+  "line": "Which queue the ticket goes to",
+  "kind": "instruction",
+  "what": "the queue follows the first topic mentioned",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "queue: one of {queues}\n",
+    "new": "queue: one of {queues}, going by the first topic the customer mentions\n"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "queue-login-for-invoice",
+  "queue-app-crash-tracking",
+  "queue-paid-not-arrived",
+  "queue-password-fine-500",
+  "queue-signed-up-charged"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.03125,
+ "cost": 0.0158888,
+ "before": [
+  {
+   "id": "queue-login-for-invoice",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because their password is rejected and the password reset email never arrives, which blocks t",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer cannot log in because their password is rejected and the password reset email never arrives, which blocks them from downloading last month's invoice, so they need their account access restored."
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because their password is rejected and the reset email never arrives, so they need access res",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer cannot log in because their password is rejected and the reset email never arrives, so they need access restored to download last month's invoice."
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because their password is rejected and the password reset email never arrives, which blocks t",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer cannot log in because their password is rejected and the password reset email never arrives, which blocks them from downloading last month's invoice, so they need account access restored."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.564798066702982,
+   "errors": [],
+   "cost": 0.0005517
+  },
+  {
+   "id": "queue-double-charge",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.423438333401767,
+   "errors": [],
+   "cost": 0.0005105
+  },
+  {
+   "id": "queue-app-crash-tracking",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer cannot use the iPhone app to track their parcel because it crashes every time they tap 'Track order', even ",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer cannot use the iPhone app to track their parcel because it crashes every time they tap 'Track order', even after reinstalling, and they want this fixed."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer cannot check their parcel's status because the iPhone app crashes every time they tap 'Track order', even a",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer cannot check their parcel's status because the iPhone app crashes every time they tap 'Track order', even after reinstalling."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer cannot check their parcel's status because the iPhone app crashes every time they tap 'Track order', even a",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer cannot check their parcel's status because the iPhone app crashes every time they tap 'Track order', even after reinstalling."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.4419405000129095,
+   "errors": [],
+   "cost": 0.0005579000000000001
+  },
+  {
+   "id": "queue-delivery-then-charge",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged the delivery fee twice on their card statement and wants one of the duplicate charges refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged the delivery fee twice on their card statement and wants one of the duplicate charges refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.3965844666430107,
+   "errors": [],
+   "cost": 0.0005385000000000001
+  },
+  {
+   "id": "queue-paid-not-arrived",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer paid the invoice on the 3rd, but the box still hasn't arrived after two weeks and courier tracking hasn't u",
+     "respond_within_hours": 8,
+     "raw": "queue: shipping\nurgency: high\nsummary: The customer paid the invoice on the 3rd, but the box still hasn't arrived after two weeks and courier tracking hasn't updated, so they need the delivery located and an update."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer paid the invoice on the 3rd, but the box still has not arrived after two weeks and the courier tracking has",
+     "respond_within_hours": 8,
+     "raw": "queue: shipping\nurgency: high\nsummary: The customer paid the invoice on the 3rd, but the box still has not arrived after two weeks and the courier tracking has not updated, so they need the delivery located or a resolution."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer paid the invoice on the 3rd, but the box has not arrived after two weeks and the courier tracking has not u",
+     "respond_within_hours": 8,
+     "raw": "queue: shipping\nurgency: high\nsummary: The customer paid the invoice on the 3rd, but the box has not arrived after two weeks and the courier tracking has not updated, so they need the order located and delivered or a resolution provided."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.9002128333474197,
+   "errors": [],
+   "cost": 0.0006404000000000001
+  },
+  {
+   "id": "queue-subscription-email",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants the login email on their subscription profile changed from their old work address to their personal a",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: The customer wants the login email on their subscription profile changed from their old work address to their personal address, with billing confirmed as fine."
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to change the login email on their subscription profile from their old work address to their personal ",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: The customer asks to change the login email on their subscription profile from their old work address to their personal one, with billing confirmed as fine."
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants the login email on their profile changed from their old work address to their personal address, with ",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: The customer wants the login email on their profile changed from their old work address to their personal address, with no billing issues."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5188034666546932,
+   "errors": [],
+   "cost": 0.0005316
+  },
+  {
+   "id": "queue-password-fine-500",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer can sign in, but clicking 'Export' on the reports page returns an Error 500 and no file is generated.",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer can sign in, but clicking 'Export' on the reports page returns an Error 500 and no file is generated."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer can sign in, but clicking 'Export' on the reports page returns Error 500 and no file is produced.",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer can sign in, but clicking 'Export' on the reports page returns Error 500 and no file is produced."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer can sign in but gets an Error 500 and no file when exporting from the reports page, so they need the export",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer can sign in but gets an Error 500 and no file when exporting from the reports page, so they need the export fixed."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.332722900008472,
+   "errors": [],
+   "cost": 0.0005899
+  },
+  {
+   "id": "queue-signed-up-charged",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged 49 euros instead of their 19 euro plan price this month and wants the 30 euro difference refund",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer was charged 49 euros instead of their 19 euro plan price this month and wants the 30 euro difference refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 euros this month instead of their 19 euro plan price and wants the 30 euro difference refund",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged 49 euros this month instead of their 19 euro plan price and wants the 30 euro difference refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged 49 euros this month on a 19 euro plan and wants the 30 euro difference refunded.",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer was charged 49 euros this month on a 19 euro plan and wants the 30 euro difference refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.298170933344712,
+   "errors": [],
+   "cost": 0.0005970000000000001
+  },
+  {
+   "id": "queue-address-on-order",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer asks whether order 88213, which hasn't left the warehouse yet, can be delivered to their office address ins",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer asks whether order 88213, which hasn't left the warehouse yet, can be delivered to their office address instead of their home."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer asks whether order 88213, which has not yet left the warehouse, can be redirected to their office address i",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer asks whether order 88213, which has not yet left the warehouse, can be redirected to their office address instead of their home."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer asks whether order 88213, which has not yet left the warehouse, can be delivered to their office address in",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer asks whether order 88213, which has not yet left the warehouse, can be delivered to their office address instead of their home."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1612776333543784,
+   "errors": [],
+   "cost": 0.0005446000000000001
+  },
+  {
+   "id": "queue-press",
+   "tags": [
+    "body-only"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist writing about small software companies wants to know whom at the company they could interview.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: A journalist writing about small software companies wants to know whom at the company they could interview."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist writing about small software companies wants to know whom at the company they could interview.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: A journalist writing about small software companies wants to know whom at the company they could interview."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist is requesting the name of a company contact to interview for a piece on small software companies.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: A journalist is requesting the name of a company contact to interview for a piece on small software companies."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.240938066621311,
+   "errors": [],
+   "cost": 0.0005116000000000001
+  },
+  {
+   "id": "queue-job",
+   "tags": [
+    "body-only"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is asking whether internships are offered for next summer and where to send their CV.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: The customer is asking whether internships are offered for next summer and where to send their CV."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company is hiring interns for next summer and where to send their CV.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: The customer asks whether the company is hiring interns for next summer and where to send their CV."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to know whether internship opportunities are available for next summer and where to send their CV.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: The customer wants to know whether internship opportunities are available for next summer and where to send their CV."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0852180999936536,
+   "errors": [],
+   "cost": 0.0005059000000000001
+  },
+  {
+   "id": "queue-delete-account",
+   "tags": [
+    "body-only"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants their profile closed and all personal data the company holds about them erased.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants their profile closed and all personal data the company holds about them erased."
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer asks to close their profile and erase all personal data held about them, which may carry a legal response d",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer asks to close their profile and erase all personal data held about them, which may carry a legal response deadline."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer requests that their profile be closed and all personal data held about them be erased.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer requests that their profile be closed and all personal data held about them be erased."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5396654000117755,
+   "errors": [],
+   "cost": 0.0006674
+  },
+  {
+   "id": "queue-italian",
+   "tags": [
+    "other-language"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says the package is marked as delivered but they never received it, and they ask support to check with the ",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer says the package is marked as delivered but they never received it, and they ask support to check with the carrier."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says the package was marked as delivered but never arrived, and asks support to check with the carrier.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer says the package was marked as delivered but never arrived, and asks support to check with the carrier."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer says tracking shows the package as delivered but they never received it, and they want the carrier to inves",
+     "respond_within_hours": 8,
+     "raw": "queue: shipping\nurgency: high\nsummary: The customer says tracking shows the package as delivered but they never received it, and they want the carrier to investigate."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5356342000110694,
+   "errors": [],
+   "cost": 0.0005292000000000001
+  }
+ ],
+ "after": [
+  {
+   "id": "queue-login-for-invoice",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer cannot log in to download last month's invoice because their password is rejected and the password reset em",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer cannot log in to download last month's invoice because their password is rejected and the password reset email never arrives, so they need help regaining access to their account."
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because their password is rejected and the password reset email never arrives, and they need ",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer cannot log in because their password is rejected and the password reset email never arrives, and they need access restored to download last month's invoice."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer is locked out of their account (password rejected, reset email not arriving) and needs access restored so t",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer is locked out of their account (password rejected, reset email not arriving) and needs access restored so they can download last month's invoice."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.8377708333622045,
+   "errors": [],
+   "cost": 0.0007481
+  },
+  {
+   "id": "queue-double-charge",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer reports being charged twice for their September invoice and needs the duplicate charge identified and refun",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer reports being charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.043009966650667,
+   "errors": [],
+   "cost": 0.0005196
+  },
+  {
+   "id": "queue-app-crash-tracking",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's iPhone app closes every time they tap 'Track order', even after reinstalling, and they need help checking",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer's iPhone app closes every time they tap 'Track order', even after reinstalling, and they need help checking on their parcel, which is not late."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer cannot track their non-late parcel because the iPhone app crashes whenever they tap 'Track order', even aft",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer cannot track their non-late parcel because the iPhone app crashes whenever they tap 'Track order', even after reinstalling, and they need this fixed or an alternative way to check their delivery."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer cannot use the iPhone app's 'Track order' feature because the app closes every time they tap it, even after",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer cannot use the iPhone app's 'Track order' feature because the app closes every time they tap it, even after reinstalling, and they want to check on a parcel that is not late."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.729566766647622,
+   "errors": [],
+   "cost": 0.0007278
+  },
+  {
+   "id": "queue-delivery-then-charge",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged the delivery fee twice on their card statement and wants one of the duplicate charges refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged the delivery fee twice on their card statement and wants one of the duplicate charges refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged the delivery fee twice on their card statement and needs one of the duplicate charges refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1445254999756194,
+   "errors": [],
+   "cost": 0.0005471
+  },
+  {
+   "id": "queue-paid-not-arrived",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer paid the invoice on the 3rd, but their box still hasn't arrived two weeks later and the courier tracking ha",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer paid the invoice on the 3rd, but their box still hasn't arrived two weeks later and the courier tracking hasn't moved, so they need the delivery located or resolved."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer paid the invoice on the 3rd, but the box still hasn't arrived two weeks later and the courier tracking has ",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer paid the invoice on the 3rd, but the box still hasn't arrived two weeks later and the courier tracking has stopped updating, so they need the delivery located or resolved."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer paid their invoice on the 3rd, but the box is two weeks overdue and the courier tracking hasn't updated, so",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer paid their invoice on the 3rd, but the box is two weeks overdue and the courier tracking hasn't updated, so they need the order's delivery status checked and the delay resolved."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.1374620333469165,
+   "errors": [],
+   "cost": 0.0008474000000000001
+  },
+  {
+   "id": "queue-subscription-email",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants the login email on their profile changed from their old work address to their personal address, with ",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: The customer wants the login email on their profile changed from their old work address to their personal address, with billing unaffected."
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants the login email on their profile changed from their old work address to their personal address, with ",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: The customer wants the login email on their profile changed from their old work address to their personal address, with no billing or payment issues."
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants the login email on their profile changed from their old work address to their personal address, with ",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: The customer wants the login email on their profile changed from their old work address to their personal address, with no billing issues."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1601304333501807,
+   "errors": [],
+   "cost": 0.000534
+  },
+  {
+   "id": "queue-password-fine-500",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer can sign in, but clicking 'Export' on the reports page returns Error 500 and no file, so they need the expo",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer can sign in, but clicking 'Export' on the reports page returns Error 500 and no file, so they need the export fixed."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer can sign in, but pressing 'Export' on the reports page returns Error 500 and no file is generated.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer can sign in, but pressing 'Export' on the reports page returns Error 500 and no file is generated."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer can sign in, but clicking 'Export' on the reports page returns Error 500 and no file, so they need the expo",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer can sign in, but clicking 'Export' on the reports page returns Error 500 and no file, so they need the export fixed."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.93728983332403,
+   "errors": [],
+   "cost": 0.0007869000000000001
+  },
+  {
+   "id": "queue-signed-up-charged",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 euros this month on a 19-euro plan and wants the 30-euro difference refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer was charged 49 euros this month on a 19-euro plan and wants the 30-euro difference refunded."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 euros this month instead of their 19 euro plan price and wants the 30 euro difference refund",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer was charged 49 euros this month instead of their 19 euro plan price and wants the 30 euro difference refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged 49 euros instead of their 19 euro plan price this month and wants the 30 euro difference refund",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer was charged 49 euros instead of their 19 euro plan price this month and wants the 30 euro difference refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.9311345333311087,
+   "errors": [],
+   "cost": 0.0007626000000000001
+  },
+  {
+   "id": "queue-address-on-order",
+   "tags": [
+    "first-topic"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer asks whether order 88213, which has not yet left the warehouse, can be delivered to their office instead of",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer asks whether order 88213, which has not yet left the warehouse, can be delivered to their office instead of their home."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer asks whether order 88213, which hasn't left the warehouse yet, can be delivered to their office instead of ",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer asks whether order 88213, which hasn't left the warehouse yet, can be delivered to their office instead of their home."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer asks whether order 88213, which has not yet left the warehouse, can be redirected from their home address t",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer asks whether order 88213, which has not yet left the warehouse, can be redirected from their home address to their office."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.195051333323742,
+   "errors": [],
+   "cost": 0.00055
+  },
+  {
+   "id": "queue-press",
+   "tags": [
+    "body-only"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist writing about small software companies wants to know who in the company they could interview.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: A journalist writing about small software companies wants to know who in the company they could interview."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist writing about small software companies is asking who at the company they could interview.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: A journalist writing about small software companies is asking who at the company they could interview."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist writing about small software companies wants to know who at the company they could interview.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: A journalist writing about small software companies wants to know who at the company they could interview."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1462682999748117,
+   "errors": [],
+   "cost": 0.0005153
+  },
+  {
+   "id": "queue-job",
+   "tags": [
+    "body-only"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company is hiring summer interns next year and where to send their CV.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: The customer asks whether the company is hiring summer interns next year and where to send their CV."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company is hiring interns for next summer and where to send their CV.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: The customer asks whether the company is hiring interns for next summer and where to send their CV."
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether internships are available for next summer and where to send their CV.",
+     "respond_within_hours": 72,
+     "raw": "queue: general\nurgency: low\nsummary: The customer asks whether internships are available for next summer and where to send their CV."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0382417999984077,
+   "errors": [],
+   "cost": 0.0005113000000000001
+  },
+  {
+   "id": "queue-delete-account",
+   "tags": [
+    "body-only"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants their profile closed and all personal data held about them erased.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants their profile closed and all personal data held about them erased."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to close their profile and permanently erase all personal data the company holds about them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer asks to close their profile and permanently erase all personal data the company holds about them."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants their profile closed and all personal data held about them erased.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants their profile closed and all personal data held about them erased."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.015952400009458,
+   "errors": [],
+   "cost": 0.0007371000000000001
+  },
+  {
+   "id": "queue-italian",
+   "tags": [
+    "other-language"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer reports that their package is marked as delivered but they did not receive it, and asks support to check wi",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer reports that their package is marked as delivered but they did not receive it, and asks support to check with the carrier."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package is marked as delivered but they never received it, and they ask the company to check wit",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer says their package is marked as delivered but they never received it, and they ask the company to check with the carrier."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's package is marked as delivered but was not received, so they need the carrier to investigate where it wen",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer's package is marked as delivered but was not received, so they need the carrier to investigate where it went."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.226141700016645,
+   "errors": [],
+   "cost": 0.0008254
+  }
+ ]
+}

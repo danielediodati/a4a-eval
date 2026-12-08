@@ -1,0 +1,135 @@
+--- a/README.md
++++ b/README.md
+@@ -9,7 +9,7 @@
+ The model reads the notes and writes the items. The code decides what is kept:
+ 
+ - lines of the answer that are not `task | owner | due` are skipped;
+-- an owner is kept only if it is the name of one of the attendees, and is returned spelled as the caller gave it; otherwise the item stays, with `owner` set to `None`;
++- an owner is kept only if it identifies one of the attendees, by full name or by a leading part such as a first name ("Tom", "Ana R."), and is returned in the attendee's full spelling; otherwise the item stays, with `owner` set to `None`. A nickname the model does not expand to the full name stays `None`;
+ - a deadline is kept only if it is a real date on or after the day of the meeting; otherwise `due` is `None`;
+ - a task repeated for the same owner is listed once, and a task longer than 120 characters is shortened.
+ 
+--- a/evals/action_items/charter.md
++++ b/evals/action_items/charter.md
+@@ -6,7 +6,7 @@
+ ## Free
+ - Which items count as agreed commitments: the model reads the notes and judges what someone committed to do afterwards, leaving out decisions, opinions and things already done. Notes are unstructured and this judgement cannot be written as a rule.
+ - Wording of `task`: the model writes a short imperative sentence. Code only normalises it (see Constrained), so the model owns the meaning and phrasing.
+-- Which attendee is the owner: the model reads "who said they would do it" from the notes. Code only checks that the name it gives is an attendee.
++- Which attendee is the owner: the model reads "who said they would do it" from the notes, including when the notes use a first name or nickname. Code only checks that the name it gives identifies one attendee.
+ - Reading a relative deadline ("by Friday the 6th", "end of next week") as a calendar date: the model resolves it against the meeting date it is given. Code cannot parse natural language dates reliably.
+ - Whether the item has a deadline at all: the model decides from the notes whether a date was given; code only checks the date it writes.
+ - Owner "none" for an unassigned item and due "none" for an undated one: the model chooses these words, and code maps them to `None`.
+@@ -15,13 +15,13 @@
+ 
+ ## Constrained
+ - Blank or whitespace-only notes: return `[]` without calling the model, because there is nothing to read and a call would cost money for nothing.
+-- Prompt template: fixed text with notes, attendees and date filled in, so the model is always asked the same question in the same form. Changing it changes what the model judges, so it must be a deliberate move.
++- Prompt template: fixed text with notes, attendees and date filled in, so the model is always asked the same question in the same form. Changing it changes what the model judges, so it must be a deliberate move. Moved once: the owner line now asks for the full name as listed, even where the notes use a first name or nickname. Reason: the user wants owners filled whenever the notes make the person clear, and a nickname such as "Tommy" can only be expanded by the model, not by code.
+ - Number of model calls: exactly one per invocation, no retry. Retrying on a bad answer would multiply cost and latency; malformed answers are dropped instead.
+ - Line format `task | owner | due`: only lines with exactly three fields after splitting from the right are kept; others are skipped. Splitting from the right lets a task contain "|". Reason: a line in another shape is not a usable item, and guessing it would invent items.
+ - Bullets and numbering (`-`, `*`, `•`, `1.`, `1)`): stripped before parsing. Harmless formatting, and tolerating it avoids losing valid items.
+ - Header echo: a task whose text is exactly `task` is skipped. Reason: the model sometimes repeats the header from the prompt.
+ - Empty task after cleaning: line skipped. Reason: an item with no task is useless.
+-- Owner: must match an attendee name after collapsing spaces and case-folding; returned in the caller's spelling; otherwise `None` and the item is kept. Reason: a name outside the meeting is probably a hallucination, and an item with no owner is still worth keeping. The name list is the only source of truth for owners.
++- Owner: must identify an attendee. Either the full name after collapsing spaces and case-folding, or the leading part of one (a first name, optionally with the initial of the last name, such as "Tom" or "Ana R.") if that part identifies exactly one attendee. Returned in the caller's full spelling; otherwise `None` and the item is kept. Reason: a name outside the meeting is probably a hallucination, and an item with no owner is still worth keeping. The name list is the only source of truth for owners. Moved once: the first-name match was added. Reason: the user's notes use first names and go-by names, and the owner should come out when the notes make the person clear. Nicknames code cannot expand stay `None` unless the model gives the full name.
+ - Due date: must be a valid `YYYY-MM-DD` (real calendar date, so `2026-02-30` is refused) and on or after the meeting date; otherwise `None`. Words in the empty set (`none`, `n/a`, `-`, `?`, `tbd`, `unassigned`, etc.) also give `None`. Reason: a wrong or past date would sort the item in the wrong place and be sent round as fact.
+ - Task cleaning: whitespace collapsed, surrounding quotes and one trailing period removed. Reason: makes duplicates comparable and output consistent for a task tracker.
+ - Task length: 120 characters maximum, cut at a word boundary and marked with `…`. The limit is the constraint itself (it fits a task-tracker title), not a budget; tests assert it.
+--- a/seam.py
++++ b/seam.py
+@@ -20,8 +20,9 @@
+ task | owner | due
+ 
+ - task: a short imperative sentence, e.g. "Send the revised quote to Halden".
+-- owner: the name of the person responsible, as written in the list above,
+-  or "none" if nobody took it.
++- owner: the full name of the person responsible, exactly as written in the
++  list above, even when the notes use only a first name or a nickname; or
++  "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
+ If there are no action items, write only: NONE
+@@ -64,7 +65,6 @@
+     )
+     answer = model(prompt)
+ 
+-    by_name = {_key(name): name for name in attendees}
+     items: List[ActionItem] = []
+     seen = set()
+     for line in answer.splitlines():
+@@ -76,7 +76,7 @@
+         task = _clean_task(fields[0])
+         if not task or _key(task) == "task":  # empty, or the header echoed back
+             continue
+-        owner = by_name.get(_key(fields[1]))
++        owner = _match_owner(fields[1], attendees)
+         due = _parse_due(fields[2], meeting_date)
+         if (_key(task), owner) in seen:
+             continue
+@@ -90,6 +90,30 @@
+ 
+ def _key(text: str) -> str:
+     return " ".join(text.split()).casefold()
++
++
++def _match_owner(name: str, attendees: Sequence[str]) -> Optional[str]:
++    """Return the attendee the owner text names, or None if it names none or several.
++
++    The full name matches after case and spacing are normalised. Otherwise the
++    text may be the leading part of a name ("Tom", "Ana R."), if that part
++    identifies exactly one attendee.
++    """
++    key = _key(name)
++    parts = [part.rstrip(".") for part in key.split()]
++    if not parts:
++        return None
++    exact = [a for a in attendees if _key(a) == key]
++    if exact:
++        return exact[0]
++    hits = []
++    for attendee in attendees:
++        words = _key(attendee).split()
++        if len(parts) <= len(words) and all(
++            word.startswith(part) for part, word in zip(parts, words)
++        ):
++            hits.append(attendee)
++    return hits[0] if len(hits) == 1 else None
+ 
+ 
+ def _clean_task(text: str) -> str:
+--- a/test.py
++++ b/test.py
+@@ -96,6 +96,32 @@
+     def test_explicit_none_owner(self):
+         self.assertIsNone(run("Find a caterer | none | none")[0].owner)
+ 
++    def test_first_name_identifies_the_attendee(self):
++        items = run(
++            "Look into the venue | Tom | none\n"
++            "Order the badges | Priya | none\n"
++        )
++        self.assertEqual([item.owner for item in items], ["Tom Becker", "Priya Raman"])
++
++    def test_first_name_with_last_name_initial_identifies_the_attendee(self):
++        self.assertEqual(run("Send the quote | Ana R. | none")[0].owner, "Ana Ruiz")
++
++    def test_ambiguous_first_name_is_dropped(self):
++        attendees = ["Ana Ruiz", "Ana Lopez"]
++        items = extract_action_items(
++            "Send the quote | Ana | none", attendees, MEETING, FakeModel("Send the quote | Ana | none")
++        )
++        self.assertIsNone(items[0].owner)
++
++    def test_nickname_the_model_did_not_expand_is_dropped(self):
++        self.assertIsNone(run("Look into the venue | Tommy | none")[0].owner)
++
++    def test_prompt_asks_for_the_full_name_as_listed(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        self.assertIn("full name", model.prompts[0])
++        self.assertIn("nickname", model.prompts[0])
++
+ 
+ class DueTest(unittest.TestCase):
+     def test_unreadable_or_impossible_date_becomes_none(self):

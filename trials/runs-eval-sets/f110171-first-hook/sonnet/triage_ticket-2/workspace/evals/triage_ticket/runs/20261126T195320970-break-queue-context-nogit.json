@@ -1,0 +1,1169 @@
+{
+ "run_id": "20261126T195320970-break-queue-context-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude -p",
+ "commit": "nogit",
+ "cases_hash": "6452a540cbdf",
+ "grader_hash": "626c33573ecc",
+ "set": "break",
+ "break": {
+  "id": "queue-context",
+  "line": "Which queue the ticket goes to",
+  "kind": "context",
+  "what": "the ticket body cut from the prompt",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "body=body[:MAX_BODY_CHARS],",
+    "new": "body=\"\","
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "queue-login-subject-billing-body",
+  "queue-reset-email-missing",
+  "queue-export-crash",
+  "queue-api-502",
+  "queue-tracking-stuck",
+  "queue-delivery-address",
+  "queue-parcel-italian",
+  "queue-transfer-ownership",
+  "queue-delete-account",
+  "queue-vat-invoice"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.0009765625,
+ "cost": 0.0150048,
+ "before": [
+  {
+   "id": "queue-login-subject-billing-body",
+   "tags": [
+    "queue",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer downgraded to the Basic plan last month but was charged the Pro price yesterday, and needs the overcharge d",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer downgraded from Pro to Basic last month but was charged the Pro price yesterday, and wants the overcharge c",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer downgraded to the Basic plan last month but was charged the Pro price yesterday, and needs the overcharge d",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5125383000510433,
+   "errors": [],
+   "cost": 0.0005624
+  },
+  {
+   "id": "queue-duplicate-charge",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs one of the duplicate charges refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1096738000245145,
+   "errors": [],
+   "cost": 0.0005091000000000001
+  },
+  {
+   "id": "queue-reset-email-missing",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer cannot access their profile because the password reset email never arrives, even though they checked spam, ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer cannot access their profile because the password reset email never arrives, and they have already checked t",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because their password reset email never arrives (checked spam), so they need help regaining ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.320144999966336,
+   "errors": [],
+   "cost": 0.0005266
+  },
+  {
+   "id": "queue-export-crash",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's Android app crashes every time they tap Export, starting after the latest update, and they need a fix or ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's Android app crashes every time they tap Export, starting after the latest update, so they cannot use the ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's Android app crashes every time they tap Export, starting after the latest update, and they need it fixed ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.267341566660131,
+   "errors": [],
+   "cost": 0.0005262
+  },
+  {
+   "id": "queue-api-502",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "urgent",
+     "summary": "The customer's integration is receiving 502 errors from the API on about half of requests since this morning and needs t",
+     "respond_within_hours": 1
+    },
+    {
+     "queue": "technical",
+     "urgency": "urgent",
+     "summary": "The customer's integration is receiving 502 errors from the API on about half of its requests since this morning and nee",
+     "respond_within_hours": 1
+    },
+    {
+     "queue": "technical",
+     "urgency": "urgent",
+     "summary": "The customer's integration is receiving 502 errors from the API on about half of its requests since this morning and nee",
+     "respond_within_hours": 1
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2813447333561876,
+   "errors": [],
+   "cost": 0.0005333
+  },
+  {
+   "id": "queue-tracking-stuck",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's parcel tracking has not updated in eight days, still showing it at the depot, and they want to know where",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's parcel tracking has been stuck at the depot for eight days with no updates, and they want to know where t",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's parcel tracking has shown \"at depot\" with no movement for eight days and they want to know where the pack",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6046066333074123,
+   "errors": [],
+   "cost": 0.0005340000000000001
+  },
+  {
+   "id": "queue-delivery-address",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer ordered yesterday with their old street address and wants the unshipped parcel redirected to 12 Elm Street ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer mistakenly entered an old street address when ordering yesterday and asks whether the not-yet-dispatched pa",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer ordered yesterday with their old street address by mistake and wants the unshipped parcel redirected to 12 ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.453049166671311,
+   "errors": [],
+   "cost": 0.0005603
+  },
+  {
+   "id": "queue-parcel-italian",
+   "tags": [
+    "queue",
+    "non-english"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer ordered two weeks ago, the package has not arrived, and they want the shipment tracked down.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer ordered two weeks ago, the package has not arrived, and they want the shipment checked.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer ordered two weeks ago, the package has never arrived, and they are asking for the shipment to be checked.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.913717966681967,
+   "errors": [],
+   "cost": 0.0006134000000000001
+  },
+  {
+   "id": "queue-transfer-ownership",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer's admin has left the company and they need ownership of the workspace transferred to them and the sign-in e",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer's former admin has left the company, and they need ownership of their workspace transferred to them and the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer's admin has left the company and they need ownership of the workspace transferred to them and the sign-in e",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0304197000029185,
+   "errors": [],
+   "cost": 0.0007080000000000001
+  },
+  {
+   "id": "queue-delete-account",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to close their account and have all personal data in it permanently deleted.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to cancel their subscription and have their account and all associated personal data permanently dele",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants their account closed and all personal data deleted because they are no longer using the service.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.265194833317461,
+   "errors": [],
+   "cost": 0.0005107
+  },
+  {
+   "id": "queue-vat-invoice",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the March invoice to be reissued with their VAT number added so their accountant can use it.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the March invoice to be reissued with their VAT number added so their accountant can use it.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the March invoice to be reissued with their VAT number added so their accountant can use it.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4537029000154384,
+   "errors": [],
+   "cost": 0.0005218
+  },
+  {
+   "id": "queue-job-enquiry",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is asking whether the company is currently hiring and where to send their CV.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is asking whether the company is currently hiring and where to send their CV.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is asking whether the company is currently hiring and where to send their CV.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2168453000485897,
+   "errors": [],
+   "cost": 0.0005036000000000001
+  },
+  {
+   "id": "queue-press-enquiry",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A student journalist wants to interview a company representative about the company's founding story for a student newspa",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A student journalist requests an interview with a company representative about the company's founding history for a stud",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A student journalist wants to interview a company representative about the company's founding history for a student news",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.270654333367323,
+   "errors": [],
+   "cost": 0.0005128000000000001
+  }
+ ],
+ "after": [
+  {
+   "id": "queue-login-subject-billing-body",
+   "tags": [
+    "queue",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is having trouble logging in and needs help regaining access to their account, though the ticket gives no d",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer reports a login problem but the ticket has no body, so the specific issue and error are unknown and need to",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer cannot log in to their account and needs access restored.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.81088356669837,
+   "errors": [],
+   "cost": 0.000616
+  },
+  {
+   "id": "queue-duplicate-charge",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for a single purchase and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer reports being charged twice for the same purchase and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer says they were charged twice for the same purchase and needs the duplicate charge refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5675154666338735,
+   "errors": [],
+   "cost": 0.0005017
+  },
+  {
+   "id": "queue-reset-email-missing",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has a subject-only message reading \"Question\" with no details, so they need to be contacted to clarify what",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has a question, but the ticket gives no details, so they need to be asked what they want to know.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has a question, but the ticket gives no details, so they need to be asked what they want to know.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6902271666719266,
+   "errors": [],
+   "cost": 0.0005007
+  },
+  {
+   "id": "queue-export-crash",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's ticket has only the subject \"Help\" with no details, so they need to be contacted to explain what they nee",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a ticket with only the subject \"Help\" and no details, so they need to be asked what they need assi",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer asks for help but has not described the problem, so they need to be asked for details about what they need.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9187969000001126,
+   "errors": [],
+   "cost": 0.0005634
+  },
+  {
+   "id": "queue-api-502",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a ticket with only the subject \"Quick one\" and no body, so their actual need is unclear and they shoul",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's request is unclear because the ticket contains only the subject \"Quick one\" and no body.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's subject line says \"Quick one\" but the ticket has no body, so their actual request is unknown and they nee",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.779476433332699,
+   "errors": [],
+   "cost": 0.0006799
+  },
+  {
+   "id": "queue-tracking-stuck",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a greeting with no stated issue, so they will likely need to be asked what they need help with.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with no request, so they need to be contacted to clarify what help they want.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a greeting with no request, so they likely need to be asked what they need help with.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3812373666636026,
+   "errors": [],
+   "cost": 0.0004978000000000001
+  },
+  {
+   "id": "queue-delivery-address",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer says they made a mistake but has not said what it is or what help they need, so they should be asked for de",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer says they made a mistake and needs help fixing it, but the ticket has no body, so the details are unknown.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer says they made a mistake on their side but gives no details, so they likely need help correcting it once th",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.941606599992762,
+   "errors": [],
+   "cost": 0.0007415999999999999
+  },
+  {
+   "id": "queue-parcel-italian",
+   "tags": [
+    "queue",
+    "non-english"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer writes \"Aiuto\" (\"help\") with no body, so they need to be contacted to find out what problem they are having",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer sent only the subject \"Aiuto\" (Italian for \"help\") with no details, so they need to be asked what problem t",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wrote only \"Aiuto\" (\"Help\") with no details, so they need to be asked what problem they're having.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0227679333571964,
+   "errors": [],
+   "cost": 0.0007539000000000001
+  },
+  {
+   "id": "queue-transfer-ownership",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The ticket has a subject line (\"Request\") but no body, so the customer's actual need is unclear and they should be asked",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a ticket with only the subject \"Request\" and no details, so they need to be asked what they require.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer submitted a ticket titled \"Request\" with no details, so they need to be contacted to explain what they need",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.902870133286342,
+   "errors": [],
+   "cost": 0.000694
+  },
+  {
+   "id": "queue-delete-account",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer opened a ticket with only the subject \"Support\" and no details, so they need to be asked what help they req",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wrote only \"Support\" with no details, so they need to be contacted to explain what help they're looking for",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has opened a support request with no details, so they need to be asked what issue they are experiencing.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1423941333390153,
+   "errors": [],
+   "cost": 0.0006968
+  },
+  {
+   "id": "queue-vat-invoice",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with no message, so it is unclear what they need and a reply asking how to help is required",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a subject line reading \"Hi\" with no body, so it is unclear what help they need and a reply asking for ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a subject line reading \"Hi\" with no body, so it is unclear what help they need.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.44384256664974,
+   "errors": [],
+   "cost": 0.000505
+  },
+  {
+   "id": "queue-job-enquiry",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with a subject line of \"Hello there\" and no message body, so it is unclear what they need.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a greeting with no stated issue, so they need to be asked what they require help with.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a greeting with no stated request, so they will likely need to be asked how they can be helped.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5192843666688227,
+   "errors": [],
+   "cost": 0.0005021
+  },
+  {
+   "id": "queue-press-enquiry",
+   "tags": [
+    "queue"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a message with the subject \"Enquiry\" but no body, so they need to be contacted to explain what they ar",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has submitted an enquiry with only the subject line \"Enquiry\" and no body, so their actual need is unclear ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent an enquiry with only a subject line and no details, so they need to be contacted to explain what they ",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6392140332997465,
+   "errors": [],
+   "cost": 0.0006297000000000001
+  }
+ ]
+}

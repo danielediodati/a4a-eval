@@ -1,0 +1,58 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,7 +9,7 @@
+ MAX_TASK_CHARS = 120
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_date}, a {meeting_weekday}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -23,6 +23,13 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++  Work the date out from the meeting date. A weekday such as "by Friday" or
++  "on Friday" means the first such day on or after the meeting (the meeting
++  day itself if it is that weekday). "By the end of the week" means the
++  Friday of the meeting's week. "Next week" means the Monday to Friday of
++  the week after the meeting's week, and "by the end of next week" means
++  the Friday of that week. Use the day that was agreed in the meeting, not
++  an earlier one.
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -31,6 +38,7 @@
+ """
+ 
+ _EMPTY = {"", "none", "n/a", "-", "?", "tbd", "unassigned"}
++_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+ _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
+ 
+ 
+@@ -59,6 +67,7 @@
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
++        meeting_weekday=_WEEKDAYS[meeting_date.weekday()],
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,14 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_gives_the_meeting_weekday_and_how_to_read_relative_deadlines(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("2026-03-03, a Tuesday", prompt)
++        self.assertIn("by Friday", prompt)
++        self.assertIn("by the end of next week", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

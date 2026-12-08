@@ -1,0 +1,669 @@
+--- a/.env.example
++++ b/.env.example
+@@ -6,7 +6,7 @@
+ # Everything here is optional on Ollama, and a missing value is reported as a
+ # state with the way out rather than as a failure of the plan you asked for.
+ 
+-# Which provider the coach talks to: ollama or groq. Defaults to ollama, which
++# Which provider the coach talks to: ollama, groq or openrouter. Defaults to ollama, which
+ # runs on this machine and costs nothing. Any other value is refused by name
+ # rather than quietly falling through to a provider you did not ask for.
+ LLM_BACKEND=
+@@ -50,7 +50,8 @@
+ #
+ # ENTRANCE_BACKEND is which provider it talks on and defaults to LLM_BACKEND's,
+ # so pointing the planner at Groq while the entrance stays local is two lines.
+-# ENTRANCE_MODEL defaults to llama3.1 on Ollama and to GROQ_MODEL's on Groq.
++# ENTRANCE_MODEL defaults to llama3.1 on Ollama, to GROQ_MODEL's on Groq and
++# to OPENROUTER_MODEL's on OpenRouter.
+ # `trainer bot` checks it is there before it starts, the same way it checks the
+ # planner's, and it never asks it to reason: Ollama refuses the setting with a
+ # 400 on a model that has no thinking phase, llama3.1 among them.
+@@ -87,10 +88,16 @@
+ # -- OpenRouter ----------------------------------------------------------------
+ 
+ # One key for every model the coach may be compared on, open or frontier
+-# (docs/research/paid-llm-provider.md). Not read yet: LLM_BACKEND has no
+-# openrouter value until models.py grows the backend.
+-# https://openrouter.ai/settings/keys
++# (docs/research/paid-llm-provider.md). Required when LLM_BACKEND or
++# ENTRANCE_BACKEND is openrouter. https://openrouter.ai/settings/keys
+ OPENROUTER_API_KEY=
++
++# The OpenRouter model, as a slug from https://openrouter.ai/models. Defaults to
++# qwen/qwen3.8-27b, Groq's default, so switching changes only the provider.
++# Requests go only to providers that honour every parameter sent, so the
++# planner's schema is never silently dropped; a model with no such provider
++# for tools, structured output and reasoning is reported before the run starts.
++OPENROUTER_MODEL=
+ 
+ # -- Telegram ------------------------------------------------------------------
+ 
+--- a/README.md
++++ b/README.md
+@@ -71,10 +71,11 @@
+ |---|---|
+ | `ollama` (default) | Ollama running, and the model pulled: `ollama pull gpt-oss:20b`. `OLLAMA_MODEL`, `OLLAMA_CONTEXT_LENGTH` and `OLLAMA_BASE_URL` override the rest. |
+ | `groq` | `GROQ_API_KEY`. `GROQ_MODEL` and `GROQ_MAX_TOKENS` override the rest. |
++| `openrouter` | `OPENROUTER_API_KEY`. `OPENROUTER_MODEL` names any model on [openrouter.ai/models](https://openrouter.ai/models), default `qwen/qwen3.8-27b`. |
+ 
+-An unreachable server, a model nobody pulled, a missing key and a model Groq has retired are each reported as a state with the command that fixes it, before the run starts. `trainer log` runs the logger graph on the same provider as everything else.
++An unreachable server, a model nobody pulled, a missing key, a model Groq has retired and a model OpenRouter does not list, or lists without tools, structured output and reasoning, are each reported as a state with the command that fixes it, before the run starts. `trainer log` runs the logger graph on the same provider as everything else.
+ 
+-**The entrance has a model of its own** (ADR-0006). `trainer bot` answers every turn through a chat model that holds the conversation and reaches the planner and the logger as tools; it is the node you wait on, so it runs on something small and fast while the subgraphs keep the one `LLM_BACKEND` names. `ENTRANCE_MODEL` names it — `llama3.1` on Ollama, `GROQ_MODEL`'s on Groq — and `ENTRANCE_BACKEND` puts it on the other provider, which is how the planner goes to Groq while hello stays on this machine. Both models are checked before the bot starts.
++**The entrance has a model of its own** (ADR-0006). `trainer bot` answers every turn through a chat model that holds the conversation and reaches the planner and the logger as tools; it is the node you wait on, so it runs on something small and fast while the subgraphs keep the one `LLM_BACKEND` names. `ENTRANCE_MODEL` names it — `llama3.1` on Ollama, `GROQ_MODEL`'s on Groq, `OPENROUTER_MODEL`'s on OpenRouter — and `ENTRANCE_BACKEND` puts it on the other provider, which is how the planner goes to Groq while hello stays on this machine. Both models are checked before the bot starts.
+ 
+ **Telegram.** `trainer bot` needs `TELEGRAM_BOT_TOKEN`, which @BotFather issues, and `TELEGRAM_OWNER_ID`, the only user id it answers, which @userinfobot replies with. Both live in `.env`, never in `training.toml`. On Ollama it also needs `OLLAMA_CONTEXT_LENGTH` of at least 8192, and it checks both providers and the token before it starts. It long-polls, so there is no public IP and no tunnel, and one chat is one thread: the conversation survives a restart.
+ 
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -9,6 +9,7 @@
+     "groq>=0.30,<1",
+     "langchain-groq>=1.1.3",
+     "langchain-ollama>=1.1.0",
++    "langchain-openrouter>=0.2.9",
+     "langgraph>=1.2.11",
+     "langgraph-checkpoint-sqlite>=3.1.1",
+     "langgraph-cli[inmem]>=0.4.31",
+--- a/src/trainer/cli.py
++++ b/src/trainer/cli.py
+@@ -835,7 +835,8 @@
+ 
+     Everything the bot needs is checked before it starts, and only for the
+     providers selected: on Ollama the server, both models and
+-    `OLLAMA_CONTEXT_LENGTH`; on Groq the key; and the token, with Telegram.
++    `OLLAMA_CONTEXT_LENGTH`; on Groq and OpenRouter the key and the model;
++    and the token, with Telegram.
+ 
+     What happens then goes to a rotating log in the home, never to the token or
+     the owner id, and it is the file the chat names when a run cannot start or
+--- a/src/trainer/coach/models.py
++++ b/src/trainer/coach/models.py
+@@ -5,13 +5,18 @@
+ import os
+ import re
+ from dataclasses import dataclass
++from typing import TYPE_CHECKING, cast
+ 
+ import groq
+ import ollama
+ from langchain_core.language_models import BaseChatModel
+ from langchain_groq import ChatGroq
+ from langchain_ollama import ChatOllama
++from langchain_openrouter import ChatOpenRouter
+ from pydantic import SecretStr
++
++if TYPE_CHECKING:
++    from openrouter.operations import GetModelsResponse
+ 
+ BACKEND_ENV = "LLM_BACKEND"
+ MODEL_ENV = "OLLAMA_MODEL"
+@@ -21,6 +26,9 @@
+ GROQ_MODEL_ENV = "GROQ_MODEL"
+ API_KEY_ENV = "GROQ_API_KEY"
+ MAX_TOKENS_ENV = "GROQ_MAX_TOKENS"
++
++OPENROUTER_MODEL_ENV = "OPENROUTER_MODEL"
++OPENROUTER_KEY_ENV = "OPENROUTER_API_KEY"
+ 
+ ENTRANCE_BACKEND_ENV = "ENTRANCE_BACKEND"
+ ENTRANCE_MODEL_ENV = "ENTRANCE_MODEL"
+@@ -35,7 +43,8 @@
+ 
+ OLLAMA = "ollama"
+ GROQ = "groq"
+-BACKENDS = (OLLAMA, GROQ)
++OPENROUTER = "openrouter"
++BACKENDS = (OLLAMA, GROQ, OPENROUTER)
+ """What `LLM_BACKEND` may name; any other value is refused by name rather than ignored."""
+ 
+ DEFAULT_MODEL = "gpt-oss:20b"
+@@ -71,6 +80,18 @@
+ about 5600 the request is refused whole -- 8000 tokens per minute, input
+ included. A default that only works on a paid tier is not a default.
+ """
++
++DEFAULT_OPENROUTER_MODEL = DEFAULT_GROQ_MODEL
++"""The OpenRouter model when `OPENROUTER_MODEL` names none: Groq's, so a switch changes only the provider."""
++
++ROUTING = {"require_parameters": True}
++"""Route only to providers that honour every parameter sent, or a schema could be dropped silently."""
++
++PLANNING_NEEDS = ("tools", "structured_outputs", "reasoning")
++"""What the planner and logger send OpenRouter: tool calls, a `json_schema` emit, reasoning effort."""
++
++TALKING_NEEDS = ("tools",)
++"""What the entrance sends OpenRouter: tool calls only."""
+ 
+ DEFAULT_MAX_TOKENS = 1000
+ """How much the model may write in one turn, by default.
+@@ -98,6 +119,11 @@
+ connection error on a machine that is offline -- neither of which names the
+ thing that is actually missing.
+ """
++
++NO_OPENROUTER_CREDENTIALS = (
++    f"no OpenRouter credentials: set {OPENROUTER_KEY_ENV} in .env (copy "
++    ".env.example) or in the environment"
++)
+ 
+ REASONING = "low"
+ """How hard `gpt-oss` reasons before it answers.
+@@ -165,6 +191,8 @@
+     Two nodes now name two models (ADR-0006), and a 404 on the entrance's
+     answered with *set `GROQ_MODEL`* sends the reader to the planner's line.
+     """
++    needs: tuple[str, ...] = ()
++    """The request parameters the provider must support for this model, where it says which."""
+ 
+ 
+ def backend() -> str:
+@@ -191,6 +219,15 @@
+     """The chat model the environment names, on either provider."""
+     if backend() == GROQ:
+         return Chat(groq_model(), GROQ, groq_model_name(), GROQ_MODEL_ENV)
++    if backend() == OPENROUTER:
++        named = openrouter_model_name()
++        return Chat(
++            openrouter_model(named),
++            OPENROUTER,
++            named,
++            OPENROUTER_MODEL_ENV,
++            PLANNING_NEEDS,
++        )
+     return Chat(ollama_model(), OLLAMA, model_name(), MODEL_ENV)
+ 
+ 
+@@ -205,6 +242,15 @@
+     if entrance_backend() == GROQ:
+         named = os.environ.get(ENTRANCE_MODEL_ENV) or groq_model_name()
+         return Chat(groq_model(named), GROQ, named, ENTRANCE_MODEL_ENV)
++    if entrance_backend() == OPENROUTER:
++        named = os.environ.get(ENTRANCE_MODEL_ENV) or openrouter_model_name()
++        return Chat(
++            openrouter_model(named, reasoning=None),
++            OPENROUTER,
++            named,
++            ENTRANCE_MODEL_ENV,
++            TALKING_NEEDS,
++        )
+     named = os.environ.get(ENTRANCE_MODEL_ENV) or DEFAULT_ENTRANCE_MODEL
+     return Chat(
+         ollama_model(named, reasoning=None), OLLAMA, named, ENTRANCE_MODEL_ENV
+@@ -219,6 +265,11 @@
+ def groq_model_name() -> str:
+     """The Groq model the environment names."""
+     return os.environ.get(GROQ_MODEL_ENV) or DEFAULT_GROQ_MODEL
++
++
++def openrouter_model_name() -> str:
++    """The OpenRouter model the environment names."""
++    return os.environ.get(OPENROUTER_MODEL_ENV) or DEFAULT_OPENROUTER_MODEL
+ 
+ 
+ def max_tokens() -> int:
+@@ -272,6 +323,21 @@
+     )
+ 
+ 
++def openrouter_model(
++    named: str | None = None, reasoning: str | None = REASONING
++) -> ChatOpenRouter:
++    """The OpenRouter chat model the environment names; `reasoning` of `None` sends no setting."""
++    key = os.environ.get(OPENROUTER_KEY_ENV)
++    if not key:
++        raise ModelError(NO_OPENROUTER_CREDENTIALS)
++    return ChatOpenRouter(
++        model=named or openrouter_model_name(),
++        api_key=SecretStr(key),
++        reasoning={"effort": reasoning} if reasoning else None,
++        openrouter_provider=dict(ROUTING),
++    )
++
++
+ def ready(on: Chat) -> None:
+     """Stop with the fix when the provider cannot answer the run that is about to start.
+ 
+@@ -283,6 +349,9 @@
+     """
+     if on.provider == GROQ:
+         _groq_ready(on)
++        return
++    if on.provider == OPENROUTER:
++        _openrouter_ready(on)
+         return
+     if on.provider != OLLAMA:
+         # A provider nobody built has no state of its own to be in. Written as
+@@ -337,6 +406,45 @@
+         )
+ 
+ 
++def openrouter_models(key: str) -> dict[str, set[str]]:
++    """Every model OpenRouter lists, with the request parameters each supports."""
++    import openrouter
++
++    served: dict[str, set[str]] = {}
++    page = openrouter.OpenRouter(api_key=key).models.list()
++    while page is not None:
++        for model in page.result.data:
++            served[model.id] = {str(name) for name in model.supported_parameters}
++        # Typed as sync-or-async by the SDK; the sync client's is sync.
++        page = cast("GetModelsResponse | None", page.next())
++    return served
++
++
++def _openrouter_ready(on: Chat) -> None:
++    """The model OpenRouter lists under that name with what the run sends it, or the state that says not."""
++    key = os.environ.get(OPENROUTER_KEY_ENV)
++    if not key:
++        raise ModelError(NO_OPENROUTER_CREDENTIALS)
++    try:
++        served = openrouter_models(key)
++    except Exception as error:
++        raise ModelError(f"OpenRouter cannot be reached ({error})") from error
++    setting = on.setting or OPENROUTER_MODEL_ENV
++    if on.name not in served:
++        # No list in the state: OpenRouter lists hundreds of models.
++        raise ModelError(
++            f"OpenRouter does not list {on.name}; set {setting} to a slug from "
++            f"https://openrouter.ai/models, or leave it empty for "
++            f"{DEFAULT_OPENROUTER_MODEL}"
++        )
++    missing = [need for need in on.needs if need not in served[on.name]]
++    if missing:
++        raise ModelError(
++            f"OpenRouter has no provider for {on.name} that supports "
++            f"{', '.join(missing)}; set {setting} to a model that does"
++        )
++
++
+ MEASURED_CONTEXT = 8192
+ """The context length session 6 measured the planner at, 6 valid plans of 6."""
+ 
+--- a/tests/test_bot.py
++++ b/tests/test_bot.py
+@@ -2075,6 +2075,11 @@
+     assert workout_states(catalogued) == ["performed"]
+ 
+ 
++def ahead() -> str:
++    """A retest date after the real today, which these runs validate against."""
++    return (date.today() + timedelta(days=30)).isoformat()
++
++
+ def test_a_proposed_exclusion_is_two_buttons_and_nothing_is_written_until_one(
+     catalogued: sqlite3.Connection, declared: Path
+ ) -> None:
+@@ -2083,7 +2088,7 @@
+     confirmed before anything writes it (ADR-0004)."""
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, ahead()), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2102,7 +2107,7 @@
+ ) -> None:
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, ahead()), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2123,7 +2128,7 @@
+     prompted it is still on the row."""
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, ahead()), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2141,7 +2146,7 @@
+ ) -> None:
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, ahead()), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+--- a/tests/test_models.py
++++ b/tests/test_models.py
+@@ -409,3 +409,176 @@
+ 
+ def test_any_other_failure_is_not_a_spent_quota() -> None:
+     assert models.spent(ConnectionError("the server went away")) is None
++
++
++# -- OpenRouter ----------------------------------------------------------------
++
++
++def listing_on_openrouter(
++    monkeypatch: pytest.MonkeyPatch, served: dict[str, set[str]]
++) -> None:
++    """What OpenRouter lists, without a network."""
++    monkeypatch.setattr(models, "openrouter_models", lambda key: served)
++
++
++def openrouter_chat(
++    name: str, needs: tuple[str, ...] = models.PLANNING_NEEDS
++) -> models.Chat:
++    """A `Chat` on OpenRouter without building one."""
++    return models.Chat(
++        cast(BaseChatModel, object()),
++        models.OPENROUTER,
++        name,
++        models.OPENROUTER_MODEL_ENV,
++        needs,
++    )
++
++
++def test_openrouter_is_a_backend_the_coach_can_be_pointed_at(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "openrouter")
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++    monkeypatch.setenv(models.OPENROUTER_MODEL_ENV, "anthropic/claude-sonnet-5")
++
++    chat = models.chat()
++
++    assert chat.provider == models.OPENROUTER
++    assert chat.name == "anthropic/claude-sonnet-5"
++    assert chat.setting == models.OPENROUTER_MODEL_ENV
++
++
++def test_openrouter_defaults_to_the_model_groq_runs(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "openrouter")
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    assert models.chat().name == models.DEFAULT_GROQ_MODEL
++
++
++def test_openrouter_routes_only_to_providers_that_honour_the_schema(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """A provider that ignores `response_format` would turn the strict emit
++    into a suggestion."""
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    built = models.openrouter_model("a/model")
++
++    assert built.openrouter_provider == {"require_parameters": True}
++
++
++def test_the_planning_model_on_openrouter_reasons_low(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "openrouter")
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    chat = models.chat()
++
++    assert cast(Any, chat.model).reasoning == {"effort": models.REASONING}
++    assert chat.needs == models.PLANNING_NEEDS
++
++
++def test_the_entrance_on_openrouter_is_never_asked_to_reason(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "ollama")
++    monkeypatch.setenv(models.ENTRANCE_BACKEND_ENV, "openrouter")
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++    monkeypatch.setenv(models.OPENROUTER_MODEL_ENV, "a/planning-model")
++    monkeypatch.delenv(models.ENTRANCE_MODEL_ENV, raising=False)
++
++    front = models.entrance()
++
++    assert front.provider == models.OPENROUTER
++    assert front.name == "a/planning-model", "falls back to OPENROUTER_MODEL"
++    assert cast(Any, front.model).reasoning is None
++    assert front.needs == models.TALKING_NEEDS
++
++
++def test_openrouter_with_no_key_is_a_state_with_the_way_out(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "openrouter")
++
++    with pytest.raises(models.ModelError) as raised:
++        models.chat()
++
++    assert models.OPENROUTER_KEY_ENV in str(raised.value)
++    assert ".env" in str(raised.value)
++
++
++def test_a_backend_nobody_built_names_openrouter_among_those_that_exist(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "openai")
++
++    with pytest.raises(models.ModelError, match=models.OPENROUTER):
++        models.backend()
++
++
++def test_a_model_openrouter_does_not_list_is_a_state_naming_its_line(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    listing_on_openrouter(monkeypatch, {"anthropic/claude-haiku-4.5": {"tools"}})
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    with pytest.raises(models.ModelError) as raised:
++        models.ready(openrouter_chat("a/model-nobody-lists"))
++
++    said = str(raised.value)
++    assert "a/model-nobody-lists" in said
++    assert models.OPENROUTER_MODEL_ENV in said
++
++
++def test_a_model_without_structured_output_cannot_plan_on_openrouter(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Under `require_parameters` the emit would find no provider mid-run."""
++    listing_on_openrouter(monkeypatch, {"a/chat-model": {"tools", "reasoning"}})
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    with pytest.raises(models.ModelError, match="structured_outputs"):
++        models.ready(openrouter_chat("a/chat-model"))
++
++
++def test_the_entrance_on_openrouter_needs_only_tools(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    listing_on_openrouter(monkeypatch, {"a/chat-model": {"tools"}})
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    models.ready(openrouter_chat("a/chat-model", models.TALKING_NEEDS))
++
++
++def test_a_model_openrouter_lists_with_what_planning_sends_is_ready(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    listing_on_openrouter(monkeypatch, {"a/model": set(models.PLANNING_NEEDS)})
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    models.ready(openrouter_chat("a/model"))
++
++
++def test_an_unreachable_openrouter_is_a_state(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++
++    with pytest.raises(models.ModelError, match="OpenRouter cannot be reached"):
++        models.ready(openrouter_chat("a/model"))
++
++
++def test_openrouter_with_no_key_is_not_asked_what_it_lists(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    with pytest.raises(models.ModelError, match=models.OPENROUTER_KEY_ENV):
++        models.ready(openrouter_chat("a/model"))
++
++
++def test_openrouter_needs_no_context_length(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setenv(models.BACKEND_ENV, "openrouter")
++    monkeypatch.setenv(models.OPENROUTER_KEY_ENV, "a-stand-in")
++    monkeypatch.delenv(models.CONTEXT_ENV, raising=False)
++
++    assert models.context_length(models.chat()) is None
+--- a/uv.lock
++++ b/uv.lock
+@@ -125,11 +125,11 @@
+ 
+ [[package]]
+ name = "certifi"
+-version = "2026.7.22"
+-source = { registry = "https://pypi.org/simple" }
+-sdist = { url = "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz", hash = "sha256:741e2c3b351ddf169a738da9f2c048608ff7f2c5cc02f1ebc6b118bb090d5d55", size = 138112, upload-time = "2026-07-22T03:35:12.644Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl", hash = "sha256:62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775", size = 136983, upload-time = "2026-07-22T03:35:11.276Z" },
++version = "2026.11.20"
++source = { registry = "https://pypi.org/simple" }
++sdist = { url = "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz", hash = "sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e", size = 128901, upload-time = "2026-11-20T23:37:49.522Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl", hash = "sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f", size = 127913, upload-time = "2026-11-20T23:37:48.117Z" },
+ ]
+ 
+ [[package]]
+@@ -717,6 +717,15 @@
+ ]
+ 
+ [[package]]
++name = "jsonpath-python"
++version = "1.1.6"
++source = { registry = "https://pypi.org/simple" }
++sdist = { url = "https://files.pythonhosted.org/packages/98/18/4ca8742534a5993ff383f7602e325ce2d5d7cc93d72ac5e1cdedbea8a458/jsonpath_python-1.1.6.tar.gz", hash = "sha256:dded9932b4ec41fb8726e09c83afa4e6be618f938c2db287cc2a81723c639671", size = 88178, upload-time = "2026-05-07T01:26:34.482Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/55/8a/1270a6803bd821cbfcdda387eaa13cb41a7b1f7b9bd145979b3bfb9d6cb7/jsonpath_python-1.1.6-py3-none-any.whl", hash = "sha256:a1c50afd8d3fbbaf47a4873bc890dcb3c15da96f5c020327977d844d8731a2d4", size = 14453, upload-time = "2026-05-07T01:26:33.306Z" },
++]
++
++[[package]]
+ name = "jsonpointer"
+ version = "3.1.1"
+ source = { registry = "https://pypi.org/simple" }
+@@ -785,11 +794,13 @@
+ 
+ [[package]]
+ name = "langchain-core"
+-version = "1.6.3"
+-source = { registry = "https://pypi.org/simple" }
+-dependencies = [
++version = "1.9.0"
++source = { registry = "https://pypi.org/simple" }
++dependencies = [
++    { name = "certifi" },
+     { name = "httpx" },
+     { name = "jsonpatch" },
++    { name = "jsonpointer" },
+     { name = "langchain-protocol" },
+     { name = "langsmith" },
+     { name = "packaging" },
+@@ -799,9 +810,9 @@
+     { name = "typing-extensions" },
+     { name = "uuid-utils" },
+ ]
+-sdist = { url = "https://files.pythonhosted.org/packages/06/d7/1482670ccebc863166852516a08a1956fc50da40fbe2fe7dd218abfef4a1/langchain_core-1.6.3.tar.gz", hash = "sha256:88b430944fbd4d40fa98135d6c873581d497b6f33515d01962337548e918df2f", size = 1006228, upload-time = "2026-09-11T17:37:45.614Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/e6/18/cf18cfec118b02e003f35300b54d6a1173dc6e4905cffdf5ea49e390a7f9/langchain_core-1.6.3-py3-none-any.whl", hash = "sha256:114fe1868c9ed60606662b9dd0074bf3152cc6b0b1522ba37cbd6b04f55ca77d", size = 571753, upload-time = "2026-09-11T17:37:43.875Z" },
++sdist = { url = "https://files.pythonhosted.org/packages/c0/3c/f8c4ce2a2041bbd0e332aafdba4799580030b4d67a2f164fc709cd64ac88/langchain_core-1.9.0.tar.gz", hash = "sha256:610f661d8023cc8f4bdc15a7b28093b389029056f6f52d1379fe9508bcb2ba4b", size = 1031499, upload-time = "2026-12-03T16:25:25.441Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/e6/a4/e28dab957f56dabc42bd4d2a73e6473e02648f4357df6426b230a8fa3807/langchain_core-1.9.0-py3-none-any.whl", hash = "sha256:125211ca0afd172c460803864c73babf7f0babeb8ebd420818c7869c204fe9a2", size = 593976, upload-time = "2026-12-03T16:25:24.311Z" },
+ ]
+ 
+ [[package]]
+@@ -831,15 +842,28 @@
+ ]
+ 
+ [[package]]
++name = "langchain-openrouter"
++version = "0.3.0"
++source = { registry = "https://pypi.org/simple" }
++dependencies = [
++    { name = "langchain-core" },
++    { name = "openrouter" },
++]
++sdist = { url = "https://files.pythonhosted.org/packages/81/bc/71a55fbc2c0f987e7a0116b4ea278c4e34ff8effc7d7144c40d9c9acba1a/langchain_openrouter-0.3.0.tar.gz", hash = "sha256:673f00f19ff34e1d173b9d4b2269e525c4971c2a405f8a56cc63aeb46f80b02e", size = 159616, upload-time = "2026-11-19T15:03:05.778Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/91/db/4459e08ce4789c12df13dcb09df61932fd92055c4c9e06d894b819d3f63b/langchain_openrouter-0.3.0-py3-none-any.whl", hash = "sha256:9bf007157ca80d21f7ded48afab803064a2f51a71d3d28d600b8076f62911552", size = 30583, upload-time = "2026-11-19T15:03:04.663Z" },
++]
++
++[[package]]
+ name = "langchain-protocol"
+-version = "0.0.19"
++version = "0.0.22"
+ source = { registry = "https://pypi.org/simple" }
+ dependencies = [
+     { name = "typing-extensions" },
+ ]
+-sdist = { url = "https://files.pythonhosted.org/packages/14/56/913599f2f9cec8524868929f12d72b2ede377a6056ca8a40a32bdadfa535/langchain_protocol-0.0.19.tar.gz", hash = "sha256:79d90a1425122ac87e8052e2ec054fbd09c3edbf341bdfb6397112a495c7bf8c", size = 6265, upload-time = "2026-08-26T21:12:00.703Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/80/c9/f6cbf357d48ccbd18bb394433b1fd7ad9be004eed9377ad08bb85777e5e6/langchain_protocol-0.0.19-py3-none-any.whl", hash = "sha256:4cdf879a492a35980fd859ae792d3c65458ccaae504e183c9a10d7eac1f0720f", size = 7327, upload-time = "2026-08-26T21:11:59.781Z" },
++sdist = { url = "https://files.pythonhosted.org/packages/a2/5c/94ffa0c0b9445ac284bf7c0aebf2fa3a32bdf27c20aaf2f061746375b670/langchain_protocol-0.0.22.tar.gz", hash = "sha256:61267bc9f478c9df35ccdafd9fdf556b2698435232d59def54b3809bb02585bb", size = 6508, upload-time = "2026-11-19T15:47:56.068Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/71/0a/e96b6ca3b5a7d91af31fd82aee42e65beb6bbe884587e27df5460feee486/langchain_protocol-0.0.22-py3-none-any.whl", hash = "sha256:d264998a507b735320c15a7b366051cbf41e21f771bea1b03a911f2c58af02e7", size = 7579, upload-time = "2026-11-19T15:47:55.109Z" },
+ ]
+ 
+ [[package]]
+@@ -1002,7 +1026,7 @@
+ 
+ [[package]]
+ name = "langsmith"
+-version = "0.12.4"
++version = "0.16.2"
+ source = { registry = "https://pypi.org/simple" }
+ dependencies = [
+     { name = "anyio" },
+@@ -1020,9 +1044,9 @@
+     { name = "xxhash" },
+     { name = "zstandard" },
+ ]
+-sdist = { url = "https://files.pythonhosted.org/packages/1c/92/d15b73c1550b4e005b31a22b746043a7ac154bfab7bc179da7348061feb0/langsmith-0.12.4.tar.gz", hash = "sha256:f486435323eeb0c525087cc694f0b7cd92e255f340db08db643204c789f4f1c4", size = 4886419, upload-time = "2026-09-09T21:19:57.002Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/d1/b1/d0c6f84cde25b2443bcdca81f9b30732fc3af602c46f5114fcbe5246b978/langsmith-0.12.4-py3-none-any.whl", hash = "sha256:b2edaa49baeec0c7347a84ca0f755039dcff9e9e52f0b9dc26423ec2a98a4dab", size = 767513, upload-time = "2026-09-09T21:19:55.283Z" },
++sdist = { url = "https://files.pythonhosted.org/packages/bb/6b/83233750eaa407df7d1c14df1fd0ed3be866fac5d185d7f879aa434b6b2f/langsmith-0.16.2.tar.gz", hash = "sha256:991592265e5ae7087d5ce0b77545ea593f0e4648e8f23178b12bb44be4ac3f96", size = 5128033, upload-time = "2026-11-24T15:03:07.309Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/e6/1f/019524e293177be400f4f2e35c757e633763020e8d5dead75729b93a276a/langsmith-0.16.2-py3-none-any.whl", hash = "sha256:9553b6fa4d7520d4a0e597ffa2630002b3d5878248baa815917dab2d3e89bc4c", size = 1041005, upload-time = "2026-11-24T15:03:05.057Z" },
+ ]
+ 
+ [package.optional-dependencies]
+@@ -1248,6 +1272,21 @@
+ ]
+ 
+ [[package]]
++name = "openrouter"
++version = "1.3.237"
++source = { registry = "https://pypi.org/simple" }
++dependencies = [
++    { name = "httpcore" },
++    { name = "httpx" },
++    { name = "jsonpath-python" },
++    { name = "pydantic" },
++]
++sdist = { url = "https://files.pythonhosted.org/packages/50/87/a9a9c4c706053fd2e2ab9d661cf95e8602ec976274a8ff02f0fcda16fecb/openrouter-1.3.237.tar.gz", hash = "sha256:642d0b0dbae82aaa9c1205af4f4c663e81178694051bdc1acb4ea67073be6709", size = 741532, upload-time = "2026-12-03T19:34:10.058Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/96/ba/a9fb3d73b6a4afb0e29c46db0dd0255f1afffc68682fbe30a3399f38cd4a/openrouter-1.3.237-py3-none-any.whl", hash = "sha256:796a106abd70bbbdaaa32f48aefd204020ca1a787048cde1986598e0ec01452e", size = 1597316, upload-time = "2026-12-03T19:34:08.411Z" },
++]
++
++[[package]]
+ name = "opentelemetry-api"
+ version = "1.42.1"
+ source = { registry = "https://pypi.org/simple" }
+@@ -1781,6 +1820,7 @@
+     { name = "groq" },
+     { name = "langchain-groq" },
+     { name = "langchain-ollama" },
++    { name = "langchain-openrouter" },
+     { name = "langgraph" },
+     { name = "langgraph-checkpoint-sqlite" },
+     { name = "langgraph-cli", extra = ["inmem"] },
+@@ -1807,6 +1847,7 @@
+     { name = "groq", specifier = ">=0.30,<1" },
+     { name = "langchain-groq", specifier = ">=1.1.3" },
+     { name = "langchain-ollama", specifier = ">=1.1.0" },
++    { name = "langchain-openrouter", specifier = ">=0.2.9" },
+     { name = "langgraph", specifier = ">=1.2.11" },
+     { name = "langgraph-checkpoint-sqlite", specifier = ">=3.1.1" },
+     { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.4.31" },

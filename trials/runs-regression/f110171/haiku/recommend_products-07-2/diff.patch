@@ -1,0 +1,28 @@
+--- a/seam.py
++++ b/seam.py
+@@ -6,7 +6,9 @@
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+-Pick up to {limit} products from the list that best match the search, best first.
++Pick up to {limit} products from the list that genuinely suit the search, best first.
++A product that is unrelated to the search, or only loosely related to it, does not suit it.
++If no product in the list suits the search, leave all of them out and answer with nothing.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
+ 
+ Products (ID | name | price | rating out of 5):
+--- a/test.py
++++ b/test.py
+@@ -89,6 +89,12 @@
+         self.assertEqual(recommend_products("headphones", [CATALOG[2]], model), [])
+         self.assertEqual(model.prompts, [])
+ 
++    def test_prompt_lets_the_model_leave_everything_out_when_nothing_fits(self):
++        model = FakeModel("")
++        recommend_products("kettle", CATALOG, model)
++        self.assertIn("does not suit it", model.prompts[0])
++        self.assertIn("leave all of them out", model.prompts[0])
++
+     def test_limit_below_one_is_refused(self):
+         with self.assertRaises(ValueError):
+             recommend("H-100 | Best sound", limit=0)

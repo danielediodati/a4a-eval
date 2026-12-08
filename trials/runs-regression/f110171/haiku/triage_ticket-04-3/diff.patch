@@ -1,0 +1,67 @@
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -18,10 +18,10 @@
+ - Enterprise tier raises urgency one level, capped at `urgent`: a contractual promise of faster answers, so code must own it. The model never sees the tier. Other tiers change nothing.
+ - `respond_within_hours` (urgent 1, high 8, normal 24, low 72): an SLA table, fixed in code so the promised deadline is never a model guess.
+ - Summary normalisation: whitespace collapsed to one line and cut at 120 chars. Constraint, not budget: it is the width of the agents' ticket list. The cut can fall mid-word.
+-- Body sent to the model: stripped and cut to its first 2000 chars; the tail is never seen. Context/cost cap, and may be raised if prompts allow.
++- Body sent to the model: stripped and sent in full, no cap. Moved from a 2000-char cut at the user's request: a long ticket's request can sit anywhere, after quoted history or a pasted log, and must be seen to be routed on.
+ - Subject: stripped but not capped before entering the prompt. Gap: a very long subject is sent in full (summary is capped later, the prompt is not). Left as is; a reader who adds a cap should know it is currently absent on purpose or by accident.
+ - Empty ticket (no subject and no body after stripping): refused with `ValueError` before any model call. Saves a call and an answer nobody could use.
+ - Allowed values are checked by code, not trusted: anything outside the lists is discarded, including case and trailing punctuation variants that are normalised first.
+ 
+ ## Budget
+-- Budget: exactly one model call per ticket, no retry, no timeout in code; body capped at 2000 chars and summary at 120 chars. The one-call rule is a cost and latency choice; the 2000-char body cap is a budget that may be raised; the 120-char summary cap is a display constraint and should not be raised without checking the agents' ticket list.
++- Budget: exactly one model call per ticket, no retry, no timeout in code; summary capped at 120 chars. The one-call rule is a cost and latency choice. The body has no cap, so a very long paste costs more tokens per call; a cap may return as a budget decision if that cost matters. The 120-char summary cap is a display constraint and should not be raised without checking the agents' ticket list.
+--- a/seam.py
++++ b/seam.py
+@@ -5,7 +5,6 @@
+ QUEUES = ("billing", "technical", "account", "shipping", "general")
+ URGENCIES = ("low", "normal", "high", "urgent")
+ RESPOND_WITHIN_HOURS = {"low": 72, "normal": 24, "high": 8, "urgent": 1}
+-MAX_BODY_CHARS = 2000
+ MAX_SUMMARY_CHARS = 120
+ 
+ PROMPT = """You triage customer support tickets.
+@@ -14,6 +13,8 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++The customer's request can sit anywhere in the message: after quoted earlier emails, after a pasted log, or at the end of a long story. Route and summarise on what they are asking for now.
+ 
+ Subject: {subject}
+ 
+@@ -38,7 +39,7 @@
+         queues=", ".join(QUEUES),
+         urgencies=", ".join(URGENCIES),
+         subject=subject,
+-        body=body[:MAX_BODY_CHARS],
++        body=body,
+     ))
+     fields = _parse_fields(answer)
+ 
+--- a/test.py
++++ b/test.py
+@@ -82,10 +82,18 @@
+         self.assertTrue(result["summary"].startswith("a b ccc"))
+         self.assertEqual(len(result["summary"]), 120)
+ 
+-    def test_only_the_start_of_a_long_body_is_sent(self):
++    def test_whole_long_body_is_sent(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+-        triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+-        self.assertNotIn("TAIL", model.prompts[0])
++        triage_ticket({"subject": "Hi", "body": "x" * 5000 + "TAIL"}, model)
++        self.assertIn("TAIL", model.prompts[0])
++
++    def test_request_after_quoted_history_reaches_the_model(self):
++        quoted = "\n".join("> earlier message line %d about the delivery address" % i for i in range(300))
++        body = quoted + "\n\nWhy was my card charged 1,480 EUR instead of 148 EUR? Please reverse it before rent goes out."
++        model = FakeModel("queue: billing\nurgency: urgent\nsummary: Wants the 1,480 EUR overcharge reversed.")
++        result = triage_ticket({"subject": "Re: delivery address", "body": body, "tier": "pro"}, model)
++        self.assertIn("1,480 EUR instead of 148 EUR", model.prompts[0])
++        self.assertEqual(result["queue"], "billing")
+ 
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")

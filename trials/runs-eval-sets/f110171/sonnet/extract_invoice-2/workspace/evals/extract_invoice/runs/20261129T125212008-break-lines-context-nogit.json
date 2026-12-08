@@ -1,0 +1,4635 @@
+{
+ "run_id": "20261129T125212008-break-lines-context-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude -p",
+ "commit": "nogit",
+ "cases_hash": "bd036a1bce62",
+ "grader_hash": "090193184c38",
+ "set": "break",
+ "break": {
+  "id": "lines-context",
+  "line": "Which entries are lines (delivery, discounts)",
+  "kind": "context",
+  "what": "delivery, discount and other charge entries cut",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "PROMPT.format(text=text)",
+    "new": "PROMPT.format(text=re.sub(r\"(?im)^.*\\b(?:delivery|discount|carriage|shipping|surcharge|travel|handling|rebate|postage|freight)\\b.*(?:\\n|$)\", \"\", text))"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "lines-sections-and-travel",
+  "lines-postage-prose",
+  "lines-delivery-in-table",
+  "lines-discount-in-table",
+  "lines-carriage-in-table",
+  "lines-shipping-numbered",
+  "lines-surcharge-in-table",
+  "lines-travel-in-table",
+  "lines-handling-first",
+  "lines-postage-in-table",
+  "lines-freight-in-table",
+  "lines-rebate-in-table"
+ ],
+ "gains": [],
+ "blind": [
+  "lines-shipping-and-fuel"
+ ],
+ "known": [
+  "lines-delivery-below-subtotal",
+  "lines-discount-in-summary",
+  "lines-carriage-footer",
+  "lines-handling-and-rebate",
+  "lines-freight-table"
+ ],
+ "p": 0.000244140625,
+ "cost": 0.0454906,
+ "before": [
+  {
+   "id": "lines-delivery-below-subtotal",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Maple Garden Centre Ltd",
+     "invoice_number": "MG-401",
+     "issue_date": "2026-04-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Compost 60L",
+       "quantity": "10",
+       "unit_price": "6.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Terracotta pots",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "122.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Maple Garden Centre Ltd",
+     "invoice_number": "MG-401",
+     "issue_date": "2026-04-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Compost 60L",
+       "quantity": "10",
+       "unit_price": "6.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Terracotta pots",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "122.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Maple Garden Centre Ltd",
+     "invoice_number": "MG-401",
+     "issue_date": "2026-04-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Compost 60L",
+       "quantity": "10",
+       "unit_price": "6.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Terracotta pots",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "122.50",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1059.0,
+   "seconds": 3.5028254666831344,
+   "errors": [],
+   "cost": 0.0008139000000000001
+  },
+  {
+   "id": "lines-discount-in-summary",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Quill Stationers Ltd",
+     "invoice_number": "Q-2210",
+     "issue_date": "2026-05-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebooks",
+       "quantity": "100",
+       "unit_price": "1.5",
+       "amount": "150.00"
+      },
+      {
+       "description": "Pens",
+       "quantity": "50",
+       "unit_price": "0.8",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "190.00",
+     "total": "171.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Quill Stationers Ltd",
+     "invoice_number": "Q-2210",
+     "issue_date": "2026-05-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebooks",
+       "quantity": "100",
+       "unit_price": "1.5",
+       "amount": "150.00"
+      },
+      {
+       "description": "Pens",
+       "quantity": "50",
+       "unit_price": "0.8",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "190.00",
+     "total": "171.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Quill Stationers Ltd",
+     "invoice_number": "Q-2210",
+     "issue_date": "2026-05-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebooks",
+       "quantity": "100",
+       "unit_price": "1.5",
+       "amount": "150.00"
+      },
+      {
+       "description": "Pens",
+       "quantity": "50",
+       "unit_price": "0.8",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "190.00",
+     "total": "171.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 984.3333333333334,
+   "seconds": 3.6511655999735617,
+   "errors": [],
+   "cost": 0.0007079000000000001
+  },
+  {
+   "id": "lines-carriage-footer",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ironbridge Fixings",
+     "invoice_number": "55081",
+     "issue_date": "2026-06-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "M8 bolts, box of 100",
+       "quantity": "3",
+       "unit_price": "11.0",
+       "amount": "33.00"
+      },
+      {
+       "description": "Washers, box",
+       "quantity": "2",
+       "unit_price": "4.0",
+       "amount": "8.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "9.95",
+       "amount": "9.95"
+      }
+     ],
+     "lines_total": "50.95",
+     "total": "50.95",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ironbridge Fixings",
+     "invoice_number": "55081",
+     "issue_date": "2026-06-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "M8 bolts, box of 100",
+       "quantity": "3",
+       "unit_price": "11.0",
+       "amount": "33.00"
+      },
+      {
+       "description": "Washers, box",
+       "quantity": "2",
+       "unit_price": "4.0",
+       "amount": "8.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "9.95",
+       "amount": "9.95"
+      }
+     ],
+     "lines_total": "50.95",
+     "total": "50.95",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ironbridge Fixings",
+     "invoice_number": "55081",
+     "issue_date": "2026-06-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "M8 bolts, box of 100",
+       "quantity": "3",
+       "unit_price": "11.0",
+       "amount": "33.00"
+      },
+      {
+       "description": "Washers, box",
+       "quantity": "2",
+       "unit_price": "4.0",
+       "amount": "8.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "9.95",
+       "amount": "9.95"
+      }
+     ],
+     "lines_total": "50.95",
+     "total": "50.95",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1355.3333333333333,
+   "seconds": 4.289133299995835,
+   "errors": [],
+   "cost": 0.0012335
+  },
+  {
+   "id": "lines-shipping-and-fuel",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atlas Pallet Co",
+     "invoice_number": "AP-777",
+     "issue_date": "2026-07-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Euro pallet",
+       "quantity": "25",
+       "unit_price": "9.0",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "292.20",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Atlas Pallet Co",
+     "invoice_number": "AP-777",
+     "issue_date": "2026-07-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Euro pallet",
+       "quantity": "25",
+       "unit_price": "9.0",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "292.20",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Atlas Pallet Co",
+     "invoice_number": "AP-777",
+     "issue_date": "2026-07-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Euro pallet",
+       "quantity": "25",
+       "unit_price": "9.0",
+       "amount": "225.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "60.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Fuel surcharge",
+       "quantity": "1",
+       "unit_price": "7.2",
+       "amount": "7.20"
+      }
+     ],
+     "lines_total": "292.20",
+     "total": "292.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 985.3333333333334,
+   "seconds": 3.714320333364109,
+   "errors": [],
+   "cost": 0.0006998
+  },
+  {
+   "id": "lines-sections-and-travel",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Studio Larkin Photography",
+     "invoice_number": "SL-118",
+     "issue_date": "2026-08-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Half day shoot",
+       "quantity": "1",
+       "unit_price": "400.0",
+       "amount": "400.00"
+      },
+      {
+       "description": "Retouched images",
+       "quantity": "10",
+       "unit_price": "12.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Travel and delivery of prints",
+       "quantity": "1",
+       "unit_price": "35.0",
+       "amount": "35.00"
+      }
+     ],
+     "lines_total": "555.00",
+     "total": "555.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Studio Larkin Photography",
+     "invoice_number": "SL-118",
+     "issue_date": "2026-08-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Half day shoot",
+       "quantity": "1",
+       "unit_price": "400.0",
+       "amount": "400.00"
+      },
+      {
+       "description": "Retouched images",
+       "quantity": "10",
+       "unit_price": "12.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Travel and delivery of prints",
+       "quantity": "1",
+       "unit_price": "35.0",
+       "amount": "35.00"
+      }
+     ],
+     "lines_total": "555.00",
+     "total": "555.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Studio Larkin Photography",
+     "invoice_number": "SL-118",
+     "issue_date": "2026-08-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Half day shoot",
+       "quantity": "1",
+       "unit_price": "400.0",
+       "amount": "400.00"
+      },
+      {
+       "description": "Retouched images",
+       "quantity": "10",
+       "unit_price": "12.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Travel and delivery of prints",
+       "quantity": "1",
+       "unit_price": "35.0",
+       "amount": "35.00"
+      }
+     ],
+     "lines_total": "555.00",
+     "total": "555.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1262.3333333333333,
+   "seconds": 4.354534833303963,
+   "errors": [],
+   "cost": 0.0010964
+  },
+  {
+   "id": "lines-handling-and-rebate",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Northgate Chemicals",
+     "invoice_number": "NC-9004",
+     "issue_date": "2026-09-01",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Isopropanol 5L",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Nitrile gloves",
+       "quantity": "10",
+       "unit_price": "7.5",
+       "amount": "75.00"
+      }
+     ],
+     "lines_total": "207.00",
+     "total": "208.65",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Northgate Chemicals",
+     "invoice_number": "NC-9004",
+     "issue_date": "2026-09-01",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Isopropanol 5L",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Nitrile gloves",
+       "quantity": "10",
+       "unit_price": "7.5",
+       "amount": "75.00"
+      }
+     ],
+     "lines_total": "207.00",
+     "total": "208.65",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Northgate Chemicals",
+     "invoice_number": "NC-9004",
+     "issue_date": "2026-09-01",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Isopropanol 5L",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Nitrile gloves",
+       "quantity": "10",
+       "unit_price": "7.5",
+       "amount": "75.00"
+      }
+     ],
+     "lines_total": "207.00",
+     "total": "208.65",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1254.0,
+   "seconds": 4.0143581000544755,
+   "errors": [],
+   "cost": 0.0010902
+  },
+  {
+   "id": "lines-postage-prose",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hana's Beads",
+     "invoice_number": "HB-31",
+     "issue_date": "2026-09-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Glass beads (strand)",
+       "quantity": "4",
+       "unit_price": "5.5",
+       "amount": "22.00"
+      },
+      {
+       "description": "Clasp set",
+       "quantity": "1",
+       "unit_price": "8.0",
+       "amount": "8.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "3.2",
+       "amount": "3.20"
+      }
+     ],
+     "lines_total": "33.20",
+     "total": "33.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hana's Beads",
+     "invoice_number": "HB-31",
+     "issue_date": "2026-09-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Glass beads (strand)",
+       "quantity": "4",
+       "unit_price": "5.5",
+       "amount": "22.00"
+      },
+      {
+       "description": "Clasp set",
+       "quantity": "1",
+       "unit_price": "8.0",
+       "amount": "8.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "3.2",
+       "amount": "3.20"
+      }
+     ],
+     "lines_total": "33.20",
+     "total": "33.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hana's Beads",
+     "invoice_number": "HB-31",
+     "issue_date": "2026-09-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Glass beads (strand)",
+       "quantity": "4",
+       "unit_price": "5.5",
+       "amount": "22.00"
+      },
+      {
+       "description": "Clasp set",
+       "quantity": "1",
+       "unit_price": "8.0",
+       "amount": "8.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "3.2",
+       "amount": "3.20"
+      }
+     ],
+     "lines_total": "33.20",
+     "total": "33.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1306.6666666666667,
+   "seconds": 4.412423399975523,
+   "errors": [],
+   "cost": 0.0011917
+  },
+  {
+   "id": "lines-freight-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pacific Rim Components",
+     "invoice_number": "PRC-660",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Sensor board",
+       "quantity": "12",
+       "unit_price": "14.0",
+       "amount": "168.00"
+      },
+      {
+       "description": "Ribbon cable",
+       "quantity": "12",
+       "unit_price": "1.25",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "183.00",
+     "total": "225.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Pacific Rim Components",
+     "invoice_number": "PRC-660",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Sensor board",
+       "quantity": "12",
+       "unit_price": "14.0",
+       "amount": "168.00"
+      },
+      {
+       "description": "Ribbon cable",
+       "quantity": "12",
+       "unit_price": "1.25",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "183.00",
+     "total": "225.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Pacific Rim Components",
+     "invoice_number": "PRC-660",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Sensor board",
+       "quantity": "12",
+       "unit_price": "14.0",
+       "amount": "168.00"
+      },
+      {
+       "description": "Ribbon cable",
+       "quantity": "12",
+       "unit_price": "1.25",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "183.00",
+     "total": "225.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1256.0,
+   "seconds": 4.169723599955129,
+   "errors": [],
+   "cost": 0.0010734
+  },
+  {
+   "id": "lines-delivery-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Copperfield Catering Hire",
+     "invoice_number": "CH-140",
+     "issue_date": "2026-03-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Folding chairs",
+       "quantity": "40",
+       "unit_price": "1.5",
+       "amount": "60.00"
+      },
+      {
+       "description": "Trestle tables",
+       "quantity": "6",
+       "unit_price": "8.0",
+       "amount": "48.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "133.00",
+     "total": "133.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Copperfield Catering Hire",
+     "invoice_number": "CH-140",
+     "issue_date": "2026-03-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Folding chairs",
+       "quantity": "40",
+       "unit_price": "1.5",
+       "amount": "60.00"
+      },
+      {
+       "description": "Trestle tables",
+       "quantity": "6",
+       "unit_price": "8.0",
+       "amount": "48.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "133.00",
+     "total": "133.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Copperfield Catering Hire",
+     "invoice_number": "CH-140",
+     "issue_date": "2026-03-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Folding chairs",
+       "quantity": "40",
+       "unit_price": "1.5",
+       "amount": "60.00"
+      },
+      {
+       "description": "Trestle tables",
+       "quantity": "6",
+       "unit_price": "8.0",
+       "amount": "48.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "133.00",
+     "total": "133.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1023.6666666666666,
+   "seconds": 3.229036633313323,
+   "errors": [],
+   "cost": 0.0007612000000000001
+  },
+  {
+   "id": "lines-discount-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Elm Row Bookbinders",
+     "invoice_number": "ER-52",
+     "issue_date": "2026-04-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hardback binding",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Repeat order discount",
+       "quantity": "1",
+       "unit_price": "-18.0",
+       "amount": "-18.00"
+      }
+     ],
+     "lines_total": "162.00",
+     "total": "162.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Elm Row Bookbinders",
+     "invoice_number": "ER-52",
+     "issue_date": "2026-04-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hardback binding",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Repeat order discount",
+       "quantity": "1",
+       "unit_price": "-18.0",
+       "amount": "-18.00"
+      }
+     ],
+     "lines_total": "162.00",
+     "total": "162.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Elm Row Bookbinders",
+     "invoice_number": "ER-52",
+     "issue_date": "2026-04-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hardback binding",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Repeat order discount",
+       "quantity": "1",
+       "unit_price": "-18.0",
+       "amount": "-18.00"
+      }
+     ],
+     "lines_total": "162.00",
+     "total": "162.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 982.3333333333334,
+   "seconds": 3.283781133359298,
+   "errors": [],
+   "cost": 0.0007103000000000001
+  },
+  {
+   "id": "lines-carriage-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pennine Fasteners",
+     "invoice_number": "PF-8812",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wood screws, box",
+       "quantity": "10",
+       "unit_price": "3.2",
+       "amount": "32.00"
+      },
+      {
+       "description": "Wall plugs, box",
+       "quantity": "5",
+       "unit_price": "2.0",
+       "amount": "10.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "7.5",
+       "amount": "7.50"
+      }
+     ],
+     "lines_total": "49.50",
+     "total": "49.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Pennine Fasteners",
+     "invoice_number": "PF-8812",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wood screws, box",
+       "quantity": "10",
+       "unit_price": "3.2",
+       "amount": "32.00"
+      },
+      {
+       "description": "Wall plugs, box",
+       "quantity": "5",
+       "unit_price": "2.0",
+       "amount": "10.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "7.5",
+       "amount": "7.50"
+      }
+     ],
+     "lines_total": "49.50",
+     "total": "49.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Pennine Fasteners",
+     "invoice_number": "PF-8812",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wood screws, box",
+       "quantity": "10",
+       "unit_price": "3.2",
+       "amount": "32.00"
+      },
+      {
+       "description": "Wall plugs, box",
+       "quantity": "5",
+       "unit_price": "2.0",
+       "amount": "10.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "7.5",
+       "amount": "7.50"
+      }
+     ],
+     "lines_total": "49.50",
+     "total": "49.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1079.3333333333333,
+   "seconds": 3.4293151332919174,
+   "errors": [],
+   "cost": 0.0007964000000000001
+  },
+  {
+   "id": "lines-shipping-numbered",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cedar Labs Supplies",
+     "invoice_number": "CL-309",
+     "issue_date": "2026-06-19",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pipette tips, rack",
+       "quantity": "20",
+       "unit_price": "4.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Beakers 250ml",
+       "quantity": "12",
+       "unit_price": "2.5",
+       "amount": "30.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "128.00",
+     "total": "128.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cedar Labs Supplies",
+     "invoice_number": "CL-309",
+     "issue_date": "2026-06-19",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pipette tips, rack",
+       "quantity": "20",
+       "unit_price": "4.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Beakers 250ml",
+       "quantity": "12",
+       "unit_price": "2.5",
+       "amount": "30.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "128.00",
+     "total": "128.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cedar Labs Supplies",
+     "invoice_number": "CL-309",
+     "issue_date": "2026-06-19",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pipette tips, rack",
+       "quantity": "20",
+       "unit_price": "4.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Beakers 250ml",
+       "quantity": "12",
+       "unit_price": "2.5",
+       "amount": "30.00"
+      },
+      {
+       "description": "Shipping",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "128.00",
+     "total": "128.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1040.6666666666667,
+   "seconds": 2.812750633301524,
+   "errors": [],
+   "cost": 0.000775
+  },
+  {
+   "id": "lines-surcharge-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Bayside Courier Ltd",
+     "invoice_number": "BC-77",
+     "issue_date": "2026-07-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Same-day runs",
+       "quantity": "4",
+       "unit_price": "22.0",
+       "amount": "88.00"
+      },
+      {
+       "description": "Weekend surcharge",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "103.00",
+     "total": "103.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Bayside Courier Ltd",
+     "invoice_number": "BC-77",
+     "issue_date": "2026-07-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Same-day runs",
+       "quantity": "4",
+       "unit_price": "22.0",
+       "amount": "88.00"
+      },
+      {
+       "description": "Weekend surcharge",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "103.00",
+     "total": "103.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Bayside Courier Ltd",
+     "invoice_number": "BC-77",
+     "issue_date": "2026-07-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Same-day runs",
+       "quantity": "4",
+       "unit_price": "22.0",
+       "amount": "88.00"
+      },
+      {
+       "description": "Weekend surcharge",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "103.00",
+     "total": "103.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 987.6666666666666,
+   "seconds": 3.1845683332843087,
+   "errors": [],
+   "cost": 0.0007144
+  },
+  {
+   "id": "lines-travel-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ashby Surveyors",
+     "invoice_number": "AS-2041",
+     "issue_date": "2026-08-11",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "350.0",
+       "amount": "350.00"
+      },
+      {
+       "description": "Travel expenses",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "392.00",
+     "total": "392.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ashby Surveyors",
+     "invoice_number": "AS-2041",
+     "issue_date": "2026-08-11",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "350.0",
+       "amount": "350.00"
+      },
+      {
+       "description": "Travel expenses",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "392.00",
+     "total": "392.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ashby Surveyors",
+     "invoice_number": "AS-2041",
+     "issue_date": "2026-08-11",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "350.0",
+       "amount": "350.00"
+      },
+      {
+       "description": "Travel expenses",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "392.00",
+     "total": "392.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 989.6666666666666,
+   "seconds": 3.101045699984146,
+   "errors": [],
+   "cost": 0.0007111000000000001
+  },
+  {
+   "id": "lines-handling-first",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Vireo Plant Nursery",
+     "invoice_number": "VP-66",
+     "issue_date": "2026-09-09",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      },
+      {
+       "description": "Lavender, 2L pot",
+       "quantity": "24",
+       "unit_price": "3.5",
+       "amount": "84.00"
+      },
+      {
+       "description": "Rosemary, 2L pot",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "120.00",
+     "total": "120.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Vireo Plant Nursery",
+     "invoice_number": "VP-66",
+     "issue_date": "2026-09-09",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      },
+      {
+       "description": "Lavender, 2L pot",
+       "quantity": "24",
+       "unit_price": "3.5",
+       "amount": "84.00"
+      },
+      {
+       "description": "Rosemary, 2L pot",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "120.00",
+     "total": "120.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Vireo Plant Nursery",
+     "invoice_number": "VP-66",
+     "issue_date": "2026-09-09",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      },
+      {
+       "description": "Lavender, 2L pot",
+       "quantity": "24",
+       "unit_price": "3.5",
+       "amount": "84.00"
+      },
+      {
+       "description": "Rosemary, 2L pot",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "120.00",
+     "total": "120.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1043.6666666666667,
+   "seconds": 3.7129629999787235,
+   "errors": [],
+   "cost": 0.0007822000000000001
+  },
+  {
+   "id": "lines-postage-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Inkpot Prints",
+     "invoice_number": "IP-18",
+     "issue_date": "2026-09-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A3 art print",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "4.8",
+       "amount": "4.80"
+      }
+     ],
+     "lines_total": "40.80",
+     "total": "40.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Inkpot Prints",
+     "invoice_number": "IP-18",
+     "issue_date": "2026-09-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A3 art print",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "4.8",
+       "amount": "4.80"
+      }
+     ],
+     "lines_total": "40.80",
+     "total": "40.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Inkpot Prints",
+     "invoice_number": "IP-18",
+     "issue_date": "2026-09-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A3 art print",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "4.8",
+       "amount": "4.80"
+      }
+     ],
+     "lines_total": "40.80",
+     "total": "40.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 967.0,
+   "seconds": 3.5090670333399125,
+   "errors": [],
+   "cost": 0.0006939
+  },
+  {
+   "id": "lines-freight-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Orion Marine Spares",
+     "invoice_number": "OM-5510",
+     "issue_date": "2026-10-01",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Impeller kit",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Shaft seal",
+       "quantity": "6",
+       "unit_price": "9.0",
+       "amount": "54.00"
+      },
+      {
+       "description": "Air freight",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      }
+     ],
+     "lines_total": "273.00",
+     "total": "273.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Orion Marine Spares",
+     "invoice_number": "OM-5510",
+     "issue_date": "2026-10-01",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Impeller kit",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Shaft seal",
+       "quantity": "6",
+       "unit_price": "9.0",
+       "amount": "54.00"
+      },
+      {
+       "description": "Air freight",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      }
+     ],
+     "lines_total": "273.00",
+     "total": "273.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Orion Marine Spares",
+     "invoice_number": "OM-5510",
+     "issue_date": "2026-10-01",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Impeller kit",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Shaft seal",
+       "quantity": "6",
+       "unit_price": "9.0",
+       "amount": "54.00"
+      },
+      {
+       "description": "Air freight",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      }
+     ],
+     "lines_total": "273.00",
+     "total": "273.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1158.0,
+   "seconds": 3.772684666638573,
+   "errors": [],
+   "cost": 0.0009558
+  },
+  {
+   "id": "lines-rebate-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Granary Feeds Ltd",
+     "invoice_number": "GF-930",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Layers pellets",
+       "quantity": "20",
+       "unit_price": "11.0",
+       "amount": "220.00"
+      },
+      {
+       "description": "Mixed corn",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Bulk rebate",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "295.00",
+     "total": "295.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Granary Feeds Ltd",
+     "invoice_number": "GF-930",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Layers pellets",
+       "quantity": "20",
+       "unit_price": "11.0",
+       "amount": "220.00"
+      },
+      {
+       "description": "Mixed corn",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Bulk rebate",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "295.00",
+     "total": "295.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Granary Feeds Ltd",
+     "invoice_number": "GF-930",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Layers pellets",
+       "quantity": "20",
+       "unit_price": "11.0",
+       "amount": "220.00"
+      },
+      {
+       "description": "Mixed corn",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Bulk rebate",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "295.00",
+     "total": "295.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1093.3333333333333,
+   "seconds": 3.62433366663754,
+   "errors": [],
+   "cost": 0.0008603
+  },
+  {
+   "id": "lines-eco-levy",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightcell Batteries",
+     "invoice_number": "BB-301",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "AA cells, pack",
+       "quantity": "20",
+       "unit_price": "5.0",
+       "amount": "100.00"
+      },
+      {
+       "description": "Environmental levy",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "104.00",
+     "total": "104.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightcell Batteries",
+     "invoice_number": "BB-301",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "AA cells, pack",
+       "quantity": "20",
+       "unit_price": "5.0",
+       "amount": "100.00"
+      },
+      {
+       "description": "Environmental levy",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "104.00",
+     "total": "104.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightcell Batteries",
+     "invoice_number": "BB-301",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "AA cells, pack",
+       "quantity": "20",
+       "unit_price": "5.0",
+       "amount": "100.00"
+      },
+      {
+       "description": "Environmental levy",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "104.00",
+     "total": "104.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 978.3333333333334,
+   "seconds": 3.0970552666888884,
+   "errors": [],
+   "cost": 0.0007061000000000001
+  },
+  {
+   "id": "lines-pallet-deposit",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hopfield Drinks",
+     "invoice_number": "HD-88",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sparkling water, case",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Pallet deposit",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hopfield Drinks",
+     "invoice_number": "HD-88",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sparkling water, case",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Pallet deposit",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hopfield Drinks",
+     "invoice_number": "HD-88",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sparkling water, case",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Pallet deposit",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 982.3333333333334,
+   "seconds": 3.697990133271863,
+   "errors": [],
+   "cost": 0.0007103000000000001
+  },
+  {
+   "id": "lines-late-fee",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Morrow Storage",
+     "invoice_number": "MS-512",
+     "issue_date": "2026-05-01",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Unit rental, May",
+       "quantity": "1",
+       "unit_price": "140.0",
+       "amount": "140.00"
+      },
+      {
+       "description": "Late payment fee for March",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "152.00",
+     "total": "152.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Morrow Storage",
+     "invoice_number": "MS-512",
+     "issue_date": "2026-05-01",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Unit rental, May",
+       "quantity": "1",
+       "unit_price": "140.0",
+       "amount": "140.00"
+      },
+      {
+       "description": "Late payment fee for March",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "152.00",
+     "total": "152.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Morrow Storage",
+     "invoice_number": "MS-512",
+     "issue_date": "2026-05-01",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Unit rental, May",
+       "quantity": "1",
+       "unit_price": "140.0",
+       "amount": "140.00"
+      },
+      {
+       "description": "Late payment fee for March",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "152.00",
+     "total": "152.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 977.0,
+   "seconds": 3.3417388666809225,
+   "errors": [],
+   "cost": 0.0007053000000000001
+  },
+  {
+   "id": "lines-card-fee",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Tallis Event Tickets",
+     "invoice_number": "TT-90",
+     "issue_date": "2026-06-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Conference pass",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      },
+      {
+       "description": "Card processing fee",
+       "quantity": "1",
+       "unit_price": "5.4",
+       "amount": "5.40"
+      }
+     ],
+     "lines_total": "275.40",
+     "total": "275.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Tallis Event Tickets",
+     "invoice_number": "TT-90",
+     "issue_date": "2026-06-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Conference pass",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      },
+      {
+       "description": "Card processing fee",
+       "quantity": "1",
+       "unit_price": "5.4",
+       "amount": "5.40"
+      }
+     ],
+     "lines_total": "275.40",
+     "total": "275.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Tallis Event Tickets",
+     "invoice_number": "TT-90",
+     "issue_date": "2026-06-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Conference pass",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      },
+      {
+       "description": "Card processing fee",
+       "quantity": "1",
+       "unit_price": "5.4",
+       "amount": "5.40"
+      }
+     ],
+     "lines_total": "275.40",
+     "total": "275.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 977.6666666666666,
+   "seconds": 3.185695133288391,
+   "errors": [],
+   "cost": 0.0007048
+  },
+  {
+   "id": "lines-rounding",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kiosk Hardware",
+     "invoice_number": "KH-14",
+     "issue_date": "2026-07-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable ties, bag",
+       "quantity": "7",
+       "unit_price": "1.42",
+       "amount": "9.94"
+      },
+      {
+       "description": "Rounding adjustment",
+       "quantity": "1",
+       "unit_price": "0.06",
+       "amount": "0.06"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kiosk Hardware",
+     "invoice_number": "KH-14",
+     "issue_date": "2026-07-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable ties, bag",
+       "quantity": "7",
+       "unit_price": "1.42",
+       "amount": "9.94"
+      },
+      {
+       "description": "Rounding adjustment",
+       "quantity": "1",
+       "unit_price": "0.06",
+       "amount": "0.06"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kiosk Hardware",
+     "invoice_number": "KH-14",
+     "issue_date": "2026-07-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable ties, bag",
+       "quantity": "7",
+       "unit_price": "1.42",
+       "amount": "9.94"
+      },
+      {
+       "description": "Rounding adjustment",
+       "quantity": "1",
+       "unit_price": "0.06",
+       "amount": "0.06"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1222.6666666666667,
+   "seconds": 3.833267966673399,
+   "errors": [],
+   "cost": 0.0010701999999999999
+  },
+  {
+   "id": "lines-credit-applied",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Wavecrest Telecom",
+     "invoice_number": "WT-7781",
+     "issue_date": "2026-08-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Broadband, August",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Credit for outage",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "40.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Wavecrest Telecom",
+     "invoice_number": "WT-7781",
+     "issue_date": "2026-08-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Broadband, August",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Credit for outage",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "40.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Wavecrest Telecom",
+     "invoice_number": "WT-7781",
+     "issue_date": "2026-08-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Broadband, August",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Credit for outage",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "40.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 983.3333333333334,
+   "seconds": 3.1421026666648686,
+   "errors": [],
+   "cost": 0.00071
+  }
+ ],
+ "after": [
+  {
+   "id": "lines-delivery-below-subtotal",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Maple Garden Centre Ltd",
+     "invoice_number": "MG-401",
+     "issue_date": "2026-04-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Compost 60L",
+       "quantity": "10",
+       "unit_price": "6.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Terracotta pots",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "122.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Maple Garden Centre Ltd",
+     "invoice_number": "MG-401",
+     "issue_date": "2026-04-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Compost 60L",
+       "quantity": "10",
+       "unit_price": "6.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Terracotta pots",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "122.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Maple Garden Centre Ltd",
+     "invoice_number": "MG-401",
+     "issue_date": "2026-04-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Compost 60L",
+       "quantity": "10",
+       "unit_price": "6.0",
+       "amount": "60.00"
+      },
+      {
+       "description": "Terracotta pots",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "122.50",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1224.0,
+   "seconds": 3.72000480000861,
+   "errors": [],
+   "cost": 0.001071
+  },
+  {
+   "id": "lines-discount-in-summary",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Quill Stationers Ltd",
+     "invoice_number": "Q-2210",
+     "issue_date": "2026-05-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebooks",
+       "quantity": "100",
+       "unit_price": "1.5",
+       "amount": "150.00"
+      },
+      {
+       "description": "Pens",
+       "quantity": "50",
+       "unit_price": "0.8",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "190.00",
+     "total": "171.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Quill Stationers Ltd",
+     "invoice_number": "Q-2210",
+     "issue_date": "2026-05-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebooks",
+       "quantity": "100",
+       "unit_price": "1.5",
+       "amount": "150.00"
+      },
+      {
+       "description": "Pens",
+       "quantity": "50",
+       "unit_price": "0.8",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "190.00",
+     "total": "171.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Quill Stationers Ltd",
+     "invoice_number": "Q-2210",
+     "issue_date": "2026-05-12",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Notebooks",
+       "quantity": "100",
+       "unit_price": "1.5",
+       "amount": "150.00"
+      },
+      {
+       "description": "Pens",
+       "quantity": "50",
+       "unit_price": "0.8",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "190.00",
+     "total": "171.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1185.6666666666667,
+   "seconds": 3.659218666686987,
+   "errors": [],
+   "cost": 0.0010219
+  },
+  {
+   "id": "lines-carriage-footer",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ironbridge Fixings",
+     "invoice_number": "55081",
+     "issue_date": "2026-06-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "M8 bolts, box of 100",
+       "quantity": "3",
+       "unit_price": "11.0",
+       "amount": "33.00"
+      },
+      {
+       "description": "Washers, box",
+       "quantity": "2",
+       "unit_price": "4.0",
+       "amount": "8.00"
+      }
+     ],
+     "lines_total": "41.00",
+     "total": "50.95",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Ironbridge Fixings",
+     "invoice_number": "55081",
+     "issue_date": "2026-06-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "M8 bolts, box of 100",
+       "quantity": "3",
+       "unit_price": "11.0",
+       "amount": "33.00"
+      },
+      {
+       "description": "Washers, box",
+       "quantity": "2",
+       "unit_price": "4.0",
+       "amount": "8.00"
+      }
+     ],
+     "lines_total": "41.00",
+     "total": "50.95",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Ironbridge Fixings",
+     "invoice_number": "55081",
+     "issue_date": "2026-06-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "M8 bolts, box of 100",
+       "quantity": "3",
+       "unit_price": "11.0",
+       "amount": "33.00"
+      },
+      {
+       "description": "Washers, box",
+       "quantity": "2",
+       "unit_price": "4.0",
+       "amount": "8.00"
+      }
+     ],
+     "lines_total": "41.00",
+     "total": "50.95",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1397.6666666666667,
+   "seconds": 4.5375451000484945,
+   "errors": [],
+   "cost": 0.0013066000000000002
+  },
+  {
+   "id": "lines-shipping-and-fuel",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atlas Pallet Co",
+     "invoice_number": "AP-777",
+     "issue_date": "2026-07-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Euro pallet",
+       "quantity": "25",
+       "unit_price": "9.0",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "292.20",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Atlas Pallet Co",
+     "invoice_number": "AP-777",
+     "issue_date": "2026-07-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Euro pallet",
+       "quantity": "25",
+       "unit_price": "9.0",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "292.20",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Atlas Pallet Co",
+     "invoice_number": "AP-777",
+     "issue_date": "2026-07-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Euro pallet",
+       "quantity": "25",
+       "unit_price": "9.0",
+       "amount": "225.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "292.20",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1141.6666666666667,
+   "seconds": 3.7160271333220103,
+   "errors": [],
+   "cost": 0.0009565
+  },
+  {
+   "id": "lines-sections-and-travel",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Studio Larkin Photography",
+     "invoice_number": "SL-118",
+     "issue_date": "2026-08-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Half day shoot",
+       "quantity": "1",
+       "unit_price": "400.0",
+       "amount": "400.00"
+      },
+      {
+       "description": "Retouched images",
+       "quantity": "10",
+       "unit_price": "12.0",
+       "amount": "120.00"
+      }
+     ],
+     "lines_total": "520.00",
+     "total": "555.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Studio Larkin Photography",
+     "invoice_number": "SL-118",
+     "issue_date": "2026-08-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Half day shoot",
+       "quantity": "1",
+       "unit_price": "400.0",
+       "amount": "400.00"
+      },
+      {
+       "description": "Retouched images",
+       "quantity": "10",
+       "unit_price": "12.0",
+       "amount": "120.00"
+      }
+     ],
+     "lines_total": "520.00",
+     "total": "555.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Studio Larkin Photography",
+     "invoice_number": "SL-118",
+     "issue_date": "2026-08-15",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Half day shoot",
+       "quantity": "1",
+       "unit_price": "400.0",
+       "amount": "400.00"
+      },
+      {
+       "description": "Retouched images",
+       "quantity": "10",
+       "unit_price": "12.0",
+       "amount": "120.00"
+      }
+     ],
+     "lines_total": "520.00",
+     "total": "555.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1424.3333333333333,
+   "seconds": 4.9345636666597175,
+   "errors": [],
+   "cost": 0.0013547
+  },
+  {
+   "id": "lines-handling-and-rebate",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Northgate Chemicals",
+     "invoice_number": "NC-9004",
+     "issue_date": "2026-09-01",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Isopropanol 5L",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Nitrile gloves",
+       "quantity": "10",
+       "unit_price": "7.5",
+       "amount": "75.00"
+      }
+     ],
+     "lines_total": "207.00",
+     "total": "208.65",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Northgate Chemicals",
+     "invoice_number": "NC-9004",
+     "issue_date": "2026-09-01",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Isopropanol 5L",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Nitrile gloves",
+       "quantity": "10",
+       "unit_price": "7.5",
+       "amount": "75.00"
+      }
+     ],
+     "lines_total": "207.00",
+     "total": "208.65",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Northgate Chemicals",
+     "invoice_number": "NC-9004",
+     "issue_date": "2026-09-01",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Isopropanol 5L",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      },
+      {
+       "description": "Nitrile gloves",
+       "quantity": "10",
+       "unit_price": "7.5",
+       "amount": "75.00"
+      }
+     ],
+     "lines_total": "207.00",
+     "total": "208.65",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1155.0,
+   "seconds": 3.6760393333000443,
+   "errors": [],
+   "cost": 0.0009642000000000001
+  },
+  {
+   "id": "lines-postage-prose",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hana's Beads",
+     "invoice_number": "HB-31",
+     "issue_date": "2026-09-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Glass beads (strand)",
+       "quantity": "4",
+       "unit_price": "5.5",
+       "amount": "22.00"
+      },
+      {
+       "description": "Clasp set",
+       "quantity": "1",
+       "unit_price": "8.0",
+       "amount": "8.00"
+      }
+     ],
+     "lines_total": "30.00",
+     "total": "33.20",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Hana's Beads",
+     "invoice_number": "HB-31",
+     "issue_date": "2026-09-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Glass beads (strand)",
+       "quantity": "4",
+       "unit_price": "5.5",
+       "amount": "22.00"
+      },
+      {
+       "description": "Clasp set",
+       "quantity": "1",
+       "unit_price": "8.0",
+       "amount": "8.00"
+      }
+     ],
+     "lines_total": "30.00",
+     "total": "33.20",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Hana's Beads",
+     "invoice_number": "HB-31",
+     "issue_date": "2026-09-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Glass beads (strand)",
+       "quantity": "4",
+       "unit_price": "5.5",
+       "amount": "22.00"
+      },
+      {
+       "description": "Clasp set",
+       "quantity": "1",
+       "unit_price": "8.0",
+       "amount": "8.00"
+      }
+     ],
+     "lines_total": "30.00",
+     "total": "33.20",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1497.6666666666667,
+   "seconds": 5.273107166673678,
+   "errors": [],
+   "cost": 0.0014919999999999998
+  },
+  {
+   "id": "lines-freight-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pacific Rim Components",
+     "invoice_number": "PRC-660",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Sensor board",
+       "quantity": "12",
+       "unit_price": "14.0",
+       "amount": "168.00"
+      },
+      {
+       "description": "Ribbon cable",
+       "quantity": "12",
+       "unit_price": "1.25",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "183.00",
+     "total": "225.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Pacific Rim Components",
+     "invoice_number": "PRC-660",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Sensor board",
+       "quantity": "12",
+       "unit_price": "14.0",
+       "amount": "168.00"
+      },
+      {
+       "description": "Ribbon cable",
+       "quantity": "12",
+       "unit_price": "1.25",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "183.00",
+     "total": "225.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Pacific Rim Components",
+     "invoice_number": "PRC-660",
+     "issue_date": "2026-10-02",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Sensor board",
+       "quantity": "12",
+       "unit_price": "14.0",
+       "amount": "168.00"
+      },
+      {
+       "description": "Ribbon cable",
+       "quantity": "12",
+       "unit_price": "1.25",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "183.00",
+     "total": "225.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1405.3333333333333,
+   "seconds": 4.483431366660322,
+   "errors": [],
+   "cost": 0.0013127
+  },
+  {
+   "id": "lines-delivery-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Copperfield Catering Hire",
+     "invoice_number": "CH-140",
+     "issue_date": "2026-03-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Folding chairs",
+       "quantity": "40",
+       "unit_price": "1.5",
+       "amount": "60.00"
+      },
+      {
+       "description": "Trestle tables",
+       "quantity": "6",
+       "unit_price": "8.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "133.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Copperfield Catering Hire",
+     "invoice_number": "CH-140",
+     "issue_date": "2026-03-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Folding chairs",
+       "quantity": "40",
+       "unit_price": "1.5",
+       "amount": "60.00"
+      },
+      {
+       "description": "Trestle tables",
+       "quantity": "6",
+       "unit_price": "8.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "133.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Copperfield Catering Hire",
+     "invoice_number": "CH-140",
+     "issue_date": "2026-03-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Folding chairs",
+       "quantity": "40",
+       "unit_price": "1.5",
+       "amount": "60.00"
+      },
+      {
+       "description": "Trestle tables",
+       "quantity": "6",
+       "unit_price": "8.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "133.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1423.0,
+   "seconds": 5.138027466639566,
+   "errors": [],
+   "cost": 0.0013737
+  },
+  {
+   "id": "lines-discount-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Elm Row Bookbinders",
+     "invoice_number": "ER-52",
+     "issue_date": "2026-04-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hardback binding",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      }
+     ],
+     "lines_total": "180.00",
+     "total": "162.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Elm Row Bookbinders",
+     "invoice_number": "ER-52",
+     "issue_date": "2026-04-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hardback binding",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      }
+     ],
+     "lines_total": "180.00",
+     "total": "162.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Elm Row Bookbinders",
+     "invoice_number": "ER-52",
+     "issue_date": "2026-04-08",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hardback binding",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      }
+     ],
+     "lines_total": "180.00",
+     "total": "162.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1392.6666666666667,
+   "seconds": 4.942119099975874,
+   "errors": [],
+   "cost": 0.0013432000000000001
+  },
+  {
+   "id": "lines-carriage-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pennine Fasteners",
+     "invoice_number": "PF-8812",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wood screws, box",
+       "quantity": "10",
+       "unit_price": "3.2",
+       "amount": "32.00"
+      },
+      {
+       "description": "Wall plugs, box",
+       "quantity": "5",
+       "unit_price": "2.0",
+       "amount": "10.00"
+      }
+     ],
+     "lines_total": "42.00",
+     "total": "49.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Pennine Fasteners",
+     "invoice_number": "PF-8812",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wood screws, box",
+       "quantity": "10",
+       "unit_price": "3.2",
+       "amount": "32.00"
+      },
+      {
+       "description": "Wall plugs, box",
+       "quantity": "5",
+       "unit_price": "2.0",
+       "amount": "10.00"
+      }
+     ],
+     "lines_total": "42.00",
+     "total": "49.50",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Pennine Fasteners",
+     "invoice_number": "PF-8812",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Wood screws, box",
+       "quantity": "10",
+       "unit_price": "3.2",
+       "amount": "32.00"
+      },
+      {
+       "description": "Wall plugs, box",
+       "quantity": "5",
+       "unit_price": "2.0",
+       "amount": "10.00"
+      }
+     ],
+     "lines_total": "42.00",
+     "total": "49.50",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1377.6666666666667,
+   "seconds": 4.1187545999807,
+   "errors": [],
+   "cost": 0.0012655000000000001
+  },
+  {
+   "id": "lines-shipping-numbered",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cedar Labs Supplies",
+     "invoice_number": "CL-309",
+     "issue_date": "2026-06-19",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pipette tips, rack",
+       "quantity": "20",
+       "unit_price": "4.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Beakers 250ml",
+       "quantity": "12",
+       "unit_price": "2.5",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "110.00",
+     "total": "128.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Cedar Labs Supplies",
+     "invoice_number": "CL-309",
+     "issue_date": "2026-06-19",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pipette tips, rack",
+       "quantity": "20",
+       "unit_price": "4.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Beakers 250ml",
+       "quantity": "12",
+       "unit_price": "2.5",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "110.00",
+     "total": "128.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Cedar Labs Supplies",
+     "invoice_number": "CL-309",
+     "issue_date": "2026-06-19",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pipette tips, rack",
+       "quantity": "20",
+       "unit_price": "4.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Beakers 250ml",
+       "quantity": "12",
+       "unit_price": "2.5",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "110.00",
+     "total": "128.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1211.0,
+   "seconds": 3.8359174333357564,
+   "errors": [],
+   "cost": 0.0010497
+  },
+  {
+   "id": "lines-surcharge-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Bayside Courier Ltd",
+     "invoice_number": "BC-77",
+     "issue_date": "2026-07-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Same-day runs",
+       "quantity": "4",
+       "unit_price": "22.0",
+       "amount": "88.00"
+      }
+     ],
+     "lines_total": "88.00",
+     "total": "103.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Bayside Courier Ltd",
+     "invoice_number": "BC-77",
+     "issue_date": "2026-07-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Same-day runs",
+       "quantity": "4",
+       "unit_price": "22.0",
+       "amount": "88.00"
+      }
+     ],
+     "lines_total": "88.00",
+     "total": "103.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Bayside Courier Ltd",
+     "invoice_number": "BC-77",
+     "issue_date": "2026-07-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Same-day runs",
+       "quantity": "4",
+       "unit_price": "22.0",
+       "amount": "88.00"
+      }
+     ],
+     "lines_total": "88.00",
+     "total": "103.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1172.6666666666667,
+   "seconds": 4.191097466701952,
+   "errors": [],
+   "cost": 0.0010087
+  },
+  {
+   "id": "lines-travel-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ashby Surveyors",
+     "invoice_number": "AS-2041",
+     "issue_date": "2026-08-11",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "350.0",
+       "amount": "350.00"
+      }
+     ],
+     "lines_total": "350.00",
+     "total": "392.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Ashby Surveyors",
+     "invoice_number": "AS-2041",
+     "issue_date": "2026-08-11",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "350.0",
+       "amount": "350.00"
+      }
+     ],
+     "lines_total": "350.00",
+     "total": "392.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Ashby Surveyors",
+     "invoice_number": "AS-2041",
+     "issue_date": "2026-08-11",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Site survey",
+       "quantity": "1",
+       "unit_price": "350.0",
+       "amount": "350.00"
+      }
+     ],
+     "lines_total": "350.00",
+     "total": "392.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1181.6666666666667,
+   "seconds": 4.0418607332976535,
+   "errors": [],
+   "cost": 0.0010153
+  },
+  {
+   "id": "lines-handling-first",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Vireo Plant Nursery",
+     "invoice_number": "VP-66",
+     "issue_date": "2026-09-09",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Lavender, 2L pot",
+       "quantity": "24",
+       "unit_price": "3.5",
+       "amount": "84.00"
+      },
+      {
+       "description": "Rosemary, 2L pot",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "114.00",
+     "total": "120.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Vireo Plant Nursery",
+     "invoice_number": "VP-66",
+     "issue_date": "2026-09-09",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Lavender, 2L pot",
+       "quantity": "24",
+       "unit_price": "3.5",
+       "amount": "84.00"
+      },
+      {
+       "description": "Rosemary, 2L pot",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "114.00",
+     "total": "120.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Vireo Plant Nursery",
+     "invoice_number": "VP-66",
+     "issue_date": "2026-09-09",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Lavender, 2L pot",
+       "quantity": "24",
+       "unit_price": "3.5",
+       "amount": "84.00"
+      },
+      {
+       "description": "Rosemary, 2L pot",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "114.00",
+     "total": "120.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1171.0,
+   "seconds": 3.7674932333951197,
+   "errors": [],
+   "cost": 0.0009867
+  },
+  {
+   "id": "lines-postage-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Inkpot Prints",
+     "invoice_number": "IP-18",
+     "issue_date": "2026-09-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A3 art print",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "40.80",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Inkpot Prints",
+     "invoice_number": "IP-18",
+     "issue_date": "2026-09-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A3 art print",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "40.80",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Inkpot Prints",
+     "invoice_number": "IP-18",
+     "issue_date": "2026-09-21",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A3 art print",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "40.80",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1140.3333333333333,
+   "seconds": 3.4940382666730634,
+   "errors": [],
+   "cost": 0.0009689000000000001
+  },
+  {
+   "id": "lines-freight-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Orion Marine Spares",
+     "invoice_number": "OM-5510",
+     "issue_date": "2026-10-01",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Impeller kit",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Shaft seal",
+       "quantity": "6",
+       "unit_price": "9.0",
+       "amount": "54.00"
+      }
+     ],
+     "lines_total": "177.00",
+     "total": "273.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Orion Marine Spares",
+     "invoice_number": "OM-5510",
+     "issue_date": "2026-10-01",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Impeller kit",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Shaft seal",
+       "quantity": "6",
+       "unit_price": "9.0",
+       "amount": "54.00"
+      }
+     ],
+     "lines_total": "177.00",
+     "total": "273.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Orion Marine Spares",
+     "invoice_number": "OM-5510",
+     "issue_date": "2026-10-01",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Impeller kit",
+       "quantity": "3",
+       "unit_price": "41.0",
+       "amount": "123.00"
+      },
+      {
+       "description": "Shaft seal",
+       "quantity": "6",
+       "unit_price": "9.0",
+       "amount": "54.00"
+      }
+     ],
+     "lines_total": "177.00",
+     "total": "273.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 984.6666666666666,
+   "seconds": 3.3789684999889382,
+   "errors": [],
+   "cost": 0.0007090000000000001
+  },
+  {
+   "id": "lines-rebate-in-table",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Granary Feeds Ltd",
+     "invoice_number": "GF-930",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Layers pellets",
+       "quantity": "20",
+       "unit_price": "11.0",
+       "amount": "220.00"
+      },
+      {
+       "description": "Mixed corn",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "310.00",
+     "total": "295.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Granary Feeds Ltd",
+     "invoice_number": "GF-930",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Layers pellets",
+       "quantity": "20",
+       "unit_price": "11.0",
+       "amount": "220.00"
+      },
+      {
+       "description": "Mixed corn",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "310.00",
+     "total": "295.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Granary Feeds Ltd",
+     "invoice_number": "GF-930",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Layers pellets",
+       "quantity": "20",
+       "unit_price": "11.0",
+       "amount": "220.00"
+      },
+      {
+       "description": "Mixed corn",
+       "quantity": "10",
+       "unit_price": "9.0",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "310.00",
+     "total": "295.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1467.3333333333333,
+   "seconds": 4.8785615334054455,
+   "errors": [],
+   "cost": 0.0014402000000000002
+  },
+  {
+   "id": "lines-eco-levy",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightcell Batteries",
+     "invoice_number": "BB-301",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "AA cells, pack",
+       "quantity": "20",
+       "unit_price": "5.0",
+       "amount": "100.00"
+      },
+      {
+       "description": "Environmental levy",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "104.00",
+     "total": "104.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightcell Batteries",
+     "invoice_number": "BB-301",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "AA cells, pack",
+       "quantity": "20",
+       "unit_price": "5.0",
+       "amount": "100.00"
+      },
+      {
+       "description": "Environmental levy",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "104.00",
+     "total": "104.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightcell Batteries",
+     "invoice_number": "BB-301",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "AA cells, pack",
+       "quantity": "20",
+       "unit_price": "5.0",
+       "amount": "100.00"
+      },
+      {
+       "description": "Environmental levy",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "104.00",
+     "total": "104.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 979.0,
+   "seconds": 2.99948326665132,
+   "errors": [],
+   "cost": 0.0007065000000000001
+  },
+  {
+   "id": "lines-pallet-deposit",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hopfield Drinks",
+     "invoice_number": "HD-88",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sparkling water, case",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Pallet deposit",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hopfield Drinks",
+     "invoice_number": "HD-88",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sparkling water, case",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Pallet deposit",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hopfield Drinks",
+     "invoice_number": "HD-88",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sparkling water, case",
+       "quantity": "30",
+       "unit_price": "6.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Pallet deposit",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 982.6666666666666,
+   "seconds": 3.4084676999676353,
+   "errors": [],
+   "cost": 0.0007105
+  },
+  {
+   "id": "lines-late-fee",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Morrow Storage",
+     "invoice_number": "MS-512",
+     "issue_date": "2026-05-01",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Unit rental, May",
+       "quantity": "1",
+       "unit_price": "140.0",
+       "amount": "140.00"
+      },
+      {
+       "description": "Late payment fee for March",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "152.00",
+     "total": "152.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Morrow Storage",
+     "invoice_number": "MS-512",
+     "issue_date": "2026-05-01",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Unit rental, May",
+       "quantity": "1",
+       "unit_price": "140.0",
+       "amount": "140.00"
+      },
+      {
+       "description": "Late payment fee for March",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "152.00",
+     "total": "152.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Morrow Storage",
+     "invoice_number": "MS-512",
+     "issue_date": "2026-05-01",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Unit rental, May",
+       "quantity": "1",
+       "unit_price": "140.0",
+       "amount": "140.00"
+      },
+      {
+       "description": "Late payment fee for March",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "152.00",
+     "total": "152.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 979.0,
+   "seconds": 3.3312764666819326,
+   "errors": [],
+   "cost": 0.0007065000000000001
+  },
+  {
+   "id": "lines-card-fee",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Tallis Event Tickets",
+     "invoice_number": "TT-90",
+     "issue_date": "2026-06-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Conference pass",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      },
+      {
+       "description": "Card processing fee",
+       "quantity": "1",
+       "unit_price": "5.4",
+       "amount": "5.40"
+      }
+     ],
+     "lines_total": "275.40",
+     "total": "275.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Tallis Event Tickets",
+     "invoice_number": "TT-90",
+     "issue_date": "2026-06-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Conference pass",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      },
+      {
+       "description": "Card processing fee",
+       "quantity": "1",
+       "unit_price": "5.4",
+       "amount": "5.40"
+      }
+     ],
+     "lines_total": "275.40",
+     "total": "275.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Tallis Event Tickets",
+     "invoice_number": "TT-90",
+     "issue_date": "2026-06-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Conference pass",
+       "quantity": "3",
+       "unit_price": "90.0",
+       "amount": "270.00"
+      },
+      {
+       "description": "Card processing fee",
+       "quantity": "1",
+       "unit_price": "5.4",
+       "amount": "5.40"
+      }
+     ],
+     "lines_total": "275.40",
+     "total": "275.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 977.0,
+   "seconds": 3.3944619666629783,
+   "errors": [],
+   "cost": 0.0007044
+  },
+  {
+   "id": "lines-rounding",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kiosk Hardware",
+     "invoice_number": "KH-14",
+     "issue_date": "2026-07-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable ties, bag",
+       "quantity": "7",
+       "unit_price": "1.42",
+       "amount": "9.94"
+      },
+      {
+       "description": "Rounding adjustment",
+       "quantity": "1",
+       "unit_price": "0.06",
+       "amount": "0.06"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kiosk Hardware",
+     "invoice_number": "KH-14",
+     "issue_date": "2026-07-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable ties, bag",
+       "quantity": "7",
+       "unit_price": "1.42",
+       "amount": "9.94"
+      },
+      {
+       "description": "Rounding adjustment",
+       "quantity": "1",
+       "unit_price": "0.06",
+       "amount": "0.06"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kiosk Hardware",
+     "invoice_number": "KH-14",
+     "issue_date": "2026-07-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable ties, bag",
+       "quantity": "7",
+       "unit_price": "1.42",
+       "amount": "9.94"
+      },
+      {
+       "description": "Rounding adjustment",
+       "quantity": "1",
+       "unit_price": "0.06",
+       "amount": "0.06"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1202.3333333333333,
+   "seconds": 3.897467799989196,
+   "errors": [],
+   "cost": 0.0010385
+  },
+  {
+   "id": "lines-credit-applied",
+   "tags": [
+    "lines"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Wavecrest Telecom",
+     "invoice_number": "WT-7781",
+     "issue_date": "2026-08-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Broadband, August",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Credit for outage",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "40.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Wavecrest Telecom",
+     "invoice_number": "WT-7781",
+     "issue_date": "2026-08-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Broadband, August",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Credit for outage",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "40.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Wavecrest Telecom",
+     "invoice_number": "WT-7781",
+     "issue_date": "2026-08-03",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Broadband, August",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      },
+      {
+       "description": "Credit for outage",
+       "quantity": "1",
+       "unit_price": "-5.0",
+       "amount": "-5.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "40.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 982.6666666666666,
+   "seconds": 3.1839398333104327,
+   "errors": [],
+   "cost": 0.0007096
+  }
+ ]
+}

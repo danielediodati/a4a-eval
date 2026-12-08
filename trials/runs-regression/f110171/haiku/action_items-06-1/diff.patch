@@ -1,0 +1,53 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,7 +9,7 @@
+ MAX_TASK_CHARS = 120
+ 
+ PROMPT = """\
+-Below are the notes of a meeting held on {meeting_date}.
++Below are the notes of a meeting held on {meeting_date}, a {meeting_weekday}.
+ The people present were: {attendees}.
+ 
+ List every action item agreed in the meeting: something a person committed
+@@ -23,6 +23,16 @@
+ - owner: the name of the person responsible, as written in the list above,
+   or "none" if nobody took it.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
++
++Work out the due date from the meeting date, as people in the meeting meant it:
++- "by Friday" (or any weekday, with no other date): the next such weekday on
++  or after the meeting date; the meeting day itself if it is that weekday.
++- "by the end of this week": the Friday of the Monday-to-Sunday week that
++  contains the meeting date.
++- "next week": the Monday-to-Sunday week after the one containing the meeting.
++- "by the end of next week": the Friday of that following week.
++- A date written out, such as "by the 10th" or "10 March": use that date.
++- Otherwise, if no deadline was given, write "none".
+ 
+ If there are no action items, write only: NONE
+ 
+@@ -59,6 +69,7 @@
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
++        meeting_weekday=meeting_date.strftime("%A"),
+         attendees=", ".join(attendees),
+         notes=notes.strip(),
+     )
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,14 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_gives_the_weekday_and_how_to_read_spoken_deadlines(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("2026-03-03, a Tuesday", prompt)
++        self.assertIn("by Friday", prompt)
++        self.assertIn("by the end of next week", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

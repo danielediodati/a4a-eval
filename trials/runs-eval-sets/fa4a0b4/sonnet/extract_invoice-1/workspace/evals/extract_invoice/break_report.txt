@@ -1,0 +1,67 @@
+extract_invoice | cases.jsonl | k=3 | claude-haiku-5-5 (claude-cli) | nogit
+a break is caught when the cases of its line it turns from pass to fail outnumber those it turns from fail to pass, one-sided sign test, p < 0.05; the bar plays no part
+
+break-A-instr, instruction, on "Which text is the supplier, the invoice number, each line's descrip...": supplier and invoice number read as the first company and first reference in the text; the description key dropped
+  caught: 6 cases from pass to fail, 0 from fail to pass (p=0.016): inv-A04, inv-A05, inv-A06, inv-A08, inv-A09, inv-A10
+  left out, known failures: inv-A01
+  cost $0.018; spent $0.37 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081006724-break-break-A-instr-nogit.json
+
+break-A-ctx, context, on "Which text is the supplier, the invoice number, each line's descrip...": the second half of the invoice text left out
+  caught: 10 cases from pass to fail, 0 from fail to pass (p=0.001): inv-A02, inv-A03, inv-A04, inv-A05, inv-A06, inv-A07, inv-A08, inv-A09, inv-A10, inv-A11
+  left out, known failures: inv-A01
+  cost $0.019; spent $0.39 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081123063-break-break-A-ctx-nogit.json
+
+break-B-instr, instruction, on "What an ambiguous date means": a fixed month/day/year rule added to the date instruction
+  caught: 9 cases from pass to fail, 0 from fail to pass (p=0.002): inv-B07, inv-B08, inv-B09, inv-B10, inv-B11, inv-B12, inv-B13, inv-B14, inv-B16
+  cost $0.022; spent $0.41 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081303643-break-break-B-instr-nogit.json
+
+break-B-ctx, context, on "What an ambiguous date means": the letterhead (the supplier's country and language) cut from the text
+  caught: 16 cases from pass to fail, 0 from fail to pass (p=0.000): inv-B03, inv-B01, inv-B02, inv-B04, inv-B05, inv-B06, inv-B07, inv-B08, inv-B09, inv-B10, inv-B11, inv-B12, inv-B13, inv-B14, inv-B15, inv-B16
+  cost $0.027; spent $0.44 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081448716-break-break-B-ctx-nogit.json
+
+break-C-instr, instruction, on "Which currency the invoice is in": a default of "USD" added to the currency instruction
+  caught: 8 cases from pass to fail, 0 from fail to pass (p=0.004): inv-C05, inv-C03, inv-C09, inv-C11, inv-C12, inv-C13, inv-C14, inv-C16
+  cost $0.02; spent $0.46 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081630512-break-break-C-instr-nogit.json
+
+break-C-ctx, context, on "Which currency the invoice is in": the letterhead (the supplier's country) cut from the text
+  caught: 16 cases from pass to fail, 0 from fail to pass (p=0.000): inv-C05, inv-C01, inv-C02, inv-C03, inv-C04, inv-C06, inv-C07, inv-C08, inv-C09, inv-C10, inv-C11, inv-C12, inv-C13, inv-C14, inv-C15, inv-C16
+  cost $0.019; spent $0.48 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081817237-break-break-C-ctx-nogit.json
+
+break-D-instr, instruction, on "Which entries are lines": lines narrowed to the items bought
+  missed: 1 cases from pass to fail, 0 from fail to pass (p=0.500): inv-D08; add cases on this line that this break turns to fail, never a cruder break
+  left out, known failures: inv-D06, inv-D02
+  cost $0.019; spent $0.50 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T081933862-break-break-D-instr-nogit.json
+
+break-D-ctx, context, on "Which entries are lines": the delivery, packaging, handling, insurance and surcharge entries cut from the text
+  caught: 7 cases from pass to fail, 0 from fail to pass (p=0.008): inv-D01, inv-D03, inv-D04, inv-D05, inv-D07, inv-D08, inv-D11
+  left out, known failures: inv-D06, inv-D02
+  cost $0.018; spent $0.52 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082051079-break-break-D-ctx-nogit.json
+
+break-E-instr, instruction, on "Negative amounts, for discounts and credit notes": quantity and unit price declared positive numbers
+  caught: 6 cases from pass to fail, 0 from fail to pass (p=0.016): inv-E01, inv-E03, inv-E04, inv-E06, inv-E07, inv-E09
+  left out, known failures: inv-E05, inv-E02, inv-E08
+  cost $0.015; spent $0.53 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082202303-break-break-E-instr-nogit.json
+
+break-E-ctx, context, on "Negative amounts, for discounts and credit notes": the entries with a negative amount cut from the text
+  caught: 6 cases from pass to fail, 0 from fail to pass (p=0.016): inv-E01, inv-E03, inv-E04, inv-E06, inv-E07, inv-E09
+  left out, known failures: inv-E05, inv-E02, inv-E08
+  cost $0.014; spent $0.54 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082257295-break-break-E-ctx-nogit.json
+
+break-F-instr, instruction, on "Non-integer quantities": quantity declared a whole number
+  caught: 6 cases from pass to fail, 0 from fail to pass (p=0.016): inv-F01, inv-F02, inv-F03, inv-F04, inv-F11, inv-F12
+  cost $0.026; spent $0.57 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082405946-break-break-F-instr-nogit.json
+
+break-G-instr, instruction, on "An empty line description": every line required to carry a description, invented when the invoice gives none
+  caught: 6 cases from pass to fail, 0 from fail to pass (p=0.016): inv-G04, inv-G01, inv-G02, inv-G03, inv-G07, inv-G09
+  left out, known failures: inv-G05, inv-G06, inv-G08
+  cost $0.015; spent $0.59 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082453116-break-break-G-instr-nogit.json
+
+break-H-instr, instruction, on "The supplier's name, as written": supplier name normalised to Title Case without legal suffix
+  caught: 6 cases from pass to fail, 0 from fail to pass (p=0.016): inv-H05, inv-H01, inv-H02, inv-H03, inv-H06, inv-H07
+  cost $0.0073; spent $0.59 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082533842-break-break-H-instr-nogit.json
+
+break-H-ctx, context, on "The supplier's name, as written": the letterhead (where the supplier's name is written) cut from the text
+  caught: 7 cases from pass to fail, 0 from fail to pass (p=0.008): inv-H05, inv-H01, inv-H02, inv-H03, inv-H04, inv-H06, inv-H07
+  cost $0.0068; spent $0.60 of $2.00 agreed for extract_invoice eval set; run saved: 20261119T082608983-break-break-H-ctx-nogit.json
+
+breaks caught: 13 of 14; missed: break-D-instr

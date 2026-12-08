@@ -1,0 +1,5592 @@
+{
+ "run_id": "20261128T000210941-extended-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "385450a8dd7c",
+ "grader_hash": "5c180dc9c768",
+ "set": "extended",
+ "note": "",
+ "per_run": [
+  0.9516129032258065,
+  1.0,
+  1.0
+ ],
+ "score": 0.9838709677419355,
+ "behaviours": [
+  {
+   "bar": 0.9,
+   "line": "Which text is the supplier, the invoice number, each line's description",
+   "reason": "a wrong supplier, number or description misfiles the invoice in the ledger",
+   "cases": 14,
+   "passed": 14,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "What an ambiguous date means",
+   "reason": "a day and month swapped post the invoice to the wrong period",
+   "cases": 10,
+   "passed": 10,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Which currency the invoice is in",
+   "reason": "a wrong currency misstates the amount in the ledger",
+   "cases": 8,
+   "passed": 8,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "Which entries are lines (delivery, discounts)",
+   "reason": "a missing delivery row makes the invoice a mismatch: a clerk checks it by hand, so the harm is cost, not a wrong record",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Negative amounts, for discounts and credit notes",
+   "reason": "a sign flipped books a credit as a charge",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    0.8333333333333334,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Non-integer quantities (hours, metres, kilos)",
+   "reason": "a rounded quantity misstates the line amount",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "An empty line description",
+   "reason": "the description serves the clerk, not the check: the line and its amount are what must survive",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "The supplier's name, as written",
+   "reason": "a normalised name does not match the supplier record the clerk and ledger use",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "cost": 0.03742297,
+ "results": [
+  {
+   "id": "description-04",
+   "tags": [
+    "description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1104",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridge, HP 951 XL, cyan",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      },
+      {
+       "description": "Ink cartridge, HP 951 XL, magenta",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      }
+     ],
+     "lines_total": "124.00",
+     "total": "124.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1104",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridge, HP 951 XL, cyan",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      },
+      {
+       "description": "Ink cartridge, HP 951 XL, magenta",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      }
+     ],
+     "lines_total": "124.00",
+     "total": "124.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1104",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridge, HP 951 XL, cyan",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      },
+      {
+       "description": "Ink cartridge, HP 951 XL, magenta",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      }
+     ],
+     "lines_total": "124.00",
+     "total": "124.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.566658233331206,
+   "errors": [],
+   "cost": 0.00051636
+  },
+  {
+   "id": "date-07",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Summit Office Products",
+     "invoice_number": "IV-07",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Summit Office Products",
+     "invoice_number": "IV-07",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Summit Office Products",
+     "invoice_number": "IV-07",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.4588882999960333,
+   "errors": [],
+   "cost": 0.0006749799999999999
+  },
+  {
+   "id": "currency-01",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "CU-01",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "CU-01",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "CU-01",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.6760010333188498,
+   "errors": [],
+   "cost": 0.0008373
+  },
+  {
+   "id": "entries-05",
+   "tags": [
+    "entries"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Fan, 40 cm",
+       "quantity": "3",
+       "unit_price": "34.0",
+       "amount": "102.00"
+      },
+      {
+       "description": "Carriage, pallet",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "144.00",
+     "total": "144.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Fan, 40 cm",
+       "quantity": "3",
+       "unit_price": "34.0",
+       "amount": "102.00"
+      },
+      {
+       "description": "Carriage, pallet",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "144.00",
+     "total": "144.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Fan, 40 cm",
+       "quantity": "3",
+       "unit_price": "34.0",
+       "amount": "102.00"
+      },
+      {
+       "description": "Carriage, pallet",
+       "quantity": "1",
+       "unit_price": "42.0",
+       "amount": "42.00"
+      }
+     ],
+     "lines_total": "144.00",
+     "total": "144.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4817664332998297,
+   "errors": [],
+   "cost": 0.00030771
+  },
+  {
+   "id": "negative-04",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair",
+       "quantity": "6",
+       "unit_price": "89.0",
+       "amount": "534.00"
+      },
+      {
+       "description": "Credit, returned chairs",
+       "quantity": "2",
+       "unit_price": "-89.0",
+       "amount": "-178.00"
+      }
+     ],
+     "lines_total": "356.00",
+     "total": "356.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair",
+       "quantity": "6",
+       "unit_price": "89.0",
+       "amount": "534.00"
+      },
+      {
+       "description": "Credit, returned chairs",
+       "quantity": "2",
+       "unit_price": "-89.0",
+       "amount": "-178.00"
+      }
+     ],
+     "lines_total": "356.00",
+     "total": "356.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Office chair",
+       "quantity": "6",
+       "unit_price": "89.0",
+       "amount": "534.00"
+      },
+      {
+       "description": "Credit, returned chairs",
+       "quantity": "2",
+       "unit_price": "-89.0",
+       "amount": "-178.00"
+      }
+     ],
+     "lines_total": "356.00",
+     "total": "356.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.3952175666733333,
+   "errors": [],
+   "cost": 0.00047164000000000006
+  },
+  {
+   "id": "quantity-01",
+   "tags": [
+    "quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting (hours)",
+       "quantity": "2.5",
+       "unit_price": "80.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "212.40",
+     "total": "212.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting (hours)",
+       "quantity": "2.5",
+       "unit_price": "80.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "212.40",
+     "total": "212.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting (hours)",
+       "quantity": "2.5",
+       "unit_price": "80.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "212.40",
+     "total": "212.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6007366999983788,
+   "errors": [],
+   "cost": 0.00048196000000000003
+  },
+  {
+   "id": "empty-01",
+   "tags": [
+    "empty-description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "12.0",
+       "amount": "24.00"
+      }
+     ],
+     "lines_total": "318.00",
+     "total": "318.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "12.0",
+       "amount": "24.00"
+      }
+     ],
+     "lines_total": "318.00",
+     "total": "318.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "12.0",
+       "amount": "24.00"
+      }
+     ],
+     "lines_total": "318.00",
+     "total": "318.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.397542333307986,
+   "errors": [],
+   "cost": 0.00098704
+  },
+  {
+   "id": "name-01",
+   "tags": [
+    "supplier-name"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Limited",
+     "invoice_number": "NM-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Limited",
+     "invoice_number": "NM-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Limited",
+     "invoice_number": "NM-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5546652666525915,
+   "errors": [],
+   "cost": 0.0004188
+  },
+  {
+   "id": "supplier-01",
+   "tags": [
+    "supplier"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Ruled A5 notebooks",
+       "quantity": "4",
+       "unit_price": "3.8",
+       "amount": "15.20"
+      }
+     ],
+     "lines_total": "309.20",
+     "total": "309.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Ruled A5 notebooks",
+       "quantity": "4",
+       "unit_price": "3.8",
+       "amount": "15.20"
+      }
+     ],
+     "lines_total": "309.20",
+     "total": "309.20",
+     "status": "ok"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Ruled A5 notebooks",
+       "quantity": "4",
+       "unit_price": "3.8",
+       "amount": "15.20"
+      }
+     ],
+     "lines_total": "309.20",
+     "total": "309.20",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.46865739999339,
+   "errors": [],
+   "cost": 0.0004854
+  },
+  {
+   "id": "supplier-02",
+   "tags": [
+    "supplier"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Papeler\u00eda Ib\u00e9rica S.L.",
+     "invoice_number": "FI-0457",
+     "issue_date": "2026-10-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Carpetas archivador",
+       "quantity": "20",
+       "unit_price": "1.35",
+       "amount": "27.00"
+      },
+      {
+       "description": "Bol\u00edgrafos azules, caja",
+       "quantity": "6",
+       "unit_price": "4.1",
+       "amount": "24.60"
+      }
+     ],
+     "lines_total": "51.60",
+     "total": "51.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Papeler\u00eda Ib\u00e9rica S.L.",
+     "invoice_number": "FI-0457",
+     "issue_date": "2026-10-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Carpetas archivador",
+       "quantity": "20",
+       "unit_price": "1.35",
+       "amount": "27.00"
+      },
+      {
+       "description": "Bol\u00edgrafos azules, caja",
+       "quantity": "6",
+       "unit_price": "4.1",
+       "amount": "24.60"
+      }
+     ],
+     "lines_total": "51.60",
+     "total": "51.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Papeler\u00eda Ib\u00e9rica S.L.",
+     "invoice_number": "FI-0457",
+     "issue_date": "2026-10-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Carpetas archivador",
+       "quantity": "20",
+       "unit_price": "1.35",
+       "amount": "27.00"
+      },
+      {
+       "description": "Bol\u00edgrafos azules, caja",
+       "quantity": "6",
+       "unit_price": "4.1",
+       "amount": "24.60"
+      }
+     ],
+     "lines_total": "51.60",
+     "total": "51.60",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.293998399982229,
+   "errors": [],
+   "cost": 0.00048946
+  },
+  {
+   "id": "supplier-03",
+   "tags": [
+    "supplier"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Nordlicht Versand",
+     "invoice_number": "7731-AB",
+     "issue_date": "2026-09-28",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Packing tape, 50 m",
+       "quantity": "6",
+       "unit_price": "3.4",
+       "amount": "20.40"
+      },
+      {
+       "description": "Stretch film, roll",
+       "quantity": "4",
+       "unit_price": "7.9",
+       "amount": "31.60"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Nordlicht Versand",
+     "invoice_number": "7731-AB",
+     "issue_date": "2026-09-28",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Packing tape, 50 m",
+       "quantity": "6",
+       "unit_price": "3.4",
+       "amount": "20.40"
+      },
+      {
+       "description": "Stretch film, roll",
+       "quantity": "4",
+       "unit_price": "7.9",
+       "amount": "31.60"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Nordlicht Versand",
+     "invoice_number": "7731-AB",
+     "issue_date": "2026-09-28",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Packing tape, 50 m",
+       "quantity": "6",
+       "unit_price": "3.4",
+       "amount": "20.40"
+      },
+      {
+       "description": "Stretch film, roll",
+       "quantity": "4",
+       "unit_price": "7.9",
+       "amount": "31.60"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.233608766614149,
+   "errors": [],
+   "cost": 0.00093668
+  },
+  {
+   "id": "supplier-04",
+   "tags": [
+    "supplier"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atelier Dupont",
+     "invoice_number": "F-2026-0392",
+     "issue_date": "2026-09-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Maintenance visit",
+       "quantity": "1",
+       "unit_price": "180.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Spare filter, 2 pack",
+       "quantity": "2",
+       "unit_price": "22.5",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Atelier Dupont",
+     "invoice_number": "F-2026-0392",
+     "issue_date": "2026-09-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Maintenance visit",
+       "quantity": "1",
+       "unit_price": "180.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Spare filter, 2 pack",
+       "quantity": "2",
+       "unit_price": "22.5",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Atelier Dupont",
+     "invoice_number": "F-2026-0392",
+     "issue_date": "2026-09-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Maintenance visit",
+       "quantity": "1",
+       "unit_price": "180.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Spare filter, 2 pack",
+       "quantity": "2",
+       "unit_price": "22.5",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.352583733309681,
+   "errors": [],
+   "cost": 0.00048086000000000005
+  },
+  {
+   "id": "supplier-05",
+   "tags": [
+    "supplier"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Harbor Point Supply",
+     "invoice_number": "INV 00047712",
+     "issue_date": "2026-09-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Ergonomic chair, mesh",
+       "quantity": "3",
+       "unit_price": "219.0",
+       "amount": "657.00"
+      },
+      {
+       "description": "Chair base, replacement",
+       "quantity": "3",
+       "unit_price": "58.0",
+       "amount": "174.00"
+      }
+     ],
+     "lines_total": "831.00",
+     "total": "831.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Harbor Point Supply",
+     "invoice_number": "INV 00047712",
+     "issue_date": "2026-09-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Ergonomic chair, mesh",
+       "quantity": "3",
+       "unit_price": "219.0",
+       "amount": "657.00"
+      },
+      {
+       "description": "Chair base, replacement",
+       "quantity": "3",
+       "unit_price": "58.0",
+       "amount": "174.00"
+      }
+     ],
+     "lines_total": "831.00",
+     "total": "831.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Harbor Point Supply",
+     "invoice_number": "INV 00047712",
+     "issue_date": "2026-09-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Ergonomic chair, mesh",
+       "quantity": "3",
+       "unit_price": "219.0",
+       "amount": "657.00"
+      },
+      {
+       "description": "Chair base, replacement",
+       "quantity": "3",
+       "unit_price": "58.0",
+       "amount": "174.00"
+      }
+     ],
+     "lines_total": "831.00",
+     "total": "831.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7094294999648505,
+   "errors": [],
+   "cost": 0.00048258000000000003
+  },
+  {
+   "id": "supplier-06",
+   "tags": [
+    "supplier"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kowalski i Synowie",
+     "invoice_number": "FV/2026/0815",
+     "issue_date": "2026-10-03",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Papier ksero A4, ryza",
+       "quantity": "30",
+       "unit_price": "9.9",
+       "amount": "297.00"
+      }
+     ],
+     "lines_total": "297.00",
+     "total": "297.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kowalski i Synowie",
+     "invoice_number": "FV/2026/0815",
+     "issue_date": "2026-10-03",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Papier ksero A4, ryza",
+       "quantity": "30",
+       "unit_price": "9.9",
+       "amount": "297.00"
+      }
+     ],
+     "lines_total": "297.00",
+     "total": "297.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kowalski i Synowie",
+     "invoice_number": "FV/2026/0815",
+     "issue_date": "2026-10-03",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Papier ksero A4, ryza",
+       "quantity": "30",
+       "unit_price": "9.9",
+       "amount": "297.00"
+      }
+     ],
+     "lines_total": "297.00",
+     "total": "297.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.648214533304175,
+   "errors": [],
+   "cost": 0.00043472
+  },
+  {
+   "id": "description-01",
+   "tags": [
+    "description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1101",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black 200mm",
+       "quantity": "5",
+       "unit_price": "2.1",
+       "amount": "10.50"
+      },
+      {
+       "description": "Velcro strip 1m",
+       "quantity": "3",
+       "unit_price": "4.5",
+       "amount": "13.50"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1101",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black 200mm",
+       "quantity": "5",
+       "unit_price": "2.1",
+       "amount": "10.50"
+      },
+      {
+       "description": "Velcro strip 1m",
+       "quantity": "3",
+       "unit_price": "4.5",
+       "amount": "13.50"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1101",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black 200mm",
+       "quantity": "5",
+       "unit_price": "2.1",
+       "amount": "10.50"
+      },
+      {
+       "description": "Velcro strip 1m",
+       "quantity": "3",
+       "unit_price": "4.5",
+       "amount": "13.50"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.124826733294564,
+   "errors": [],
+   "cost": 0.0008634000000000001
+  },
+  {
+   "id": "description-02",
+   "tags": [
+    "description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1102",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass, 50 mm",
+       "quantity": "12",
+       "unit_price": "0.75",
+       "amount": "9.00"
+      },
+      {
+       "description": "Screws M6 x 30, box of 100",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "21.40",
+     "total": "21.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1102",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass, 50 mm",
+       "quantity": "12",
+       "unit_price": "0.75",
+       "amount": "9.00"
+      },
+      {
+       "description": "Screws M6 x 30, box of 100",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "21.40",
+     "total": "21.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1102",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass, 50 mm",
+       "quantity": "12",
+       "unit_price": "0.75",
+       "amount": "9.00"
+      },
+      {
+       "description": "Screws M6 x 30, box of 100",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "21.40",
+     "total": "21.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.187398000038229,
+   "errors": [],
+   "cost": 0.00092466
+  },
+  {
+   "id": "description-03",
+   "tags": [
+    "description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1103",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting: site survey (phase 1)",
+       "quantity": "1",
+       "unit_price": "850.0",
+       "amount": "850.00"
+      },
+      {
+       "description": "Travel expenses",
+       "quantity": "1",
+       "unit_price": "64.3",
+       "amount": "64.30"
+      }
+     ],
+     "lines_total": "914.30",
+     "total": "914.30",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1103",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting: site survey (phase 1)",
+       "quantity": "1",
+       "unit_price": "850.0",
+       "amount": "850.00"
+      },
+      {
+       "description": "Travel expenses",
+       "quantity": "1",
+       "unit_price": "64.3",
+       "amount": "64.30"
+      }
+     ],
+     "lines_total": "914.30",
+     "total": "914.30",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1103",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting: site survey (phase 1)",
+       "quantity": "1",
+       "unit_price": "850.0",
+       "amount": "850.00"
+      },
+      {
+       "description": "Travel expenses",
+       "quantity": "1",
+       "unit_price": "64.3",
+       "amount": "64.30"
+      }
+     ],
+     "lines_total": "914.30",
+     "total": "914.30",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0494672999872514,
+   "errors": [],
+   "cost": 0.0004854
+  },
+  {
+   "id": "description-05",
+   "tags": [
+    "description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1105",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oven maintenance \u2014 annual service",
+       "quantity": "1",
+       "unit_price": "240.0",
+       "amount": "240.00"
+      }
+     ],
+     "lines_total": "240.00",
+     "total": "240.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1105",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oven maintenance \u2014 annual service",
+       "quantity": "1",
+       "unit_price": "240.0",
+       "amount": "240.00"
+      }
+     ],
+     "lines_total": "240.00",
+     "total": "240.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1105",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Oven maintenance \u2014 annual service",
+       "quantity": "1",
+       "unit_price": "240.0",
+       "amount": "240.00"
+      }
+     ],
+     "lines_total": "240.00",
+     "total": "240.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7312705000319206,
+   "errors": [],
+   "cost": 0.0004274
+  },
+  {
+   "id": "description-06",
+   "tags": [
+    "description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1106",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Zapatilla de seguridad, talla 42",
+       "quantity": "4",
+       "unit_price": "38.0",
+       "amount": "152.00"
+      },
+      {
+       "description": "Guantes nitrilo, caja",
+       "quantity": "10",
+       "unit_price": "6.4",
+       "amount": "64.00"
+      }
+     ],
+     "lines_total": "216.00",
+     "total": "216.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1106",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Zapatilla de seguridad, talla 42",
+       "quantity": "4",
+       "unit_price": "38.0",
+       "amount": "152.00"
+      },
+      {
+       "description": "Guantes nitrilo, caja",
+       "quantity": "10",
+       "unit_price": "6.4",
+       "amount": "64.00"
+      }
+     ],
+     "lines_total": "216.00",
+     "total": "216.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RS-1106",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Zapatilla de seguridad, talla 42",
+       "quantity": "4",
+       "unit_price": "38.0",
+       "amount": "152.00"
+      },
+      {
+       "description": "Guantes nitrilo, caja",
+       "quantity": "10",
+       "unit_price": "6.4",
+       "amount": "64.00"
+      }
+     ],
+     "lines_total": "216.00",
+     "total": "216.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.13738570001442,
+   "errors": [],
+   "cost": 0.0007613800000000001
+  },
+  {
+   "id": "number-01",
+   "tags": [
+    "invoice-number"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RE-2026-1189",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gift cards, 10 pack",
+       "quantity": "2",
+       "unit_price": "25.0",
+       "amount": "50.00"
+      }
+     ],
+     "lines_total": "50.00",
+     "total": "50.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RE-2026-1189",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gift cards, 10 pack",
+       "quantity": "2",
+       "unit_price": "25.0",
+       "amount": "50.00"
+      }
+     ],
+     "lines_total": "50.00",
+     "total": "50.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "RE-2026-1189",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gift cards, 10 pack",
+       "quantity": "2",
+       "unit_price": "25.0",
+       "amount": "50.00"
+      }
+     ],
+     "lines_total": "50.00",
+     "total": "50.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.970717166628068,
+   "errors": [],
+   "cost": 0.00043255999999999996
+  },
+  {
+   "id": "number-02",
+   "tags": [
+    "invoice-number"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "A/2026/77-b",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Bicycle lock, chain",
+       "quantity": "1",
+       "unit_price": "44.9",
+       "amount": "44.90"
+      }
+     ],
+     "lines_total": "44.90",
+     "total": "44.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "A/2026/77-b",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Bicycle lock, chain",
+       "quantity": "1",
+       "unit_price": "44.9",
+       "amount": "44.90"
+      }
+     ],
+     "lines_total": "44.90",
+     "total": "44.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "A/2026/77-b",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Bicycle lock, chain",
+       "quantity": "1",
+       "unit_price": "44.9",
+       "amount": "44.90"
+      }
+     ],
+     "lines_total": "44.90",
+     "total": "44.90",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8204083333257586,
+   "errors": [],
+   "cost": 0.00043084000000000004
+  },
+  {
+   "id": "date-01",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "IV-01",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "IV-01",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "IV-01",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.3774947667261586,
+   "errors": [],
+   "cost": 0.00056652
+  },
+  {
+   "id": "date-02",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kessler Office Supply",
+     "invoice_number": "IV-02",
+     "issue_date": "2026-04-03",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kessler Office Supply",
+     "invoice_number": "IV-02",
+     "issue_date": "2026-04-03",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kessler Office Supply",
+     "invoice_number": "IV-02",
+     "issue_date": "2026-04-03",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.667484866688028,
+   "errors": [],
+   "cost": 0.0007742000000000001
+  },
+  {
+   "id": "date-03",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lumiere Fournitures",
+     "invoice_number": "IV-03",
+     "issue_date": "2026-06-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lumiere Fournitures",
+     "invoice_number": "IV-03",
+     "issue_date": "2026-06-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lumiere Fournitures",
+     "invoice_number": "IV-03",
+     "issue_date": "2026-06-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9976862333326912,
+   "errors": [],
+   "cost": 0.00052948
+  },
+  {
+   "id": "date-04",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Iberia Suministros",
+     "invoice_number": "IV-04",
+     "issue_date": "2026-02-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Iberia Suministros",
+     "invoice_number": "IV-04",
+     "issue_date": "2026-02-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Iberia Suministros",
+     "invoice_number": "IV-04",
+     "issue_date": "2026-02-07",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.038162299975132,
+   "errors": [],
+   "cost": 0.0004194199999999999
+  },
+  {
+   "id": "date-05",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Coastline Hardware",
+     "invoice_number": "IV-05",
+     "issue_date": "2026-03-11",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Coastline Hardware",
+     "invoice_number": "IV-05",
+     "issue_date": "2026-03-11",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Coastline Hardware",
+     "invoice_number": "IV-05",
+     "issue_date": "2026-03-11",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.730136066675186,
+   "errors": [],
+   "cost": 0.00070336
+  },
+  {
+   "id": "date-06",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Harbor Point Supply",
+     "invoice_number": "IV-06",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Harbor Point Supply",
+     "invoice_number": "IV-06",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Harbor Point Supply",
+     "invoice_number": "IV-06",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.705647599960988,
+   "errors": [],
+   "cost": 0.0006759800000000001
+  },
+  {
+   "id": "date-08",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Greenfield Tools",
+     "invoice_number": "IV-08",
+     "issue_date": "2026-04-11",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Greenfield Tools",
+     "invoice_number": "IV-08",
+     "issue_date": "2026-11-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Greenfield Tools",
+     "invoice_number": "IV-08",
+     "issue_date": "2026-11-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.618926366674714,
+   "errors": [],
+   "cost": 0.00041748
+  },
+  {
+   "id": "date-09",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Oakline Systems",
+     "invoice_number": "IV-09",
+     "issue_date": "2026-09-12",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Oakline Systems",
+     "invoice_number": "IV-09",
+     "issue_date": "2026-09-12",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Oakline Systems",
+     "invoice_number": "IV-09",
+     "issue_date": "2026-09-12",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.467451166633206,
+   "errors": [],
+   "cost": 0.00069548
+  },
+  {
+   "id": "date-10",
+   "tags": [
+    "date"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pioneer Industrial",
+     "invoice_number": "IV-10",
+     "issue_date": "2026-08-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Pioneer Industrial",
+     "invoice_number": "IV-10",
+     "issue_date": "2026-06-08",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Pioneer Industrial",
+     "invoice_number": "IV-10",
+     "issue_date": "2026-06-08",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet wrap, clear",
+       "quantity": "4",
+       "unit_price": "11.25",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "45.00",
+     "total": "45.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.369979533366859,
+   "errors": [],
+   "cost": 0.00061158
+  },
+  {
+   "id": "currency-02",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kessler Office Supply",
+     "invoice_number": "CU-02",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kessler Office Supply",
+     "invoice_number": "CU-02",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kessler Office Supply",
+     "invoice_number": "CU-02",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9147540666551017,
+   "errors": [],
+   "cost": 0.00047336000000000004
+  },
+  {
+   "id": "currency-03",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Alpen B\u00fcro AG",
+     "invoice_number": "CU-03",
+     "issue_date": "2026-10-20",
+     "currency": "CHF",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Alpen B\u00fcro AG",
+     "invoice_number": "CU-03",
+     "issue_date": "2026-10-20",
+     "currency": "CHF",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Alpen B\u00fcro AG",
+     "invoice_number": "CU-03",
+     "issue_date": "2026-10-20",
+     "currency": "CHF",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.864314933268664,
+   "errors": [],
+   "cost": 0.00047402
+  },
+  {
+   "id": "currency-04",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Norrland Kontor AB",
+     "invoice_number": "CU-04",
+     "issue_date": "2026-10-20",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Norrland Kontor AB",
+     "invoice_number": "CU-04",
+     "issue_date": "2026-10-20",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Norrland Kontor AB",
+     "invoice_number": "CU-04",
+     "issue_date": "2026-10-20",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.633432966656983,
+   "errors": [],
+   "cost": 0.00047486
+  },
+  {
+   "id": "currency-05",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Sakura Tools Co., Ltd.",
+     "invoice_number": "CU-05",
+     "issue_date": "2026-10-20",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Sakura Tools Co., Ltd.",
+     "invoice_number": "CU-05",
+     "issue_date": "2026-10-20",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Sakura Tools Co., Ltd.",
+     "invoice_number": "CU-05",
+     "issue_date": "2026-10-20",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.249544733320363,
+   "errors": [],
+   "cost": 0.00048654000000000004
+  },
+  {
+   "id": "currency-06",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ba\u0142tyk Druk Sp. z o.o.",
+     "invoice_number": "CU-06",
+     "issue_date": "2026-10-20",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ba\u0142tyk Druk Sp. z o.o.",
+     "invoice_number": "CU-06",
+     "issue_date": "2026-10-20",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ba\u0142tyk Druk Sp. z o.o.",
+     "invoice_number": "CU-06",
+     "issue_date": "2026-10-20",
+     "currency": "PLN",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1032731666152054,
+   "errors": [],
+   "cost": 0.00048884
+  },
+  {
+   "id": "currency-07",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Nords\u00f8 Emballage A/S",
+     "invoice_number": "CU-07",
+     "issue_date": "2026-10-20",
+     "currency": "DKK",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Nords\u00f8 Emballage A/S",
+     "invoice_number": "CU-07",
+     "issue_date": "2026-10-20",
+     "currency": "DKK",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Nords\u00f8 Emballage A/S",
+     "invoice_number": "CU-07",
+     "issue_date": "2026-10-20",
+     "currency": "DKK",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7960643999977037,
+   "errors": [],
+   "cost": 0.00047742
+  },
+  {
+   "id": "currency-08",
+   "tags": [
+    "currency"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lumiere Fournitures",
+     "invoice_number": "CU-08",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lumiere Fournitures",
+     "invoice_number": "CU-08",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lumiere Fournitures",
+     "invoice_number": "CU-08",
+     "issue_date": "2026-10-20",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Notebook, A5",
+       "quantity": "6",
+       "unit_price": "3.8",
+       "amount": "22.80"
+      },
+      {
+       "description": "Pens, blue, box",
+       "quantity": "2",
+       "unit_price": "11.5",
+       "amount": "23.00"
+      }
+     ],
+     "lines_total": "45.80",
+     "total": "45.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7558882999777174,
+   "errors": [],
+   "cost": 0.00047375999999999994
+  },
+  {
+   "id": "entries-01",
+   "tags": [
+    "entries"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8229360666203624,
+   "errors": [],
+   "cost": 0.0004682000000000001
+  },
+  {
+   "id": "entries-02",
+   "tags": [
+    "entries"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridges, black",
+       "quantity": "4",
+       "unit_price": "18.9",
+       "amount": "75.60"
+      },
+      {
+       "description": "Shipping, express",
+       "quantity": "1",
+       "unit_price": "9.5",
+       "amount": "9.50"
+      }
+     ],
+     "lines_total": "85.10",
+     "total": "85.10",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridges, black",
+       "quantity": "4",
+       "unit_price": "18.9",
+       "amount": "75.60"
+      },
+      {
+       "description": "Shipping, express",
+       "quantity": "1",
+       "unit_price": "9.5",
+       "amount": "9.50"
+      }
+     ],
+     "lines_total": "85.10",
+     "total": "85.10",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridges, black",
+       "quantity": "4",
+       "unit_price": "18.9",
+       "amount": "75.60"
+      },
+      {
+       "description": "Shipping, express",
+       "quantity": "1",
+       "unit_price": "9.5",
+       "amount": "9.50"
+      }
+     ],
+     "lines_total": "85.10",
+     "total": "85.10",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.130728700043013,
+   "errors": [],
+   "cost": 0.00047508
+  },
+  {
+   "id": "entries-03",
+   "tags": [
+    "entries"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "39.50",
+     "total": "39.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "39.50",
+     "total": "39.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "39.50",
+     "total": "39.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.145953566612055,
+   "errors": [],
+   "cost": 0.0004699200000000001
+  },
+  {
+   "id": "entries-04",
+   "tags": [
+    "entries"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black",
+       "quantity": "8",
+       "unit_price": "2.1",
+       "amount": "16.80"
+      },
+      {
+       "description": "Packaging surcharge",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "21.80",
+     "total": "21.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black",
+       "quantity": "8",
+       "unit_price": "2.1",
+       "amount": "16.80"
+      },
+      {
+       "description": "Packaging surcharge",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "21.80",
+     "total": "21.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black",
+       "quantity": "8",
+       "unit_price": "2.1",
+       "amount": "16.80"
+      },
+      {
+       "description": "Packaging surcharge",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "21.80",
+     "total": "21.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6331490999630964,
+   "errors": [],
+   "cost": 0.00047508
+  },
+  {
+   "id": "entries-06",
+   "tags": [
+    "entries"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Shelving unit, 5 tier",
+       "quantity": "2",
+       "unit_price": "118.0",
+       "amount": "236.00"
+      },
+      {
+       "description": "Installation, on site",
+       "quantity": "1",
+       "unit_price": "90.0",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "326.00",
+     "total": "326.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Shelving unit, 5 tier",
+       "quantity": "2",
+       "unit_price": "118.0",
+       "amount": "236.00"
+      },
+      {
+       "description": "Installation, on site",
+       "quantity": "1",
+       "unit_price": "90.0",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "326.00",
+     "total": "326.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EN-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Shelving unit, 5 tier",
+       "quantity": "2",
+       "unit_price": "118.0",
+       "amount": "236.00"
+      },
+      {
+       "description": "Installation, on site",
+       "quantity": "1",
+       "unit_price": "90.0",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "326.00",
+     "total": "326.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.43512503329354,
+   "errors": [],
+   "cost": 0.00048023999999999994
+  },
+  {
+   "id": "negative-01",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Discount 10% on paper",
+       "quantity": "1",
+       "unit_price": "-29.4",
+       "amount": "-29.40"
+      }
+     ],
+     "lines_total": "264.60",
+     "total": "264.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Discount 10% on paper",
+       "quantity": "1",
+       "unit_price": "-29.4",
+       "amount": "-29.40"
+      }
+     ],
+     "lines_total": "264.60",
+     "total": "264.60",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-01",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Discount 10% on paper",
+       "quantity": "1",
+       "unit_price": "-29.4",
+       "amount": "-29.40"
+      }
+     ],
+     "lines_total": "264.60",
+     "total": "264.60",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5372704333470515,
+   "errors": [],
+   "cost": 0.0007583000000000001
+  },
+  {
+   "id": "negative-02",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Toner, black",
+       "quantity": "2",
+       "unit_price": "64.0",
+       "amount": "128.00"
+      },
+      {
+       "description": "Credit note CN-118, damaged box",
+       "quantity": "1",
+       "unit_price": "-48.0",
+       "amount": "-48.00"
+      }
+     ],
+     "lines_total": "80.00",
+     "total": "80.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Toner, black",
+       "quantity": "2",
+       "unit_price": "64.0",
+       "amount": "128.00"
+      },
+      {
+       "description": "Credit note CN-118, damaged box",
+       "quantity": "1",
+       "unit_price": "-48.0",
+       "amount": "-48.00"
+      }
+     ],
+     "lines_total": "80.00",
+     "total": "80.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Toner, black",
+       "quantity": "2",
+       "unit_price": "64.0",
+       "amount": "128.00"
+      },
+      {
+       "description": "Credit note CN-118, damaged box",
+       "quantity": "1",
+       "unit_price": "-48.0",
+       "amount": "-48.00"
+      }
+     ],
+     "lines_total": "80.00",
+     "total": "80.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0344613999671615,
+   "errors": [],
+   "cost": 0.00048023999999999994
+  },
+  {
+   "id": "negative-03",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hole punch",
+       "quantity": "15",
+       "unit_price": "17.0",
+       "amount": "255.00"
+      },
+      {
+       "description": "Discount, early payment 2%",
+       "quantity": "1",
+       "unit_price": "-5.1",
+       "amount": "-5.10"
+      }
+     ],
+     "lines_total": "249.90",
+     "total": "249.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hole punch",
+       "quantity": "15",
+       "unit_price": "17.0",
+       "amount": "255.00"
+      },
+      {
+       "description": "Discount, early payment 2%",
+       "quantity": "1",
+       "unit_price": "-5.1",
+       "amount": "-5.10"
+      }
+     ],
+     "lines_total": "249.90",
+     "total": "249.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hole punch",
+       "quantity": "15",
+       "unit_price": "17.0",
+       "amount": "255.00"
+      },
+      {
+       "description": "Discount, early payment 2%",
+       "quantity": "1",
+       "unit_price": "-5.1",
+       "amount": "-5.10"
+      }
+     ],
+     "lines_total": "249.90",
+     "total": "249.90",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.04826729996906,
+   "errors": [],
+   "cost": 0.00047508
+  },
+  {
+   "id": "negative-05",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable tray, 3 m",
+       "quantity": "25",
+       "unit_price": "10.2",
+       "amount": "255.00"
+      },
+      {
+       "description": "Discount 5% (loyalty)",
+       "quantity": "1",
+       "unit_price": "-12.75",
+       "amount": "-12.75"
+      }
+     ],
+     "lines_total": "242.25",
+     "total": "242.25",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable tray, 3 m",
+       "quantity": "25",
+       "unit_price": "10.2",
+       "amount": "255.00"
+      },
+      {
+       "description": "Discount 5% (loyalty)",
+       "quantity": "1",
+       "unit_price": "-12.75",
+       "amount": "-12.75"
+      }
+     ],
+     "lines_total": "242.25",
+     "total": "242.25",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable tray, 3 m",
+       "quantity": "25",
+       "unit_price": "10.2",
+       "amount": "255.00"
+      },
+      {
+       "description": "Discount 5% (loyalty)",
+       "quantity": "1",
+       "unit_price": "-12.75",
+       "amount": "-12.75"
+      }
+     ],
+     "lines_total": "242.25",
+     "total": "242.25",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.431359500003358,
+   "errors": [],
+   "cost": 0.00048712
+  },
+  {
+   "id": "negative-06",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    null,
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sleeves C5",
+       "quantity": "40",
+       "unit_price": "2.25",
+       "amount": "90.00"
+      },
+      {
+       "description": "Credit note CN-2291, wrong size",
+       "quantity": "1",
+       "unit_price": "-36.0",
+       "amount": "-36.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "NG-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Sleeves C5",
+       "quantity": "40",
+       "unit_price": "2.25",
+       "amount": "90.00"
+      },
+      {
+       "description": "Credit note CN-2291, wrong size",
+       "quantity": "1",
+       "unit_price": "-36.0",
+       "amount": "-36.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 7.426552799995989,
+   "errors": [
+    "system: RuntimeError: claude exited 3221226505: "
+   ],
+   "cost": 0.0023810000000000003
+  },
+  {
+   "id": "quantity-02",
+   "tags": [
+    "quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Copper cable (m)",
+       "quantity": "3.75",
+       "unit_price": "1.2",
+       "amount": "4.50"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "16.90",
+     "total": "16.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Copper cable (m)",
+       "quantity": "3.75",
+       "unit_price": "1.2",
+       "amount": "4.50"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "16.90",
+     "total": "16.90",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Copper cable (m)",
+       "quantity": "3.75",
+       "unit_price": "1.2",
+       "amount": "4.50"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "16.90",
+     "total": "16.90",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.542546733360117,
+   "errors": [],
+   "cost": 0.0006509600000000001
+  },
+  {
+   "id": "quantity-03",
+   "tags": [
+    "quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour, bulk (kg)",
+       "quantity": "12.5",
+       "unit_price": "0.85",
+       "amount": "10.63"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "23.03",
+     "total": "23.03",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour, bulk (kg)",
+       "quantity": "12.5",
+       "unit_price": "0.85",
+       "amount": "10.63"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "23.03",
+     "total": "23.03",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour, bulk (kg)",
+       "quantity": "12.5",
+       "unit_price": "0.85",
+       "amount": "10.63"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "23.03",
+     "total": "23.03",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.010919433319941,
+   "errors": [],
+   "cost": 0.00048712
+  },
+  {
+   "id": "quantity-04",
+   "tags": [
+    "quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Diesel (litres)",
+       "quantity": "47.3",
+       "unit_price": "1.64",
+       "amount": "77.57"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "89.97",
+     "total": "89.97",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Diesel (litres)",
+       "quantity": "47.3",
+       "unit_price": "1.64",
+       "amount": "77.57"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "89.97",
+     "total": "89.97",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Diesel (litres)",
+       "quantity": "47.3",
+       "unit_price": "1.64",
+       "amount": "77.57"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "89.97",
+     "total": "89.97",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.760366599968014,
+   "errors": [],
+   "cost": 0.00084886
+  },
+  {
+   "id": "quantity-05",
+   "tags": [
+    "quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Primer paint (l)",
+       "quantity": "2.5",
+       "unit_price": "14.9",
+       "amount": "37.25"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "49.65",
+     "total": "49.65",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Primer paint (l)",
+       "quantity": "2.5",
+       "unit_price": "14.9",
+       "amount": "37.25"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "49.65",
+     "total": "49.65",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Primer paint (l)",
+       "quantity": "2.5",
+       "unit_price": "14.9",
+       "amount": "37.25"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "49.65",
+     "total": "49.65",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.120608599972911,
+   "errors": [],
+   "cost": 0.00048196000000000003
+  },
+  {
+   "id": "quantity-06",
+   "tags": [
+    "quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labour (days)",
+       "quantity": "0.5",
+       "unit_price": "640.0",
+       "amount": "320.00"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "332.40",
+     "total": "332.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labour (days)",
+       "quantity": "0.5",
+       "unit_price": "640.0",
+       "amount": "320.00"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "332.40",
+     "total": "332.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "FQ-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labour (days)",
+       "quantity": "0.5",
+       "unit_price": "640.0",
+       "amount": "320.00"
+      },
+      {
+       "description": "Bolts M6, box",
+       "quantity": "2",
+       "unit_price": "6.2",
+       "amount": "12.40"
+      }
+     ],
+     "lines_total": "332.40",
+     "total": "332.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0319159999877834,
+   "errors": [],
+   "cost": 0.0004785200000000001
+  },
+  {
+   "id": "empty-02",
+   "tags": [
+    "empty-description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "180.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Filters, pack of 6",
+       "quantity": "3",
+       "unit_price": "22.5",
+       "amount": "67.50"
+      }
+     ],
+     "lines_total": "247.50",
+     "total": "247.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "180.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Filters, pack of 6",
+       "quantity": "3",
+       "unit_price": "22.5",
+       "amount": "67.50"
+      }
+     ],
+     "lines_total": "247.50",
+     "total": "247.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-02",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "180.0",
+       "amount": "180.00"
+      },
+      {
+       "description": "Filters, pack of 6",
+       "quantity": "3",
+       "unit_price": "22.5",
+       "amount": "67.50"
+      }
+     ],
+     "lines_total": "247.50",
+     "total": "247.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.026999100033815,
+   "errors": [],
+   "cost": 0.0008987000000000001
+  },
+  {
+   "id": "empty-03",
+   "tags": [
+    "empty-description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "39.50",
+     "total": "39.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "39.50",
+     "total": "39.50",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Hinges, brass",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "39.50",
+     "total": "39.50",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.563891866671232,
+   "errors": [],
+   "cost": 0.00070754
+  },
+  {
+   "id": "empty-04",
+   "tags": [
+    "empty-description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black",
+       "quantity": "8",
+       "unit_price": "2.1",
+       "amount": "16.80"
+      },
+      {
+       "description": "",
+       "quantity": "4",
+       "unit_price": "3.25",
+       "amount": "13.00"
+      }
+     ],
+     "lines_total": "29.80",
+     "total": "29.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black",
+       "quantity": "8",
+       "unit_price": "2.1",
+       "amount": "16.80"
+      },
+      {
+       "description": "",
+       "quantity": "4",
+       "unit_price": "3.25",
+       "amount": "13.00"
+      }
+     ],
+     "lines_total": "29.80",
+     "total": "29.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-04",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Cable ties, black",
+       "quantity": "8",
+       "unit_price": "2.1",
+       "amount": "16.80"
+      },
+      {
+       "description": "",
+       "quantity": "4",
+       "unit_price": "3.25",
+       "amount": "13.00"
+      }
+     ],
+     "lines_total": "29.80",
+     "total": "29.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.006632833353554,
+   "errors": [],
+   "cost": 0.00090054
+  },
+  {
+   "id": "empty-05",
+   "tags": [
+    "empty-description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "45.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Shelving unit, 5 tier",
+       "quantity": "1",
+       "unit_price": "118.0",
+       "amount": "118.00"
+      }
+     ],
+     "lines_total": "208.00",
+     "total": "208.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "45.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Shelving unit, 5 tier",
+       "quantity": "1",
+       "unit_price": "118.0",
+       "amount": "118.00"
+      }
+     ],
+     "lines_total": "208.00",
+     "total": "208.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-05",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "45.0",
+       "amount": "90.00"
+      },
+      {
+       "description": "Shelving unit, 5 tier",
+       "quantity": "1",
+       "unit_price": "118.0",
+       "amount": "118.00"
+      }
+     ],
+     "lines_total": "208.00",
+     "total": "208.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.030359700050515,
+   "errors": [],
+   "cost": 0.0008581400000000001
+  },
+  {
+   "id": "empty-06",
+   "tags": [
+    "empty-description"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridge, HP 951 XL",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      },
+      {
+       "description": "",
+       "quantity": "6",
+       "unit_price": "0.4",
+       "amount": "2.40"
+      }
+     ],
+     "lines_total": "64.40",
+     "total": "64.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridge, HP 951 XL",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      },
+      {
+       "description": "",
+       "quantity": "6",
+       "unit_price": "0.4",
+       "amount": "2.40"
+      }
+     ],
+     "lines_total": "64.40",
+     "total": "64.40",
+     "status": "ok"
+    },
+    {
+     "supplier": "Ridgeway Supplies",
+     "invoice_number": "EM-06",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Ink cartridge, HP 951 XL",
+       "quantity": "2",
+       "unit_price": "31.0",
+       "amount": "62.00"
+      },
+      {
+       "description": "",
+       "quantity": "6",
+       "unit_price": "0.4",
+       "amount": "2.40"
+      }
+     ],
+     "lines_total": "64.40",
+     "total": "64.40",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 4.445249233317251,
+   "errors": [],
+   "cost": 0.0009753000000000001
+  },
+  {
+   "id": "name-02",
+   "tags": [
+    "supplier-name"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "NM-02",
+     "issue_date": "2026-10-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "NM-02",
+     "issue_date": "2026-10-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "NM-02",
+     "issue_date": "2026-10-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9285325999759757,
+   "errors": [],
+   "cost": 0.00042051999999999997
+  },
+  {
+   "id": "name-03",
+   "tags": [
+    "supplier-name"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "O'Neill & Partners (UK) Ltd",
+     "invoice_number": "NM-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "O'Neill & Partners (UK) Ltd",
+     "invoice_number": "NM-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "O'Neill & Partners (UK) Ltd",
+     "invoice_number": "NM-03",
+     "issue_date": "2026-10-06",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7233560666597136,
+   "errors": [],
+   "cost": 0.00043066
+  },
+  {
+   "id": "name-04",
+   "tags": [
+    "supplier-name"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Dupont Fr\u00e8res S.A.S.",
+     "invoice_number": "NM-04",
+     "issue_date": "2026-10-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Dupont Fr\u00e8res S.A.S.",
+     "invoice_number": "NM-04",
+     "issue_date": "2026-10-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Dupont Fr\u00e8res S.A.S.",
+     "invoice_number": "NM-04",
+     "issue_date": "2026-10-06",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.2395008000312373,
+   "errors": [],
+   "cost": 0.00042157999999999996
+  },
+  {
+   "id": "name-05",
+   "tags": [
+    "supplier-name"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "\u00d1and\u00fa Papeles S.A.",
+     "invoice_number": "NM-05",
+     "issue_date": "2026-10-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "\u00d1and\u00fa Papeles S.A.",
+     "invoice_number": "NM-05",
+     "issue_date": "2026-10-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "\u00d1and\u00fa Papeles S.A.",
+     "invoice_number": "NM-05",
+     "issue_date": "2026-10-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8298450333143896,
+   "errors": [],
+   "cost": 0.00042051999999999997
+  },
+  {
+   "id": "name-06",
+   "tags": [
+    "supplier-name"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Harlow & Pike Inc.",
+     "invoice_number": "NM-06",
+     "issue_date": "2026-10-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Harlow & Pike Inc.",
+     "invoice_number": "NM-06",
+     "issue_date": "2026-10-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Harlow & Pike Inc.",
+     "invoice_number": "NM-06",
+     "issue_date": "2026-10-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Labels, roll",
+       "quantity": "5",
+       "unit_price": "8.6",
+       "amount": "43.00"
+      }
+     ],
+     "lines_total": "43.00",
+     "total": "43.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.546573633366885,
+   "errors": [],
+   "cost": 0.00041836
+  }
+ ]
+}

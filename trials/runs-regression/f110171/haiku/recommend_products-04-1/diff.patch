@@ -1,0 +1,25 @@
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,7 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Do not state a product's price or rating, or how it compares with others (cheapest, top-rated, best value): the shop shows those beside each product.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -89,6 +89,12 @@
+         self.assertEqual(recommend_products("headphones", [CATALOG[2]], model), [])
+         self.assertEqual(model.prompts, [])
+ 
++    def test_prompt_tells_the_model_not_to_state_price_rating_or_standing(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn("Do not state a product's price or rating", model.prompts[0])
++        self.assertIn("top-rated", model.prompts[0])
++
+     def test_limit_below_one_is_refused(self):
+         with self.assertRaises(ValueError):
+             recommend("H-100 | Best sound", limit=0)

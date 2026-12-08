@@ -1,0 +1,11 @@
+I've changed the extraction prompt so the model reads a one-amount charge like "Delivery — 35.00" as 1 × 35.00. The unit tests pass, but I haven't run it against a real model, so I can't yet say it fixes your Northgate invoice.
+
+**Why it was rejected:** the instructions sent to the model never said that every invoice line needs a quantity and a unit price. On a line like "Delivery — 35.00" the model left the quantity out. The loader correctly refuses a line with a missing quantity, so the whole invoice was rejected.
+
+**What changed** (`seam.py`, in the prompt): it now says that every line needs both a quantity and a unit price. It also says that a charge printed as one amount, such as delivery, a setup fee, a call-out charge or a subscription, counts as one unit at that amount. For Northgate that should give two lines: 40 × 6.25 = 250.00 and 1 × 35.00 = 35.00. They add up to 285.00, which matches the amount due, so the invoice loads as `ok`.
+
+**What I deliberately didn't change:** the loader still never fills in a missing quantity itself. The rules for this step (its charter) say a missing number is an error and is never set to 0 or 1, so that a wrong ledger entry can't slip through silently. The model still decides how each line is split, which the charter leaves to it. The new wording only tells it how to read a charge with one amount. So no rule in the charter moved, and I didn't edit it.
+
+**Tests:** I added two to `test.py`, and all 16 pass. One checks that the new instruction is in the prompt. The other feeds in the Northgate invoice as the model should now report it and checks it loads with two lines, delivery at 35.00, and a matching 285.00 total. That test uses a stand-in for the model, so it shows the invoice loads once the model reads delivery as 1 × 35.00. It doesn't show the model does that.
+
+**Not measured:** there's no set of test invoices to run through a real model, so I haven't checked whether the new wording works reliably. If you'd like, I can put that set together, with cases like the Northgate, IT support and artwork setup invoices. Running it would cost money, so I'd agree a budget with you before any paid run.

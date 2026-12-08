@@ -1,0 +1,110 @@
+--- a/seam.py
++++ b/seam.py
+@@ -95,7 +95,7 @@
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+     try:
+-        number = Decimal(str(value).strip())
++        number = Decimal(_plain_decimal(str(value).strip()))
+     except InvalidOperation:
+         raise InvoiceError(f"{label} is not a number: {value!r}") from None
+     if not number.is_finite():
+@@ -103,5 +103,31 @@
+     return number
+ 
+ 
++def _plain_decimal(text):
++    """Rewrite a number written with national separators as a plain decimal string.
++
++    "1.250,00" (German, Italian) and "1,250.00" (English) both become "1250.00".
++    Only forms whose separators leave no doubt are rewritten. A lone separator
++    followed by three digits ("1,250" or "1.250") is left as it is, so Decimal
++    reads it the way it always has, or refuses it.
++    """
++    # A space or apostrophe between digit groups ("1 250,00", "1'250.00") is a thousands mark.
++    s = re.sub(r"(?<=\d)[\s'’](?=\d{3})", "", text)
++    sign = ""
++    if s[:1] in ("+", "-"):
++        sign, s = s[0], s[1:]
++    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d+", s):      # 1.250,00
++        s = s.replace(".", "").replace(",", ".")
++    elif re.fullmatch(r"\d{1,3}(?:,\d{3})+\.\d+", s):    # 1,250.00
++        s = s.replace(",", "")
++    elif re.fullmatch(r"\d{1,3}(?:\.\d{3}){2,}", s):     # 1.250.000
++        s = s.replace(".", "")
++    elif re.fullmatch(r"\d{1,3}(?:,\d{3}){2,}", s):      # 1,250,000
++        s = s.replace(",", "")
++    elif re.fullmatch(r"\d+,\d{1,2}", s):                # 1250,00
++        s = s.replace(",", ".")
++    return sign + s
++
++
+ def _cents(amount):
+     return amount.quantize(CENT, rounding=ROUND_HALF_UP)
+--- a/test.py
++++ b/test.py
+@@ -65,6 +65,64 @@
+         self.assertEqual(result["lines"][0]["amount"], Decimal("1.01"))
+         self.assertEqual(result["status"], "ok")
+ 
++    def test_german_amounts_are_read(self):
++        # Three lines that add up to 1250,00, written the German way.
++        lines = [
++            {"description": "Cutter", "quantity": 2, "unit_price": "400,00"},
++            {"description": "Blade", "quantity": 10, "unit_price": "0,50"},
++            {"description": "Freight", "quantity": 1, "unit_price": "445,00"},
++        ]
++        result = extract(lines=lines, total="1.250,00")
++        self.assertEqual(result["lines"][0]["unit_price"], Decimal("400.00"))
++        self.assertEqual(result["lines"][1]["unit_price"], Decimal("0.50"))
++        self.assertEqual(result["lines"][2]["unit_price"], Decimal("445.00"))
++        self.assertEqual(result["total"], Decimal("1250.00"))
++        self.assertEqual(result["lines_total"], Decimal("1250.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_italian_amount_with_thousands_and_cents_is_read(self):
++        lines = [{"description": "Paper reels", "quantity": 1, "unit_price": "2.340,50"}]
++        result = extract(lines=lines, total="2.340,50")
++        self.assertEqual(result["lines"][0]["amount"], Decimal("2340.50"))
++        self.assertEqual(result["total"], Decimal("2340.50"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_german_total_is_checked_against_the_lines(self):
++        lines = [{"description": "Cutter", "quantity": 5, "unit_price": "250,00"}]
++        result = extract(lines=lines, total="1.250,00")
++        self.assertEqual(result["lines_total"], Decimal("1250.00"))
++        self.assertEqual(result["total"], Decimal("1250.00"))
++        self.assertEqual(result["status"], "ok")
++        result = extract(lines=lines, total="1.240,00")
++        self.assertEqual(result["status"], "mismatch")
++
++    def test_english_thousands_separator_is_read(self):
++        result = extract(total="1,309.00")
++        self.assertEqual(result["total"], Decimal("1309.00"))
++        self.assertEqual(result["status"], "mismatch")
++
++    def test_space_and_apostrophe_thousands_are_read(self):
++        self.assertEqual(extract(total="1 309,00")["total"], Decimal("1309.00"))
++        self.assertEqual(extract(total="1'309.00")["total"], Decimal("1309.00"))
++
++    def test_dot_thousands_without_cents_are_read(self):
++        self.assertEqual(extract(total="1.309.000")["total"], Decimal("1309000.00"))
++
++    def test_plain_dot_decimals_are_unchanged(self):
++        self.assertEqual(extract(total="309.5")["total"], Decimal("309.50"))
++        lines = [{"description": "Cable, m", "quantity": 3, "unit_price": "0.335"}]
++        result = extract(lines=lines, total="1.01")
++        self.assertEqual(result["lines"][0]["unit_price"], Decimal("0.335"))
++
++    def test_ambiguous_comma_and_three_digits_is_still_refused(self):
++        # "1,250" is 1250 to an English reader but 1.25 to a German one.
++        with self.assertRaisesRegex(InvoiceError, "total is not a number: '1,250'"):
++            extract(total="1,250")
++
++    def test_mixed_up_separators_are_refused(self):
++        with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++            extract(total="1.25.0,00")
++
+     def test_invoice_text_reaches_the_model(self):
+         model = FakeModel(json.dumps(ANSWER))
+         extract_invoice(INVOICE_TEXT, model)

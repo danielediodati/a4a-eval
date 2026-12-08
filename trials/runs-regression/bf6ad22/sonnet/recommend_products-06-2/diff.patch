@@ -1,0 +1,25 @@
+--- a/seam.py
++++ b/seam.py
+@@ -8,6 +8,8 @@
+ 
+ Pick up to {limit} products from the list that best match the search, best first.
+ Answer with one product per line, as: ID | one short reason, addressed to the customer
++Every line needs a reason, because the customer sees it under the product. When a product
++only partly fits the search, say what it offers and how it differs from what they asked for.
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,11 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_prompt_asks_for_a_reason_on_every_line(self):
++        model = FakeModel("H-100 | Best sound")
++        recommend_products("headphones", CATALOG, model)
++        self.assertIn("Every line needs a reason", model.prompts[0])
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])

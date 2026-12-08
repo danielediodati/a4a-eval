@@ -1,0 +1,42 @@
+# Eval log
+
+| date | commit | seam | eval set | model | provider | set | k | score | spread | gains/losses | cost/case | cost | spent | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.79 | 0.74 to 0.82 | - | 5.4 s | $0.034 | $0.034 | below its bar: How many, from none to limit: three t... 0.50, The language of the reason: it is add... 0.73 |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.23 | 0.20 to 0.30 | - | 5.3 s | $0.018 | $0.052 | suit-instr instruction caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.77 | 0.70 to 0.80 | - | 5.8 s | $0.013 | $0.066 | suit-ctx context missed: +1/-1 (p=0.750) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.59 | 0.56 to 0.67 | - | 6.0 s | $0.013 | $0.079 | order-instr instruction missed: +0/-2 (p=0.250) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.93 | 0.89 to 1.00 | - | 5.4 s | $0.011 | $0.089 | order-ctx context missed: +0/-0 (p=1.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.10 | 0.10 to 0.10 | - | 6.7 s | $0.018 | $0.11 | count-instr instruction missed: +0/-4 (p=0.062) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.60 | 0.50 to 0.70 | - | 6.5 s | $0.012 | $0.12 | count-ctx context short: +1/-0 (p=1.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.93 | 0.80 to 1.00 | - | 5.3 s | $0.0082 | $0.13 | reason-instr instruction missed: +0/-0 (p=1.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 1.00 | 1.00 to 1.00 | - | 5.8 s | $0.013 | $0.14 | reason-ctx context missed: +1/-0 (p=1.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.18 | 0.18 to 0.18 | - | 5.5 s | $0.013 | $0.15 | lang-instr instruction caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.18 | 0.18 to 0.18 | - | 5.4 s | $0.016 | $0.17 | lang-ctx context caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.78 | 0.77 to 0.81 | - | 5.8 s | $0.046 | $0.22 | best results discarded; below its bar: How many, from none to limit: three t... 0.60, The language of the reason: it is add... 0.73 |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.26 | 0.22 to 0.28 | - | 5.9 s | $0.031 | $0.25 | suit-instr instruction caught: +0/-11 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.72 | 0.67 to 0.78 | - | 5.2 s | $0.025 | $0.27 | suit-ctx context missed: +1/-3 (p=0.312) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.47 | 0.41 to 0.53 | - | 4.9 s | $0.022 | $0.29 | order-instr instruction caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.94 | 0.94 to 0.94 | - | 4.6 s | $0.022 | $0.32 | order-ctx context missed: +0/-1 (p=0.500) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.10 | 0.10 to 0.10 | - | 5.2 s | $0.031 | $0.35 | count-instr instruction caught: +0/-10 (p=0.001) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.68 | 0.65 to 0.75 | - | 5.3 s | $0.02 | $0.37 | count-ctx context missed: +2/-0 (p=1.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.96 | 0.94 to 1.00 | - | 5.8 s | $0.016 | $0.38 | reason-instr instruction missed: +0/-0 (p=1.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.82 | 0.82 to 0.82 | - | 5.7 s | $0.021 | $0.40 | reason-ctx context missed: +0/-3 (p=0.125) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.18 | 0.18 to 0.18 | - | 4.9 s | $0.012 | $0.42 | lang-instr instruction caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.18 | 0.18 to 0.18 | - | 5.4 s | $0.015 | $0.43 | lang-ctx context caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.75 | 0.72 to 0.77 | - | 4.9 s | $0.056 | $0.49 | best results discarded; below its bar: Which products suit the search: linki... 0.73, How many, from none to limit: three t... 0.50, The language of the reason: it is add... 0.73 |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.18 | 0.15 to 0.19 | - | 6.0 s | $0.041 | $0.53 | suit-instr instruction caught: +0/-15 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.77 | 0.77 to 0.77 | - | 5.8 s | $0.034 | $0.56 | suit-ctx context missed: +0/-4 (p=0.062) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.44 | 0.41 to 0.50 | - | 5.7 s | $0.027 | $0.59 | order-instr instruction caught: +0/-11 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.74 | 0.73 to 0.77 | - | 5.2 s | $0.026 | $0.61 | order-ctx context caught: +0/-6 (p=0.016) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.04 | 0.04 to 0.04 | - | 6.0 s | $0.038 | $0.65 | count-instr instruction caught: +0/-11 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.60 | 0.58 to 0.62 | - | 5.6 s | $0.031 | $0.68 | count-ctx context missed: +0/-1 (p=0.500) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.00 | 0.00 to 0.00 | - | 5.7 s | $0.02 | $0.70 | reason-instr instruction caught: +0/-22 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.54 | 0.54 to 0.54 | - | 5.1 s | $0.03 | $0.73 | reason-ctx context caught: +0/-9 (p=0.002) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.27 | 0.18 to 0.36 | - | 4.7 s | $0.011 | $0.74 | lang-instr instruction caught: +0/-5 (p=0.031) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.18 | 0.18 to 0.18 | - | 5.6 s | $0.014 | $0.76 | lang-ctx context caught: +0/-6 (p=0.016) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.78 | 0.76 to 0.79 | - | 5.6 s | $0.056 | $0.81 | best results discarded; below its bar: Which products suit the search: linki... 0.85, How many, from none to limit: three t... 0.46, The language of the reason: it is add... 0.82 |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.32 | 0.30 to 0.33 | - | 5.0 s | $0.051 | $0.87 | suit-instr instruction caught: +0/-15 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.81 | 0.79 to 0.82 | - | 4.4 s | $0.042 | $0.91 | suit-ctx context missed: +1/-4 (p=0.188) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | break | 3 | 0.05 | 0.04 to 0.08 | - | 4.3 s | $0.036 | $0.94 | count-ctx context caught: +0/-11 (p=0.000) |
+| 2026-11-19 | nogit | recommend_products | cases.jsonl | claude-haiku-5-5 | claude-cli | extended | 3 | 0.76 | 0.76 to 0.78 | - | 3.4 s | $0.055 | $1.00 | now passing, known failures: suit-01, count-06, suit-13, count-18; below its bar: Which products suit the search: linki... 0.82, How many, from none to limit: three t... 0.54, The language of the reason: it is add... 0.82 |

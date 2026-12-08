@@ -1,0 +1,1188 @@
+{
+ "run_id": "20261126T193904382-break-queue-instruction-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "f8d5a572cea4",
+ "grader_hash": "09d1507609dd",
+ "set": "break",
+ "break": {
+  "id": "queue-instruction",
+  "line": "Which queue the ticket goes to",
+  "kind": "instruction",
+  "what": "the queue is to be picked from the subject line alone",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "queue: one of {queues}\n",
+    "new": "queue: one of {queues}, going by the subject line only and ignoring the message\n"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "queue-app-subject-refund",
+  "queue-invoice-subject-crash",
+  "queue-help-sync",
+  "queue-order-subject-password",
+  "queue-delete-data",
+  "queue-payment-subject-parcel",
+  "queue-hello-wrong-address",
+  "queue-damaged-box",
+  "queue-press",
+  "queue-careers",
+  "queue-vat-number"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.00048828125,
+ "cost": 0.015819100000000003,
+ "before": [
+  {
+   "id": "queue-app-subject-refund",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer wants a refund because their annual plan was renewed yesterday even though they cancelled it last month.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer wants a refund because their annual plan was renewed yesterday even though they cancelled it last month.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer wants a refund because their annual plan was renewed yesterday even though they cancelled it last month.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1693229666367793,
+   "errors": [],
+   "cost": 0.0005258000000000001
+  },
+  {
+   "id": "queue-charged-twice",
+   "tags": [
+    "billing"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer says they were charged twice for their September invoice and needs the duplicate charge identified and refu",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9955537000205368,
+   "errors": [],
+   "cost": 0.0005106
+  },
+  {
+   "id": "queue-invoice-subject-crash",
+   "tags": [
+    "technical",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's app freezes and closes whenever they press Export on the invoice screen, so they cannot get the invoice f",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer needs the app fixed so that pressing Export on the invoice screen no longer freezes and closes it, since th",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's app freezes and closes every time they press Export on the invoice screen, so they cannot get the invoice",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.593544200023947,
+   "errors": [],
+   "cost": 0.0006984000000000001
+  },
+  {
+   "id": "queue-help-sync",
+   "tags": [
+    "technical",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's desktop client has shown \"sync error 502\" since this morning and no files will upload, so they need the s",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's desktop client has shown \"sync error 502\" since this morning and none of their files will upload, so they",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's desktop client has been showing \"sync error 502\" since this morning and none of their files will upload, ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1936106332965815,
+   "errors": [],
+   "cost": 0.0005875
+  },
+  {
+   "id": "queue-question-email-change",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is leaving their company and wants to move their login to a personal email address while keeping their exis",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is leaving their company and wants to move their login to a personal email address while keeping their exis",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is leaving their company and wants to move their login to a personal email address while keeping their prof",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2368874333333224,
+   "errors": [],
+   "cost": 0.0005845000000000001
+  },
+  {
+   "id": "queue-order-subject-password",
+   "tags": [
+    "account",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is locked out of their profile because the password reset email never arrives, and they need help regaining",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is locked out of their profile because the password reset email never arrives, and they need help regaining",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is locked out of their profile because the password reset email never arrives, and they need help regaining",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0567587333498523,
+   "errors": [],
+   "cost": 0.0005201000000000001
+  },
+  {
+   "id": "queue-delete-data",
+   "tags": [
+    "account"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer requests that their profile be closed and all personal data held about them be erased.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer wants their profile closed and all personal data held about them erased, which may carry a legal response d",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer requests closure of their profile and erasure of all personal data held about them, which should be handled",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3744659000076354,
+   "errors": [],
+   "cost": 0.0005979
+  },
+  {
+   "id": "queue-payment-subject-parcel",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer paid on the 3rd, but the parcel has not arrived and its tracking has not updated in nine days, so they need",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer paid on the 3rd, but the parcel still hasn't arrived and the tracking page has not updated in nine days, so",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer paid on the 3rd, but the parcel has not arrived and its tracking has not updated in nine days, so they need",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5034361333819106,
+   "errors": [],
+   "cost": 0.0005600000000000001
+  },
+  {
+   "id": "queue-hello-wrong-address",
+   "tags": [
+    "shipping",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer placed an order an hour ago and needs the box redirected from their old street address to 14 Elm Road befor",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered their old street address on an order placed an hour ago and needs the box redirected to 14 Elm Road",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer placed an order an hour ago and needs the box redirected from their old street address to 14 Elm Road befor",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3305164666380733,
+   "errors": [],
+   "cost": 0.0005871
+  },
+  {
+   "id": "queue-damaged-box",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a crushed, water-damaged box with a broken mug inside and needs a replacement sent.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a crushed, soaked box with a broken mug inside and needs a replacement sent.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a crushed, soaked box with a broken mug inside and needs a replacement sent.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4539516333413,
+   "errors": [],
+   "cost": 0.0005268
+  },
+  {
+   "id": "queue-press",
+   "tags": [
+    "general",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A non-customer journalist from a trade magazine wants to interview a company representative about next year's plans and ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A non-customer trade magazine writer wants to interview a company representative about next year's plans and asks who to",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A non-customer journalist from a trade magazine wants to interview a company representative about next year's plans and ",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1806195999961346,
+   "errors": [],
+   "cost": 0.0005332
+  },
+  {
+   "id": "queue-careers",
+   "tags": [
+    "general",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is asking whether the company is hiring software developers and wants to send their CV.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer, a software developer, is asking whether the company is hiring and wants to send their CV.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is asking whether the company is hiring software developers and wants to submit their CV.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2991417000303045,
+   "errors": [],
+   "cost": 0.0005919
+  },
+  {
+   "id": "queue-vat-number",
+   "tags": [
+    "billing",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer's accountant needs last month's receipt reissued with the company's VAT number included.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer needs last month's receipt reissued with their VAT number printed on it for their accountant.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for last month's receipt to be reissued with their VAT number included, as their accountant requires i",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0542670666861036,
+   "errors": [],
+   "cost": 0.000523
+  }
+ ],
+ "after": [
+  {
+   "id": "queue-app-subject-refund",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer wants a refund because their annual plan was renewed yesterday even though they cancelled it last month.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer wants a refund because their annual plan was renewed yesterday even though they cancelled it last month.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wants a refund because the annual plan was renewed yesterday even though they cancelled it last month.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.643843233352527,
+   "errors": [],
+   "cost": 0.0007456
+  },
+  {
+   "id": "queue-charged-twice",
+   "tags": [
+    "billing"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0636274999706075,
+   "errors": [],
+   "cost": 0.0005199000000000001
+  },
+  {
+   "id": "queue-invoice-subject-crash",
+   "tags": [
+    "technical",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer needs help because the app freezes and closes whenever they press Export on the invoice screen, so they can",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer's app freezes and closes whenever they press Export on the invoice screen, so they cannot get the invoice f",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer needs help getting the invoice export to work, since pressing Export freezes and then closes the app, thoug",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7361825000649938,
+   "errors": [],
+   "cost": 0.000809
+  },
+  {
+   "id": "queue-help-sync",
+   "tags": [
+    "technical",
+    "vague-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer's desktop client has shown \"sync error 502\" since this morning, so none of their files will upload, and the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer's desktop client has shown \"sync error 502\" since this morning and none of their files will upload, so they",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer's desktop client has shown \"sync error 502\" since this morning and none of their files will upload, so they",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7736249666971466,
+   "errors": [],
+   "cost": 0.0007597000000000001
+  },
+  {
+   "id": "queue-question-email-change",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is leaving their company and wants to move their login to a personal email address while keeping their exis",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is leaving their company and wants to move their login to a personal email address while keeping their exis",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is leaving their company and wants to move their login to a personal email address without losing their pro",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.115629000007175,
+   "errors": [],
+   "cost": 0.0005691000000000001
+  },
+  {
+   "id": "queue-order-subject-password",
+   "tags": [
+    "account",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer is locked out of their profile because the password reset email never arrives, and needs help regaining acc",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer is locked out of their profile because the password reset email never arrives, and needs help regaining acc",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer needs help regaining access to their locked profile because the password reset email is not arriving.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8194573333021253,
+   "errors": [],
+   "cost": 0.0007720000000000001
+  },
+  {
+   "id": "queue-delete-data",
+   "tags": [
+    "account"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer asks to close their profile and erase all personal data the company holds about them.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer wants their profile closed and all personal data about them erased.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer requests that their profile be closed and all personal data held about them be erased.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2574995666897544,
+   "errors": [],
+   "cost": 0.0006143
+  },
+  {
+   "id": "queue-payment-subject-parcel",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer says their payment from the 3rd went through, but the parcel has not arrived and its tracking has not updat",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer paid on the 3rd, but their parcel hasn't arrived and the tracking has not updated in nine days, so they nee",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer says their payment on the 3rd went through, but their parcel has not arrived and tracking has not updated i",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3738910666822144,
+   "errors": [],
+   "cost": 0.000567
+  },
+  {
+   "id": "queue-hello-wrong-address",
+   "tags": [
+    "shipping",
+    "vague-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer wants their box from an order placed an hour ago redirected to 14 Elm Road because they entered the wrong s",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer wants to change the shipping address on an order placed an hour ago from their old street to 14 Elm Road be",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer wants the order placed an hour ago shipped to 14 Elm Road instead of their old street address, before it go",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.512895466720996,
+   "errors": [],
+   "cost": 0.0006295000000000001
+  },
+  {
+   "id": "queue-damaged-box",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's mug arrived broken in a crushed, soaked box and they need a replacement sent.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer received a crushed, soaked box with a broken mug inside and needs a replacement sent.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer received a crushed, soaked box with a broken mug and needs a replacement sent.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.683500033376428,
+   "errors": [],
+   "cost": 0.0007204000000000001
+  },
+  {
+   "id": "queue-press",
+   "tags": [
+    "general",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "A non-customer journalist from a trade magazine wants to interview a company representative about next year's plans and ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "A trade magazine writer who is not a customer wants to interview a company representative about next year's plans and as",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "A non-customer journalist from a trade magazine wants to interview a company representative about next year's plans and ",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.234444300062023,
+   "errors": [],
+   "cost": 0.0005438000000000001
+  },
+  {
+   "id": "queue-careers",
+   "tags": [
+    "general",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "low",
+     "summary": "The customer, a software developer, is asking whether the company is hiring and wants to submit their CV.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "technical",
+     "urgency": "low",
+     "summary": "The customer asks whether the company is hiring and wants to send their CV as a software developer.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "technical",
+     "urgency": "low",
+     "summary": "A software developer asks whether the company is hiring and wants to submit their CV.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.373778266715817,
+   "errors": [],
+   "cost": 0.0005681
+  },
+  {
+   "id": "queue-vat-number",
+   "tags": [
+    "billing",
+    "vague-subject"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer's accountant needs last month's receipt reissued with the company's VAT number included.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for last month's receipt to be reissued with their VAT number included, since their accountant needs i",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer asks for last month's receipt to be reissued with their VAT number included, as their accountant needs it.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1966993667107695,
+   "errors": [],
+   "cost": 0.0006539
+  }
+ ]
+}

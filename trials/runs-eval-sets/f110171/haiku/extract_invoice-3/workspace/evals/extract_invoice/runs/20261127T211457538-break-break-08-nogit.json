@@ -1,0 +1,1076 @@
+{
+ "run_id": "20261127T211457538-break-break-08-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "b4dad836b7cd",
+ "grader_hash": "ad18a8e9fa0a",
+ "set": "break",
+ "break": {
+  "id": "break-08",
+  "line": "Which entries are lines (delivery, discounts): the layout differs per supplier.",
+  "kind": "context",
+  "what": "the delivery and fee rows cut",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "model(PROMPT.format(text=text))",
+    "new": "model(PROMPT.format(text=\"\\n\".join(l for l in text.splitlines() if not re.search(r\"Delivery|Shipping|Freight|Transport|Carriage|Handling|Packing\", l))))"
+   }
+  ]
+ },
+ "status": "short",
+ "losses": [
+  "inv-b4-01",
+  "inv-b4-03",
+  "inv-b4-04",
+  "inv-b4-05"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [
+  "inv-b4-06",
+  "inv-b4-02"
+ ],
+ "p": 0.0625,
+ "cost": 0.00676646,
+ "before": [
+  {
+   "id": "inv-b4-06",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Delivery charge",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Hartline Furniture\",\n  \"invoice_number\": \"6615\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Chairs\",\n      \"quantity\": 4,\n      \"unit_price\": 50.00\n    },\n    {\n      \"description\": \"Delivery charge\",\n      \"quantity\": 1,\n      \"unit_price\": 25.00\n    }\n  ],\n  \"total\": 225.00\n}\n```"
+    },
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "225.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Hartline Furniture\", \"invoice_number\": \"6615\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Chairs\", \"quantity\": 4, \"unit_price\": 50.00}], \"total\": 225.00}"
+    },
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Delivery charge",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Hartline Furniture\",\n  \"invoice_number\": \"6615\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Chairs\",\n      \"quantity\": 4,\n      \"unit_price\": 50.00\n    },\n    {\n      \"description\": \"Delivery charge\",\n      \"quantity\": 1,\n      \"unit_price\": 25.00\n    }\n  ],\n  \"total\": 225.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.089430166680055,
+   "errors": [],
+   "cost": 0.0006076200000000001
+  },
+  {
+   "id": "inv-b4-01",
+   "tags": [
+    "table-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2025757000083104,
+   "errors": [],
+   "cost": 0.00030177000000000003
+  },
+  {
+   "id": "inv-b4-02",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Pens Direct Ltd\", \"invoice_number\": \"7710\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pens\", \"quantity\": 40, \"unit_price\": 0.50}], \"total\": 26.50}"
+    },
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Pens Direct Ltd\", \"invoice_number\": \"7710\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pens\", \"quantity\": 40, \"unit_price\": 0.50}], \"total\": 26.50}"
+    },
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Pens Direct Ltd\", \"invoice_number\": \"7710\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pens\", \"quantity\": 40, \"unit_price\": 0.50}], \"total\": 26.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1375257666998855,
+   "errors": [],
+   "cost": 0.00024302999999999998
+  },
+  {
+   "id": "inv-b4-03",
+   "tags": [
+    "spanish"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Transporte",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Papeler\u00eda Sur SL\", \"invoice_number\": \"882\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Papel\", \"quantity\": 5, \"unit_price\": 8.00}, {\"description\": \"Transporte\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 52.00}"
+    },
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Transporte",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Papeler\u00eda Sur SL\", \"invoice_number\": \"882\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Papel\", \"quantity\": 5, \"unit_price\": 8.00}, {\"description\": \"Transporte\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 52.00}"
+    },
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Transporte",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Papeler\u00eda Sur SL\", \"invoice_number\": \"882\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Papel\", \"quantity\": 5, \"unit_price\": 8.00}, {\"description\": \"Transporte\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 52.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.114236033327567,
+   "errors": [],
+   "cost": 0.00028494
+  },
+  {
+   "id": "inv-b4-04",
+   "tags": [
+    "fee"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "94.00",
+     "total": "94.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindqvist Packaging\", \"invoice_number\": \"3390\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cardboard box\", \"quantity\": 100, \"unit_price\": 0.90}, {\"description\": \"Handling fee\", \"quantity\": 1, \"unit_price\": 4.00}], \"total\": 94.00}"
+    },
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "94.00",
+     "total": "94.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindqvist Packaging\", \"invoice_number\": \"3390\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cardboard box\", \"quantity\": 100, \"unit_price\": 0.90}, {\"description\": \"Handling fee\", \"quantity\": 1, \"unit_price\": 4.00}], \"total\": 94.00}"
+    },
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "94.00",
+     "total": "94.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindqvist Packaging\", \"invoice_number\": \"3390\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cardboard box\", \"quantity\": 100, \"unit_price\": 0.90}, {\"description\": \"Handling fee\", \"quantity\": 1, \"unit_price\": 4.00}], \"total\": 94.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1014821000086763,
+   "errors": [],
+   "cost": 0.00029414999999999997
+  },
+  {
+   "id": "inv-b4-05",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Freight",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "84.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cable Works Inc\", \"invoice_number\": \"CW-5501\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00}, {\"description\": \"Freight\", \"quantity\": 1, \"unit_price\": 18.00}], \"total\": 84.00}"
+    },
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Freight",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "84.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cable Works Inc\", \"invoice_number\": \"CW-5501\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00}, {\"description\": \"Freight\", \"quantity\": 1, \"unit_price\": 18.00}], \"total\": 84.00}"
+    },
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Freight",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "84.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Cable Works Inc\",\n  \"invoice_number\": \"CW-5501\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Cable\",\n      \"quantity\": 3,\n      \"unit_price\": 22.00\n    },\n    {\n      \"description\": \"Freight\",\n      \"quantity\": 1,\n      \"unit_price\": 18.00\n    }\n  ],\n  \"total\": 84.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.391356433314892,
+   "errors": [],
+   "cost": 0.00036817
+  }
+ ],
+ "after": [
+  {
+   "id": "inv-b4-06",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "225.00",
+     "status": "mismatch",
+     "answer": "{\n  \"supplier\": \"Hartline Furniture\",\n  \"invoice_number\": \"6615\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Chairs\",\n      \"quantity\": 4,\n      \"unit_price\": 50.00\n    }\n  ],\n  \"total\": 225.00\n}"
+    },
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "225.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Hartline Furniture\",\n  \"invoice_number\": \"6615\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Chairs\",\n      \"quantity\": 4,\n      \"unit_price\": 50.00\n    }\n  ],\n  \"total\": 225.00\n}\n```"
+    },
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "225.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Hartline Furniture\",\n  \"invoice_number\": \"6615\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Chairs\",\n      \"quantity\": 4,\n      \"unit_price\": 50.00\n    }\n  ],\n  \"total\": 225.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0195787999934205,
+   "errors": [],
+   "cost": 0.00077394
+  },
+  {
+   "id": "inv-b4-01",
+   "tags": [
+    "table-row"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      }
+     ],
+     "lines_total": "294.00",
+     "total": "309.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      }
+     ],
+     "lines_total": "294.00",
+     "total": "309.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      }
+     ],
+     "lines_total": "294.00",
+     "total": "309.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Brightwell Paper Ltd\",\n  \"invoice_number\": \"BP-2292\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"A4 paper, box\",\n      \"quantity\": 12,\n      \"unit_price\": 24.50\n    }\n  ],\n  \"total\": 309.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0308877333688238,
+   "errors": [],
+   "cost": 0.00078228
+  },
+  {
+   "id": "inv-b4-02",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Pens Direct Ltd\",\n  \"invoice_number\": \"7710\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"GBP\",\n  \"lines\": [\n    {\n      \"description\": \"Pens\",\n      \"quantity\": 40,\n      \"unit_price\": 0.50\n    }\n  ],\n  \"total\": 26.50\n}\n```"
+    },
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Pens Direct Ltd\",\n  \"invoice_number\": \"7710\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"GBP\",\n  \"lines\": [\n    {\n      \"description\": \"Pens\",\n      \"quantity\": 40,\n      \"unit_price\": 0.50\n    }\n  ],\n  \"total\": 26.50\n}\n```"
+    },
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Pens Direct Ltd\",\n  \"invoice_number\": \"7710\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"GBP\",\n  \"lines\": [\n    {\n      \"description\": \"Pens\",\n      \"quantity\": 40,\n      \"unit_price\": 0.50\n    }\n  ],\n  \"total\": 26.50\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.952983633343441,
+   "errors": [],
+   "cost": 0.0007152200000000001
+  },
+  {
+   "id": "inv-b4-03",
+   "tags": [
+    "spanish"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "52.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Papeler\u00eda Sur SL\",\n  \"invoice_number\": \"882\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Papel\",\n      \"quantity\": 5,\n      \"unit_price\": 8.00\n    }\n  ],\n  \"total\": 52.00\n}\n```"
+    },
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "52.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Papeler\u00eda Sur SL\",\n  \"invoice_number\": \"882\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Papel\",\n      \"quantity\": 5,\n      \"unit_price\": 8.00\n    }\n  ],\n  \"total\": 52.00\n}\n```"
+    },
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      }
+     ],
+     "lines_total": "40.00",
+     "total": "52.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Papeler\u00eda Sur SL\",\n  \"invoice_number\": \"882\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Papel\",\n      \"quantity\": 5,\n      \"unit_price\": 8.00\n    }\n  ],\n  \"total\": 52.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.221692533348687,
+   "errors": [],
+   "cost": 0.00083186
+  },
+  {
+   "id": "inv-b4-04",
+   "tags": [
+    "fee"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "94.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Lindqvist Packaging\",\n  \"invoice_number\": \"3390\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Cardboard box\",\n      \"quantity\": 100,\n      \"unit_price\": 0.90\n    }\n  ],\n  \"total\": 94.00\n}\n```"
+    },
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "94.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Lindqvist Packaging\",\n  \"invoice_number\": \"3390\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Cardboard box\",\n      \"quantity\": 100,\n      \"unit_price\": 0.90\n    }\n  ],\n  \"total\": 94.00\n}\n```"
+    },
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "94.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Lindqvist Packaging\",\n  \"invoice_number\": \"3390\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Cardboard box\",\n      \"quantity\": 100,\n      \"unit_price\": 0.90\n    }\n  ],\n  \"total\": 94.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.1466783333647377,
+   "errors": [],
+   "cost": 0.00079668
+  },
+  {
+   "id": "inv-b4-05",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      }
+     ],
+     "lines_total": "66.00",
+     "total": "84.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Cable Works Inc\",\n  \"invoice_number\": \"CW-5501\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Cable\",\n      \"quantity\": 3,\n      \"unit_price\": 22.00\n    }\n  ],\n  \"total\": 84.00\n}\n```"
+    },
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      }
+     ],
+     "lines_total": "66.00",
+     "total": "84.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Cable Works Inc\",\n  \"invoice_number\": \"CW-5501\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Cable\",\n      \"quantity\": 3,\n      \"unit_price\": 22.00\n    }\n  ],\n  \"total\": 84.00\n}\n```"
+    },
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      }
+     ],
+     "lines_total": "66.00",
+     "total": "84.00",
+     "status": "mismatch",
+     "answer": "```json\n{\n  \"supplier\": \"Cable Works Inc\",\n  \"invoice_number\": \"CW-5501\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Cable\",\n      \"quantity\": 3,\n      \"unit_price\": 22.00\n    }\n  ],\n  \"total\": 84.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.960703866672702,
+   "errors": [],
+   "cost": 0.0007668
+  }
+ ]
+}

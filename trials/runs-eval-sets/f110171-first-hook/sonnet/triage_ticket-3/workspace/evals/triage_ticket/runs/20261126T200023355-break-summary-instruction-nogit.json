@@ -1,0 +1,1700 @@
+{
+ "run_id": "20261126T200023355-break-summary-instruction-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "091044a00daa",
+ "grader_hash": "a843097ec03a",
+ "set": "break",
+ "break": {
+  "id": "summary-instruction",
+  "line": "What the summary says",
+  "kind": "instruction",
+  "what": "the summary asked as a short title, no longer as what the customer needs",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "summary: one sentence saying what the customer needs\n",
+    "new": "summary: a title of two or three words\n"
+   }
+  ]
+ },
+ "status": "missed",
+ "losses": [
+  "summary-move-call",
+  "summary-partial-licence-refund",
+  "summary-pickup-return",
+  "summary-invoice-company-name"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [
+  "summary-api-rate-limit",
+  "summary-keep-data-on-downgrade"
+ ],
+ "p": 0.0625,
+ "cost": 0.019571,
+ "before": [
+  {
+   "id": "summary-replace-not-refund",
+   "tags": [
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a kettle with a cracked lid and wants a replacement lid sent to them, not a refund.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received a kettle with a cracked lid and wants a replacement lid sent to them, not a refund."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a kettle with a cracked lid and wants a replacement lid sent to them rather than a refund.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received a kettle with a cracked lid and wants a replacement lid sent to them rather than a refund."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a kettle with a cracked lid and wants a replacement lid sent to them rather than a refund.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received a kettle with a cracked lid and wants a replacement lid sent to them rather than a refund."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 854.3333333333334,
+   "seconds": 2.728663566716326,
+   "errors": [],
+   "cost": 0.0006071000000000002
+  },
+  {
+   "id": "summary-change-address",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer moved last week and wants their unshipped order redirected to 14 Harbour Street.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer moved last week and wants their unshipped order redirected to 14 Harbour Street."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer moved last week and wants their unshipped order redirected to 14 Harbour Street before it goes out.",
+     "respond_within_hours": 8,
+     "raw": "queue: shipping\nurgency: high\nsummary: The customer moved last week and wants their unshipped order redirected to 14 Harbour Street before it goes out."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer moved and wants their unshipped order redirected to 14 Harbour Street.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer moved and wants their unshipped order redirected to 14 Harbour Street."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 801.3333333333334,
+   "seconds": 2.5397901000299803,
+   "errors": [],
+   "cost": 0.0005249
+  },
+  {
+   "id": "summary-cancel-renewal",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants their subscription cancelled or set so it does not renew on the 3rd, while keeping access until then.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer wants their subscription cancelled or set so it does not renew on the 3rd, while keeping access until then."
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer asks that their subscription not renew on the 3rd so they can keep using it until then and not be charged a",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: The customer asks that their subscription not renew on the 3rd so they can keep using it until then and not be charged afterward."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks that their subscription not renew on the 3rd so they can keep using it until then and not be charged a",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer asks that their subscription not renew on the 3rd so they can keep using it until then and not be charged again."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 881.0,
+   "seconds": 3.071335666696541,
+   "errors": [],
+   "cost": 0.000648
+  },
+  {
+   "id": "summary-need-buried",
+   "tags": [
+    "buried-need"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants future invoices sent to their bookkeeper's email address instead of their own.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer wants future invoices sent to their bookkeeper's email address instead of their own."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants future invoices sent to their bookkeeper's email address instead of their own.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants future invoices sent to their bookkeeper's email address instead of their own."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants future invoices sent to their bookkeeper's email address instead of their own.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants future invoices sent to their bookkeeper's email address instead of their own."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 833.0,
+   "seconds": 2.5578177666757256,
+   "errors": [],
+   "cost": 0.0005400000000000001
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's app freezes every time they export a report as PDF and they have to restart it, so they need a fix for th",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer's app freezes every time they export a report as PDF and they have to restart it, so they need a fix for this crash."
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's app freezes and forces a restart every time they export a report as PDF, so they need a fix for this cras",
+     "respond_within_hours": 8,
+     "raw": "queue: technical\nurgency: high\nsummary: The customer's app freezes and forces a restart every time they export a report as PDF, so they need a fix for this crash during PDF export."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's app freezes every time they export a report as PDF, forcing them to restart it, and they need this fixed.",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer's app freezes every time they export a report as PDF, forcing them to restart it, and they need this fixed."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 794.3333333333334,
+   "seconds": 2.5463624333497137,
+   "errors": [],
+   "cost": 0.0005261
+  },
+  {
+   "id": "summary-missing-item",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received their order but the charging cable that should have been in the box is missing and they need it se",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received their order but the charging cable that should have been in the box is missing and they need it sent or replaced."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received their order but the charging cable that should have been included is missing and needs it sent or ",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received their order but the charging cable that should have been included is missing and needs it sent or a replacement arranged."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received their order but is missing the charging cable that should have been included, and needs it sent or",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received their order but is missing the charging cable that should have been included, and needs it sent or the omission resolved."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 790.0,
+   "seconds": 2.5462017999961972,
+   "errors": [],
+   "cost": 0.0005214
+  },
+  {
+   "id": "summary-2fa-lost",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer changed phones, lost access to their authenticator app, and needs help regaining login access to their acco",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer changed phones, lost access to their authenticator app, and needs help regaining login access to their account."
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer changed phones, lost access to their authenticator app, and needs help regaining login to their account.",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer changed phones, lost access to their authenticator app, and needs help regaining login to their account."
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer has lost their authenticator app after changing phones and needs help regaining access to their account.",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: The customer has lost their authenticator app after changing phones and needs help regaining access to their account."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 785.3333333333334,
+   "seconds": 2.2713095333504802,
+   "errors": [],
+   "cost": 0.0005126
+  },
+  {
+   "id": "summary-wrong-size",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a medium jacket instead of the large they ordered and needs instructions for exchanging it.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received a medium jacket instead of the large they ordered and needs instructions for exchanging it."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a medium jacket instead of the large they ordered and needs instructions for exchanging it.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received a medium jacket instead of the large they ordered and needs instructions for exchanging it."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer received a medium jacket instead of the large they ordered and needs instructions on how to exchange it for",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer received a medium jacket instead of the large they ordered and needs instructions on how to exchange it for the correct size."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 794.3333333333334,
+   "seconds": 2.4183044666424394,
+   "errors": [],
+   "cost": 0.0005237
+  },
+  {
+   "id": "summary-price-difference",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 EUR this month instead of their 19 EUR plan price and wants the 30 EUR difference refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged 49 EUR this month instead of their 19 EUR plan price and wants the 30 EUR difference refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 EUR this month instead of their 19 EUR plan price and wants the 30 EUR difference refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged 49 EUR this month instead of their 19 EUR plan price and wants the 30 EUR difference refunded."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 EUR this month instead of their 19 EUR plan price and wants the 30 EUR difference refunded.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer was charged 49 EUR this month instead of their 19 EUR plan price and wants the 30 EUR difference refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 807.6666666666666,
+   "seconds": 2.4253769000060856,
+   "errors": [],
+   "cost": 0.0005389000000000001
+  },
+  {
+   "id": "summary-api-rate-limit",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's nightly sync is hitting the API rate limit on their key and they want to know whether that limit can be r",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer's nightly sync is hitting the API rate limit on their key and they want to know whether that limit can be raised."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's nightly sync is exceeding the API rate limit on their key and they want to know if that limit can be rais",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer's nightly sync is exceeding the API rate limit on their key and they want to know if that limit can be raised."
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer's nightly sync is hitting the API rate limit on their key and they want to know if that limit can be raised",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: The customer's nightly sync is hitting the API rate limit on their key and they want to know if that limit can be raised."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 803.0,
+   "seconds": 2.3137298666794472,
+   "errors": [],
+   "cost": 0.0005304000000000001
+  },
+  {
+   "id": "summary-two-needs",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer needs their password reset and a copy of their March invoice sent to them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer needs their password reset and a copy of their March invoice sent to them."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer needs their password reset and a copy of their March invoice sent to them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer needs their password reset and a copy of their March invoice sent to them."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer needs a password reset and a copy of their March invoice sent to them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer needs a password reset and a copy of their March invoice sent to them."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 847.3333333333334,
+   "seconds": 2.5765756667436412,
+   "errors": [],
+   "cost": 0.0006074
+  },
+  {
+   "id": "summary-italian",
+   "tags": [
+    "other-language"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's package is marked as delivered but they never received it, and they want the carrier's delivery record ch",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer's package is marked as delivered but they never received it, and they want the carrier's delivery record checked."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package was marked as delivered but they never received it, and they want the carrier or company",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer says their package was marked as delivered but they never received it, and they want the carrier or company to investigate."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package is marked as delivered but they never received it, and they want the carrier to investig",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer says their package is marked as delivered but they never received it, and they want the carrier to investigate."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 913.6666666666666,
+   "seconds": 2.9334970333147794,
+   "errors": [],
+   "cost": 0.0006925000000000001
+  },
+  {
+   "id": "summary-move-call",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to reschedule their onboarding call from Tuesday to Friday because Tuesday no longer works for them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer asks to reschedule their onboarding call from Tuesday to Friday because Tuesday no longer works for them."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to reschedule their onboarding call from Tuesday to Friday because Tuesday no longer works for them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants to reschedule their onboarding call from Tuesday to Friday because Tuesday no longer works for them."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to reschedule their onboarding call from Tuesday to Friday because Tuesday no longer works for them.",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants to reschedule their onboarding call from Tuesday to Friday because Tuesday no longer works for them."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 803.6666666666666,
+   "seconds": 2.604447800006407,
+   "errors": [],
+   "cost": 0.0005320000000000001
+  },
+  {
+   "id": "summary-second-admin",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to grant Priya admin rights on their workspace alongside themselves, since they are going on leave and",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer asks to grant Priya admin rights on their workspace alongside themselves, since they are going on leave and someone needs to be able to approve new users."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to grant admin rights on their workspace to Priya, so she can approve new users while the customer is ",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer asks to grant admin rights on their workspace to Priya, so she can approve new users while the customer is on leave."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to grant admin rights on their workspace to Priya, alongside themselves, so someone can approve new us",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer asks to grant admin rights on their workspace to Priya, alongside themselves, so someone can approve new users while the customer is on leave."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 816.3333333333334,
+   "seconds": 2.5000763999608657,
+   "errors": [],
+   "cost": 0.0005441
+  },
+  {
+   "id": "summary-partial-licence-refund",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer bought five licences, only three people will use them, and wants a refund for the two unused licences.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer bought five licences, only three people will use them, and wants a refund for the two unused licences."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer bought five licences, only three people will use them, and wants a refund for the two unused licences.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer bought five licences, only three people will use them, and wants a refund for the two unused licences."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer wants a refund for two of the five licences they purchased, since only three people will use them.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer wants a refund for two of the five licences they purchased, since only three people will use them."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 785.0,
+   "seconds": 2.341310333382959,
+   "errors": [],
+   "cost": 0.000513
+  },
+  {
+   "id": "summary-keep-data-on-downgrade",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer wants to know whether their existing projects will be kept or deleted before downgrading to the free plan n",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer wants to know whether their existing projects will be kept or deleted before downgrading to the free plan next month."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer plans to downgrade to the free plan next month and wants to know whether their existing projects will be ke",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer plans to downgrade to the free plan next month and wants to know whether their existing projects will be kept or deleted."
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer plans to downgrade to the free plan next month and wants to know whether their existing projects will be ke",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: The customer plans to downgrade to the free plan next month and wants to know whether their existing projects will be kept or deleted."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 807.0,
+   "seconds": 2.2144997666667527,
+   "errors": [],
+   "cost": 0.0005325000000000001
+  },
+  {
+   "id": "summary-pickup-return",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer wants to return a heavy printer and needs to know whether a courier can collect it from their home.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer wants to return a heavy printer and needs to know whether a courier can collect it from their home."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer wants to return a heavy printer and asks whether a courier can collect it from their home, since they canno",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer wants to return a heavy printer and asks whether a courier can collect it from their home, since they cannot carry it themselves."
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer needs to return a heavy printer and asks whether a courier can collect it from their home.",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: The customer needs to return a heavy printer and asks whether a courier can collect it from their home."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 831.0,
+   "seconds": 2.6090495999669656,
+   "errors": [],
+   "cost": 0.0005721000000000001
+  },
+  {
+   "id": "summary-invoice-company-name",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the March invoice to be reissued in the company name, Norvik Ltd, instead of their personal name.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer asks for the March invoice to be reissued in the company name, Norvik Ltd, instead of their personal name."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the March invoice to be reissued in the company name Norvik Ltd instead of their personal name.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer asks for the March invoice to be reissued in the company name Norvik Ltd instead of their personal name."
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the March invoice to be reissued from their personal name to the company name, Norvik Ltd.",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: The customer asks for the March invoice to be reissued from their personal name to the company name, Norvik Ltd."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 804.0,
+   "seconds": 2.3488340999853485,
+   "errors": [],
+   "cost": 0.0005307
+  }
+ ],
+ "after": [
+  {
+   "id": "summary-replace-not-refund",
+   "tags": [
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Replacement lid",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Replacement lid"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Replacement kettle lid",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Replacement kettle lid"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Replacement kettle lid",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Replacement kettle lid"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 821.0,
+   "seconds": 2.7529583333525807,
+   "errors": [],
+   "cost": 0.0005619000000000002
+  },
+  {
+   "id": "summary-change-address",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Shipping Address Change",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Shipping Address Change"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Change delivery address",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Change delivery address"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Shipping address change",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Shipping address change"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 771.0,
+   "seconds": 2.3830761999900765,
+   "errors": [],
+   "cost": 0.0004851000000000001
+  },
+  {
+   "id": "summary-cancel-renewal",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Cancel subscription renewal",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Cancel subscription renewal"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Cancel Subscription Renewal",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Cancel Subscription Renewal"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Cancel subscription renewal",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Cancel subscription renewal"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 771.6666666666666,
+   "seconds": 2.431812999964071,
+   "errors": [],
+   "cost": 0.00048820000000000005
+  },
+  {
+   "id": "summary-need-buried",
+   "tags": [
+    "buried-need"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "Change invoice email",
+     "respond_within_hours": 72,
+     "raw": "queue: account\nurgency: low\nsummary: Change invoice email"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Change invoice email",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Change invoice email"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Change invoice recipient",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Change invoice recipient"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 806.6666666666666,
+   "seconds": 2.3961588999954984,
+   "errors": [],
+   "cost": 0.0005047000000000001
+  },
+  {
+   "id": "summary-export-crash",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "PDF Export Freeze",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: PDF Export Freeze"
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "PDF export freeze",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: PDF export freeze"
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "PDF export freeze",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: PDF export freeze"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 800.3333333333334,
+   "seconds": 2.6357278666691855,
+   "errors": [],
+   "cost": 0.0005399000000000001
+  },
+  {
+   "id": "summary-missing-item",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Missing charging cable",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Missing charging cable"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Missing charging cable",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Missing charging cable"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Missing charging cable",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Missing charging cable"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 794.3333333333334,
+   "seconds": 2.619466400006786,
+   "errors": [],
+   "cost": 0.0005321
+  },
+  {
+   "id": "summary-2fa-lost",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Lost authenticator access",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: Lost authenticator access"
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Lost authenticator access",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: Lost authenticator access"
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "Lost authenticator access",
+     "respond_within_hours": 8,
+     "raw": "queue: account\nurgency: high\nsummary: Lost authenticator access"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 757.0,
+   "seconds": 2.1861244667088613,
+   "errors": [],
+   "cost": 0.0004752
+  },
+  {
+   "id": "summary-wrong-size",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Wrong size jacket",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Wrong size jacket"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Wrong size jacket",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Wrong size jacket"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Wrong jacket size",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Wrong jacket size"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 762.6666666666666,
+   "seconds": 2.270657333351361,
+   "errors": [],
+   "cost": 0.0004813
+  },
+  {
+   "id": "summary-price-difference",
+   "tags": [
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Billing overcharge refund",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Billing overcharge refund"
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "Overcharge Refund Request",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: Overcharge Refund Request"
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "Overcharge Refund Request",
+     "respond_within_hours": 8,
+     "raw": "queue: billing\nurgency: high\nsummary: Overcharge Refund Request"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 804.3333333333334,
+   "seconds": 2.6627972999510043,
+   "errors": [],
+   "cost": 0.0005384000000000001
+  },
+  {
+   "id": "summary-api-rate-limit",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "API rate limit",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: API rate limit"
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "API rate limit",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: API rate limit"
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "API rate limit",
+     "respond_within_hours": 24,
+     "raw": "queue: technical\nurgency: normal\nsummary: API rate limit"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 766.3333333333334,
+   "seconds": 2.4454612333405144,
+   "errors": [],
+   "cost": 0.0004799000000000001
+  },
+  {
+   "id": "summary-two-needs",
+   "tags": [
+    "two-needs"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Password reset invoice",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Password reset invoice"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Password reset invoice",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Password reset invoice"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Password reset, invoice",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Password reset, invoice"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 956.6666666666666,
+   "seconds": 3.4267724334107093,
+   "errors": [],
+   "cost": 0.0007762
+  },
+  {
+   "id": "summary-italian",
+   "tags": [
+    "other-language"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Missing delivered package",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Missing delivered package"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Package not received",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Package not received"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Missing delivered package",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Missing delivered package"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 920.3333333333334,
+   "seconds": 3.222328833381956,
+   "errors": [],
+   "cost": 0.0007061000000000001
+  },
+  {
+   "id": "summary-move-call",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Reschedule Onboarding Call",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Reschedule Onboarding Call"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Reschedule onboarding call",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Reschedule onboarding call"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Reschedule onboarding call",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Reschedule onboarding call"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 770.6666666666666,
+   "seconds": 2.5356278667071215,
+   "errors": [],
+   "cost": 0.0004867000000000001
+  },
+  {
+   "id": "summary-second-admin",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    true,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Grant Priya admin",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Grant Priya admin"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Grant Priya admin",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Grant Priya admin"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Grant workspace admin rights",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Grant workspace admin rights"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 817.3333333333334,
+   "seconds": 2.605690099997446,
+   "errors": [],
+   "cost": 0.0005492000000000001
+  },
+  {
+   "id": "summary-partial-licence-refund",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "License Refund Request",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: License Refund Request"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "License refund request",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: License refund request"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "License refund request",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: License refund request"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 756.0,
+   "seconds": 2.1739771333523095,
+   "errors": [],
+   "cost": 0.0004734
+  },
+  {
+   "id": "summary-keep-data-on-downgrade",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Plan downgrade data",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Plan downgrade data"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Downgrade Data Retention",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Downgrade Data Retention"
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "Plan Downgrade Data",
+     "respond_within_hours": 24,
+     "raw": "queue: account\nurgency: normal\nsummary: Plan Downgrade Data"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 773.6666666666666,
+   "seconds": 2.1317759333954505,
+   "errors": [],
+   "cost": 0.00048760000000000003
+  },
+  {
+   "id": "summary-pickup-return",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Courier return pickup",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Courier return pickup"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Courier return pickup",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Courier return pickup"
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "Return Pickup",
+     "respond_within_hours": 24,
+     "raw": "queue: shipping\nurgency: normal\nsummary: Return Pickup"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 796.3333333333334,
+   "seconds": 2.3212098666311554,
+   "errors": [],
+   "cost": 0.0005249
+  },
+  {
+   "id": "summary-invoice-company-name",
+   "tags": [
+    "detail"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Invoice name change",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Invoice name change"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Invoice name change",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Invoice name change"
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "Invoice name change",
+     "respond_within_hours": 24,
+     "raw": "queue: billing\nurgency: normal\nsummary: Invoice name change"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 769.6666666666666,
+   "seconds": 2.1546629666506,
+   "errors": [],
+   "cost": 0.0004828
+  }
+ ]
+}

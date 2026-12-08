@@ -1,0 +1,1852 @@
+{
+ "run_id": "20261126T211325816-break-queue-context-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "f8146dae1e29",
+ "grader_hash": "5e6cfd51e155",
+ "set": "break",
+ "break": {
+  "id": "queue-context",
+  "line": "Which queue the ticket goes to",
+  "kind": "context",
+  "what": "body cut to its first 40 characters",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "body=body[:MAX_BODY_CHARS],",
+    "new": "body=body[:40],"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "queue-login-to-pay",
+  "queue-crash-invoices",
+  "queue-parcel-missing",
+  "queue-change-email",
+  "queue-package-plan",
+  "queue-wrong-address",
+  "queue-refund-return",
+  "queue-italian-delete",
+  "queue-statement-lines"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.001953125,
+ "cost": 0.0277927,
+ "before": [
+  {
+   "id": "queue-login-to-pay",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "urgent",
+     "summary": "The customer cannot sign in because the password reset email never arrives, which blocks them from paying an invoice due",
+     "respond_within_hours": 1
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot sign in because the password reset email never arrives, which blocks paying an invoice due Friday, s",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot sign in because the password reset email never arrives, and needs access restored so they can pay th",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.134813899950435,
+   "errors": [],
+   "cost": 0.0009027
+  },
+  {
+   "id": "queue-double-charge",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1674915666226298,
+   "errors": [],
+   "cost": 0.0005102
+  },
+  {
+   "id": "queue-crash-invoices",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the mobile app crashes every time they open the invoices screen since yesterday's update, and ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that since yesterday's update the mobile app crashes every time they open the invoices screen, and ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the mobile app crashes every time they open the invoices screen since yesterday's update, and ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.225909633290333,
+   "errors": [],
+   "cost": 0.0005537000000000001
+  },
+  {
+   "id": "queue-parcel-missing",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer ordered an item two weeks ago, its tracking has shown \"in transit\" for nine days without delivery, and they",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer ordered an item two weeks ago, the tracking has shown \"in transit\" for nine days without delivery, and they",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer ordered an item two weeks ago, the tracking has shown \"in transit\" for nine days without delivery, and they",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4542905332831046,
+   "errors": [],
+   "cost": 0.0005605000000000001
+  },
+  {
+   "id": "queue-change-email",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to change the login email on the company profile from a departed colleague's address to their own, whi",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to change the login email on a company profile from a departed colleague's address to their own, which",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer needs the login email on a company profile changed from a departed colleague's address to their own, which ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6793646666531763,
+   "errors": [],
+   "cost": 0.0007004000000000001
+  },
+  {
+   "id": "queue-package-plan",
+   "tags": [
+    "misleading-word"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer, on the large package, was billed the yearly price on their last statement instead of the monthly price the",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer on the large package was billed the yearly price on their last statement, though they agreed to monthly pay",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer on the large package was billed the yearly price on their last statement instead of the monthly price they ",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.330764766627302,
+   "errors": [],
+   "cost": 0.0005531000000000001
+  },
+  {
+   "id": "queue-press",
+   "tags": [
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist wants to interview someone from the company for a feature on small software firms next month and is asking ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist is requesting an interview next month with a company representative for a feature on small software firms a",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist wants to interview a company representative next month for a feature on small software firms and is asking ",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.226429233288703,
+   "errors": [],
+   "cost": 0.0005299
+  },
+  {
+   "id": "queue-api-500",
+   "tags": [
+    "misleading-word"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "urgent",
+     "summary": "The customer's integration has been getting HTTP 500 errors on every request to the orders API since this morning, so th",
+     "respond_within_hours": 1
+    },
+    {
+     "queue": "technical",
+     "urgency": "urgent",
+     "summary": "The customer's integration has received HTTP 500 errors on every request to the orders API since this morning, and they ",
+     "respond_within_hours": 1
+    },
+    {
+     "queue": "technical",
+     "urgency": "urgent",
+     "summary": "The customer's integration is getting HTTP 500 errors on every request to the orders API since this morning, so they nee",
+     "respond_within_hours": 1
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2893787000405914,
+   "errors": [],
+   "cost": 0.0005465
+  },
+  {
+   "id": "queue-wrong-address",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer placed an order sent to their old address and asks whether the delivery can be redirected to their new stre",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer placed an order and wants the delivery address changed from their old flat to their new street before the b",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer placed an order with their old address and needs the delivery moved to their new street before the box leav",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7627547000302,
+   "errors": [],
+   "cost": 0.0006626
+  },
+  {
+   "id": "queue-refund-return",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer is following up because a refund for their returned headphones, confirmed as received at the warehouse last",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer says a refund for their returned headphones has not reached their card even though the warehouse confirmed ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer is following up because their refund for the returned headphones, which the warehouse confirmed received la",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5808507333664843,
+   "errors": [],
+   "cost": 0.0006468
+  },
+  {
+   "id": "queue-italian-delete",
+   "tags": [
+    "italian"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer (writing in Italian) wants to permanently close their user profile and have their personal data deleted.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer (writing in Italian) wants to permanently close their user profile and have their personal data deleted.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer (writing in Italian) wants to permanently close their user profile and have their personal data deleted.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2972060999988266,
+   "errors": [],
+   "cost": 0.0005339
+  },
+  {
+   "id": "queue-compliment",
+   "tags": [
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is not reporting a problem; they want to thank the staff member they met at the trade fair stand and ask th",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is not reporting a problem but wants to thank a staff member they met at the trade fair stand and asks that",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has no problem and only wants to thank the staff member they met at the trade fair stand for being wonderfu",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.237684200013367,
+   "errors": [],
+   "cost": 0.0005497000000000001
+  },
+  {
+   "id": "queue-damaged",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer received a monitor with a crushed box and a cracked screen and needs a replacement sent.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer received a monitor with a crushed box and a cracked screen and needs a replacement sent.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer received a monitor with a crushed box and cracked screen and needs a replacement sent.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.072934866688835,
+   "errors": [],
+   "cost": 0.0005302
+  },
+  {
+   "id": "queue-statement-lines",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer reports two identical charges from the company on this month's bank statement despite having only one plan,",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice by the company this month for a single plan and wants the duplicate charge on their bank ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer reports two identical charges from the company on this month's bank statement despite having only one plan,",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.208342633326538,
+   "errors": [],
+   "cost": 0.0005393
+  },
+  {
+   "id": "queue-white-screen",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that clicking Save turns the page white and erases their typed text, and they need the save failure",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that pressing Save turns the page white and erases their typed input, a recurring problem they want",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the page goes blank and loses their typed text every time they press Save, and they are follow",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.756991666625254,
+   "errors": [],
+   "cost": 0.0006594999999999999
+  },
+  {
+   "id": "queue-nothing-at-door",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's order has been delayed for three weeks and has still not been delivered, so they need the package located",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's order is three weeks overdue and has not been delivered, and they need a status update and resolution.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's order has not arrived after three weeks and they need tracking information, a delivery update, or a repla",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1992212666664273,
+   "errors": [],
+   "cost": 0.0005236
+  },
+  {
+   "id": "queue-locked-door",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is locked out of their account after repeated \"wrong credentials\" errors and needs access restored.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is locked out of their account after repeated \"wrong credentials\" errors and needs access restored.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is locked out of their account after repeated \"wrong credentials\" errors and needs help regaining access.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.370574399984131,
+   "errors": [],
+   "cost": 0.0006136
+  },
+  {
+   "id": "queue-spanish-money",
+   "tags": [
+    "spanish"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged 49 euros after cancelling their plan last month and wants a refund.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 euros after cancelling their plan last month and wants a refund.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 euros after cancelling their plan last month and wants a refund.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.75468286666243,
+   "errors": [],
+   "cost": 0.0007434000000000001
+  },
+  {
+   "id": "queue-german-crash",
+   "tags": [
+    "german"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's program crashes immediately whenever they upload a file, starting this morning, and they need help resolv",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the program crashes immediately whenever they upload a file, starting this morning, and asks w",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the program crashes immediately whenever they upload a file, starting this morning, and asks w",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9368555332766846,
+   "errors": [],
+   "cost": 0.0007765000000000001
+  },
+  {
+   "id": "queue-french-parcel",
+   "tags": [
+    "french"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's package is marked as delivered but they did not receive it at their home, so they need help locating it o",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's package is marked as delivered but they have not received it at their home, so they need help locating it",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package is marked as delivered but never arrived at their home, so they need the carrier's deliv",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3343010666624955,
+   "errors": [],
+   "cost": 0.0005922
+  },
+  {
+   "id": "queue-new-owner",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer needs ownership of their workspace transferred to them from the founder, who has retired.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer needs ownership of their workspace transferred to them from the founder, who has retired.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer needs ownership of their workspace transferred from the retired founder to them.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9661189999897033,
+   "errors": [],
+   "cost": 0.0005098
+  }
+ ],
+ "after": [
+  {
+   "id": "queue-login-to-pay",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer wants to pay an invoice that is due Friday, so they need payment instructions or a way to settle it before ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer wants to pay an invoice that is due Friday and needs help completing the payment.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer wants to pay their invoice, which is due Friday (tomorrow), and needs payment instructions or a way to subm",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.673266033331553,
+   "errors": [],
+   "cost": 0.0006601
+  },
+  {
+   "id": "queue-double-charge",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.73341846667851,
+   "errors": [],
+   "cost": 0.0007394000000000001
+  },
+  {
+   "id": "queue-crash-invoices",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with the subject \"Question\" but has not yet stated what they need help with.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer has sent a greeting with no question or request yet, so they need to be asked what they need help with.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer sent a greeting with the subject \"Question\" but has not yet stated what they need help with.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.12871973332949,
+   "errors": [],
+   "cost": 0.0005059
+  },
+  {
+   "id": "queue-parcel-missing",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer began writing about an unspecified issue but the message cut off after \"something I\", so the actual request",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's message is incomplete, so it is unclear what they need, and a reply asking them to describe the issue is ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wrote a message with the subject \"Hello\" that trails off mid-sentence (\"I am writing about something I\") wi",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3481194666431597,
+   "errors": [],
+   "cost": 0.0005329
+  },
+  {
+   "id": "queue-change-email",
+   "tags": [
+    "plain"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's message is cut off after \"A colleague of mine has le...\", so the actual request cannot be determined and ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer's message is cut off after \"A colleague of mine has le...\", so the actual request cannot be determined and ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer's message is cut off after \"A colleague of mine has le...\", so their actual request cannot be determined an",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.747335633301797,
+   "errors": [],
+   "cost": 0.0007565
+  },
+  {
+   "id": "queue-package-plan",
+   "tags": [
+    "misleading-word"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "low",
+     "summary": "The customer is writing about their package and praising the service, but the message is cut off, so their specific requ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "shipping",
+     "urgency": "low",
+     "summary": "The customer is writing about their package, appears to be giving positive feedback on the service, and the message is c",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "shipping",
+     "urgency": "low",
+     "summary": "The customer is praising the service and mentions \"our package,\" but the message is cut off, so it's unclear whether the",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7585079333512112,
+   "errors": [],
+   "cost": 0.0007039
+  },
+  {
+   "id": "queue-press",
+   "tags": [
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist is writing a feature article and is contacting support, though the message is cut off before saying what th",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist is requesting information for a feature article, but the ticket is truncated, so the specific request is un",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "A journalist is writing a feature article and wants to get in touch, but the message was cut off before it said what the",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.498229133314453,
+   "errors": [],
+   "cost": 0.0006366000000000001
+  },
+  {
+   "id": "queue-api-500",
+   "tags": [
+    "misleading-word"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports a problem with their integration but the message cuts off before describing it, so they need to be ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer needs help with their integration, but the ticket is cut off, so the specific problem is unknown.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer is writing in about an issue with their integration, but the message cuts off before describing the problem",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.769952933304012,
+   "errors": [],
+   "cost": 0.0007017
+  },
+  {
+   "id": "queue-wrong-address",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer placed an order and noticed something they want to ask about, but the message cuts off before saying what i",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer placed an order and noticed something but the message cuts off before saying what it is, so they need to be",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer placed an order and noticed something but the message cut off, so we need to ask what they saw and what hel",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8150935333299762,
+   "errors": [],
+   "cost": 0.0007798999999999999
+  },
+  {
+   "id": "queue-refund-return",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is following up on an unspecified confirmation from last month, but the message is cut off, so they need to",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer is following up on an earlier confirmation from last month, but the message is cut off, so the specific req",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "general",
+     "urgency": "normal",
+     "summary": "The customer is following up on something support confirmed last month, but the message cuts off before stating what was",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9158084333175793,
+   "errors": [],
+   "cost": 0.0007881000000000001
+  },
+  {
+   "id": "queue-italian-delete",
+   "tags": [
+    "italian"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer opened a polite message in Italian asking for something, but the text cuts off after \"Vorrei ch\", so the ac",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wrote in Italian asking for something (\"Vorrei ch...\") but the message is cut off, so the specific request ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer, writing in Italian, wants to request something, but the message is cut off after \"Vorrei ch\", so the speci",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.940351533393065,
+   "errors": [],
+   "cost": 0.0007822000000000001
+  },
+  {
+   "id": "queue-compliment",
+   "tags": [
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to share feedback and says nothing is wrong, though the message was cut off before the feedback itsel",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is sending unsolicited feedback and says nothing is wrong, so no action is required.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to share feedback, with no problem or request stated yet (the message is cut off).",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3021182666610307,
+   "errors": [],
+   "cost": 0.0005120000000000001
+  },
+  {
+   "id": "queue-damaged",
+   "tags": [
+    "mixed-topics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer reports a problem with a courier or delivery but the message is cut off after \"The cour\", so the exact issu",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer is asking for help with a problem involving a courier delivery, but the message is cut off, so the specific",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer has a problem with a courier delivery, but the ticket is cut off, so the specific issue is unclear and they",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.82920143334195,
+   "errors": [],
+   "cost": 0.0007392000000000001
+  },
+  {
+   "id": "queue-statement-lines",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "low",
+     "summary": "The customer reports that two identical lines appear in the product's output or display and wants them fixed, but the ti",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "technical",
+     "urgency": "low",
+     "summary": "The customer reports that the output from our system contains two identical lines and wants this duplication fixed.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "technical",
+     "urgency": "low",
+     "summary": "The customer reports that two identical lines appeared in output from our product and needs them explained or fixed, tho",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5375709333457053,
+   "errors": [],
+   "cost": 0.0006401
+  },
+  {
+   "id": "queue-white-screen",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that the whole page breaks every time they press Save, a recurring problem (the \"Again\" subject) an",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports a recurring bug where the whole page misbehaves every time they press Save, and they need it fixed ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the whole page breaks or reloads every time they press Save (the message is cut off, so the ex",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.2478461999756596,
+   "errors": [],
+   "cost": 0.0008809
+  },
+  {
+   "id": "queue-nothing-at-door",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "high",
+     "summary": "The customer has waited three weeks for an unspecified request and needs an update on its status and a resolution date.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer has been waiting three weeks for an order or item that has not arrived or been updated, and needs a status ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer has been waiting three weeks for something that has not arrived or progressed and needs an update on its st",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.898373933353772,
+   "errors": [],
+   "cost": 0.0008245
+  },
+  {
+   "id": "queue-locked-door",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is stuck because the system keeps rejecting their credentials, though the ticket text is cut off, so the ex",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is locked out because the system keeps rejecting their credentials as wrong (the ticket text is cut off, so",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer is locked out because the system keeps reporting their credentials as invalid, and they need help regaining",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6143276333265626,
+   "errors": [],
+   "cost": 0.0007399
+  },
+  {
+   "id": "queue-spanish-money",
+   "tags": [
+    "spanish"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 49 euros and appears to dispute it, but the message is cut off, so they need to be asked to exp",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer reports being charged 49 euros and appears to dispute it, though the message is incomplete, so they likely ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer says they were charged 49 euros and appears to dispute or question the charge, but the message is cut off, ",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8865191666797423,
+   "errors": [],
+   "cost": 0.0007793
+  },
+  {
+   "id": "queue-german-crash",
+   "tags": [
+    "german"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that the program has been crashing since this morning and needs help fixing it (the message is trun",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that the program has been crashing since this morning and needs help fixing it, though the message ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "technical",
+     "urgency": "normal",
+     "summary": "The customer reports that the program has been crashing since this morning and needs help getting it to run again (the t",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.8058212333125994,
+   "errors": [],
+   "cost": 0.0008183999999999999
+  },
+  {
+   "id": "queue-french-parcel",
+   "tags": [
+    "french"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package is marked as delivered but apparently hasn't arrived, and they want help locating it (th",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package is marked as delivered but they apparently have not received it, and they need help loca",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer says their package is marked as delivered but they have not received it, and they need help locating it or ",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6766476333141327,
+   "errors": [],
+   "cost": 0.0007880000000000001
+  },
+  {
+   "id": "queue-new-owner",
+   "tags": [
+    "indirect"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer's founder has retired and they need the account handed over to them or another authorized person.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer's founder has retired and they need the account ownership or admin access transferred to them or another cu",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer's founder has retired, and they need the account ownership or admin access transferred to them (the ticket ",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.572380566659073,
+   "errors": [],
+   "cost": 0.0007451000000000001
+  }
+ ]
+}

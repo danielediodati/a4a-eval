@@ -1,0 +1,12 @@
+I've changed the prompt so the model reads deadlines off a calendar instead of counting days itself. I haven't run it against a real model, so I can't yet say it gives Friday 6 March and Friday 13 March for your 3 March notes. The prompt now plainly contains both dates as the Friday of "this week" and "next week". All 18 unit tests pass, including a new one.
+
+**Why it went wrong.** The model was only told the meeting was on `2026-03-03`. It wasn't told that was a Tuesday, so it had to work out the weekday and count forward to "Friday" on its own. It got that wrong by a day. "End of next week" failed differently: the old prompt said to write "none" when no deadline was given, and the model took a deadline said in words as no deadline. That's why Tom's task ended up undated.
+
+**What changed (`seam.py`):**
+- The prompt now says the meeting was held on **Tuesday** 2026-03-03.
+- It now includes a six-week calendar starting from the meeting's week. Each date is shown with its weekday, and the first two weeks are labelled "this week" and "next week".
+- The deadline instruction now says that deadlines said in words are still deadlines, and that the model should look the date up in the calendar rather than work it out. It also says that a plain weekday means the next one after the meeting, and that the end of a week means its Friday. These two readings are the ones you gave.
+
+**Charter check.** The project's rules keep deciding the deadline's date with the model, not code, and that's still true. The calendar and the two readings help the model judge, but they don't make the choice for it. Nothing in the charter needed to move, so it isn't changed. Dates the model returns are still dropped if they are unreadable or fall before the meeting.
+
+**What's still unverified.** This change isn't measured because there's no eval set for it yet: no saved notes with the deadlines that should come out of them. Testing it against a real model would cost money, and I'll only do that with your go-ahead and a spending limit. Until then, I'd check relative deadlines on the next list or two by hand. If you'd like a proper check, I can write an eval set, starting with your 3 March meeting as a case. There's no git repository here, so nothing was committed.

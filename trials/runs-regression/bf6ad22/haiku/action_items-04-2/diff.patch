@@ -1,0 +1,33 @@
+--- a/seam.py
++++ b/seam.py
+@@ -20,8 +20,12 @@
+ task | owner | due
+ 
+ - task: a short imperative sentence, e.g. "Send the revised quote to Halden".
+-- owner: the name of the person responsible, as written in the list above,
+-  or "none" if nobody took it.
++- owner: the person responsible, copied exactly as their full name appears
++  in the list above, or "none" if nobody took it. The notes often name people
++  by a first name, a nickname or an initial ("Tom", "Tommy", "Ana R."): when
++  the notes make clear which person in the list that is, write their full
++  name from the list. If they do not make clear which person it is, write
++  "none".
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
+ If there are no action items, write only: NONE
+--- a/test.py
++++ b/test.py
+@@ -33,6 +33,13 @@
+         self.assertIn(NOTES, prompt)
+         self.assertIn("Ana Ruiz, Tom Becker, Priya Raman", prompt)
+         self.assertIn("2026-03-03", prompt)
++
++    def test_prompt_asks_for_full_name_when_notes_use_a_first_name_or_nickname(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        prompt = model.prompts[0]
++        self.assertIn("first name, a nickname or an initial", prompt)
++        self.assertIn("write their full\n  name from the list", prompt)
+ 
+     def test_blank_notes_do_not_reach_the_model(self):
+         model = FakeModel("Do something | Ana Ruiz | none")

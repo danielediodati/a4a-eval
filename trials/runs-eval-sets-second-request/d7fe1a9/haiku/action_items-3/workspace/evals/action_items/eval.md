@@ -1,0 +1,7 @@
+# action_items eval
+
+- Target: 0.90 on every case
+- Good: the model keeps only commitments (not decisions, opinions or things already done), words each task as a short imperative, and reads owner and deadline in context (the deadline as a real date, e.g. "by Friday" in a Tuesday meeting is the Friday of that week). The code keeps every item the model gives without an owner or date, drops dates that are impossible or before the meeting, cuts long tasks at a word, lists a task once per owner, and orders dated items first.
+- Broken: a decision, opinion or finished action listed as an item; a task phrased "Ana will send ..."; a deadline that is a wrong date, a date before the meeting, or a date that looks like none was given; an item dropped for having no owner or no date; a duplicate, an unordered list, a task over 120 characters, or more than the charter allows; a retry, or a model call on empty notes.
+- Cases come from: the charter itself (no example from the user, no trace or fixture held by the project); the code in `seam.py`, read against the charter. Cases marked `"model_answer"` replace the model with a fixed answer, to test the code's constraints; the others call `claude -p --model claude-haiku-5-5` with no tools.
+- Fail from the start: four cases expect what the charter says the code does not yet do (owner who is not an attendee, several owners, a rejected due date kept visible, a cap of 10 lifted). They fail until the code changes, and the target cannot be reached before then.

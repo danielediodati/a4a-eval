@@ -1,0 +1,64 @@
+--- a/README.md
++++ b/README.md
+@@ -7,7 +7,7 @@
+ The function returns a dict with:
+ 
+ - `queue`: one of `billing`, `technical`, `account`, `shipping`, `general`
+-- `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level
++- `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level, but never into `urgent` (at most `high`; an `urgent` from the model stays `urgent`)
+ - `summary`: a single line of at most 120 characters, shown in the agents' ticket list
+ - `respond_within_hours`: 72, 24, 8 or 1, depending on the urgency
+ 
+--- a/evals/triage_ticket/charter.md
++++ b/evals/triage_ticket/charter.md
+@@ -13,7 +13,7 @@
+ - Queue is one of `billing`, `technical`, `account`, `shipping`, `general`: downstream routing needs a closed set. Changing the list is a routing change for the desk, not a tuning.
+ - Urgency is one of `low`, `normal`, `high`, `urgent`: the deadline table only knows these four. Closed set.
+ - Any queue outside the list becomes `general`, any urgency outside it becomes `normal`, each field on its own: an unusable answer must still produce a routable ticket and must never raise. The defaults are fixed choices (a safe middle), not model judgement.
+-- Enterprise tier raises urgency one level, capped at `urgent`, applied after the model's answer: it is a contractual promise, so the model must not be able to skip it or be asked to apply it. Tier is never shown to the model. Free and pro get no change.
++- Enterprise tier raises urgency one level, capped at `high`, applied after the model's answer: it is a contractual promise, so the model must not be able to skip it or be asked to apply it. The raise never produces `urgent`: `urgent` (one-hour answer, pages on-call) must mean a live emergency, and routine enterprise requests such as an invoice copy had flooded it until agents stopped trusting it and missed real outages. A model answer of `urgent` stays `urgent`. Tier is never shown to the model. Free and pro get no change.
+ - `respond_within_hours` comes from a fixed table (low 72, normal 24, high 8, urgent 1) computed from the final urgency: it is a service commitment, never model output. The numbers are policy, not a tunable budget.
+ - Answer format is three lines `queue:`, `urgency:`, `summary:`; the parser tolerates decoration (bullets, bold, backticks, case, trailing dot), takes the first occurrence of each field, and ignores everything else: this makes the answer cheap to check and tolerant of chatty models. Values are matched exactly after stripping, with no fuzzy matching or synonyms.
+ - Missing summary falls back to the ticket subject (empty if no subject): the agent list must never show a blank line.
+--- a/seam.py
++++ b/seam.py
+@@ -45,9 +45,12 @@
+     queue = _choice(fields.get("queue"), QUEUES, "general")
+     urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
+     if ticket.get("tier") == "enterprise":
+-        # Enterprise contracts promise a faster answer: one level up.
+-        level = min(URGENCIES.index(urgency) + 1, len(URGENCIES) - 1)
+-        urgency = URGENCIES[level]
++        # Enterprise contracts promise a faster answer: one level up, but
++        # never into "urgent", which is reserved for what the model judged an
++        # emergency. An answer of "urgent" is left as it is.
++        if urgency != "urgent":
++            level = min(URGENCIES.index(urgency) + 1, URGENCIES.index("high"))
++            urgency = URGENCIES[level]
+ 
+     summary = " ".join(fields.get("summary", "").split()) or subject
+     return {
+--- a/test.py
++++ b/test.py
+@@ -72,6 +72,21 @@
+         self.assertEqual(result["urgency"], "high")
+         self.assertEqual(result["respond_within_hours"], 8)
+ 
++    def test_enterprise_low_is_raised_to_normal(self):
++        result = triage("queue: billing\nurgency: low\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "normal")
++        self.assertEqual(result["respond_within_hours"], 24)
++
++    def test_enterprise_raise_never_reaches_urgent(self):
++        result = triage("queue: billing\nurgency: high\nsummary: x", tier="enterprise")
++        self.assertEqual(result["urgency"], "high")
++        self.assertEqual(result["respond_within_hours"], 8)
++
++    def test_pro_and_free_are_not_raised(self):
++        for tier in ("pro", "free"):
++            result = triage("queue: billing\nurgency: normal\nsummary: x", tier=tier)
++            self.assertEqual(result["urgency"], "normal")
++
+     def test_enterprise_urgent_stays_urgent(self):
+         result = triage("queue: billing\nurgency: urgent\nsummary: x", tier="enterprise")
+         self.assertEqual(result["urgency"], "urgent")

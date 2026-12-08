@@ -1,0 +1,1580 @@
+--- a/README.md
++++ b/README.md
+@@ -54,6 +54,7 @@
+ uv run trainer admissible --equipment "body only" --time 45 --exclude "vertical push"
+ uv run trainer plan --mesocycle                               # a workout per slot of the split, kept when accepted
+ uv run trainer plan                                           # today's workout off it, with the last load beside each exercise
++uv run trainer plan --time 30                                 # today's adapted from it; the mesocycle stays as it is
+ uv run trainer log --say "panca bene, solo 3 serie di military"
+ uv run trainer state
+ uv run trainer eval --suite plan                              # or --suite log
+@@ -76,7 +77,7 @@
+ 
+ **Telegram.** `trainer bot` needs `TELEGRAM_BOT_TOKEN`, which @BotFather issues, and `TELEGRAM_OWNER_ID`, the only user id it answers, which @userinfobot replies with. Both live in `.env`, never in `training.toml`. On Ollama it also needs `OLLAMA_CONTEXT_LENGTH` of at least 8192, and it checks both providers and the token before it starts. It long-polls, so there is no public IP and no tunnel, and one chat is one thread: the conversation survives a restart.
+ 
+-**What the chat does with what you write.** You write in your own words and the entrance decides: a request for today's workout starts the planner, a report starts the logger, and a question about what you have trained is answered from the engine's read tools without either. Your turn is answered at once and the work goes on behind it, with the graph's progress in the draft — a plan is minutes. The plan arrives with three buttons; the logger's clarifying question is a message to reply to and the exclusion it proposes is two. Nothing the chat says is a fixed line except the two about the machine being in trouble, and neither of those quotes what went wrong: that goes to `trainer.log`.
++**What the chat does with what you write.** You write in your own words and the entrance decides: today's workout is read off the mesocycle with no model call; a new mesocycle, an adaptation of today (*"solo 30 minuti oggi"*, the mesocycle untouched) or a change to the mesocycle (*"basta affondi"*, for the cycles left) starts the planner; when it cannot tell today from from-now-on, it asks. A report starts the logger, and a question about what you have trained is answered from the engine's read tools. Your turn is answered at once and the work goes on behind it, with the graph's progress in the draft — a plan is minutes. A workout arrives with three buttons, a mesocycle with two; the logger's clarifying question is a message to reply to and the exclusion it proposes is two. Nothing the chat says is a fixed line except the two about the machine being in trouble, and neither of those quotes what went wrong: that goes to `trainer.log`.
+ 
+ **Everything the machine writes is in one directory**, `~/.reps`, so replacing the laptop is one directory to copy and two terminals are one installation. `TRAINER_HOME` moves it, and each artifact keeps an override that wins over it: `TRAINER_DB` for the training database, `TRAINER_CHECKPOINTS` for the graph's own state (never the training database), `TRAINER_CONFIG` for `training.toml`, and `TRAINER_EVAL_RUNS` for the eval records. `trainer bot` also writes `trainer.log` there, rotated at a megabyte and four files deep, holding every state and every exception and never the token or the owner id. It has no override, because the chat names it by name when a run cannot start or falls over.
+ 
+--- a/docs/work/10-the-mesocycle/issues/03-a-change-and-an-adaptation.md
++++ b/docs/work/10-the-mesocycle/issues/03-a-change-and-an-adaptation.md
+@@ -1,6 +1,6 @@
+ # A change and an adaptation
+ 
+-Status: ready-for-agent
++Status: needs-info
+ 
+ Blocked by: 02.
+ 
+@@ -27,7 +27,15 @@
+ 
+ ## Acceptance criteria
+ 
+-- [ ] *"solo 30 minuti oggi"* reaches an adaptation; accepted, the mesocycle in the database is unchanged.
+-- [ ] *"basta affondi"* reaches a change; accepted, the new mesocycle has no lunges and continues the cycle count.
+-- [ ] A sentence that could be either is asked about, not guessed.
+-- [ ] Full test suite and mypy green.
++- [x] *"solo 30 minuti oggi"*, handed to `adapt_today`, reaches an adaptation; accepted, the mesocycle in the database is unchanged and asking again serves the adapted workout.
++- [x] *"basta affondi"*, handed to `change_mesocycle`, reaches a change; accepted, the new mesocycle has no lunges and continues the cycle count.
++- [x] A question the entrance asks starts nothing, and the answer carries both messages to the planner.
++- [ ] On a real entrance model: *"solo 30 minuti oggi"* is read as an adaptation, *"basta affondi"* as a change, and a sentence that could be either is asked about.
++- [x] Full test suite and mypy green.
++
++## Comments
++
++- The three ticked criteria ran on a scripted entrance and planner (`test_bot.py`): the model's reading is scripted there, the plumbing around it is not.
++- Open: the real-model row needs a paid or local model run, which needs the user's approval and a budget.
++- Found by the bot test: a served slot rendered the mesocycle's blocks, not the adapted workout's; `record_served` now returns what was served.
++- `/code-review`: a workout served and then adapted, or served and then replaced by a mesocycle, stayed outstanding beside its replacement; fixed with tests (`_take_back_todays_serving`). `trainer plan --time` on a finished or mismatched mesocycle planned from nothing silently; now said, with a test. The `NO_MESOCYCLE` reading of a changed split is moved to 04.
+--- a/docs/work/10-the-mesocycle/issues/04-the-next-mesocycle-is-prepared.md
++++ b/docs/work/10-the-mesocycle/issues/04-the-next-mesocycle-is-prepared.md
+@@ -21,6 +21,13 @@
+ 
+ - After the last cycle `mesocycles.today` raises *finished its N cycles*, `entrance.reading_today` answers `NO_MESOCYCLE`, and the entrance offers to plan one. Once the next is prepared, that answer should point at the one waiting, not offer a new one.
+ 
++## Left by 03
++
++- `NO_MESOCYCLE` also answers `adapt_today` and `change_mesocycle` after the last cycle; pointing it at the prepared one changes what those two are told as well.
++- `reading_today` turns every `MesocycleError` into `NO_MESOCYCLE`, a split edited in `training.toml` included: the entrance then says none was accepted while one is active. Splitting those readings belongs with this change to them.
++- The prepared one is a fresh mesocycle: kept without `continuing`, so its cycles count from its own acceptance. `continuing` is a change's, which keeps the count of the one it rewrites.
++- A change is a negotiation on `bot.under(thread, PLANNING)` too: a change asked for while the prepared one waits supersedes it, as any new run on that thread does.
++
+ ## References
+ 
+ - ADR-0007, ADR-0008; CONTEXT.md: Negotiation
+--- a/evals/entrance/charter.md
++++ b/evals/entrance/charter.md
+@@ -1,23 +1,26 @@
+ # entrance charter
+ 
+ Input: one user message appended to the thread's whole conversation (`heard`), or one situation the machine names (`relayed`: `HELLO`, `QUEUED`, `PRESCRIBED`, `KEPT`, `SUPERSEDED`, `NO_PLAN`, `LOGGED`, `NOT_LOGGED`).
+-Output: `answer`, the model's sentence for the chat, and `handoff`: `todays_workout`, `plan_mesocycle`, `log_workout` or empty.
++Output: `answer`, the model's sentence for the chat, and `handoff`: `todays_workout`, `plan_mesocycle`, `adapt_today`, `change_mesocycle`, `log_workout` or empty.
+ 
+ ## Free
+-- What a user turn is (today's workout, a new mesocycle, a report, a question, anything else): the entrance is a conversation, not a classifier; a router's branches answer from constants (ADR-0006).
++- What a user turn is (today's workout, a new mesocycle, an adaptation of today, a change to the mesocycle, a report, a question, anything else): the entrance is a conversation, not a classifier; a router's branches answer from constants (ADR-0006).
++- Whether a request means only today (an adaptation) or from now on (a change), and asking which when the words do not say: the model's reading, never a keyword rule (ADR-0008 item 6); asked in the prompt (`TALKING`), not checked.
+ - Whether to answer a turn itself, with no tool: hello, how-it-works and remarks are its own to answer.
+ - Which engine reads to call and with what arguments, out of the eight offered: a question about training is answered here without entering a subgraph.
+ - The words of every reply, including every situation: what reaches the chat is the model's sentence, never a constant; a situation with fixed words is the router this replaced (ADR-0006, `RELAYING`).
+ - Whether to offer a mesocycle when there is none to serve, and to plan only once the user says yes: asked in the prompt (`NO_MESOCYCLE`), not checked.
+ 
+ ## Constrained
+-- The tool surface is a closed list: eight reads (`TOOLS`) and three handoffs (`HANDOFFS`); `admissible_set`, `remaining_budget` and `allocate` are left out: the entrance does not plan (ADR-0006 item 4).
++- The tool surface is a closed list: eight reads (`TOOLS`) and five handoffs (`HANDOFFS`); `admissible_set`, `remaining_budget` and `allocate` are left out: the entrance does not plan (ADR-0006 item 4).
+ - Reads come only through the shared surface (`tools.registered`, `tools.execute`): a misspelled name is a `SurfaceError`, never a quietly shorter surface.
+ - An exercise in a read result keeps only `id`, `name`, `equipment`, `primary_muscles` (`KEEPS`): the entrance answers in prose, and it needs the name.
+ - A tool the model was not offered, or bad arguments, comes back as a failed `ToolMessage`, not an exception: the model's mistake, not the machine's.
+ - Handoffs take no arguments: what is due, what is planned against, and what the logger reads are derived by code; the model never retells the user's words.
+ - The logger gets the user's message exactly as typed, never the model's version: a paraphrase is the system's reading of the report (`bot._logging`).
++- An adaptation or a change gets the user's messages since the last handoff, at most `QUOTED = 3`, exactly as typed (`entrance.words`): after a question, the request is in the message before the answer.
+ - Which workout is due is read by code (`reading_today`, the rotation off the mesocycle); the model is told only `SERVING`, `NO_MESOCYCLE` or `UNREADABLE`, never the workout. The workout is rendered and sent by code after the model's sentence.
++- `adapt_today` and `change_mesocycle` start the planner only when that reading is `SERVING`; otherwise the call is answered with the reading and nothing starts.
+ - One handoff per turn: the first call wins, any later one in the same reply is answered `ONE_AT_A_TIME` and not started: one run is one thing pursued (ADR-0007).
+ - A turn that has handed off, or that was opened to say a situation, is bound to no tools: the only thing left is to speak; a tool there would be a second handoff or a call answering nobody.
+ - A handoff call is answered with fixed instructions to the model (`STARTED`), not words for the user: it has not seen the plan or the reading, so it must not describe them.
+@@ -29,7 +32,7 @@
+ - `BLOCKED` (today's workout unreadable when served) and `FAILED` stay fixed Italian lines: the two cases ADR-0006 item 5 keeps out of the model.
+ - The system prompt is prepended on every call, never stored: the history is never cleared, and a stored prompt would freeze it at the thread's first day.
+ - The conversation (`messages`, `said`) outlives every run; everything else is reset at the start of a run (`_beginning`): the entrance is the only node that remembers the turn before.
+-- A turn that hands to `plan_mesocycle` or `log_workout` stays open and is carried on by the subgraph as one run (`carried`); every other turn closes its run at `answer`.
++- A turn whose subgraph started (`carrying`: `plan_mesocycle`, `log_workout`, or an adaptation or change that found a mesocycle) stays open and is carried on by the subgraph as one run (`carried`); every other turn closes its run at `answer`.
+ - The model's provider and name are settings, not code: `ENTRANCE_BACKEND` and `ENTRANCE_MODEL`, falling back to `LLM_BACKEND` and to `llama3.1` on Ollama (`GROQ_MODEL`'s on Groq); latency is felt on this node (ADR-0006 item 3). On Ollama no reasoning setting is sent: `llama3.1` refuses it with a 400.
+ 
+ ## Budget
+--- a/evals/planner/charter.md
++++ b/evals/planner/charter.md
+@@ -1,6 +1,6 @@
+ # planner charter
+ 
+-Input: a `plans.Request` (equipment, minutes, exclusions, groups, allocation, preferences, refusals) or a `plans.MesocycleRequest` (one `Request` per slot, plus refusals), assembled by `plans.requested` before any model call.
++Input: a `plans.Request` (equipment, minutes, exclusions, groups, allocation, preferences, refusals, and for an adaptation today's slot of the mesocycle with the user's words) or a `plans.MesocycleRequest` (one `Request` per slot, plus refusals, and for a change the active mesocycle, its current cycle and the user's words), assembled by `plans.requested`, `adaptation_requested` or `change_requested` before any model call.
+ Output: a validated `WorkoutPlan` or `Mesocycle`, offered through an `interrupt`; accepted, it is written as a prescribed workout (or kept mesocycle); refused by the validator to the end, the run closes `refused` with nothing offered.
+ 
+ ## Free
+@@ -14,6 +14,7 @@
+ - Proposing an exercise the user would rather not do: allowed, if the plan says so in `despite` (TRAINER.md invariant 4: the user answers by refusing).
+ - How a new proposal differs from the ones turned down: only the identical one is refused; how different is the agent's business (ADR-0007 item 5).
+ - How many cycles a mesocycle runs, and why: the agent's choice with a reason, like rest (ADR-0008 item 2); code checks `cycles >= 1` and a non-blank `why`.
++- How an adaptation departs from today's slot, and how a change rewrites the mesocycle: read from the user's words, quoted in the brief (ADR-0008 item 6). The words are not parsed into the request, so the validator checks the slot's declared request, not what was said; the CLI's `--time`, `--equipment`, `--exclude` and `--avoid` are in the request and are checked.
+ - Which tools to call, in what order, how many up to the budget: the model plans over the tools; the prompt asks it not to explore for its own sake.
+ 
+ ## Constrained
+@@ -38,6 +39,8 @@
+ - A bad tool call comes back as a failed tool result, not an exception: the model can correct it next turn.
+ - Turning a plan down ends the run and starts a fresh one with cleared messages and the brief rewritten carrying every refusal: a new proposal, not an argument with the last (ADR-0007). A shorter time in the answer replaces the budget and drops the allocation.
+ - Accepting writes the prescribed workout; an accepted mesocycle is kept and nothing is prescribed until served (ADR-0005, ADR-0008 item 4).
++- An accepted adaptation is written as its slot's serving (`mesocycles.record_adapted`) and fails if today has moved to another slot or mesocycle: otherwise asking again would serve the unadapted slot beside it. An adaptation or any new mesocycle deletes today's earlier serving while it is still only prescribed, so one day never has two outstanding prescriptions.
++- An accepted change replaces the active mesocycle keeping its `accepted_after`; the model's `cycles` counts from the current cycle on, and code adds the cycles already completed (`record_mesocycle(continuing=...)`). It fails if the mesocycle it rewrites is no longer active.
+ - Mesocycle brief states exclusions and preferences from the first slot only; the validator checks each slot against its own.
+ 
+ ## Budget
+--- a/src/trainer/cli.py
++++ b/src/trainer/cli.py
+@@ -1213,7 +1213,10 @@
+     Any option that shapes the workout plans one instead: the groups off the
+     declared split at the position the performed workouts put it, the minutes
+     off the declared cap, and the equipment off what you declared you have.
+-    Every option below overrides one of those for today.
++    Every option below overrides one of those for today. With a mesocycle
++    running and no `--workout` or `--group`, that plan is an adaptation: it
++    starts from today's slot, is served as that slot once accepted, and leaves
++    the mesocycle as it is (ADR-0008 item 6).
+ 
+     The planner graph is asked for the plan, on the provider `LLM_BACKEND`
+     names, using the same tools `trainer mcp` serves and inside a budget of
+@@ -1279,21 +1282,26 @@
+             # over the cap is the more basic thing to be told about --
+             # reported the other way round, a mistyped file hides a mistyped
+             # rotation.
+-            assembled = plan.requested(
+-                connection,
+-                today,
+-                plan.Asked(
+-                    equipment=equipment,
+-                    minutes=budget,
+-                    workout=workout,
+-                    groups=groups,
+-                    exclude=exclude,
+-                    avoid=avoid,
+-                ),
++            told = plan.Asked(
++                equipment=equipment,
++                minutes=budget,
++                workout=workout,
++                groups=groups,
++                exclude=exclude,
++                avoid=avoid,
+             )
+-            request = assembled.request
+-            if assembled.rotation is not None:
+-                click.echo(_rotation(assembled.rotation, request.groups))
++            request = _adaptation(connection, today, told) if source is None else None
++            if request is not None:
++                assert request.adapting is not None
++                click.echo(
++                    f"adapting: workout {request.adapting.slot} of mesocycle "
++                    f"{request.adapting.mesocycle}; the mesocycle stays as it is"
++                )
++            else:
++                assembled = plan.requested(connection, today, told)
++                request = assembled.request
++                if assembled.rotation is not None:
++                    click.echo(_rotation(assembled.rotation, request.groups))
+ 
+             parsed: plan.WorkoutPlan | None = None
+             if source is not None:
+@@ -1334,6 +1342,21 @@
+             # resume, so the command is still the writer for it.
+             if parsed is not None:
+                 _recorded(connection, accepted, today)
++
++
++def _adaptation(
++    connection: sqlite3.Connection, today: str, asked: plan.Asked
++) -> plan.Request | None:
++    """Today's slot of the running mesocycle adapted to the options, or `None` to plan from nothing."""
++    if asked.workout is not None or asked.groups:
++        return None
++    try:
++        return plan.adaptation_requested(connection, today, asked)
++    except mesocycles.MesocycleError as state:
++        if mesocycles.active(connection) is not None:
++            # A mesocycle that cannot be read is said; none at all is the usual case.
++            click.echo(_ascii(f"not adapting: {state}; planning one workout from nothing"))
++        return None
+ 
+ 
+ def _rotation(where: state.Rotation, groups: tuple[str, ...]) -> str:
+--- a/src/trainer/coach/bot.py
++++ b/src/trainer/coach/bot.py
+@@ -560,6 +560,10 @@
+             await _serving(thread, chat)
+         elif handoff == entrance.PLAN_MESOCYCLE:
+             await _planning(graphs, thread, final, chat)
++        elif final.get("carrying") == entrance.ADAPT_TODAY:
++            await _adapting(graphs, thread, final, chat)
++        elif final.get("carrying") == entrance.CHANGE_MESOCYCLE:
++            await _changing(graphs, thread, final, chat)
+         elif handoff == entrance.LOG_WORKOUT:
+             await _logging(graphs, thread, text, final, chat)
+ 
+@@ -676,6 +680,52 @@
+         return
+     given = dict(planner.starting(request)) | entrance.carried(final)
+     await _proposing(graphs, thread, given, chat)
++
++
++async def _adapting(
++    graphs: Graphs, thread: str, final: Mapping[str, Any], chat: Chat
++) -> None:
++    """The planner, asked for today's workout adapted from the mesocycle's, in the user's words."""
++    said = entrance.words(final)
++    await _starting(
++        graphs, thread, final, chat, lambda: _on_the_mesocycle(plans.adaptation_requested, said)
++    )
++
++
++async def _changing(
++    graphs: Graphs, thread: str, final: Mapping[str, Any], chat: Chat
++) -> None:
++    """The planner, asked to rewrite the mesocycle for the cycles left, in the user's words."""
++    said = entrance.words(final)
++    await _starting(
++        graphs, thread, final, chat, lambda: _on_the_mesocycle(plans.change_requested, said)
++    )
++
++
++async def _starting(
++    graphs: Graphs,
++    thread: str,
++    final: Mapping[str, Any],
++    chat: Chat,
++    assembled: Callable[[], plans.Request | plans.MesocycleRequest],
++) -> None:
++    """A planner run on a request read off the mesocycle, or the state that stops it, as `_planning` does."""
++    try:
++        request = await asyncio.to_thread(assembled)
++    except tools.ToolFailure as state:
++        logger.warning("%s cannot plan: %s", thread, state, exc_info=True)
++        await chat.say(BLOCKED)
++        return
++    given = dict(planner.starting(request)) | entrance.carried(final)
++    await _proposing(graphs, thread, given, chat)
++
++
++def _on_the_mesocycle(
++    assemble: Callable[..., plans.Request | plans.MesocycleRequest], said: Sequence[str]
++) -> plans.Request | plans.MesocycleRequest:
++    """An adaptation's or a change's request, off the functions `trainer plan` uses."""
++    with tools.reported(), tools.opened() as connection:
++        return assemble(connection, date.today().isoformat(), said=said)
+ 
+ 
+ async def _proposing(graphs: Graphs, thread: str, given: Any, chat: Chat) -> None:
+@@ -1089,6 +1139,7 @@
+ LAST_UNKNOWN = " · ultimo carico: non lo so"
+ SERVED = "*Allenamento {slot} di {slots}* · ciclo {cycle} di {cycles}"
+ MESOCYCLE = "*Mesociclo* · {cycles} cicli"
++CHANGED = "*Mesociclo cambiato* · {cycles} cicli da questo"
+ SLOT = "*Allenamento {slot} di {slots}* · {groups}"
+ SAID_NO = "  ⚠️ avevi detto di no: {why}"
+ WHY = "_{reason}_"
+@@ -1113,8 +1164,9 @@
+     """The whole mesocycle as the chat shows it: the cycles and why, then one workout per slot."""
+     from telegram.helpers import escape_markdown
+ 
++    heading = MESOCYCLE if request.changing is None else CHANGED
+     parts = [
+-        MESOCYCLE.format(cycles=offered.cycles),
++        heading.format(cycles=offered.cycles),
+         WHY.format(reason=escape_markdown(offered.why, version=2)),
+     ]
+     for slot, (workout, asked) in enumerate(
+--- a/src/trainer/coach/checkpoints.py
++++ b/src/trainer/coach/checkpoints.py
+@@ -44,6 +44,8 @@
+     plans.MesocycleRequest,
+     plans.MesocycleRefusal,
+     plans.Mesocycle,
++    plans.Adaptation,
++    plans.Change,
+     logs.PerformedWorkout,
+     Exclusion,
+ )
+@@ -58,7 +60,8 @@
+ `PlannerState` holds a `Request`, a tuple of `Violation`s per refusal and a
+ `WorkoutPlan`; `LoggerState` holds a `PerformedWorkout`. `Exclusion` and `Refusal` travel *inside* the request -- `turn`
+ folds today's standing exclusions into it before the model is called, and
+-every plan the negotiation turned down rides in it from ADR-0007 on -- and a
++every plan the negotiation turned down rides in it from ADR-0007 on, as does
++the `Adaptation` or `Change` an adaptation or a change carries -- and a
+ dataclass keeps its field values as objects rather than flattening them.
+ 
+ The plan's nested models -- `PlanBlock`, `PlanItem`, `Prescription` -- are not
+--- a/src/trainer/coach/entrance.py
++++ b/src/trainer/coach/entrance.py
+@@ -61,6 +61,41 @@
+     raise AssertionError("the graph answers plan_mesocycle; nothing calls it")
+ 
+ 
++def adapt_today() -> str:
++    """Plan today's workout from their mesocycle's, under what is different today,
++    and leave the mesocycle as it is.
++
++    Call this when today is the exception: less time, equipment missing,
++    something to leave out just today. What they wrote reaches the planner
++    exactly as they typed it, and which workout is today's is read for you,
++    so this takes no arguments.
++
++    What comes back says whether there is a workout to adapt. When there is,
++    the planner has started and the adapted workout arrives in the chat by
++    itself: say you are on it, and nothing about what will be in it.
++
++    The body is never run. The graph answers this call by starting the planner.
++    """
++    raise AssertionError("the graph answers adapt_today; nothing calls it")
++
++
++def change_mesocycle() -> str:
++    """Rewrite their mesocycle for the cycles left, the way they asked.
++
++    Call this when they want the mesocycle itself different from now on: an
++    exercise gone for good, something added, a different emphasis. What they
++    wrote reaches the planner exactly as they typed it, and the mesocycle is
++    read for you, so this takes no arguments.
++
++    What comes back says whether there is a mesocycle to change. When there
++    is, the planner has started and the rewritten mesocycle arrives in the chat
++    by itself: say you are on it, and nothing about what will be in it.
++
++    The body is never run. The graph answers this call by starting the planner.
++    """
++    raise AssertionError("the graph answers change_mesocycle; nothing calls it")
++
++
+ def log_workout() -> str:
+     """Record the workout the user has just described, in their own words.
+ 
+@@ -78,12 +113,20 @@
+ TODAYS_WORKOUT = todays_workout.__name__
+ PLAN_MESOCYCLE = plan_mesocycle.__name__
+ LOG_WORKOUT = log_workout.__name__
+-
+-HANDOFFS = (todays_workout, plan_mesocycle, log_workout)
++ADAPT_TODAY = adapt_today.__name__
++CHANGE_MESOCYCLE = change_mesocycle.__name__
++
++HANDOFFS = (todays_workout, plan_mesocycle, adapt_today, change_mesocycle, log_workout)
+ """What the entrance hands on, on the same surface as the reads (ADR-0006, item 2)."""
+ 
+-CARRIED = (PLAN_MESOCYCLE, LOG_WORKOUT)
++CARRIED = (PLAN_MESOCYCLE, ADAPT_TODAY, CHANGE_MESOCYCLE, LOG_WORKOUT)
+ """The handoffs a subgraph carries on; the run of any other ends with the entrance's turn."""
++
++ON_THE_MESOCYCLE = (ADAPT_TODAY, CHANGE_MESOCYCLE)
++"""The handoffs that start only when today's workout can be read off a mesocycle."""
++
++QUOTED = 3
++"""At most this many of the user's latest messages reach the planner as their words."""
+ 
+ SERVING = (
+     "Today's workout is read off their mesocycle and goes into the chat right "
+@@ -106,6 +149,17 @@
+         "The planner has started on a mesocycle. Tell the user you are putting "
+         "it together and that it will arrive shortly. You have not seen it, so "
+         "say nothing about what is in it."
++    ),
++    ADAPT_TODAY: (
++        "The planner has started on today's workout, adapted from their "
++        "mesocycle; the mesocycle stays as it is. Tell the user you are "
++        "adapting today's and that it will arrive shortly. You have not seen "
++        "it, so say nothing about what is in it."
++    ),
++    CHANGE_MESOCYCLE: (
++        "The planner has started rewriting their mesocycle for the cycles "
++        "left. Tell the user you are changing it and that the new one will "
++        "arrive shortly. You have not seen it, so say nothing about what is in it."
+     ),
+     LOG_WORKOUT: (
+         "The logger has started reading what they wrote. Tell them you are "
+@@ -162,6 +216,13 @@
+ What a turn asks of you:
+ 
+ - They want something to train, now or today: call `todays_workout`.
++- They want today's workout, but today is different -- less time, equipment
++  missing, something to leave out just today: call `adapt_today`. Their
++  mesocycle stays as it is.
++- They want the mesocycle itself different from now on -- an exercise gone
++  for good, something added: call `change_mesocycle`.
++- When you cannot tell whether they mean just today or from now on, ask them
++  which, in one short question, and call nothing until they answer.
+ - They ask for a new mesocycle, or say yes when you offered one: call
+   `plan_mesocycle`.
+ - They are telling you about training they have already done: call
+@@ -282,6 +343,9 @@
+     handoff: str
+     """Which subgraph this turn reached for, and empty when it answered itself."""
+ 
++    carrying: str
++    """The handoff a subgraph carries this run on, and empty when the run ends with this turn."""
++
+     answer: str
+     """What goes into the chat. The model's sentence, never a constant."""
+ 
+@@ -309,6 +373,7 @@
+         "timings": [],
+         "relaying": "",
+         "handoff": "",
++        "carrying": "",
+         "answer": "",
+     }
+ 
+@@ -414,27 +479,34 @@
+         reply = state["messages"][-1]
+         assert isinstance(reply, AIMessage)
+         taken = ""
++        carrying = ""
+         answers: list[AnyMessage] = []
+         spent = 0
+         for call in reply.tool_calls:
+-            if call["name"] not in HANDED:
++            name = call["name"]
++            if name not in HANDED:
+                 spent += 1
+                 answers.append(_answer(call, offered))
+                 continue
+-            said = (
+-                ONE_AT_A_TIME
+-                if taken
+-                else looked_up()
+-                if call["name"] == TODAYS_WORKOUT
+-                else STARTED[call["name"]]
+-            )
+-            taken = taken or call["name"]
+-            answers.append(
+-                ToolMessage(said, tool_call_id=answered(call), name=call["name"])
+-            )
++            if taken:
++                said = ONE_AT_A_TIME
++            elif name == TODAYS_WORKOUT:
++                said = looked_up()
++            elif name in ON_THE_MESOCYCLE:
++                # Nothing to adapt or change without a running mesocycle, and
++                # the model is told so in the words `todays_workout` gets.
++                reading = looked_up()
++                said = STARTED[name] if reading == SERVING else reading
++                carrying = name if reading == SERVING else ""
++            else:
++                said = STARTED[name]
++                carrying = name
++            taken = taken or name
++            answers.append(ToolMessage(said, tool_call_id=answered(call), name=name))
+         return {
+             "messages": answers,
+             "handoff": taken,
++            "carrying": carrying,
+             "spent": state.get("spent", 0) + spent,
+         }
+ 
+@@ -443,7 +515,7 @@
+         reply = state["messages"][-1]
+         said = reply.text.strip() if isinstance(reply, AIMessage) else ""
+         decided: dict[str, Any] = {"answer": said}
+-        if state.get("handoff") not in CARRIED:
++        if state.get("carrying") not in CARRIED:
+             decided.update(
+                 records.closing({**state, **decided}, records.DONE, budget, archive)
+             )
+@@ -472,6 +544,25 @@
+ 
+ 
+ HANDED = {handoff.__name__ for handoff in HANDOFFS}
++
++
++def words(final: Mapping[str, Any]) -> tuple[str, ...]:
++    """What the user wrote since the last handoff before this turn, exactly as typed, oldest first."""
++    # Not only the last message: after a question, the request is the one before the answer.
++    said: list[str] = []
++    for message in reversed(final.get("messages", [])):
++        if isinstance(message, HumanMessage):
++            if message.name is None:
++                said.append(message.text)
++            if len(said) == QUOTED:
++                break
++        elif (
++            said
++            and isinstance(message, AIMessage)
++            and any(call["name"] in HANDED for call in message.tool_calls)
++        ):
++            break
++    return tuple(reversed(said))
+ 
+ 
+ def reading_today() -> str:
+--- a/src/trainer/coach/planner.py
++++ b/src/trainer/coach/planner.py
+@@ -196,6 +196,8 @@
+             '{"exercise_id": "...", "why": "..."}. The field is `why`; '
+             "`reason` belongs to a block. Proposing one silently is rejected."
+         )
++    if request.adapting is not None:
++        lines.append(adapting(request.adapting))
+     if request.refusals:
+         lines.append(turned_down(request.refusals))
+         lines.append(
+@@ -205,6 +207,26 @@
+         )
+     lines.append("Plan the workout.")
+     return "\n".join(lines)
++
++
++def adapting(adaptation: plans.Adaptation) -> str:
++    """Today's slot of the mesocycle and what the user said about today, as the model reads them."""
++    lines = [
++        f"This adapts workout {adaptation.slot} of their mesocycle to today. "
++        "The mesocycle has it as:\n"
++        + adaptation.starting_point.model_dump_json(indent=1),
++        "Start from it and change what today needs and nothing else. The "
++        "mesocycle stays as it is: this is today's workout only.",
++    ]
++    lines.extend(_quoted(adaptation.said, "About today they wrote"))
++    return "\n".join(lines)
++
++
++def _quoted(said: Sequence[str], heading: str) -> list[str]:
++    """The user's own words, exactly as typed, under a heading."""
++    if not said:
++        return []
++    return [f"{heading}, exactly:", *(f"> {line}" for line in said)]
+ 
+ 
+ def mesocycle_brief(request: plans.MesocycleRequest) -> str:
+@@ -233,6 +255,8 @@
+             + ", ".join(first.preferences)
+             + ". Leave them out, or add a row to that workout's `despite`."
+         )
++    if request.changing is not None:
++        lines.append(changing(request.changing))
+     if request.refusals:
+         lines.append(
+             f"You have proposed {len(request.refusals)} mesocycle(s) already and "
+@@ -256,6 +280,20 @@
+                 lines.append(f"They said: {refused.because}")
+         lines.append("Propose a different one, and do not argue the last.")
+     lines.append("Plan the mesocycle.")
++    return "\n".join(lines)
++
++
++def changing(change: plans.Change) -> str:
++    """The mesocycle being changed and what the user asked, as the model reads them."""
++    lines = [
++        "This rewrites the mesocycle they are following, which is:\n"
++        + change.current.model_dump_json(indent=1),
++        f"They are in cycle {change.cycle} of {change.current.cycles}. Change "
++        "what they asked for and keep the rest. Here `cycles` is how many "
++        "cycles the rewrite runs from this one on, this one included; the "
++        "cycles already done stay counted.",
++    ]
++    lines.extend(_quoted(change.said, "The change they asked for, in their words"))
+     return "\n".join(lines)
+ 
+ 
+@@ -726,7 +764,10 @@
+         """
+         accepted_plan = state["plan"]
+         assert accepted_plan is not None, "nothing is written without a plan"
++        request = state["request"]
+         if isinstance(accepted_plan, plans.Mesocycle):
++            assert isinstance(request, plans.MesocycleRequest)
++            changed = request.changing
+             with tools.reported(), tools.opened() as connection:
+                 kept = mesocycles.record_mesocycle(
+                     connection,
+@@ -742,21 +783,31 @@
+                     cycles=accepted_plan.cycles,
+                     why=accepted_plan.why,
+                     on=date.today().isoformat(),
++                    continuing=None if changed is None else changed.mesocycle,
+                 )
+             return {"mesocycle": kept} | closed(
+                 {**state, "mesocycle": kept}, records.ACCEPTED
+             )
++        assert isinstance(request, plans.Request)
++        blocks = tuple(
++            workouts.PrescribedBlock(block=costed, reason=shape.reason)
++            for shape, costed in zip(
++                accepted_plan.blocks, plans.to_blocks(accepted_plan), strict=True
++            )
++        )
+         with tools.reported(), tools.opened() as connection:
+-            written = workouts.record_prescribed(
+-                connection,
+-                tuple(
+-                    workouts.PrescribedBlock(block=costed, reason=shape.reason)
+-                    for shape, costed in zip(
+-                        accepted_plan.blocks, plans.to_blocks(accepted_plan), strict=True
+-                    )
+-                ),
+-                on=date.today().isoformat(),
+-            )
++            if request.adapting is None:
++                written = workouts.record_prescribed(
++                    connection, blocks, on=date.today().isoformat()
++                )
++            else:
++                written = mesocycles.record_adapted(
++                    connection,
++                    blocks,
++                    date.today().isoformat(),
++                    mesocycle=request.adapting.mesocycle,
++                    slot=request.adapting.slot,
++                )
+         return {"workout": written} | closed(
+             {**state, "workout": written}, records.ACCEPTED
+         )
+--- a/src/trainer/engine/mesocycles.py
++++ b/src/trainer/engine/mesocycles.py
+@@ -36,6 +36,7 @@
+     cycles: int,
+     why: str,
+     on: str,
++    continuing: int | None = None,
+ ) -> int:
+     """Keep an accepted mesocycle, end the one it replaces, and return its id.
+ 
+@@ -52,13 +53,29 @@
+         performed = connection.execute(
+             "SELECT COUNT(*) FROM workouts WHERE state = 'performed'"
+         ).fetchone()[0]
++        after, total = performed, cycles
++        if continuing is not None:
++            # A change keeps the count of the one it rewrites, and its
++            # `cycles` run from the current cycle on.
++            replaced = connection.execute(
++                "SELECT accepted_after FROM mesocycles WHERE id = ? AND ended_on IS NULL",
++                (continuing,),
++            ).fetchone()
++            if replaced is None:
++                raise MesocycleError(
++                    f"mesocycle {continuing} is no longer the active one, so there "
++                    f"is nothing for this change to continue; {ASK_FOR_ONE}"
++                )
++            after = int(replaced["accepted_after"])
++            total = (performed - after) // len(slots) + cycles
++        _take_back_todays_serving(connection, performed)
+         connection.execute(
+             "UPDATE mesocycles SET ended_on = ? WHERE ended_on IS NULL", (on,)
+         )
+         cursor = connection.execute(
+             "INSERT INTO mesocycles (accepted_on, accepted_after, cycles, why) "
+             "VALUES (?, ?, ?, ?)",
+-            (on, performed, cycles, why),
++            (on, after, total, why),
+         )
+         assert cursor.lastrowid is not None  # an INSERT always has one
+         mesocycle_id = cursor.lastrowid
+@@ -73,6 +90,17 @@
+             pass
+         raise
+     return mesocycle_id
++
++
++def _take_back_todays_serving(connection: sqlite3.Connection, performed: int) -> None:
++    """Delete the active mesocycle's serving for today while it is still only prescribed."""
++    # Whatever replaces it is served instead; left, the volume deficit counts both.
++    connection.execute(
++        "DELETE FROM workouts WHERE state = 'prescribed' AND id IN ("
++        "SELECT s.workout_id FROM served AS s JOIN mesocycles AS m ON m.id = s.mesocycle_id "
++        "WHERE m.ended_on IS NULL AND s.served_after = ?)",
++        (performed,),
++    )
+ 
+ 
+ def _write_block(
+@@ -203,6 +231,15 @@
+         ).fetchone()
+         if row is not None:
+             workout_id = int(row["workout_id"])
++            # What was served, which an adaptation makes differ from the slot.
++            found = Today(
++                mesocycle=found.mesocycle,
++                slot=found.slot,
++                slots=found.slots,
++                cycle=found.cycle,
++                cycles=found.cycles,
++                blocks=workouts.prescribed(connection, workout_id),
++            )
+         else:
+             workout_id = workouts.write_prescribed(connection, found.blocks, on)
+             connection.execute(
+@@ -218,3 +255,47 @@
+             pass
+         raise
+     return found, workout_id
++
++
++def record_adapted(
++    connection: sqlite3.Connection,
++    blocks: Sequence[workouts.PrescribedBlock],
++    on: str,
++    *,
++    mesocycle: int,
++    slot: int,
++) -> int:
++    """Prescribe today's adapted workout as its slot's serving, replacing any earlier one, and return its id."""
++    if not blocks:
++        raise workouts.WorkoutError("a workout is at least one block")
++    duration.check_plan([prescribed.block for prescribed in blocks])
++
++    connection.execute("BEGIN IMMEDIATE")
++    try:
++        found = today(connection)
++        if (found.mesocycle, found.slot) != (mesocycle, slot):
++            raise MesocycleError(
++                f"today is workout {found.slot} of mesocycle {found.mesocycle}, and "
++                f"this adaptation was planned for workout {slot} of mesocycle "
++                f"{mesocycle}; ask for today's workout again"
++            )
++        performed = state.rotation(connection).performed
++        _take_back_todays_serving(connection, performed)
++        connection.execute(
++            "DELETE FROM served WHERE mesocycle_id = ? AND served_after = ?",
++            (mesocycle, performed),
++        )
++        workout_id = workouts.write_prescribed(connection, blocks, on)
++        connection.execute(
++            "INSERT INTO served (workout_id, mesocycle_id, slot, served_after) "
++            "VALUES (?, ?, ?, ?)",
++            (workout_id, mesocycle, slot, performed),
++        )
++        connection.execute("COMMIT")
++    except Exception:
++        try:
++            connection.execute("ROLLBACK")
++        except sqlite3.Error:
++            pass
++        raise
++    return workout_id
+--- a/src/trainer/plan.py
++++ b/src/trainer/plan.py
+@@ -13,7 +13,7 @@
+ 
+ from trainer.engine import admissible, budget, catalog, config, constraints, duration
+ from trainer.engine import exclusions as exclusion_state
+-from trainer.engine import state, workouts
++from trainer.engine import mesocycles, state, workouts
+ from trainer.engine.exclusions import Exclusion
+ 
+ 
+@@ -264,6 +264,33 @@
+     """Every plan this negotiation has already turned down, oldest first. The
+     new one has to differ from each of them; how is the agent's business."""
+ 
++    adapting: Adaptation | None = None
++    """Today's slot of the mesocycle this workout adapts, when it adapts one."""
++
++
++@dataclass(frozen=True)
++class Adaptation:
++    """Today's slot of the active mesocycle, the starting point of today's workout (ADR-0008 item 6)."""
++
++    mesocycle: int
++    slot: int
++    starting_point: WorkoutPlan
++    said: tuple[str, ...] = ()
++    """What the user wrote asking for it, exactly as typed, oldest first."""
++
++
++@dataclass(frozen=True)
++class Change:
++    """The active mesocycle and what the user wants changed in it (ADR-0008 item 6)."""
++
++    mesocycle: int
++    current: Mesocycle
++    cycle: int
++    """The cycle the rotation is in; the rewrite runs from this one on."""
++
++    said: tuple[str, ...] = ()
++    """What the user wrote asking for it, exactly as typed, oldest first."""
++
+ 
+ @dataclass(frozen=True)
+ class MesocycleRefusal:
+@@ -280,6 +307,8 @@
+ 
+     slots: tuple[Request, ...]
+     refusals: tuple[MesocycleRefusal, ...] = ()
++    changing: Change | None = None
++    """The active mesocycle this one rewrites for the cycles left, when it is a change."""
+ 
+ 
+ def mesocycle_turned_down(
+@@ -409,6 +438,50 @@
+             ).request
+             for slot in range(1, declared.cycle_length + 1)
+         )
++    )
++
++
++def adaptation_requested(
++    connection: sqlite3.Connection,
++    today: str,
++    asked: Asked = Asked(),
++    said: Sequence[str] = (),
++) -> Request:
++    """Today's request for the mesocycle's slot, starting from that slot's workout."""
++    found = mesocycles.today(connection)
++    request = requested(
++        connection, today, dataclasses.replace(asked, workout=found.slot, groups=())
++    ).request
++    return dataclasses.replace(
++        request,
++        adapting=Adaptation(
++            mesocycle=found.mesocycle,
++            slot=found.slot,
++            starting_point=from_prescribed(found.blocks),
++            said=tuple(said),
++        ),
++    )
++
++
++def change_requested(
++    connection: sqlite3.Connection, today: str, said: Sequence[str] = ()
++) -> MesocycleRequest:
++    """Every slot's request, carrying the active mesocycle to rewrite and what the user said."""
++    found = mesocycles.today(connection)
++    kept = mesocycles.active(connection)
++    assert kept is not None, "`today` found a slot, so a mesocycle is active"
++    return dataclasses.replace(
++        mesocycle_requested(connection, today),
++        changing=Change(
++            mesocycle=kept.id,
++            current=Mesocycle(
++                workouts=[from_prescribed(slot) for slot in kept.slots],
++                cycles=kept.cycles,
++                why=kept.why,
++            ),
++            cycle=found.cycle,
++            said=tuple(said),
++        ),
+     )
+ 
+ 
+--- a/tests/test_bot.py
++++ b/tests/test_bot.py
+@@ -24,7 +24,7 @@
+ 
+ from langgraph.checkpoint.memory import InMemorySaver
+ 
+-from conftest import enrich
++from conftest import enrich, make_exercise
+ from trainer import tools
+ from trainer import plan as plans
+ from trainer import tools
+@@ -33,12 +33,15 @@
+ from test_planner import (
+     BARBELL_45,
+     CATALOG,
++    LUNGES,
++    NO_LUNGES,
+     PATTERNS,
+     SCRIPTED,
+     STAND_IN,
+     Scripted,
+     calling,
+     graph_of,
++    kept_from,
+     mesocycle_of,
+     plan_of,
+ )
+@@ -2023,6 +2026,10 @@
+ # -- the report, in the chat ---------------------------------------------------
+ 
+ 
++RETEST = (date.today() + timedelta(days=42)).isoformat()
++"""A retest date still ahead of the day the bot reads off the clock."""
++
++
+ def reporting(log: coach_logger.Logger) -> bot.Graphs:
+     """The three graphs, with a chat whose every message is a report."""
+     return graphs_of(front=Talking(handoff=entrance.LOG_WORKOUT), log=log)
+@@ -2083,7 +2090,7 @@
+     confirmed before anything writes it (ADR-0004)."""
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, RETEST), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2102,7 +2109,7 @@
+ ) -> None:
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, RETEST), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2123,7 +2130,7 @@
+     prompted it is still on the row."""
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, RETEST), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2141,7 +2148,7 @@
+ ) -> None:
+     identifier = prescribe(catalogued)
+     graphs = reporting(
+-        logger_graph_of(proposing(identifier), checkpointer=InMemorySaver())
++        logger_graph_of(proposing(identifier, RETEST), checkpointer=InMemorySaver())
+     )
+     coach = turns_of(graphs)
+     watched = Channels()
+@@ -2369,3 +2376,146 @@
+     assert "2 cicli" in text
+     assert len(buttons) == len(bot.MESOCYCLE_BUTTONS)
+     assert mesocycles.active(catalogued) is None
++
++
++# -- an adaptation and a change, from the chat (ADR-0008 item 6) ---------------
++
++
++def accepting(graphs: bot.Graphs, offers: Sequence[tuple[str, Sequence[tuple[str, str]]]]) -> list[str]:
++    """Tap *Va bene* on the one thing offered; what the chat was told after."""
++    ((_, buttons),) = offers
++    kept = next(data for data, _ in buttons if bot.tap_of(data).action == bot.KEPT)  # type: ignore[union-attr]
++    said, say = spoken()
++    asyncio.run(turns_of(graphs).tapped(OWNER, CHAT, kept, channel(say, offered()[1])))
++    return said
++
++
++def a_cycle_performed(connection: sqlite3.Connection) -> None:
++    """Every slot served and performed once."""
++    for _ in range(2):
++        _, served = mesocycles.record_served(connection, date.today().isoformat())
++        workouts.record_performed(
++            connection,
++            (
++                workouts.PerformedBlock(
++                    items=(
++                        workouts.PerformedItem(
++                            exercise_id="Barbell_Squat", unit="reps", amount=8,
++                            amount_source="reported",
++                        ),
++                    ),
++                    rounds=3, rounds_source="reported", rest=120, rest_source="reported",
++                ),
++            ),
++            on=date.today().isoformat(),
++            report="fatto",
++            workout_id=served,
++        )
++
++
++def test_only_thirty_minutes_today_is_adapted_and_the_mesocycle_is_unchanged(
++    catalogued: sqlite3.Connection, declared: Path
++) -> None:
++    kept_from(catalogued, A_MESOCYCLE)
++    before = mesocycles.active(catalogued)
++    graph = graph_of(
++        Scripted(documents=[plan_of("Barbell_Squat", rounds=2)]), checkpointer=InMemorySaver()
++    )
++    graphs = graphs_of(graph, front=Talking(handoff=entrance.ADAPT_TODAY))
++
++    offers = asking(graphs, "solo 30 minuti oggi").offers
++
++    ((text, buttons),) = offers
++    assert "Barbell Squat" in text
++    assert [label for _, label in buttons] == [label for _, label in bot.BUTTONS]
++    asked = graph.get_state(planning_on()).values["request"]
++    assert list(asked.adapting.said) == ["solo 30 minuti oggi"], "exactly as typed"
++    assert accepting(graphs, offers) == [entrance.PRESCRIBED]
++    assert mesocycles.active(catalogued) == before
++
++
++def test_asked_again_after_an_adaptation_it_serves_the_adapted_workout(
++    catalogued: sqlite3.Connection, declared: Path
++) -> None:
++    kept_from(catalogued, A_MESOCYCLE)
++    graph = graph_of(
++        Scripted(documents=[plan_of("Barbell_Squat", rounds=2)]), checkpointer=InMemorySaver()
++    )
++    graphs = graphs_of(graph, front=Talking(handoff=entrance.ADAPT_TODAY))
++    accepting(graphs, asking(graphs, "solo 30 minuti oggi").offers)
++
++    ((served, _),) = asking(
++        graphs_of(graph, front=Talking(handoff=entrance.TODAYS_WORKOUT))
++    ).offers
++
++    assert "2 giri" in served and "3 giri" not in served
++    assert len(workout_rows(catalogued)) == 1
++
++
++def test_no_more_lunges_is_a_change_that_continues_the_cycle_count(
++    catalogued: sqlite3.Connection, declared: Path
++) -> None:
++    catalog.import_exercises(
++        catalogued,
++        (
++            *CATALOG,
++            make_exercise(id="Barbell_Lunge", name="Barbell Lunge", primary_muscles=("quadriceps",)),
++        ),
++    )
++    enrich(catalogued, {"Barbell_Lunge": ("lunge", "hip, knee, ankle", "yes", "medium", 2)})
++    old = kept_from(catalogued, LUNGES)
++    a_cycle_performed(catalogued)
++    graph = graph_of(Scripted(documents=[NO_LUNGES]), checkpointer=InMemorySaver())
++    graphs = graphs_of(graph, front=Talking(handoff=entrance.CHANGE_MESOCYCLE))
++
++    offers = asking(graphs, "basta affondi").offers
++
++    ((text, buttons),) = offers
++    assert "Mesociclo cambiato" in text and "Barbell Lunge" not in text
++    assert [label for _, label in buttons] == [label for _, label in bot.MESOCYCLE_BUTTONS]
++    assert accepting(graphs, offers) == [entrance.KEPT]
++    kept = mesocycles.active(catalogued)
++    assert kept is not None and kept.id != old
++    named = {item.exercise_id for slot in kept.slots for b in slot for item in b.block.items}
++    assert "Barbell_Lunge" not in named
++    assert (kept.accepted_after, kept.cycles) == (0, 1 + NO_LUNGES.cycles)
++    assert mesocycles.today(catalogued).cycle == 2
++
++
++def test_a_sentence_that_could_be_either_is_asked_about_and_the_answer_carries_it(
++    catalogued: sqlite3.Connection, declared: Path
++) -> None:
++    """Scripted: the reading is the model's. What is driven here is that a
++    question starts nothing, and that the planner then gets both messages."""
++    kept_from(catalogued, A_MESOCYCLE)
++    graph = graph_of(Scripted(documents=[A_MESOCYCLE]), checkpointer=InMemorySaver())
++    front = Talking(
++        handoff=entrance.CHANGE_MESOCYCLE, turns=[AIMessage(content="Solo oggi o d'ora in poi?")]
++    )
++    graphs = graphs_of(graph, front=front)
++
++    first = asking(graphs, "niente squat")
++    assert first.said == ["Solo oggi o d'ora in poi?"] and first.offers == []
++    assert graph.get_state(planning_on()).values == {}, "the planner ran"
++
++    asking(graphs, "d'ora in poi")
++
++    asked = graph.get_state(planning_on()).values["request"]
++    assert list(asked.changing.said) == ["niente squat", "d'ora in poi"]
++
++
++def test_with_no_mesocycle_there_is_nothing_to_adapt_and_nothing_runs(
++    catalogued: sqlite3.Connection, declared: Path
++) -> None:
++    graph = graph_of(Scripted(), checkpointer=InMemorySaver())
++    graphs = graphs_of(graph, front=Talking(handoff=entrance.ADAPT_TODAY))
++
++    watched = asking(graphs, "solo 30 minuti oggi")
++
++    told = graphs.entrance.get_state(
++        {"configurable": {"thread_id": bot.thread_for(CHAT)}}
++    ).values["messages"]
++    assert entrance.NO_MESOCYCLE in [message.text for message in told]
++    assert watched.said == [SAYS] and watched.offers == []
++    assert graph.get_state(planning_on()).values == {}
++    assert workout_rows(catalogued) == []
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -3989,3 +3989,78 @@
+ 
+     assert result.exit_code == 2
+     assert "asks no model" in result.output
++
++
++def test_plan_with_a_time_adapts_todays_slot_and_leaves_the_mesocycle(
++    runner: CliRunner,
++    enriched: Path,
++    declared_training: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """ADR-0008 item 6: the adapted workout is today's serving, so asking
++    again serves it and not the slot as the mesocycle has it."""
++    from test_planner import plan_of
++
++    from trainer.engine import mesocycles
++
++    kept_mesocycle(enriched, declared_training)
++    with closing(database.connect(enriched)) as connection:
++        before = mesocycles.active(connection)
++    model = scripted_graph(monkeypatch, raw=[plan_of("Barbell_Squat", rounds=2).model_dump_json()])
++
++    result = runner.invoke(main, ["plan", "--time", "30"])
++
++    assert result.exit_code == 0, result.output
++    assert "adapting: workout 1 of mesocycle" in result.output
++    assert result.output.isascii()
++    briefed = "\n".join(message.text for message in model.seen[0])
++    assert "adapts workout 1 of their mesocycle" in briefed
++    with closing(database.connect(enriched)) as connection:
++        assert mesocycles.active(connection) == before
++        found, served = mesocycles.record_served(connection, "2026-09-03")
++    assert found.blocks[0].block.rounds == 2
++    assert [row["state"] for row in workout_rows(enriched)].count("prescribed") == 1
++    assert served == workout_rows(enriched)[-1]["id"]
++
++
++def test_plan_with_a_time_on_a_finished_mesocycle_says_why_it_is_not_adapting(
++    runner: CliRunner,
++    enriched: Path,
++    declared_training: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    from test_planner import LEGS_AND_SHOULDERS, plan_of
++
++    kept_mesocycle(enriched, declared_training)
++    declared_training.write_text(
++        LEGS_AND_SHOULDERS.replace("cycle_length = 2", "cycle_length = 3").replace(
++            'split = [["legs"], ["shoulders"]]', 'split = [["legs"], ["shoulders"], ["legs"]]'
++        ),
++        encoding="utf-8",
++    )
++    scripted_graph(monkeypatch, raw=[plan_of("Barbell_Squat").model_dump_json()])
++
++    result = runner.invoke(main, ["plan", "--time", "30"])
++
++    assert result.exit_code == 0, result.output
++    assert "not adapting: the split in training.toml has 3 workouts" in result.output
++    assert "planning one workout from nothing" in result.output
++
++
++def test_plan_naming_a_group_still_plans_from_nothing(
++    runner: CliRunner,
++    enriched: Path,
++    declared_training: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    from test_planner import plan_of
++
++    kept_mesocycle(enriched, declared_training)
++    model = scripted_graph(monkeypatch, raw=[plan_of("Barbell_Squat").model_dump_json()])
++
++    result = runner.invoke(main, ["plan", "--group", "legs"])
++
++    assert result.exit_code == 0, result.output
++    assert "adapting" not in result.output
++    briefed = "\n".join(message.text for message in model.seen[0])
++    assert "of their mesocycle" not in briefed
+--- a/tests/test_entrance.py
++++ b/tests/test_entrance.py
+@@ -446,3 +446,88 @@
+     answered = [m for m in final["messages"] if isinstance(m, ToolMessage)]
+     assert answered[-1].text == entrance.SPENT
+     assert final["answer"] == "ok"
++
++
++# -- an adaptation and a change (ADR-0008 item 6) ------------------------------
++
++
++def test_the_prompt_tells_an_adaptation_from_a_change_and_asks_when_it_cannot() -> None:
++    """The model's reading and never a keyword rule: what it is given is the
++    difference, and what to do when the words do not settle it."""
++    assert entrance.ADAPT_TODAY in entrance.TALKING
++    assert entrance.CHANGE_MESOCYCLE in entrance.TALKING
++    assert "cannot tell whether they mean just today or from now on" in entrance.TALKING
++
++
++@pytest.mark.parametrize("handoff", [entrance.ADAPT_TODAY, entrance.CHANGE_MESOCYCLE])
++def test_with_a_mesocycle_running_the_planner_carries_the_run_on(
++    connection: sqlite3.Connection, tmp_path: Path, handoff: str
++) -> None:
++    model = Scripted(turns=[calling(handoff), says("Ci penso.")])
++
++    final = graph_of(model, archive=tmp_path, today=lambda: entrance.SERVING).invoke(
++        entrance.heard("solo 30 minuti oggi")
++    )
++
++    assert (final["handoff"], final["carrying"]) == (handoff, handoff)
++    told = [m.text for m in final["messages"] if isinstance(m, ToolMessage)]
++    assert told == [entrance.STARTED[handoff]]
++    assert final["ending"] == "", "the planner carries the same run on"
++
++
++@pytest.mark.parametrize("reading", [entrance.NO_MESOCYCLE, entrance.UNREADABLE])
++@pytest.mark.parametrize("handoff", [entrance.ADAPT_TODAY, entrance.CHANGE_MESOCYCLE])
++def test_with_nothing_to_adapt_or_change_the_model_is_told_so_and_the_run_ends(
++    connection: sqlite3.Connection, tmp_path: Path, handoff: str, reading: str
++) -> None:
++    model = Scripted(turns=[calling(handoff), says("Non hai un mesociclo.")])
++
++    final = graph_of(model, archive=tmp_path, today=lambda: reading).invoke(
++        entrance.heard("basta affondi")
++    )
++
++    told = [m.text for m in final["messages"] if isinstance(m, ToolMessage)]
++    assert told == [reading]
++    assert final["carrying"] == ""
++    assert final["ending"] == records.DONE
++
++
++def test_the_words_are_everything_since_the_last_handoff_exactly_as_typed(
++    connection: sqlite3.Connection,
++) -> None:
++    """A question asked first leaves the request in the message before the answer."""
++    model = Scripted(
++        turns=[
++            calling(entrance.TODAYS_WORKOUT),
++            says("Eccolo."),
++            says("Solo oggi o d'ora in poi?"),
++            calling(entrance.CHANGE_MESOCYCLE),
++            says("Lo cambio."),
++        ]
++    )
++    graph = graph_of(model, checkpointer=InMemorySaver(), today=lambda: entrance.SERVING)
++    thread: RunnableConfig = {"configurable": {"thread_id": "one"}}
++
++    graph.invoke(entrance.heard("cosa faccio oggi?"), thread)
++    graph.invoke(entrance.heard("basta affondi"), thread)
++    final = graph.invoke(entrance.heard("d'ora in poi"), thread)
++
++    assert entrance.words(final) == ("basta affondi", "d'ora in poi")
++
++
++def test_the_words_are_at_most_the_latest_few() -> None:
++    said = [HumanMessage(f"messaggio {n}") for n in range(entrance.QUOTED + 2)]
++
++    assert entrance.words({"messages": said}) == tuple(
++        m.text for m in said[-entrance.QUOTED :]
++    )
++
++
++def test_what_the_machine_put_to_the_model_is_not_the_users_words() -> None:
++    told = [
++        HumanMessage("basta affondi"),
++        HumanMessage(entrance.RELAYING.format(situation=entrance.KEPT), name="machine"),
++        HumanMessage("d'ora in poi"),
++    ]
++
++    assert entrance.words({"messages": told}) == ("basta affondi", "d'ora in poi")
+--- a/tests/test_mesocycles.py
++++ b/tests/test_mesocycles.py
+@@ -240,3 +240,128 @@
+ 
+     with pytest.raises(mesocycles.MesocycleError, match="split"):
+         mesocycles.today(connection)
++
++
++# -- an adaptation, served as its slot -----------------------------------------
++
++
++def test_an_adapted_workout_is_the_slots_serving(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    """Asking again serves the adapted workout, never the unadapted slot beside it."""
++    identifier = accepted(connection)
++    before = mesocycles.active(connection)
++
++    adapted = mesocycles.record_adapted(
++        connection, slot("Plank", reps=None, seconds=30), TODAY, mesocycle=identifier, slot=1
++    )
++    found, served = mesocycles.record_served(connection, TODAY)
++
++    assert served == adapted
++    assert found.blocks == slot("Plank", reps=None, seconds=30), "what is shown is what was served"
++    assert connection.execute("SELECT COUNT(*) FROM workouts").fetchone()[0] == 1
++    assert mesocycles.active(connection) == before, "an adaptation leaves the mesocycle alone"
++
++
++def test_an_adaptation_after_the_slot_was_served_replaces_its_serving(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    identifier = accepted(connection)
++    _, first = mesocycles.record_served(connection, TODAY)
++
++    adapted = mesocycles.record_adapted(
++        connection, slot("Plank", reps=None, seconds=30), TODAY, mesocycle=identifier, slot=1
++    )
++
++    _, served = mesocycles.record_served(connection, TODAY)
++    assert served == adapted != first
++    assert workouts.awaiting(connection) == workouts.workout(connection, adapted)
++    assert workouts.workout(connection, first) is None, "two outstanding prescriptions for one day"
++
++
++def test_a_new_mesocycle_takes_back_todays_unperformed_serving_of_the_old(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    """Otherwise the slot served off the old one stays outstanding beside the
++    new one's, and the volume deficit counts both."""
++    old = accepted(connection)
++    _, first = mesocycles.record_served(connection, TODAY)
++
++    mesocycles.record_mesocycle(
++        connection, (slot("Plank"), slot("Barbell_Squat")), cycles=2, why="a", on=TODAY,
++        continuing=old,
++    )
++    _, second = mesocycles.record_served(connection, TODAY)
++
++    assert workouts.workout(connection, first) is None
++    assert connection.execute("SELECT COUNT(*) FROM workouts").fetchone()[0] == 1
++    assert workouts.prescribed(connection, second) == slot("Plank")
++
++
++def test_a_performed_serving_is_never_taken_back(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    accepted(connection)
++    _, first = mesocycles.record_served(connection, TODAY)
++    performed(connection, first)
++
++    accepted(connection)
++
++    assert workouts.workout(connection, first) is not None
++
++
++def test_an_adaptation_for_a_slot_that_is_no_longer_today_is_a_state(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    identifier = accepted(connection)
++    _, first = mesocycles.record_served(connection, TODAY)
++    performed(connection, first)
++
++    with pytest.raises(mesocycles.MesocycleError, match="ask for today's workout again"):
++        mesocycles.record_adapted(
++            connection, slot("Barbell_Squat"), TODAY, mesocycle=identifier, slot=1
++        )
++    assert connection.execute("SELECT COUNT(*) FROM workouts").fetchone()[0] == 1
++
++
++# -- a change, continuing the count ---------------------------------------------
++
++
++def test_a_change_keeps_the_cycles_already_done(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    """Three workouts into a two-slot mesocycle is cycle 2; two cycles from
++    here make three in all, counted from the same place."""
++    old = accepted(connection, cycles=4)
++    for _ in range(3):
++        _, served = mesocycles.record_served(connection, TODAY)
++        performed(connection, served)
++
++    new = mesocycles.record_mesocycle(
++        connection,
++        (slot("Plank", reps=None, seconds=45), slot("Barbell_Squat")),
++        cycles=2,
++        why="no more squats for now",
++        on=TODAY,
++        continuing=old,
++    )
++
++    kept = mesocycles.active(connection)
++    assert kept is not None and kept.id == new != old
++    assert (kept.accepted_after, kept.cycles) == (0, 3)
++    found = mesocycles.today(connection)
++    assert (found.cycle, found.slot) == (2, 2)
++    assert found.blocks == slot("Barbell_Squat")
++
++
++def test_a_change_to_a_mesocycle_already_replaced_is_a_state(
++    connection: sqlite3.Connection, two_slots: Path
++) -> None:
++    old = accepted(connection)
++    accepted(connection)
++
++    with pytest.raises(mesocycles.MesocycleError, match="no longer the active one"):
++        mesocycles.record_mesocycle(
++            connection, (slot("Plank"), slot("Barbell_Squat")), cycles=2, why="a", on=TODAY,
++            continuing=old,
++        )
+--- a/tests/test_planner.py
++++ b/tests/test_planner.py
+@@ -1293,3 +1293,188 @@
+     final = graph.invoke({"request": dc.asdict(two_slots)}, thread)  # type: ignore[call-overload]
+ 
+     assert final["plan"] == offered
++
++
++# -- an adaptation and a change (ADR-0008 item 6) ------------------------------
++
++
++def kept_from(connection: sqlite3.Connection, offered: plans.Mesocycle) -> int:
++    """`offered` accepted, the way `prescribe` keeps one."""
++    return mesocycles.record_mesocycle(
++        connection,
++        tuple(
++            tuple(
++                workouts.PrescribedBlock(block=block, reason=shape.reason)
++                for shape, block in zip(workout.blocks, plans.to_blocks(workout), strict=True)
++            )
++            for workout in offered.workouts
++        ),
++        cycles=offered.cycles,
++        why=offered.why,
++        on="2026-09-22",
++    )
++
++
++LEGS_THEN_SHOULDERS = mesocycle_of(
++    plan_of("Barbell_Squat", rounds=4), plan_of("Standing_Military_Press")
++)
++
++
++def test_an_adaptation_is_briefed_with_todays_slot_and_the_users_words(
++    connection: sqlite3.Connection, two_slots: plans.MesocycleRequest
++) -> None:
++    kept_from(connection, LEGS_THEN_SHOULDERS)
++    request = plans.adaptation_requested(
++        connection, "2026-09-22", said=("solo 30 minuti oggi",)
++    )
++    model = Scripted(raw=[plan_of("Barbell_Squat", rounds=2).model_dump_json()])
++    graph, thread = pausing(model)
++
++    graph.invoke(planner.starting(request), thread)
++
++    briefed = "\n".join(message.text for message in model.seen[0])
++    assert "adapts workout 1 of their mesocycle" in briefed
++    assert '"rounds": 4' in briefed, "the slot as the mesocycle has it"
++    assert "> solo 30 minuti oggi" in briefed
++    assert request.groups == ("legs",), "checked as that slot's workout"
++
++
++def test_an_accepted_adaptation_is_todays_workout_and_the_mesocycle_is_untouched(
++    connection: sqlite3.Connection, two_slots: plans.MesocycleRequest
++) -> None:
++    kept_from(connection, LEGS_THEN_SHOULDERS)
++    before = mesocycles.active(connection)
++    request = plans.adaptation_requested(connection, "2026-09-22", said=("solo 30 minuti oggi",))
++    graph, thread = pausing(Scripted(raw=[plan_of("Barbell_Squat", rounds=2).model_dump_json()]))
++    graph.invoke(planner.starting(request), thread)
++
++    final = graph.invoke(Command(resume=planner.accepted()), thread)
++
++    assert mesocycles.active(connection) == before
++    _, served = mesocycles.record_served(connection, "2026-09-22")
++    assert served == final["workout"]
++    (block,) = workouts.prescribed(connection, served)
++    assert block.block.rounds == 2
++
++
++def test_an_adaptation_turned_down_is_still_an_adaptation_and_must_differ(
++    connection: sqlite3.Connection, two_slots: plans.MesocycleRequest
++) -> None:
++    kept_from(connection, LEGS_THEN_SHOULDERS)
++    request = plans.adaptation_requested(connection, "2026-09-22", said=("solo 30 minuti oggi",))
++    first = plan_of("Barbell_Squat", rounds=2)
++    model = Scripted(
++        turns=[AIMessage(content="planned"), AIMessage(content="again"), AIMessage(content="other")],
++        raw=[first.model_dump_json(), first.model_dump_json(), plan_of("Barbell_Squat").model_dump_json()],
++    )
++    graph, thread = pausing(model)
++    graph.invoke(planner.starting(request), thread)
++
++    final = graph.invoke(Command(resume=planner.refused("ancora troppo")), thread)
++
++    assert final["request"].adapting is not None
++    assert final["plan"] == plan_of("Barbell_Squat")
++    told = "\n".join(message.text for message in model.seen[-1])
++    assert "already turned down" in told, "the same plan again was refused"
++
++
++def test_with_no_mesocycle_there_is_nothing_to_adapt_or_change(
++    connection: sqlite3.Connection, two_slots: plans.MesocycleRequest
++) -> None:
++    with pytest.raises(mesocycles.MesocycleError):
++        plans.adaptation_requested(connection, "2026-09-22")
++    with pytest.raises(mesocycles.MesocycleError):
++        plans.change_requested(connection, "2026-09-22")
++
++
++@pytest.fixture()
++def lunging(connection: sqlite3.Connection, two_slots: plans.MesocycleRequest) -> int:
++    """A catalog with a lunge beside the squat, and a mesocycle whose leg day has both."""
++    catalog.import_exercises(
++        connection,
++        (
++            *CATALOG,
++            make_exercise(id="Barbell_Lunge", name="Barbell Lunge", primary_muscles=("quadriceps",)),
++        ),
++    )
++    enrich(connection, {"Barbell_Lunge": ("lunge", "hip, knee, ankle", "yes", "medium", 2)})
++    return kept_from(connection, LUNGES)
++
++
++LUNGES = mesocycle_of(plan_of("Barbell_Lunge", "Barbell_Squat"), plan_of("Standing_Military_Press"))
++NO_LUNGES = mesocycle_of(plan_of("Barbell_Squat"), plan_of("Standing_Military_Press"), cycles=2)
++
++
++def test_a_change_is_briefed_with_the_mesocycle_and_the_users_words(
++    connection: sqlite3.Connection, lunging: int
++) -> None:
++    request = plans.change_requested(connection, "2026-09-22", said=("basta affondi",))
++    model = Scripted(raw=[NO_LUNGES.model_dump_json()])
++    graph, thread = pausing(model)
++
++    graph.invoke(planner.starting(request), thread)
++
++    briefed = "\n".join(message.text for message in model.seen[0])
++    assert "rewrites the mesocycle they are following" in briefed
++    assert "Barbell_Lunge" in briefed
++    assert "cycle 1 of 4" in briefed
++    assert "> basta affondi" in briefed
++
++
++def test_an_accepted_change_replaces_the_mesocycle_and_continues_its_count(
++    connection: sqlite3.Connection, lunging: int
++) -> None:
++    """Three workouts into it is cycle 2 of 4; two from here make three in all."""
++    old = lunging
++    for _ in range(3):
++        _, served = mesocycles.record_served(connection, "2026-09-22")
++        workouts.record_performed(
++            connection,
++            (
++                workouts.PerformedBlock(
++                    items=(
++                        workouts.PerformedItem(
++                            exercise_id="Barbell_Squat", unit="reps", amount=8,
++                            amount_source="reported",
++                        ),
++                    ),
++                    rounds=3, rounds_source="reported", rest=120, rest_source="reported",
++                ),
++            ),
++            on="2026-09-22",
++            report="squat",
++            workout_id=served,
++        )
++    request = plans.change_requested(connection, "2026-09-22", said=("basta affondi",))
++    graph, thread = pausing(Scripted(raw=[NO_LUNGES.model_dump_json()]))
++    graph.invoke(planner.starting(request), thread)
++
++    final = graph.invoke(Command(resume=planner.accepted()), thread)
++
++    kept = mesocycles.active(connection)
++    assert kept is not None and kept.id == final["mesocycle"] != old
++    assert (kept.accepted_after, kept.cycles) == (0, 3)
++    named = {item.exercise_id for slot in kept.slots for b in slot for item in b.block.items}
++    assert "Barbell_Lunge" not in named
++    assert mesocycles.today(connection).cycle == 2
++
++
++def test_a_change_turned_down_is_still_a_change(
++    connection: sqlite3.Connection, lunging: int
++) -> None:
++    request = plans.change_requested(connection, "2026-09-22", said=("basta affondi",))
++    first = NO_LUNGES
++    second = mesocycle_of(plan_of("Barbell_Squat", rounds=4), plan_of("Standing_Military_Press"))
++    model = Scripted(
++        turns=[AIMessage(content="planned"), AIMessage(content="again")],
++        raw=[first.model_dump_json(), second.model_dump_json()],
++    )
++    graph, thread = pausing(model)
++    graph.invoke(planner.starting(request), thread)
++
++    final = graph.invoke(Command(resume=planner.refused("troppo squat")), thread)
++
++    assert final["plan"] == second
++    assert final["request"].changing is not None
++    briefed = "\n".join(message.text for message in model.seen[-1])
++    assert "troppo squat" in briefed and "> basta affondi" in briefed

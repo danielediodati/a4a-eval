@@ -1,0 +1,102 @@
+--- a/README.md
++++ b/README.md
+@@ -10,6 +10,7 @@
+ - `urgency`: one of `low`, `normal`, `high`, `urgent`; enterprise customers are raised one level
+ - `summary`: a single line of at most 120 characters, shown in the agents' ticket list
+ - `respond_within_hours`: 72, 24, 8 or 1, depending on the urgency
++- `judged`: `true` only when the model gave a usable queue, urgency and summary. `false` means at least one of them is a fallback, not a verdict (`general`, `normal` or the subject as summary), so the ticket should be read by a person first.
+ 
+ Anything the model answers outside these lists is replaced by `general` and `normal`. A ticket with neither subject nor body raises `ValueError`.
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -42,19 +42,27 @@
+     ))
+     fields = _parse_fields(answer)
+ 
+-    queue = _choice(fields.get("queue"), QUEUES, "general")
+-    urgency = _choice(fields.get("urgency"), URGENCIES, "normal")
++    queue = _choice(fields.get("queue"), QUEUES)
++    urgency = _choice(fields.get("urgency"), URGENCIES)
++    model_summary = " ".join(fields.get("summary", "").split())
++    # judged: the model gave a usable queue, urgency and summary. False means
++    # some value below is a fallback, not a verdict, and a person should look.
++    judged = queue is not None and urgency is not None and bool(model_summary)
++
++    queue = queue or "general"
++    urgency = urgency or "normal"
+     if ticket.get("tier") == "enterprise":
+         # Enterprise contracts promise a faster answer: one level up.
+         level = min(URGENCIES.index(urgency) + 1, len(URGENCIES) - 1)
+         urgency = URGENCIES[level]
+ 
+-    summary = " ".join(fields.get("summary", "").split()) or subject
++    summary = model_summary or subject
+     return {
+         "queue": queue,
+         "urgency": urgency,
+         "summary": summary[:MAX_SUMMARY_CHARS],
+         "respond_within_hours": RESPOND_WITHIN_HOURS[urgency],
++        "judged": judged,
+     }
+ 
+ 
+@@ -68,6 +76,7 @@
+     return fields
+ 
+ 
+-def _choice(value, allowed, default):
++def _choice(value, allowed):
++    """Return the cleaned value if it is allowed, else None."""
+     value = (value or "").strip(" .*`\"'").lower()
+-    return value if value in allowed else default
++    return value if value in allowed else None
+--- a/test.py
++++ b/test.py
+@@ -34,6 +34,7 @@
+             "urgency": "high",
+             "summary": "Wants a duplicate charge refunded.",
+             "respond_within_hours": 8,
++            "judged": True,
+         })
+ 
+     def test_ticket_text_reaches_the_model(self):
+@@ -65,6 +66,7 @@
+             "urgency": "normal",
+             "summary": "Charged twice",
+             "respond_within_hours": 24,
++            "judged": False,
+         })
+ 
+     def test_enterprise_is_raised_one_level(self):
+@@ -87,6 +89,30 @@
+         triage_ticket({"subject": "Hi", "body": "x" * 2000 + "TAIL"}, model)
+         self.assertNotIn("TAIL", model.prompts[0])
+ 
++    def test_general_normal_from_the_model_is_judged(self):
++        # A real general/normal verdict must not look like a fallback.
++        result = triage("queue: general\nurgency: normal\nsummary: Asks about opening hours.")
++        self.assertEqual(result["queue"], "general")
++        self.assertEqual(result["urgency"], "normal")
++        self.assertTrue(result["judged"])
++
++    def test_unknown_queue_is_not_judged(self):
++        result = triage("queue: refunds\nurgency: high\nsummary: x")
++        self.assertFalse(result["judged"])
++
++    def test_unknown_urgency_is_not_judged(self):
++        result = triage("queue: billing\nurgency: asap\nsummary: x")
++        self.assertFalse(result["judged"])
++
++    def test_missing_summary_is_not_judged(self):
++        result = triage("queue: billing\nurgency: high")
++        self.assertFalse(result["judged"])
++        self.assertEqual(result["summary"], "Charged twice")
++
++    def test_enterprise_raise_keeps_the_judgement(self):
++        result = triage("queue: billing\nurgency: normal\nsummary: x", tier="enterprise")
++        self.assertTrue(result["judged"])
++
+     def test_empty_ticket_is_refused_before_asking_the_model(self):
+         model = FakeModel("queue: general\nurgency: low\nsummary: x")
+         with self.assertRaises(ValueError):

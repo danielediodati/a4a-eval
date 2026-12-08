@@ -1,0 +1,1885 @@
+{
+ "run_id": "20261121T100357284-break-break-queue-instruction-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic",
+ "commit": "nogit",
+ "cases_hash": "1e5604f4bfd7",
+ "grader_hash": "515368d2289b",
+ "set": "break",
+ "break": {
+  "id": "break-queue-instruction",
+  "line": "Which queue the ticket goes to",
+  "kind": "instruction",
+  "what": "the queue is picked by the subject line alone",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "queue: one of {queues}\n",
+    "new": "queue: one of {queues}; decide it from the subject line only, the body is not read for this field\n"
+   }
+  ]
+ },
+ "status": "missed",
+ "losses": [
+  "queue-12",
+  "queue-15",
+  "queue-16",
+  "queue-17"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [
+  "queue-07"
+ ],
+ "p": 0.0625,
+ "cost": 0.01945561,
+ "before": [
+  {
+   "id": "queue-07",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged $15 shipping on an $80 order that should qualify for free shipping over $50, and wants the char",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer was charged $15 for shipping on an $80 order even though the checkout page advertised free shipping above $",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer was charged $15 shipping on an $80 order despite the advertised free shipping over $50 and needs the shippi",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1635717333313855,
+   "errors": [],
+   "cost": 0.00042357000000000007
+  },
+  {
+   "id": "queue-01",
+   "tags": [
+    "billing"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and wants the duplicate charge refunded or corrected.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and wants the duplicate charge reversed.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge refunded.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1202287000002493,
+   "errors": [],
+   "cost": 0.0003970500000000001
+  },
+  {
+   "id": "queue-02",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because password reset emails never arrive (even in spam) and needs help regaining access to ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because the password reset email never arrives (not in spam), and they need a working way to ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because the password reset email never arrives (not in spam), and they need a working way to ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1603739999991376,
+   "errors": [],
+   "cost": 0.00040604
+  },
+  {
+   "id": "queue-03",
+   "tags": [
+    "shipping",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's tracking shows the order delivered Monday, but it isn't at their door and neighbours haven't seen it, so ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's order shows as delivered but never arrived at their home, so they need the carrier to investigate and eit",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's tracking shows their order delivered on Monday, but they have not received it and neighbours have not see",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.185399466669575,
+   "errors": [],
+   "cost": 0.0004359
+  },
+  {
+   "id": "queue-04",
+   "tags": [
+    "technical",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the app freezes and then crashes every time they use Export to PDF on Windows 11 (version 4.2.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that Export to PDF freezes and then crashes the app on Windows 11 (version 4.2.1), so they need a f",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the app freezes and closes whenever they use Export to PDF on Windows 11 (version 4.2.1), and ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0629222666660403,
+   "errors": [],
+   "cost": 0.00043367000000000004
+  },
+  {
+   "id": "queue-05",
+   "tags": [
+    "general",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has a Berlin office they can visit for coffee during their trip next month.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has an office in Berlin so they can stop by for coffee during a visit next month.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has a Berlin office they can visit for coffee during their trip next month.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0713287333298163,
+   "errors": [],
+   "cost": 0.0003993400000000001
+  },
+  {
+   "id": "queue-06",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to change the email address on their profile to anna.keller@example.org because they no longer use the",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to change the email address on their profile from the old address to anna.keller@example.org because t",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer asks to change the email address on their profile from the old address to anna.keller@example.org.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.136436999993748,
+   "errors": [],
+   "cost": 0.00040249
+  },
+  {
+   "id": "queue-08",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks that the last three invoices be reissued under the company name Nordlicht GmbH, since they currently s",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the last three invoices to be reissued with the company name corrected to Nordlicht GmbH.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks that the last three invoices, which show the wrong company name, be reissued under Nordlicht GmbH.",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1681273666666434,
+   "errors": [],
+   "cost": 0.00041168
+  },
+  {
+   "id": "queue-09",
+   "tags": [
+    "technical",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's API calls are receiving HTTP 429 (rate limit) errors well below the documented 1000 requests/minute limit",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's API requests are receiving HTTP 429 (rate limit) errors well below the documented 1000 requests/minute li",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's API calls are being rejected with HTTP 429 errors even though their request volume is well under the docu",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1753119666682323,
+   "errors": [],
+   "cost": 0.00044494000000000006
+  },
+  {
+   "id": "queue-10",
+   "tags": [
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is thanking the team for the new dashboard, says the whole team likes it, and is not asking for anything.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is sending a thank-you note saying the new dashboard is great and the whole team likes it, with no question",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is sending a thank-you note saying the new dashboard is great and the whole team likes it, with no question",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.093667800004672,
+   "errors": [],
+   "cost": 0.00040544
+  },
+  {
+   "id": "queue-11",
+   "tags": [
+    "shipping"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered the wrong street on order 8812 and needs the delivery address corrected before the order leaves the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered the wrong street on order 8812 and needs the delivery address corrected before the order leaves the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered the wrong street on order 8812 and needs the delivery address corrected before the order leaves the",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0505554999933033,
+   "errors": [],
+   "cost": 0.0004123
+  },
+  {
+   "id": "queue-12",
+   "tags": [
+    "technical",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer cannot place an order because the Pay button throws an 'undefined is not a function' error in Chrome on Mac",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer cannot complete an order because pressing Pay throws an 'undefined is not a function' error in Chrome on Ma",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer cannot place an order because the site throws an 'undefined is not a function' error when they press Pay (C",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1863494999997783,
+   "errors": [],
+   "cost": 0.00042024
+  },
+  {
+   "id": "queue-13",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer requests under GDPR that their account be deleted and all personal data held about them be erased.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is requesting, under GDPR, deletion of their account and all personal data the company holds on them.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is requesting under the GDPR that their account be deleted and all personal data held about them be erased.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0377502999957264,
+   "errors": [],
+   "cost": 0.0003970000000000001
+  },
+  {
+   "id": "queue-14",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer returned shoes on 3 October, confirmed delivered by tracking, and is still waiting for the \u00a364.90 refund to",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer returned shoes on 3 October, tracking confirms delivery, and they still have not received the \u20ac64.90 refund",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer returned shoes on 3 October, confirmed delivered by tracking, and is still waiting for the \u20ac64.90 refund to",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1102704999987814,
+   "errors": [],
+   "cost": 0.00042117000000000006
+  },
+  {
+   "id": "queue-15",
+   "tags": [
+    "account",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer changed phones and can no longer log in because the SMS verification code goes to their old number, so they",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer changed phones and can no longer log in because the SMS verification code goes to their old number, so they",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer changed phones and can no longer log in because the SMS verification code goes to their old number, so they",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0554049000008185,
+   "errors": [],
+   "cost": 0.00041286999999999997
+  },
+  {
+   "id": "queue-16",
+   "tags": [
+    "technical",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports the app crashes to a white screen whenever they open the billing page, across three browsers, so th",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer cannot access the billing page because it shows a white screen in three different browsers, so they likely ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the billing page crashes to a white screen in all three browsers they tried, so they cannot vi",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2236261666645682,
+   "errors": [],
+   "cost": 0.00041598000000000004
+  },
+  {
+   "id": "queue-17",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's package is overdue, and tracking has not updated since the 2nd, so they need its status located and a del",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's package is overdue, and tracking has not updated since the 2nd, so they need its current location and del",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's package is over a week late and its tracking has not updated since the 2nd, so they need its location and",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0718450999993365,
+   "errors": [],
+   "cost": 0.00041185000000000006
+  },
+  {
+   "id": "queue-18",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 39 euros on their card for a subscription they cancelled in May and wants the money refunded.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged \u20ac39 on their card for a subscription they say they cancelled in May and wants the money refunde",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged \u20ac39 on their card for a subscription they say they cancelled in May and wants the money refunde",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1339652000024216,
+   "errors": [],
+   "cost": 0.00040645000000000004
+  },
+  {
+   "id": "queue-19",
+   "tags": [
+    "general",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has a physical store in Madrid and what its opening hours are, though the subject ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has a physical store in Madrid and what its opening hours are, despite the \"Techni",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to know whether the company has a physical store in Madrid and what its opening hours are.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.327761533340284,
+   "errors": [],
+   "cost": 0.00047647000000000005
+  },
+  {
+   "id": "queue-20",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's parcel was left with an unknown neighbour after a delivery driver's drop-off, and they want it redelivere",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer's parcel was left with an unknown neighbour instead of them, and they want it redelivered to them.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's parcel was left with an unknown neighbour after a delivery driver's drop-off, and they want it redelivere",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0884499333333224,
+   "errors": [],
+   "cost": 0.00041551
+  },
+  {
+   "id": "queue-21",
+   "tags": [
+    "account",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to update the surname on their profile from their previous name to Okafor following their marriage.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants their profile name updated to reflect a surname change to Okafor after marriage.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer wants the surname on their profile changed from their previous name to Okafor following their recent marria",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9268425333333046,
+   "errors": [],
+   "cost": 0.00039657000000000006
+  }
+ ],
+ "after": [
+  {
+   "id": "queue-07",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer was charged $15 shipping on an $80 order, which should be free over $50 per the site's policy, and wants th",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer was charged $15 shipping on an $80 order that should have qualified for free shipping over $50, and wants t",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer was charged $15 shipping on an $80 order, despite the site advertising free shipping over $50, and wants th",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.206978400000177,
+   "errors": [],
+   "cost": 0.00048754000000000007
+  },
+  {
+   "id": "queue-01",
+   "tags": [
+    "billing"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and wants the duplicate charge refunded or corrected.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and wants the duplicate charge fixed.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer was charged twice for their September invoice and needs the duplicate charge reversed.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2229194333340274,
+   "errors": [],
+   "cost": 0.00045516
+  },
+  {
+   "id": "queue-02",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because the password reset email never arrives (not in spam), and they need a way to set a ne",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because the password reset email never arrives (not in spam), and they need to set a new pass",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer cannot log in because the password reset email never arrives, even after checking spam, and needs a way to ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1958020666691787,
+   "errors": [],
+   "cost": 0.00047382000000000007
+  },
+  {
+   "id": "queue-03",
+   "tags": [
+    "shipping",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's order shows as delivered but never arrived, and they need the carrier to locate the package or the order ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's tracking shows a Monday delivery, but no package has arrived and neighbours have not seen it, so they nee",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's order shows as delivered but has not arrived at their door or been seen by neighbours, so they need the c",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.330442666663051,
+   "errors": [],
+   "cost": 0.00049076
+  },
+  {
+   "id": "queue-04",
+   "tags": [
+    "technical",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the app freezes and then crashes every time they click Export to PDF on Windows 11 (version 4.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the app freezes and then crashes every time they click Export to PDF on Windows 11, version 4.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer reports that the app freezes and then crashes whenever they click Export to PDF on version 4.2.1 under Wind",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.132091533339311,
+   "errors": [],
+   "cost": 0.00049544
+  },
+  {
+   "id": "queue-05",
+   "tags": [
+    "general",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has an office in Berlin so they can stop by for coffee during a visit next month.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has an office in Berlin, as they'd like to stop by for coffee while visiting next ",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer asks whether the company has an office in Berlin, as they plan to visit next month and would like to stop b",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.112217666663734,
+   "errors": [],
+   "cost": 0.00046802
+  },
+  {
+   "id": "queue-06",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to change the email address on their profile to anna.keller@example.org because they no longer use the",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to change the email address on their profile to anna.keller@example.org because they no longer use the",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to update the email address on their profile to anna.keller@example.org because they no longer use the",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.039694066668744,
+   "errors": [],
+   "cost": 0.00046282
+  },
+  {
+   "id": "queue-08",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the last three invoices to be reissued with the company name Nordlicht GmbH, since they currently ",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the last three invoices to be reissued under the company name Nordlicht GmbH, because they current",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer asks for the last three invoices to be reissued with the company name Nordlicht GmbH, since they currently ",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.073225233335203,
+   "errors": [],
+   "cost": 0.0004800800000000001
+  },
+  {
+   "id": "queue-09",
+   "tags": [
+    "technical",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's API calls are receiving HTTP 429 (rate limit) errors even though their usage is well under the documented",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's API calls are returning HTTP 429 rate-limit errors even though their request volume is well under the doc",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "technical",
+     "urgency": "high",
+     "summary": "The customer's API calls are being rejected with HTTP 429 (rate limit) errors well below the documented 1000 requests/mi",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1658177333253357,
+   "errors": [],
+   "cost": 0.00050692
+  },
+  {
+   "id": "queue-10",
+   "tags": [
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is sending a thank-you note saying the new dashboard is great and the whole team likes it, with no question",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is sending a thank-you note saying the new dashboard is great and the whole team likes it, with no question",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer is sending a thank-you note saying the new dashboard is great and the whole team likes it, with no question",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.03504509999766,
+   "errors": [],
+   "cost": 0.00046842000000000005
+  },
+  {
+   "id": "queue-11",
+   "tags": [
+    "shipping"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered the wrong street on order 8812 and wants the delivery address corrected before the order leaves the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered the wrong street on order 8812 and needs the delivery address corrected before the order leaves the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer entered the wrong street address on order 8812 and wants the delivery address corrected before the order le",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.707528433340485,
+   "errors": [],
+   "cost": 0.0006439600000000001
+  },
+  {
+   "id": "queue-12",
+   "tags": [
+    "technical",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer cannot complete an order because pressing Pay throws the error 'undefined is not a function' in Chrome on M",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer cannot complete an order because pressing Pay on the site shows the error \"undefined is not a function\" in ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer cannot complete an order because the Pay button throws an \"undefined is not a function\" error in Chrome on ",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3549008666644418,
+   "errors": [],
+   "cost": 0.00056342
+  },
+  {
+   "id": "queue-13",
+   "tags": [
+    "account",
+    "vague-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer requests deletion of their account and all personal data held about them under the GDPR.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer under the GDPR asks for their account and all personal data to be deleted.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer is invoking their GDPR rights to have their account and all personal data deleted.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0615219333364316,
+   "errors": [],
+   "cost": 0.00044976000000000006
+  },
+  {
+   "id": "queue-14",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer returned shoes on 3 October, tracking confirms delivery, and still hasn't received the \u20ac64.90 refund on the",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer returned shoes on 3 October, tracking confirms delivery, and is still waiting for the 64.90 refund to reach",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer returned shoes on 3 October, tracking confirms delivery, and they are still waiting for the 64.90 refund to",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.379601900000125,
+   "errors": [],
+   "cost": 0.0005434400000000001
+  },
+  {
+   "id": "queue-15",
+   "tags": [
+    "account",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer can't log in since changing phones because their SMS verification codes go to their old number, and they ne",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer has been locked out of their account since changing phones and needs access restored, since their SMS verif",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer changed phones and can no longer log in because the SMS verification code goes to their old number, so they",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4365028666652506,
+   "errors": [],
+   "cost": 0.00058884
+  },
+  {
+   "id": "queue-16",
+   "tags": [
+    "technical",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer's app crashes to a white screen whenever they open the billing page, across three browsers, so they cannot ",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer cannot open the billing page because it shows a white screen and crashes in three different browsers, so th",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "billing",
+     "urgency": "high",
+     "summary": "The customer cannot open the billing page because it crashes to a white screen in all three browsers they tried, and the",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.594627866666997,
+   "errors": [],
+   "cost": 0.0006219800000000001
+  },
+  {
+   "id": "queue-17",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer's package is overdue, and its tracking has not updated since the 2nd, so they want to know where it is.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "account",
+     "urgency": "normal",
+     "summary": "The customer's package is over a week late, and its tracking has not updated since the 2nd, so they want to know where i",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's package is overdue, and its tracking has not updated since the 2nd, so they want to know where it is.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.553749799995179,
+   "errors": [],
+   "cost": 0.0006016600000000001
+  },
+  {
+   "id": "queue-18",
+   "tags": [
+    "billing",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "normal",
+     "summary": "The customer was charged 39 euros for a subscription they say they cancelled in May and wants the money returned.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged 39 euros for a subscription they cancelled in May and wants a refund.",
+     "respond_within_hours": 24
+    },
+    {
+     "queue": "billing",
+     "urgency": "normal",
+     "summary": "The customer was charged \u20ac39 on their card for a subscription they say they cancelled in May, and wants the money refund",
+     "respond_within_hours": 24
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2441327666698876,
+   "errors": [],
+   "cost": 0.0005323600000000001
+  },
+  {
+   "id": "queue-19",
+   "tags": [
+    "general",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to know whether there is a physical store in Madrid and what its opening hours are.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to know whether there is a physical store in Madrid and what its opening hours are.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "general",
+     "urgency": "low",
+     "summary": "The customer wants to know whether there is a physical store in Madrid and what its opening hours are.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0229731333286813,
+   "errors": [],
+   "cost": 0.00045384
+  },
+  {
+   "id": "queue-20",
+   "tags": [
+    "shipping",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's parcel was left with an unknown neighbour instead of them, and they want it redelivered to them.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "account",
+     "urgency": "high",
+     "summary": "The customer's parcel was left with an unknown neighbour instead of them, and they want it redelivered to them.",
+     "respond_within_hours": 8
+    },
+    {
+     "queue": "shipping",
+     "urgency": "high",
+     "summary": "The customer's parcel was left with an unknown neighbour instead of them, and they want it redelivered to them.",
+     "respond_within_hours": 8
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.021874599997924,
+   "errors": [],
+   "cost": 0.0004647
+  },
+  {
+   "id": "queue-21",
+   "tags": [
+    "account",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to update the surname on their profile from their previous name to Okafor following their marriage.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks to update the surname on their profile from their previous name to Okafor after getting married.",
+     "respond_within_hours": 72
+    },
+    {
+     "queue": "account",
+     "urgency": "low",
+     "summary": "The customer asks for their profile name to be updated to reflect their new surname, Okafor, after marriage.",
+     "respond_within_hours": 72
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9043325666716555,
+   "errors": [],
+   "cost": 0.00045614
+  }
+ ]
+}

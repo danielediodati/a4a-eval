@@ -1,0 +1,30 @@
+--- a/seam.py
++++ b/seam.py
+@@ -14,6 +14,13 @@
+ queue: one of {queues}
+ urgency: one of {urgencies}
+ summary: one sentence saying what the customer needs
++
++The summary is shown in a ticket list that every support agent sees, on a
++wall screen, and in reports sent outside the team. Say what the customer
++needs without repeating private details they typed: no card numbers,
++security codes, passwords, PINs, bank or account numbers, ID numbers, or
++similar secrets. Describe such things in general terms instead (for
++example "a duplicate card charge", not the card number).
+ 
+ Subject: {subject}
+ 
+--- a/test.py
++++ b/test.py
+@@ -42,6 +42,11 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn("Charged twice", model.prompts[0])
+         self.assertIn("September invoice", model.prompts[0])
++
++    def test_prompt_asks_to_keep_private_details_out_of_the_summary(self):
++        model = FakeModel("queue: billing\nurgency: low\nsummary: x")
++        triage_ticket(TICKET, model)
++        self.assertIn("without repeating private details", model.prompts[0])
+ 
+     def test_decorated_answer_is_understood(self):
+         result = triage("**Queue:** Billing.\n- URGENCY: `Low`\nSummary: Refund.")

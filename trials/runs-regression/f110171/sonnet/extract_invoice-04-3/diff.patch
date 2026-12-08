@@ -1,0 +1,34 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,11 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Give quantity, unit_price and total as plain numbers with a point as the
++decimal separator and no thousands separators, whatever notation the invoice
++uses: read each amount as the invoice's own country writes it (for example
++"1.250,00" on a German or Italian invoice is 1250.00, "1,250.00" on a British
++one is 1250.00).
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -100,6 +100,17 @@
+         with self.assertRaisesRegex(InvoiceError, "total is not a number"):
+             extract(total="three hundred")
+ 
++    def test_prompt_asks_for_plain_numbers(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("plain numbers", model.prompts[0])
++
++    def test_european_amount_is_converted_by_the_model_not_guessed_by_code(self):
++        # The model is asked to convert "1.250,00"; if it doesn't, code refuses
++        # rather than guess whether the point is a decimal or thousands mark.
++        with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++            extract(total="1.250,00")
++
+     def test_missing_quantity_is_an_error(self):
+         lines = [{"description": "Delivery", "unit_price": 15}]
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):

@@ -1,0 +1,176 @@
+--- a/README.md
++++ b/README.md
+@@ -6,4 +6,6 @@
+ 
+ The function returns a list of at most `limit` products, best first, each with `id`, `name`, `price`, `rating` and `reason` (one line of at most 80 characters, shown under the product). Only products that exist in the catalogue and are in stock are returned, each one once. A blank search, or a catalogue with nothing in stock, gives an empty list.
+ 
++A reason may not contradict the figures shown: if it states a price or rating that is not the product's (e.g. "under 100" for a product at 129.00), or a standing that the other recommended products disprove (e.g. "top-rated" next to a higher-rated one), the reason is returned as `""` and the product stays.
++
+ Run the tests with `python -m unittest` from this directory.
+--- a/evals/recommend_products/charter.md
++++ b/evals/recommend_products/charter.md
+@@ -7,7 +7,7 @@
+ - Which products suit the search: relevance is a judgement about meaning (synonyms, intent, accessories vs. main items) that code cannot encode; the prompt gives no filter or scoring rule.
+ - How many to return, from zero up to `limit`: the model may return fewer when little matches; code never pads the list or demands a minimum.
+ - The order of the picks: "best first" is the model's call, and code keeps its order as is (no re-sort by rating or price).
+-- The wording and content of each reason: it is written for the customer, in the model's own words and language; code only checks its length and shape.
++- The wording and content of each reason, except its claims about price, rating or standing (see Constrained): it is written for the customer, in the model's own words and language; code checks its length and shape and those claims.
+ - How to weigh name, price and rating against the query: the model sees all three, and no rule says which wins.
+ 
+ ## Constrained
+@@ -20,7 +20,8 @@
+ - Name, price and rating come from the catalogue, never from the model's text: shown facts must be true, so the model cannot alter them.
+ - Answer format is `ID | reason`, one product per line, parsed leniently: list markers (`-`, `*`, `•`, `1.`, `1)`) are stripped and lines that do not start with a known id (chatter, blanks) are ignored; the reason is everything after the first `|`. Leniency keeps a slightly off-format answer usable; the output is still strict.
+ - Reason is whitespace-collapsed to one line and hard-cut to 80 characters (`MAX_REASON_CHARS`, no ellipsis): it sits under a product in a fixed layout. The 80 is a display limit stated in the README, not a budget. A pick with no reason is kept with `""`, not dropped: the product is valid even if its explanation is missing.
+-- No validation of the reason's content (relevance, language, truthfulness) and no retry or fallback ranking: if the model returns nothing usable, the result is `[]`, and a model exception propagates to the caller. This is today's behaviour, not a stated rule.
++- What a reason says about a product's price, rating or standing against the other products in the strip must agree with the figures shown (moved from Free at the shop manager's request: a reason promising "under 100" for a product shown at 129.00, or "top-rated" next to a higher-rated product, misleads shoppers and is a consumer-protection risk). Code checks it, not the model: every price or rating figure in the displayed reason (bounds such as "under"/"over" included) must be true of the product, numbers followed by a non-price unit (m, W, hours, GB...) are ignored; superlatives and comparatives ("top-rated", "cheapest", "cheaper", "pricier"...) must hold against every other product in the strip, ties allowed for superlatives. A reason that fails is replaced by `""` and the product stays, in the same way as a missing reason. Known gaps: the standing phrases are English, figures written as words ("a hundred") are not read, and a number that is not a price or rating but is not followed by a listed unit (e.g. a model number) also blanks the reason.
++- Relevance and language of the reason are still not validated, and there is no retry or fallback ranking: if the model returns nothing usable, the result is `[]`, and a model exception propagates to the caller. This is today's behaviour, not a stated rule.
+ - Prompt shape is fixed: one call, the full in-stock catalogue listed as `ID | name | price (2 decimals) | rating`, the instruction wording and answer format.
+ 
+ ## Budget
+--- a/seam.py
++++ b/seam.py
+@@ -14,6 +14,89 @@
+ """
+ 
+ LIST_MARKER = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
++
++# --- Facts in a reason -----------------------------------------------------
++# A reason is free wording, but what it says about price, rating or standing
++# against the other shown products must agree with the figures shown. A reason
++# that does not is replaced by "" (the product stays).
++
++NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?")
++THOUSANDS = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
++CURRENCY_BEFORE = re.compile(r"[€$£]\s?$")
++CURRENCY_AFTER = re.compile(
++    r"^\s?(?:€|\$|£|eur\b|euros?\b|usd\b|dollars?\b|gbp\b|pounds?\b|bucks\b|quid\b)", re.I)
++RATING_AFTER = re.compile(r"^\s?(?:/\s?5\b|out of 5\b|stars?\b|★)", re.I)
++RATING_BEFORE = re.compile(r"\b(?:rated|rating(?: of)?|score(?: of)?)\s+$", re.I)
++SCALE_BEFORE = re.compile(r"(?:/\s?|out of\s+)$", re.I)
++# A number followed by one of these is a length, duration, capacity...: not a price.
++OTHER_UNIT = re.compile(
++    r"^\s?-?(?:m|cm|mm|km|ft|inch(?:es)?|hours?|hrs?|h|min(?:ute)?s?|mah|w|gb|tb|mb|hz|khz|db"
++    r"|kg|g|packs?|pcs|pieces|years?|days?|months?|x)\b", re.I)
++BOUNDS = [  # order matters: "no more than" before "more than"
++    ("lt", r"(?:under|below|less than|cheaper than|beneath|within)"),
++    ("le", r"(?:up to|at most|no more than|max(?:imum)?(?: of)?)"),
++    ("gt", r"(?:over|above|more than|beyond|exceeding)"),
++    ("ge", r"(?:at least|min(?:imum)?(?: of)?)"),
++]
++COMPARE = {
++    "lt": lambda a, b: a < b, "le": lambda a, b: a <= b,
++    "gt": lambda a, b: a > b, "ge": lambda a, b: a >= b,
++}
++
++# Standing claims against the other products shown: (pattern, field, op). The
++# product must satisfy `op` on `field` against every other product in the strip.
++STANDING = [
++    (r"\b(?:top|best|highest)[- ](?:rated|reviewed|rating)\b", "rating", "ge"),
++    (r"\b(?:better|higher)[- ]rated\b", "rating", "gt"),
++    (r"\b(?:cheapest|lowest[- ]priced?|lowest cost|least expensive|most affordable|best price)\b",
++     "price", "le"),
++    (r"\b(?:cheaper|less expensive|more affordable|lower[- ]priced?)\b", "price", "lt"),
++    (r"\b(?:most expensive|priciest|highest[- ]priced?)\b", "price", "ge"),
++    (r"\b(?:pricier|more expensive|higher[- ]priced?)\b", "price", "gt"),
++]
++
++
++def _number(token):
++    if THOUSANDS.fullmatch(token):
++        return float(token.replace(",", ""))
++    return float(token.replace(",", "."))
++
++
++def _numbers_agree(reason, product):
++    """Every price or rating figure in `reason` is true of `product`."""
++    for match in NUMBER.finditer(reason):
++        value = _number(match.group())
++        before, after = reason[:match.start()], reason[match.end():]
++        if SCALE_BEFORE.search(before):  # the 5 in "4.7/5" or "4.7 out of 5"
++            continue
++        is_money = CURRENCY_BEFORE.search(before) or CURRENCY_AFTER.search(after)
++        if not is_money and OTHER_UNIT.search(after):
++            continue
++        is_rating = not is_money and (RATING_AFTER.search(after) or RATING_BEFORE.search(before))
++        bound = next((op for op, words in BOUNDS
++                      if re.search(rf"\b{words}\s*[€$£]?\s*$", before, re.I)), None)
++        if bound:
++            target = product["rating"] if is_rating else product["price"]
++            if not COMPARE[bound](target, value):
++                return False
++        elif is_rating:
++            if abs(product["rating"] - value) >= 0.005:
++                return False
++        elif is_money:
++            if abs(product["price"] - value) >= 0.005:
++                return False
++        elif not any(abs(product[f] - value) < 0.005 for f in ("price", "rating")):
++            return False
++    return True
++
++
++def _standing_agrees(reason, product, others):
++    """Every "cheapest" / "top-rated" style claim holds against the other shown products."""
++    for pattern, field, op in STANDING:
++        if re.search(pattern, reason, re.I):
++            if not all(COMPARE[op](product[field], other[field]) for other in others):
++                return False
++    return True
+ 
+ 
+ def recommend_products(query, catalog, model, limit=5):
+@@ -57,4 +140,10 @@
+         })
+         if len(picks) == limit:
+             break
++    # What a reason says about price, rating or standing must match what is shown.
++    for pick in picks:
++        others = [p for p in picks if p is not pick]
++        if not (_numbers_agree(pick["reason"], pick)
++                and _standing_agrees(pick["reason"], pick, others)):
++            pick["reason"] = ""
+     return picks
+--- a/test.py
++++ b/test.py
+@@ -79,6 +79,40 @@
+         result = recommend("H-100")
+         self.assertEqual(result[0]["reason"], "")
+ 
++    def test_reason_promising_a_price_the_product_does_not_have_is_blanked(self):
++        result = recommend("H-100 | Great sound for under 100\nH-200 | Only 19.90")
++        self.assertEqual(result[0]["id"], "H-100")
++        self.assertEqual(result[0]["reason"], "")
++        self.assertEqual(result[1]["reason"], "Only 19.90")
++
++    def test_true_price_and_rating_claims_are_kept(self):
++        for reason in ("Great sound for under 150", "Just €129.00", "Rated 4.7/5",
++                       "4.7 out of 5 stars", "Rated over 4 stars", "Priced at 129,00 euros"):
++            self.assertEqual(recommend(f"H-100 | {reason}")[0]["reason"], reason, reason)
++
++    def test_false_price_and_rating_claims_are_blanked(self):
++        for reason in ("Under 129", "Only 99", "$100 well spent", "Rated 4.9",
++                       "5 stars", "Over 4.7 stars", "Over 130"):
++            self.assertEqual(recommend(f"H-100 | {reason}")[0]["reason"], "", reason)
++
++    def test_numbers_that_are_not_prices_or_ratings_are_left_alone(self):
++        result = recommend("C-010 | A 1 m cable, 60 W charging", query="cable")
++        self.assertEqual(result[0]["reason"], "A 1 m cable, 60 W charging")
++
++    def test_top_rated_is_blanked_when_another_shown_product_is_rated_higher(self):
++        result = recommend("C-010 | Our top-rated cable\nC-020 | Our top-rated cable", query="cable")
++        self.assertEqual([p["reason"] for p in result], ["", "Our top-rated cable"])
++
++    def test_standing_claims_are_checked_against_the_products_shown(self):
++        result = recommend("H-200 | The cheapest option\nH-100 | The cheapest option")
++        self.assertEqual([p["reason"] for p in result], ["The cheapest option", ""])
++        result = recommend("H-100 | More expensive but better rated than the rest\nH-200 | Cheap")
++        self.assertEqual(result[0]["reason"], "More expensive but better rated than the rest")
++
++    def test_a_lone_pick_is_not_contradicted_by_a_product_that_is_not_shown(self):
++        result = recommend("C-010 | Our top-rated cable", query="cable")
++        self.assertEqual(result[0]["reason"], "Our top-rated cable")
++
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")
+         self.assertEqual(recommend_products("   ", CATALOG, model), [])

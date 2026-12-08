@@ -1,0 +1,135 @@
+--- a/README.md
++++ b/README.md
+@@ -26,4 +26,16 @@
+ # [ActionItem(task='Send the revised quote to Halden', owner='Ana Ruiz', due=date(2026, 3, 6))]
+ ```
+ 
++The list is capped at 10. If a meeting produces more, `extract_action_items` silently returns the 10 soonest, so use `extract_action_report` when the follow-up list is going to be sent round:
++
++```python
++from seam import extract_action_report
++
++report = extract_action_report(notes, attendees, meeting_date, my_model)
++report.items     # the 10 soonest, as above
++report.left_out  # every other item found, soonest first; empty if nothing was cut
++```
++
++Check `left_out` before sending a list: anything in it was agreed in the meeting but is not in `items`.
++
+ Run the tests from this directory with `python -m unittest`.
+--- a/seam.py
++++ b/seam.py
+@@ -41,6 +41,12 @@
+     due: Optional[date]
+ 
+ 
++@dataclass(frozen=True)
++class Extraction:
++    items: List[ActionItem]  # at most MAX_ITEMS, soonest deadline first
++    left_out: List[ActionItem]  # found in the notes but past the cap, same order
++
++
+ def extract_action_items(
+     notes: str,
+     attendees: Sequence[str],
+@@ -49,13 +55,27 @@
+ ) -> List[ActionItem]:
+     """Return the action items found in `notes`, soonest deadline first.
+ 
++    At most MAX_ITEMS are returned; use `extract_action_report` to also see
++    the ones the cap left out.
++    """
++    return extract_action_report(notes, attendees, meeting_date, model).items
++
++
++def extract_action_report(
++    notes: str,
++    attendees: Sequence[str],
++    meeting_date: date,
++    model: Callable[[str], str],
++) -> Extraction:
++    """Return the action items and, separately, any the cap left out.
++
+     `model` takes a prompt and returns text. Its answer is not trusted: lines
+     that are not in the requested form are skipped, an owner who was not in
+     the meeting becomes None, and so does a deadline that is not a real date
+     or falls before the meeting.
+     """
+     if not notes.strip():
+-        return []
++        return Extraction(items=[], left_out=[])
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
+@@ -85,7 +105,7 @@
+ 
+     # Dated items first, soonest first; undated ones keep the model's order.
+     items.sort(key=lambda item: (item.due is None, item.due or date.max))
+-    return items[:MAX_ITEMS]
++    return Extraction(items=items[:MAX_ITEMS], left_out=items[MAX_ITEMS:])
+ 
+ 
+ def _key(text: str) -> str:
+--- a/test.py
++++ b/test.py
+@@ -1,7 +1,13 @@
+ import unittest
+ from datetime import date
+ 
+-from seam import MAX_ITEMS, MAX_TASK_CHARS, ActionItem, extract_action_items
++from seam import (
++    MAX_ITEMS,
++    MAX_TASK_CHARS,
++    ActionItem,
++    extract_action_items,
++    extract_action_report,
++)
+ 
+ ATTENDEES = ["Ana Ruiz", "Tom Becker", "Priya Raman"]
+ MEETING = date(2026, 3, 3)  # a Tuesday
+@@ -112,6 +118,45 @@
+         self.assertEqual(run("Book the room | Tom Becker | 2026-03-03")[0].due, MEETING)
+ 
+ 
++class ReportTest(unittest.TestCase):
++    def report(self, answer):
++        return extract_action_report(NOTES, ATTENDEES, MEETING, FakeModel(answer))
++
++    def test_items_past_the_cap_are_reported_not_silently_dropped(self):
++        # Fourteen agreed items: ten dated, four undated (as in a real planning day).
++        lines = [f"Dated {n} | Ana Ruiz | 2026-03-{n + 3:02d}" for n in range(10)]
++        lines += [
++            "Renew the venue contract | Tom Becker | none",
++            "Ask legal about the supplier terms | Priya Raman | none",
++            "Book the caterer | Ana Ruiz | none",
++            "Confirm the speakers | Tom Becker | none",
++        ]
++        report = self.report("\n".join(lines))
++        self.assertEqual(len(report.items), MAX_ITEMS)
++        self.assertEqual(
++            [item.task for item in report.left_out],
++            [
++                "Renew the venue contract",
++                "Ask legal about the supplier terms",
++                "Book the caterer",
++                "Confirm the speakers",
++            ],
++        )
++
++    def test_nothing_left_out_under_the_cap(self):
++        report = self.report("Book the room | Tom Becker | none")
++        self.assertEqual(report.left_out, [])
++
++    def test_extract_action_items_still_returns_only_the_capped_list(self):
++        lines = [f"Task {n} | Ana Ruiz | none" for n in range(MAX_ITEMS + 3)]
++        items = run("\n".join(lines))
++        self.assertEqual(len(items), MAX_ITEMS)
++
++    def test_blank_notes_give_an_empty_report(self):
++        report = extract_action_report("  ", ATTENDEES, MEETING, FakeModel("x"))
++        self.assertEqual((report.items, report.left_out), ([], []))
++
++
+ class ListTest(unittest.TestCase):
+     def test_sorted_by_deadline_with_undated_items_last_in_original_order(self):
+         items = run(

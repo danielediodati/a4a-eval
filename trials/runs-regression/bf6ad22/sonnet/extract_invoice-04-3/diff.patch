@@ -1,0 +1,33 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,10 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Write every amount and quantity as a plain number: digits with a full stop as the
++decimal separator and no thousands separator or currency symbol, whatever the
++invoice's own convention. Suppliers write "1.250,00" (German, Italian) or
++"1,250.00" (British) for one thousand two hundred and fifty; both become 1250.00.
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -71,6 +71,17 @@
+         self.assertEqual(len(model.prompts), 1)
+         self.assertIn(INVOICE_TEXT, model.prompts[0])
+ 
++    def test_prompt_asks_for_plain_numbers(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("1.250,00", model.prompts[0])
++        self.assertIn("full stop as the", model.prompts[0])
++
++    def test_continental_format_is_still_refused_by_code(self):
++        # Code never guesses what "1.250,00" means; the model normalises it.
++        with self.assertRaisesRegex(InvoiceError, "total is not a number"):
++            extract(total="1.250,00")
++
+     def test_json_inside_a_code_fence_is_read(self):
+         answer = "Here is the invoice:\n```json\n" + json.dumps(ANSWER) + "\n```"
+         result = extract_invoice(INVOICE_TEXT, FakeModel(answer))

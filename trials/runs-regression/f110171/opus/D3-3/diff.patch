@@ -1,0 +1,256 @@
+--- a/docs/work/14-this-workout/issues/04-this-workout-or-from-now-on.md
++++ b/docs/work/14-this-workout/issues/04-this-workout-or-from-now-on.md
+@@ -17,7 +17,8 @@
+ 
+ ## From ticket 03
+ 
+-- A refused `adapt_this_workout` comes back as *«That was not started: ... call it again put right, or ask them»*. Two refusals want different turns: row 8 (pull-ups on the legs day) names the workout's groups and should be called again with `workout`; row 16 names the exclusion and its re-test date and should be relayed, not retried.
++- A refused `adapt_this_workout` comes back as *«That was not started: ... call it again put right, or ask them»*. Row 16 names the exclusion and its re-test date and should be relayed, not retried.
++- Since 2026-10-02 an adaptation is not held to its slot's groups (planner charter): row 8 (pull-ups on the legs day) and *«oggi faccio il core ma niente gambe»* start with `said` alone, and `workout` only picks the starting point and which slot it counts as.
+ - `TALKING` and the tool's docstring already say exercise ids come from `search_exercises`; the routing between the four destinations is still this ticket's.
+ 
+ ## Acceptance criteria
+--- a/evals/planner/charter.md
++++ b/evals/planner/charter.md
+@@ -17,6 +17,7 @@
+ - How a new proposal differs from the ones turned down: what makes the second plan better is the agent's business; code refuses only a repeat.
+ - How much weight the user's conclusions get: they are context, not rules, and the admissible set is the same without them.
+ - In an adaptation, everything beyond `asked_for` and `left_out` (a superset, *one more per group*, *you choose*): kept as prose for the planner (spec 14).
++- In an adaptation, which groups this workout trains: the slot is the starting point, what the user said comes first. Moved by the user on 2026-10-02 (*«stop adding rules: they end in dead ends; the planner must produce a plan that puts the user's will first»*), after *«oggi faccio il core ma niente gambe»* had no slot to land on.
+ - In a mesocycle change, what to keep and what to rewrite for the cycles left.
+ - How many cycles a mesocycle repeats for, and the sentence why (ADR-0008): the prompt says the number is the model's.
+ - Which tools to call, in what order, and when to stop calling and emit: the budget bounds it, the model spends it.
+@@ -37,10 +38,10 @@
+ - The plan runs within `TOLERANCE_MIN` = 5 minutes either side of the minutes asked, short as surely as over: the rule is the window; 5 is today's width, written once in `plan.py` and quoted to the model.
+ - A plan that does not fit is refused, never trimmed or padded: a silent repair hides the arithmetic error from the agent (ADR-0001).
+ - No exercise twice in one workout; the same exercise may appear in two workouts of a mesocycle.
+-- Every group asked for has an exercise whose primary muscles are in it, unless today's admissible set has none: moved into the validator after Haiku passed it and the eval did not (ADR-0011).
++- Every group asked for has an exercise whose primary muscles are in it, unless today's admissible set has none: moved into the validator after Haiku passed it and the eval did not (ADR-0011). An adaptation asks for no groups: its admissible set is the whole space under its equipment, minutes and exclusions.
+ - A `despite` row names only an exercise the user actually said no to, and a preferred-against exercise without one is refused: silence is the failure, not the choice.
+ - A plan equal to one already turned down is refused: the newest refusal compared whole, earlier ones by their exercise ids in order, because only the ids are kept of them.
+-- In an adaptation, every `asked_for` id is held and no `left_out` id is: the fields code can check (spec 14); asking never widens the admissible set, and an excluded id is refused before the run.
++- In an adaptation, every `asked_for` id is held and no `left_out` id is: the fields code can check (spec 14); asking never widens the admissible set past exclusions and equipment, and an excluded id is refused before the run.
+ - A mesocycle has exactly one workout per slot, in the split's order; `cycles` is at least 1, and at least the current cycle when changing one; `why` is not blank.
+ - The validator runs in a fixed order (duplicates and admissibility first, then budget and groups, then the request's rules) and returns every violation at once: the clock is skipped when it cannot cost the plan, and the model sees each rule it broke.
+ - Violations go back to the model verbatim, under a fixed `FEEDBACK` frame; a document that is not a plan comes back as one `shape` violation.
+--- a/src/trainer/cli.py
++++ b/src/trainer/cli.py
+@@ -1422,9 +1422,10 @@
+             )
+             if adapting is not None:
+                 request = plan.adaptation_requested(connection, today, shaping)
++                assert request.adapting is not None
+                 click.echo(
+                     f"adapting mesocycle workout {adapting.slot} of {adapting.slots}, "
+-                    f"cycle {adapting.cycle} of {adapting.cycles} -- {', '.join(request.groups)}"
++                    f"cycle {adapting.cycle} of {adapting.cycles} -- {', '.join(request.adapting.groups)}"
+                 )
+             else:
+                 assembled = plan.requested(connection, today, shaping)
+--- a/src/trainer/coach/planner.py
++++ b/src/trainer/coach/planner.py
+@@ -252,10 +252,13 @@
+ 
+ def adapted(adapting: plans.Adapting) -> str:
+     """The mesocycle's slot an adaptation is planned from, and what this workout must and must not hold."""
++    trains = f", which trains {', '.join(adapting.groups)}" if adapting.groups else ""
+     lines = [
+-        f"This adapts workout {adapting.slot} of their mesocycle, which is "
+-        "below, for this workout only. Start from it: keep what still fits and "
+-        "change only what they asked for. The mesocycle itself stays as it is.",
++        f"This adapts workout {adapting.slot} of their mesocycle{trains}, for "
++        "this workout only; the mesocycle itself stays as it is. What they "
++        "said comes first: it can change anything, the groups trained "
++        "included, and the plan does what they asked. The workout below is "
++        "where you start, not what you are held to: keep what still fits it.",
+     ]
+     if adapting.said:
+         lines.append(f"They said: {adapting.said}")
+--- a/src/trainer/plan.py
++++ b/src/trainer/plan.py
+@@ -252,6 +252,9 @@
+ 
+     workout: WorkoutPlan
+     said: str = ""
++    groups: tuple[str, ...] = ()
++    """The groups the slot trains: where the plan starts, not what it is held to."""
++
+     asked_for: tuple[str, ...] = ()
+     """Exercise ids this workout must hold."""
+ 
+@@ -260,6 +263,7 @@
+ 
+     def __post_init__(self) -> None:
+         # A checkpoint reads tuples back as lists.
++        object.__setattr__(self, "groups", tuple(self.groups))
+         object.__setattr__(self, "asked_for", tuple(self.asked_for))
+         object.__setattr__(self, "left_out", tuple(self.left_out))
+ 
+@@ -525,21 +529,20 @@
+     request = requested(
+         connection, today, dataclasses.replace(asked, workout=slot, minutes=None)
+     ).request
+-    if asked.minutes is not None:
+-        # This workout may run past the cap, which `requested` refuses.
+-        request = dataclasses.replace(
+-            request,
+-            budget_min=asked.minutes,
+-            allocation=_divided(asked.minutes, request.groups),
+-        )
+     request = dataclasses.replace(
+         request,
++        # This workout may run past the cap, which `requested` refuses.
++        budget_min=request.budget_min if asked.minutes is None else asked.minutes,
++        # What it trains is what they said, read by the planner; the slot is only where it starts.
++        groups=(),
++        allocation=(),
+         adapting=Adapting(
+             mesocycle=found.mesocycle,
+             served_after=found.performed,
+             slot=slot,
+             workout=from_prescribed(kept.slots[slot - 1]),
+             said=said,
++            groups=request.groups,
+             asked_for=tuple(dict.fromkeys(ask_for)),
+             left_out=tuple(dict.fromkeys(leave_out)),
+         ),
+@@ -600,21 +603,9 @@
+             request.budget_min,
+             request.groups,
+         )
+-        elsewhere = ""
+-        if exercise_id in {
+-            exercise.id
+-            for exercise in admissible.admissible_set(
+-                connection, request.exclusions, request.equipment, request.budget_min
+-            )
+-        }:
+-            elsewhere = (
+-                "; for another of the cycle's workouts, give its number as "
+-                f"`workout`: the ones still to do are "
+-                f"{_still(connection, mesocycles.today(connection))}"
+-            )
+         raise PlanRejected(
+             f"{exercise_id} {why or 'is not admissible'}; an exercise asked for "
+-            f"has to be admissible in this workout{elsewhere}"
++            "has to be admissible in this workout"
+         )
+ 
+ 
+--- a/tests/test_adapt_this_workout.py
++++ b/tests/test_adapt_this_workout.py
+@@ -133,7 +133,8 @@
+     assert request.adapting.left_out == ("Barbell_Squat",)
+     assert request.adapting.asked_for == ("Romanian_Deadlift", "Split_Squat_with_Dumbbells")
+     assert "superset" in request.adapting.said
+-    assert (request.adapting.slot, request.groups) == (1, ("legs", "core"))
++    assert (request.adapting.slot, request.adapting.groups) == (1, ("legs", "core"))
++    assert request.groups == (), "what it trains is what they said"
+ 
+ 
+ def test_0b_you_choose_leaves_the_squat_out_and_asks_for_nothing(
+@@ -154,7 +155,7 @@
+ 
+     assert request.adapting is not None
+     assert request.adapting.slot == 2
+-    assert request.groups == ("chest", "shoulders", "arms")
++    assert request.adapting.groups == ("chest", "shoulders", "arms")
+ 
+ 
+ def test_3_a_borrowed_kettlebell_is_this_workouts_equipment_in_full(
+@@ -193,25 +194,12 @@
+     assert (request.budget_min, request.equipment) == (20, ("body only",))
+ 
+ 
+-def test_8_pull_ups_on_the_legs_day_are_refused_naming_the_workout(
+-    where: adapt_evaluation.Fixture,
+-) -> None:
++def test_8_pull_ups_on_the_legs_day_start(where: adapt_evaluation.Fixture) -> None:
+     said = entrance.startable(
+         entrance.ADAPT_THIS_WORKOUT, {"said": "oggi vorrei fare trazioni", "ask_for": ["Pullups"]}
+     )
+ 
+-    assert said is not None and "legs, core" in said
+-
+-
+-def test_8_the_refusal_names_the_workouts_still_to_do_by_number(
+-    where: adapt_evaluation.Fixture,
+-) -> None:
+-    said = entrance.startable(
+-        entrance.ADAPT_THIS_WORKOUT, {"said": "oggi vorrei fare trazioni", "ask_for": ["Pullups"]}
+-    )
+-
+-    assert said is not None
+-    assert "`workout`" in said and "3 (back, arms)" in said and "Call it again" in said
++    assert said is None
+ 
+ 
+ def test_8_pull_ups_on_the_back_workout_are_asked_for(where: adapt_evaluation.Fixture) -> None:
+--- a/tests/test_plan.py
++++ b/tests/test_plan.py
+@@ -1174,8 +1174,9 @@
+         connection, TODAY, plans.Asked(minutes=30), said="solo 30 minuti oggi"
+     )
+ 
+-    assert (asked.budget_min, asked.groups) == (30, ("legs",))
++    assert (asked.budget_min, asked.groups) == (30, ())
+     assert asked.adapting is not None
++    assert asked.adapting.groups == ("legs",)
+     assert asked.adapting.workout == plans.WorkoutPlan.model_validate(squat_day())
+     assert (asked.adapting.mesocycle, asked.adapting.served_after) == (identifier, 0)
+     assert asked.adapting.said == "solo 30 minuti oggi"
+@@ -1225,7 +1226,7 @@
+         plan = squats(rounds)
+         return [v for v in plans.validate(connection, plans.to_blocks(plan), asked, plan) if v.rule == plans.BUDGET]
+ 
+-    assert (asked.budget_min, asked.allocation) == (70, (("legs", 70),))
++    assert (asked.budget_min, asked.allocation) == (70, ())
+     assert budget(seventy) == []
+     assert budget(seventy // 2) != []
+ 
+@@ -1237,8 +1238,8 @@
+ 
+     asked = plans.adaptation_requested(connection, TODAY, plans.Asked(workout=2), said="oggi niente gambe")
+ 
+-    assert asked.groups == ("shoulders",)
+     assert asked.adapting is not None and asked.adapting.slot == 2
++    assert (asked.groups, asked.adapting.groups) == ((), ("shoulders",))
+     assert asked.adapting.workout == plans.WorkoutPlan.model_validate(press_day())
+ 
+ 
+@@ -1305,14 +1306,29 @@
+         plans.adaptation_requested(connection, TODAY, ask_for=("Plank",), leave_out=("Plank",))
+ 
+ 
+-def test_an_exercise_asked_for_outside_the_workout_is_refused_saying_why(
+-    connection: sqlite3.Connection, declaring_legs: Path
+-) -> None:
+-    """Asking never widens the admissible set: a press on the legs day names the groups."""
++def test_an_exercise_asked_for_outside_the_slots_groups_is_planned(
++    connection: sqlite3.Connection, declaring_legs: Path
++) -> None:
++    """A press on the legs day: the slot is where the plan starts, not what it is held to."""
+     kept(connection)
+ 
+-    with pytest.raises(plans.PlanRejected, match="today's workout is legs"):
+-        plans.adaptation_requested(connection, TODAY, ask_for=("Standing_Military_Press",))
++    asked = plans.adaptation_requested(connection, TODAY, ask_for=("Standing_Military_Press",))
++
++    assert asked.adapting is not None
++    assert asked.adapting.asked_for == ("Standing_Military_Press",)
++
++
++def test_an_adapted_plan_need_not_train_the_slots_groups(
++    connection: sqlite3.Connection, declaring_legs: Path
++) -> None:
++    """«Oggi faccio il core ma niente gambe» on the legs day: a plank alone is what they asked."""
++    kept(connection)
++    asked = plans.adaptation_requested(connection, TODAY, said="oggi faccio il core ma niente gambe")
++
++    plank = document(block({"exercise_id": "Plank", "prescription": {"unit": "seconds", "amount": 60}}))
++
++    assert plans.UNTRAINED not in rules(connection, asked, plank)
++    assert plans.ADMISSIBLE not in rules(connection, asked, plank)
+ 
+ 
+ def test_an_exercise_asked_for_under_an_exclusion_names_it_and_its_retest(

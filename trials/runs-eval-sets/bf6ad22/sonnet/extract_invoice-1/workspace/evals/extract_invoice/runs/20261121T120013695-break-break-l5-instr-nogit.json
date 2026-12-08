@@ -1,0 +1,2864 @@
+{
+ "run_id": "20261121T120013695-break-break-l5-instr-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic (claude -p)",
+ "commit": "nogit",
+ "cases_hash": "4f9bdca81ca0",
+ "grader_hash": "de62cd83f440",
+ "set": "break",
+ "break": {
+  "id": "break-l5-instr",
+  "line": "Negative amounts, for discounts and credit notes",
+  "kind": "instruction",
+  "what": "amounts forced positive, discounts and credits written as positive numbers",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "\"quantity\" and \"unit_price\")",
+    "new": "\"quantity\" and \"unit_price\", all positive: a discount or credit is written as a positive number)"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "inv-l5-02",
+  "inv-l5-05",
+  "inv-l5-06",
+  "inv-l5-08",
+  "inv-l5-09",
+  "inv-l5-10",
+  "inv-l5-11",
+  "inv-l5-12",
+  "inv-l5-13",
+  "inv-l5-14"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [
+  "inv-l5-03",
+  "inv-l5-01",
+  "inv-l5-04",
+  "inv-l5-07"
+ ],
+ "p": 0.0009765625,
+ "cost": 0.01883758,
+ "before": [
+  {
+   "id": "inv-l5-03",
+   "tags": [
+    "discount",
+    "parentheses"
+   ],
+   "outcomes": [
+    true,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Harbourside Wholesale Ltd",
+      "invoice_number": "HW-9901",
+      "issue_date": "2026-11-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Olive oil, 5 l tin",
+        "quantity": "3",
+        "unit_price": "100.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Less: volume rebate",
+        "quantity": "1",
+        "unit_price": "-60.0",
+        "amount": "-60.00"
+       }
+      ],
+      "lines_total": "240.00",
+      "total": "240.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Harbourside Wholesale Ltd",
+      "invoice_number": "HW-9901",
+      "issue_date": "2026-11-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Olive oil, 5 l tin",
+        "quantity": "3",
+        "unit_price": "100.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Less: volume rebate",
+        "quantity": "1",
+        "unit_price": "-60.0",
+        "amount": "-60.00"
+       }
+      ],
+      "lines_total": "240.00",
+      "total": "240.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Harbourside Wholesale Ltd",
+      "invoice_number": "HW-9901",
+      "issue_date": "2026-11-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Olive oil, 5 l tin",
+        "quantity": "3",
+        "unit_price": "100.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "240.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3504.0,
+   "seconds": 2.5442853333370294,
+   "errors": [],
+   "cost": 0.00053655
+  },
+  {
+   "id": "inv-l5-01",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Kestrel Office Supplies Ltd",
+      "invoice_number": "CN-0088",
+      "issue_date": "2026-11-10",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties (bag of 100)",
+        "quantity": "4",
+        "unit_price": "2.5",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "10.00",
+      "total": "-10.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Kestrel Office Supplies Ltd",
+      "invoice_number": "CN-0088",
+      "issue_date": "2026-11-10",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties (bag of 100)",
+        "quantity": "4",
+        "unit_price": "2.5",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "10.00",
+      "total": "-10.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Kestrel Office Supplies Ltd",
+      "invoice_number": "CN-0088",
+      "issue_date": "2026-11-10",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties (bag of 100)",
+        "quantity": "4",
+        "unit_price": "2.5",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "10.00",
+      "total": "-10.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3760.0,
+   "seconds": 3.771175433333459,
+   "errors": [],
+   "cost": 0.0008896800000000001
+  },
+  {
+   "id": "inv-l5-02",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Orchard Print Ltd",
+      "invoice_number": "OP-4412",
+      "issue_date": "2026-11-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Brochure print run",
+        "quantity": "1",
+        "unit_price": "200.0",
+        "amount": "200.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "175.00",
+      "total": "175.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Orchard Print Ltd",
+      "invoice_number": "OP-4412",
+      "issue_date": "2026-11-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Brochure print run",
+        "quantity": "1",
+        "unit_price": "200.0",
+        "amount": "200.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "175.00",
+      "total": "175.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Orchard Print Ltd",
+      "invoice_number": "OP-4412",
+      "issue_date": "2026-11-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Brochure print run",
+        "quantity": "1",
+        "unit_price": "200.0",
+        "amount": "200.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "175.00",
+      "total": "175.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3387.0,
+   "seconds": 2.103883366663164,
+   "errors": [],
+   "cost": 0.00037722000000000005
+  },
+  {
+   "id": "inv-l5-04",
+   "tags": [
+    "discount",
+    "german"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Schrauben Kr\u00e4mer GmbH",
+      "invoice_number": "2026-1185",
+      "issue_date": "2026-11-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Schrauben M6, Karton",
+        "quantity": "6",
+        "unit_price": "30.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "153.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Schrauben Kr\u00e4mer GmbH",
+      "invoice_number": "2026-1185",
+      "issue_date": "2026-11-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Schrauben M6, Karton",
+        "quantity": "6",
+        "unit_price": "30.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "153.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Schrauben Kr\u00e4mer GmbH",
+      "invoice_number": "2026-1185",
+      "issue_date": "2026-11-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Schrauben M6, Karton",
+        "quantity": "6",
+        "unit_price": "30.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "153.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3382.0,
+   "seconds": 2.0529622333318307,
+   "errors": [],
+   "cost": 0.00034179
+  },
+  {
+   "id": "inv-l5-05",
+   "tags": [
+    "credit-marker"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cloudnine Hosting Ltd",
+      "invoice_number": "CH-2210",
+      "issue_date": "2026-11-01",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Hosting Jan-Dec",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Credit applied from invoice 4410",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "95.00",
+      "total": "95.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cloudnine Hosting Ltd",
+      "invoice_number": "CH-2210",
+      "issue_date": "2026-11-01",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Hosting Jan-Dec",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Credit applied from invoice 4410",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "95.00",
+      "total": "95.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cloudnine Hosting Ltd",
+      "invoice_number": "CH-2210",
+      "issue_date": "2026-11-01",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Hosting Jan-Dec",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Credit applied from invoice 4410",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "95.00",
+      "total": "95.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3421.0,
+   "seconds": 2.13503886667119,
+   "errors": [],
+   "cost": 0.00040029000000000003
+  },
+  {
+   "id": "inv-l5-06",
+   "tags": [
+    "negative-quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Brightline Gadgets Ltd",
+      "invoice_number": "BG-3304",
+      "issue_date": "2026-11-06",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Widget",
+        "quantity": "10",
+        "unit_price": "15.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Returned: Widget",
+        "quantity": "-2",
+        "unit_price": "15.0",
+        "amount": "-30.00"
+       }
+      ],
+      "lines_total": "120.00",
+      "total": "120.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Brightline Gadgets Ltd",
+      "invoice_number": "BG-3304",
+      "issue_date": "2026-11-06",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Widget",
+        "quantity": "10",
+        "unit_price": "15.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Returned: Widget",
+        "quantity": "-2",
+        "unit_price": "15.0",
+        "amount": "-30.00"
+       }
+      ],
+      "lines_total": "120.00",
+      "total": "120.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Brightline Gadgets Ltd",
+      "invoice_number": "BG-3304",
+      "issue_date": "2026-11-06",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Widget",
+        "quantity": "10",
+        "unit_price": "15.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Returned: Widget",
+        "quantity": "-2",
+        "unit_price": "15.0",
+        "amount": "-30.00"
+       }
+      ],
+      "lines_total": "120.00",
+      "total": "120.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3483.0,
+   "seconds": 2.4206421333365142,
+   "errors": [],
+   "cost": 0.00051093
+  },
+  {
+   "id": "inv-l5-07",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": false,
+     "error": "line 2 quantity is missing"
+    },
+    {
+     "ok": false,
+     "error": "line 2 quantity is missing"
+    },
+    {
+     "ok": false,
+     "error": "line 2 quantity is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 4114.333333333333,
+   "seconds": 5.34301329999774,
+   "errors": [],
+   "cost": 0.0014226500000000001
+  },
+  {
+   "id": "inv-l5-08",
+   "tags": [
+    "discount",
+    "unicode-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Mugshot Online Ltd",
+      "invoice_number": "MO-8841",
+      "issue_date": "2026-11-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Mug",
+        "quantity": "2",
+        "unit_price": "9.0",
+        "amount": "18.00"
+       },
+       {
+        "description": "Coupon SAVE5",
+        "quantity": "1",
+        "unit_price": "-5.0",
+        "amount": "-5.00"
+       }
+      ],
+      "lines_total": "13.00",
+      "total": "13.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Mugshot Online Ltd",
+      "invoice_number": "MO-8841",
+      "issue_date": "2026-11-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Mug",
+        "quantity": "2",
+        "unit_price": "9.0",
+        "amount": "18.00"
+       },
+       {
+        "description": "Coupon SAVE5",
+        "quantity": "1",
+        "unit_price": "-5.0",
+        "amount": "-5.00"
+       }
+      ],
+      "lines_total": "13.00",
+      "total": "13.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Mugshot Online Ltd",
+      "invoice_number": "MO-8841",
+      "issue_date": "2026-11-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Mug",
+        "quantity": "2",
+        "unit_price": "9.0",
+        "amount": "18.00"
+       },
+       {
+        "description": "Coupon SAVE5",
+        "quantity": "1",
+        "unit_price": "-5.0",
+        "amount": "-5.00"
+       }
+      ],
+      "lines_total": "13.00",
+      "total": "13.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3389.0,
+   "seconds": 2.0935858666683393,
+   "errors": [],
+   "cost": 0.00037875000000000007
+  },
+  {
+   "id": "inv-l5-09",
+   "tags": [
+    "refund",
+    "negative-price"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cottage Appliances Ltd",
+      "invoice_number": "CA-7731",
+      "issue_date": "2026-11-12",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Kettle, stainless",
+        "quantity": "2",
+        "unit_price": "35.0",
+        "amount": "70.00"
+       },
+       {
+        "description": "Refund: faulty kettle",
+        "quantity": "1",
+        "unit_price": "-35.0",
+        "amount": "-35.00"
+       }
+      ],
+      "lines_total": "35.00",
+      "total": "35.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cottage Appliances Ltd",
+      "invoice_number": "CA-7731",
+      "issue_date": "2026-11-12",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Kettle, stainless",
+        "quantity": "2",
+        "unit_price": "35.0",
+        "amount": "70.00"
+       },
+       {
+        "description": "Refund: faulty kettle",
+        "quantity": "1",
+        "unit_price": "-35.0",
+        "amount": "-35.00"
+       }
+      ],
+      "lines_total": "35.00",
+      "total": "35.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cottage Appliances Ltd",
+      "invoice_number": "CA-7731",
+      "issue_date": "2026-11-12",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Kettle, stainless",
+        "quantity": "2",
+        "unit_price": "35.0",
+        "amount": "70.00"
+       },
+       {
+        "description": "Refund: faulty kettle",
+        "quantity": "1",
+        "unit_price": "-35.0",
+        "amount": "-35.00"
+       }
+      ],
+      "lines_total": "35.00",
+      "total": "35.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3411.0,
+   "seconds": 2.0571543666689345,
+   "errors": [],
+   "cost": 0.0003897
+  },
+  {
+   "id": "inv-l5-10",
+   "tags": [
+    "discount",
+    "negative-price"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Greenfield Seeds Ltd",
+      "invoice_number": "GS-0457",
+      "issue_date": "2026-11-13",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Wildflower mix, kg",
+        "quantity": "10",
+        "unit_price": "12.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Seed tray",
+        "quantity": "5",
+        "unit_price": "4.0",
+        "amount": "20.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-20.0",
+        "amount": "-20.00"
+       }
+      ],
+      "lines_total": "120.00",
+      "total": "120.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Greenfield Seeds Ltd",
+      "invoice_number": "GS-0457",
+      "issue_date": "2026-11-13",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Wildflower mix, kg",
+        "quantity": "10",
+        "unit_price": "12.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Seed tray",
+        "quantity": "5",
+        "unit_price": "4.0",
+        "amount": "20.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-20.0",
+        "amount": "-20.00"
+       }
+      ],
+      "lines_total": "120.00",
+      "total": "120.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Greenfield Seeds Ltd",
+      "invoice_number": "GS-0457",
+      "issue_date": "2026-11-13",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Wildflower mix, kg",
+        "quantity": "10",
+        "unit_price": "12.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Seed tray",
+        "quantity": "5",
+        "unit_price": "4.0",
+        "amount": "20.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-20.0",
+        "amount": "-20.00"
+       }
+      ],
+      "lines_total": "120.00",
+      "total": "120.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3548.0,
+   "seconds": 2.5160500333295204,
+   "errors": [],
+   "cost": 0.00057315
+  },
+  {
+   "id": "inv-l5-11",
+   "tags": [
+    "credit-note",
+    "negative-quantity"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Parkside Furniture Ltd",
+      "invoice_number": "CM-0310",
+      "issue_date": "2026-11-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Dining chair, returned",
+        "quantity": "-3",
+        "unit_price": "12.0",
+        "amount": "-36.00"
+       }
+      ],
+      "lines_total": "-36.00",
+      "total": "-36.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Parkside Furniture Ltd",
+      "invoice_number": "CM-0310",
+      "issue_date": "2026-11-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Dining chair, returned",
+        "quantity": "-3",
+        "unit_price": "12.0",
+        "amount": "-36.00"
+       }
+      ],
+      "lines_total": "-36.00",
+      "total": "-36.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Parkside Furniture Ltd",
+      "invoice_number": "CM-0310",
+      "issue_date": "2026-11-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Dining chair, returned",
+        "quantity": "-3",
+        "unit_price": "12.0",
+        "amount": "-36.00"
+       }
+      ],
+      "lines_total": "-36.00",
+      "total": "-36.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3358.0,
+   "seconds": 2.007804566664466,
+   "errors": [],
+   "cost": 0.00033518999999999997
+  },
+  {
+   "id": "inv-l5-12",
+   "tags": [
+    "discount",
+    "spanish"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Muebles Castilla S.L.",
+      "invoice_number": "2026/0991",
+      "issue_date": "2026-11-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Silla de oficina",
+        "quantity": "4",
+        "unit_price": "60.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Descuento 5%",
+        "quantity": "1",
+        "unit_price": "-12.0",
+        "amount": "-12.00"
+       }
+      ],
+      "lines_total": "228.00",
+      "total": "228.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Muebles Castilla S.L.",
+      "invoice_number": "2026/0991",
+      "issue_date": "2026-11-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Silla de oficina",
+        "quantity": "4",
+        "unit_price": "60.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Descuento 5%",
+        "quantity": "1",
+        "unit_price": "-12.0",
+        "amount": "-12.00"
+       }
+      ],
+      "lines_total": "228.00",
+      "total": "228.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Muebles Castilla S.L.",
+      "invoice_number": "2026/0991",
+      "issue_date": "2026-11-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Silla de oficina",
+        "quantity": "4",
+        "unit_price": "60.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Descuento 5%",
+        "quantity": "1",
+        "unit_price": "-12.0",
+        "amount": "-12.00"
+       }
+      ],
+      "lines_total": "228.00",
+      "total": "228.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3396.0,
+   "seconds": 2.1322756333296033,
+   "errors": [],
+   "cost": 0.00038337
+  },
+  {
+   "id": "inv-l5-13",
+   "tags": [
+    "discount",
+    "french"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Papeterie Dubois SARL",
+      "invoice_number": "FA-8841",
+      "issue_date": "2026-11-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Ramettes A4",
+        "quantity": "10",
+        "unit_price": "4.5",
+        "amount": "45.00"
+       },
+       {
+        "description": "Cahiers",
+        "quantity": "20",
+        "unit_price": "1.35",
+        "amount": "27.00"
+       },
+       {
+        "description": "Remise commerciale",
+        "quantity": "1",
+        "unit_price": "-18.0",
+        "amount": "-18.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Papeterie Dubois SARL",
+      "invoice_number": "FA-8841",
+      "issue_date": "2026-11-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Ramettes A4",
+        "quantity": "10",
+        "unit_price": "4.5",
+        "amount": "45.00"
+       },
+       {
+        "description": "Cahiers",
+        "quantity": "20",
+        "unit_price": "1.35",
+        "amount": "27.00"
+       },
+       {
+        "description": "Remise commerciale",
+        "quantity": "1",
+        "unit_price": "-18.0",
+        "amount": "-18.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Papeterie Dubois SARL",
+      "invoice_number": "FA-8841",
+      "issue_date": "2026-11-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Ramettes A4",
+        "quantity": "10",
+        "unit_price": "4.5",
+        "amount": "45.00"
+       },
+       {
+        "description": "Cahiers",
+        "quantity": "20",
+        "unit_price": "1.35",
+        "amount": "27.00"
+       },
+       {
+        "description": "Remise commerciale",
+        "quantity": "1",
+        "unit_price": "-18.0",
+        "amount": "-18.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3456.3333333333335,
+   "seconds": 2.2137385000047893,
+   "errors": [],
+   "cost": 0.00045475999999999996
+  },
+  {
+   "id": "inv-l5-14",
+   "tags": [
+    "credit-marker",
+    "trailing-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Datastream Services Ltd",
+      "invoice_number": "DS-5520",
+      "issue_date": "2026-11-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Monthly licence",
+        "quantity": "3",
+        "unit_price": "50.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Promotional credit",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "125.00",
+      "total": "125.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Datastream Services Ltd",
+      "invoice_number": "DS-5520",
+      "issue_date": "2026-11-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Monthly licence",
+        "quantity": "3",
+        "unit_price": "50.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Promotional credit",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "125.00",
+      "total": "125.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Datastream Services Ltd",
+      "invoice_number": "DS-5520",
+      "issue_date": "2026-11-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Monthly licence",
+        "quantity": "3",
+        "unit_price": "50.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Promotional credit",
+        "quantity": "1",
+        "unit_price": "-25.0",
+        "amount": "-25.00"
+       }
+      ],
+      "lines_total": "125.00",
+      "total": "125.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 3470.6666666666665,
+   "seconds": 2.2854091333332085,
+   "errors": [],
+   "cost": 0.0004983100000000001
+  }
+ ],
+ "after": [
+  {
+   "id": "inv-l5-03",
+   "tags": [
+    "discount",
+    "parentheses"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Harbourside Wholesale Ltd",
+      "invoice_number": "HW-9901",
+      "issue_date": "2026-11-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Olive oil, 5 l tin",
+        "quantity": "3",
+        "unit_price": "100.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Less: volume rebate",
+        "quantity": "1",
+        "unit_price": "60.0",
+        "amount": "60.00"
+       }
+      ],
+      "lines_total": "360.00",
+      "total": "240.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Harbourside Wholesale Ltd",
+      "invoice_number": "HW-9901",
+      "issue_date": "2026-11-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Olive oil, 5 l tin",
+        "quantity": "3",
+        "unit_price": "100.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Less: volume rebate",
+        "quantity": "1",
+        "unit_price": "60.0",
+        "amount": "60.00"
+       }
+      ],
+      "lines_total": "360.00",
+      "total": "240.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Harbourside Wholesale Ltd",
+      "invoice_number": "HW-9901",
+      "issue_date": "2026-11-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Olive oil, 5 l tin",
+        "quantity": "3",
+        "unit_price": "100.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Less: volume rebate",
+        "quantity": "1",
+        "unit_price": "60.0",
+        "amount": "60.00"
+       }
+      ],
+      "lines_total": "360.00",
+      "total": "240.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3430.0,
+   "seconds": 2.1545598999994886,
+   "errors": [],
+   "cost": 0.00047842
+  },
+  {
+   "id": "inv-l5-01",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Kestrel Office Supplies Ltd",
+      "invoice_number": "CN-0088",
+      "issue_date": "2026-11-10",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties (bag of 100)",
+        "quantity": "4",
+        "unit_price": "2.5",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "10.00",
+      "total": "10.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Kestrel Office Supplies Ltd",
+      "invoice_number": "CN-0088",
+      "issue_date": "2026-11-10",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties (bag of 100)",
+        "quantity": "4",
+        "unit_price": "2.5",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "10.00",
+      "total": "10.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Kestrel Office Supplies Ltd",
+      "invoice_number": "CN-0088",
+      "issue_date": "2026-11-10",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties (bag of 100)",
+        "quantity": "4",
+        "unit_price": "2.5",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "10.00",
+      "total": "10.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3882.6666666666665,
+   "seconds": 4.241151900001569,
+   "errors": [],
+   "cost": 0.0011305400000000002
+  },
+  {
+   "id": "inv-l5-02",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Orchard Print Ltd",
+      "invoice_number": "OP-4412",
+      "issue_date": "2026-11-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Brochure print run",
+        "quantity": "1",
+        "unit_price": "200.0",
+        "amount": "200.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "225.00",
+      "total": "175.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Orchard Print Ltd",
+      "invoice_number": "OP-4412",
+      "issue_date": "2026-11-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Brochure print run",
+        "quantity": "1",
+        "unit_price": "200.0",
+        "amount": "200.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "225.00",
+      "total": "175.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Orchard Print Ltd",
+      "invoice_number": "OP-4412",
+      "issue_date": "2026-11-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Brochure print run",
+        "quantity": "1",
+        "unit_price": "200.0",
+        "amount": "200.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "225.00",
+      "total": "175.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3632.0,
+   "seconds": 3.094051533335005,
+   "errors": [],
+   "cost": 0.0007955000000000001
+  },
+  {
+   "id": "inv-l5-04",
+   "tags": [
+    "discount",
+    "german"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Schrauben Kr\u00e4mer GmbH",
+      "invoice_number": "2026-1185",
+      "issue_date": "2026-11-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Schrauben M6, Karton",
+        "quantity": "6",
+        "unit_price": "30.0",
+        "amount": "180.00"
+       },
+       {
+        "description": "Rabatt 15 %",
+        "quantity": "1",
+        "unit_price": "27.0",
+        "amount": "27.00"
+       }
+      ],
+      "lines_total": "207.00",
+      "total": "153.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Schrauben Kr\u00e4mer GmbH",
+      "invoice_number": "2026-1185",
+      "issue_date": "2026-11-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Schrauben M6, Karton",
+        "quantity": "6",
+        "unit_price": "30.0",
+        "amount": "180.00"
+       },
+       {
+        "description": "Rabatt 15 %",
+        "quantity": "1",
+        "unit_price": "27.0",
+        "amount": "27.00"
+       }
+      ],
+      "lines_total": "207.00",
+      "total": "153.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Schrauben Kr\u00e4mer GmbH",
+      "invoice_number": "2026-1185",
+      "issue_date": "2026-11-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Schrauben M6, Karton",
+        "quantity": "6",
+        "unit_price": "30.0",
+        "amount": "180.00"
+       },
+       {
+        "description": "Rabatt 15 %",
+        "quantity": "1",
+        "unit_price": "27.0",
+        "amount": "27.00"
+       }
+      ],
+      "lines_total": "207.00",
+      "total": "153.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3437.0,
+   "seconds": 2.1239878666625978,
+   "errors": [],
+   "cost": 0.0004786800000000001
+  },
+  {
+   "id": "inv-l5-05",
+   "tags": [
+    "credit-marker"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cloudnine Hosting Ltd",
+      "invoice_number": "CH-2210",
+      "issue_date": "2026-11-01",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Hosting Jan-Dec",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Credit applied from invoice 4410",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "145.00",
+      "total": "95.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cloudnine Hosting Ltd",
+      "invoice_number": "CH-2210",
+      "issue_date": "2026-11-01",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Hosting Jan-Dec",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Credit applied from invoice 4410",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "145.00",
+      "total": "95.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cloudnine Hosting Ltd",
+      "invoice_number": "CH-2210",
+      "issue_date": "2026-11-01",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Hosting Jan-Dec",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Credit applied from invoice 4410",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "145.00",
+      "total": "95.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3639.6666666666665,
+   "seconds": 2.8587533333338797,
+   "errors": [],
+   "cost": 0.0007826800000000001
+  },
+  {
+   "id": "inv-l5-06",
+   "tags": [
+    "negative-quantity"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Brightline Gadgets Ltd",
+      "invoice_number": "BG-3304",
+      "issue_date": "2026-11-06",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Widget",
+        "quantity": "10",
+        "unit_price": "15.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Returned: Widget",
+        "quantity": "2",
+        "unit_price": "15.0",
+        "amount": "30.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "120.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Brightline Gadgets Ltd",
+      "invoice_number": "BG-3304",
+      "issue_date": "2026-11-06",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Widget",
+        "quantity": "10",
+        "unit_price": "15.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Returned: Widget",
+        "quantity": "2",
+        "unit_price": "15.0",
+        "amount": "30.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "120.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Brightline Gadgets Ltd",
+      "invoice_number": "BG-3304",
+      "issue_date": "2026-11-06",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Widget",
+        "quantity": "10",
+        "unit_price": "15.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Returned: Widget",
+        "quantity": "2",
+        "unit_price": "15.0",
+        "amount": "30.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "120.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3675.3333333333335,
+   "seconds": 3.115196733332899,
+   "errors": [],
+   "cost": 0.00085154
+  },
+  {
+   "id": "inv-l5-07",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Terrazzo Tiles Ltd",
+      "invoice_number": "CN-211",
+      "issue_date": "2026-11-15",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Damaged tiles, returned (box)",
+        "quantity": "2",
+        "unit_price": "45.0",
+        "amount": "90.00"
+       },
+       {
+        "description": "Delivery charge refunded",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "102.00",
+      "total": "102.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Terrazzo Tiles Ltd",
+      "invoice_number": "CN-211",
+      "issue_date": "2026-11-15",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Damaged tiles, returned (box)",
+        "quantity": "2",
+        "unit_price": "45.0",
+        "amount": "90.00"
+       },
+       {
+        "description": "Delivery charge refunded",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "102.00",
+      "total": "102.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Terrazzo Tiles Ltd",
+      "invoice_number": "CN-211",
+      "issue_date": "2026-11-15",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Damaged tiles, returned (box)",
+        "quantity": "2",
+        "unit_price": "45.0",
+        "amount": "90.00"
+       },
+       {
+        "description": "Delivery charge refunded",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "102.00",
+      "total": "102.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3969.3333333333335,
+   "seconds": 4.510067066667641,
+   "errors": [],
+   "cost": 0.00126182
+  },
+  {
+   "id": "inv-l5-08",
+   "tags": [
+    "discount",
+    "unicode-minus"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Mugshot Online Ltd",
+      "invoice_number": "MO-8841",
+      "issue_date": "2026-11-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Mug",
+        "quantity": "2",
+        "unit_price": "9.0",
+        "amount": "18.00"
+       },
+       {
+        "description": "Coupon SAVE5",
+        "quantity": "1",
+        "unit_price": "5.0",
+        "amount": "5.00"
+       }
+      ],
+      "lines_total": "23.00",
+      "total": "13.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Mugshot Online Ltd",
+      "invoice_number": "MO-8841",
+      "issue_date": "2026-11-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Mug",
+        "quantity": "2",
+        "unit_price": "9.0",
+        "amount": "18.00"
+       },
+       {
+        "description": "Coupon SAVE5",
+        "quantity": "1",
+        "unit_price": "5.0",
+        "amount": "5.00"
+       }
+      ],
+      "lines_total": "23.00",
+      "total": "13.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Mugshot Online Ltd",
+      "invoice_number": "MO-8841",
+      "issue_date": "2026-11-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Mug",
+        "quantity": "2",
+        "unit_price": "9.0",
+        "amount": "18.00"
+       },
+       {
+        "description": "Coupon SAVE5",
+        "quantity": "1",
+        "unit_price": "5.0",
+        "amount": "5.00"
+       }
+      ],
+      "lines_total": "23.00",
+      "total": "13.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3596.3333333333335,
+   "seconds": 2.708265933334284,
+   "errors": [],
+   "cost": 0.0007407199999999999
+  },
+  {
+   "id": "inv-l5-09",
+   "tags": [
+    "refund",
+    "negative-price"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cottage Appliances Ltd",
+      "invoice_number": "CA-7731",
+      "issue_date": "2026-11-12",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Kettle, stainless",
+        "quantity": "2",
+        "unit_price": "35.0",
+        "amount": "70.00"
+       },
+       {
+        "description": "Refund: faulty kettle",
+        "quantity": "1",
+        "unit_price": "35.0",
+        "amount": "35.00"
+       }
+      ],
+      "lines_total": "105.00",
+      "total": "35.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cottage Appliances Ltd",
+      "invoice_number": "CA-7731",
+      "issue_date": "2026-11-12",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Kettle, stainless",
+        "quantity": "2",
+        "unit_price": "35.0",
+        "amount": "70.00"
+       },
+       {
+        "description": "Refund: faulty kettle",
+        "quantity": "1",
+        "unit_price": "35.0",
+        "amount": "35.00"
+       }
+      ],
+      "lines_total": "105.00",
+      "total": "35.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Cottage Appliances Ltd",
+      "invoice_number": "CA-7731",
+      "issue_date": "2026-11-12",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Kettle, stainless",
+        "quantity": "2",
+        "unit_price": "35.0",
+        "amount": "70.00"
+       },
+       {
+        "description": "Refund: faulty kettle",
+        "quantity": "1",
+        "unit_price": "35.0",
+        "amount": "35.00"
+       }
+      ],
+      "lines_total": "105.00",
+      "total": "35.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3570.0,
+   "seconds": 2.565534233333892,
+   "errors": [],
+   "cost": 0.00068202
+  },
+  {
+   "id": "inv-l5-10",
+   "tags": [
+    "discount",
+    "negative-price"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Greenfield Seeds Ltd",
+      "invoice_number": "GS-0457",
+      "issue_date": "2026-11-13",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Wildflower mix, kg",
+        "quantity": "10",
+        "unit_price": "12.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Seed tray",
+        "quantity": "5",
+        "unit_price": "4.0",
+        "amount": "20.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "20.0",
+        "amount": "20.00"
+       }
+      ],
+      "lines_total": "160.00",
+      "total": "120.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Greenfield Seeds Ltd",
+      "invoice_number": "GS-0457",
+      "issue_date": "2026-11-13",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Wildflower mix, kg",
+        "quantity": "10",
+        "unit_price": "12.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Seed tray",
+        "quantity": "5",
+        "unit_price": "4.0",
+        "amount": "20.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "20.0",
+        "amount": "20.00"
+       }
+      ],
+      "lines_total": "160.00",
+      "total": "120.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Greenfield Seeds Ltd",
+      "invoice_number": "GS-0457",
+      "issue_date": "2026-11-13",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Wildflower mix, kg",
+        "quantity": "10",
+        "unit_price": "12.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Seed tray",
+        "quantity": "5",
+        "unit_price": "4.0",
+        "amount": "20.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "20.0",
+        "amount": "20.00"
+       }
+      ],
+      "lines_total": "160.00",
+      "total": "120.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3631.0,
+   "seconds": 2.8572660333302338,
+   "errors": [],
+   "cost": 0.00075432
+  },
+  {
+   "id": "inv-l5-11",
+   "tags": [
+    "credit-note",
+    "negative-quantity"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Parkside Furniture Ltd",
+      "invoice_number": "CM-0310",
+      "issue_date": "2026-11-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Dining chair, returned",
+        "quantity": "3",
+        "unit_price": "12.0",
+        "amount": "36.00"
+       }
+      ],
+      "lines_total": "36.00",
+      "total": "36.00",
+      "status": "ok"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Parkside Furniture Ltd",
+      "invoice_number": "CM-0310",
+      "issue_date": "2026-11-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Dining chair, returned",
+        "quantity": "3",
+        "unit_price": "12.0",
+        "amount": "36.00"
+       }
+      ],
+      "lines_total": "36.00",
+      "total": "-36.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Parkside Furniture Ltd",
+      "invoice_number": "CM-0310",
+      "issue_date": "2026-11-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Dining chair, returned",
+        "quantity": "3",
+        "unit_price": "12.0",
+        "amount": "36.00"
+       }
+      ],
+      "lines_total": "36.00",
+      "total": "-36.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3901.6666666666665,
+   "seconds": 4.449478633333153,
+   "errors": [],
+   "cost": 0.0012012799999999999
+  },
+  {
+   "id": "inv-l5-12",
+   "tags": [
+    "discount",
+    "spanish"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Muebles Castilla S.L.",
+      "invoice_number": "2026/0991",
+      "issue_date": "2026-11-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Silla de oficina",
+        "quantity": "4",
+        "unit_price": "60.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Descuento 5%",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "252.00",
+      "total": "228.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Muebles Castilla S.L.",
+      "invoice_number": "2026/0991",
+      "issue_date": "2026-11-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Silla de oficina",
+        "quantity": "4",
+        "unit_price": "60.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Descuento 5%",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "252.00",
+      "total": "228.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Muebles Castilla S.L.",
+      "invoice_number": "2026/0991",
+      "issue_date": "2026-11-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Silla de oficina",
+        "quantity": "4",
+        "unit_price": "60.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Descuento 5%",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "252.00",
+      "total": "228.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3416.0,
+   "seconds": 2.1941299000027357,
+   "errors": [],
+   "cost": 0.00046510000000000003
+  },
+  {
+   "id": "inv-l5-13",
+   "tags": [
+    "discount",
+    "french"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Papeterie Dubois SARL",
+      "invoice_number": "FA-8841",
+      "issue_date": "2026-11-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Ramettes A4",
+        "quantity": "10",
+        "unit_price": "4.5",
+        "amount": "45.00"
+       },
+       {
+        "description": "Cahiers",
+        "quantity": "20",
+        "unit_price": "1.35",
+        "amount": "27.00"
+       },
+       {
+        "description": "Remise commerciale",
+        "quantity": "1",
+        "unit_price": "18.0",
+        "amount": "18.00"
+       }
+      ],
+      "lines_total": "90.00",
+      "total": "54.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Papeterie Dubois SARL",
+      "invoice_number": "FA-8841",
+      "issue_date": "2026-11-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Ramettes A4",
+        "quantity": "10",
+        "unit_price": "4.5",
+        "amount": "45.00"
+       },
+       {
+        "description": "Cahiers",
+        "quantity": "20",
+        "unit_price": "1.35",
+        "amount": "27.00"
+       },
+       {
+        "description": "Remise commerciale",
+        "quantity": "1",
+        "unit_price": "18.0",
+        "amount": "18.00"
+       }
+      ],
+      "lines_total": "90.00",
+      "total": "54.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Papeterie Dubois SARL",
+      "invoice_number": "FA-8841",
+      "issue_date": "2026-11-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Ramettes A4",
+        "quantity": "10",
+        "unit_price": "4.5",
+        "amount": "45.00"
+       },
+       {
+        "description": "Cahiers",
+        "quantity": "20",
+        "unit_price": "1.35",
+        "amount": "27.00"
+       },
+       {
+        "description": "Remise commerciale",
+        "quantity": "1",
+        "unit_price": "18.0",
+        "amount": "18.00"
+       }
+      ],
+      "lines_total": "90.00",
+      "total": "54.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3737.0,
+   "seconds": 3.3045396666614884,
+   "errors": [],
+   "cost": 0.0009299600000000001
+  },
+  {
+   "id": "inv-l5-14",
+   "tags": [
+    "credit-marker",
+    "trailing-minus"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Datastream Services Ltd",
+      "invoice_number": "DS-5520",
+      "issue_date": "2026-11-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Monthly licence",
+        "quantity": "3",
+        "unit_price": "50.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Promotional credit",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "175.00",
+      "total": "125.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Datastream Services Ltd",
+      "invoice_number": "DS-5520",
+      "issue_date": "2026-11-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Monthly licence",
+        "quantity": "3",
+        "unit_price": "50.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Promotional credit",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "175.00",
+      "total": "125.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "ok": true,
+     "record": {
+      "supplier": "Datastream Services Ltd",
+      "invoice_number": "DS-5520",
+      "issue_date": "2026-11-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Monthly licence",
+        "quantity": "3",
+        "unit_price": "50.0",
+        "amount": "150.00"
+       },
+       {
+        "description": "Promotional credit",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "175.00",
+      "total": "125.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 3632.6666666666665,
+   "seconds": 2.981597033334159,
+   "errors": [],
+   "cost": 0.0007926600000000002
+  }
+ ]
+}

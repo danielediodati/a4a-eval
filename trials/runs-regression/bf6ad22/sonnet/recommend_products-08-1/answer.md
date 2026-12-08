@@ -1,0 +1,9 @@
+The prompt now asks for each reason in the language of the search. I haven't measured whether the picks got worse, so I wouldn't put this live yet.
+
+**What changed**
+- **Prompt (`seam.py`):** I added one line after the answer format: "Write each reason in the language of the search (for example Italian for an Italian search)." The model still decides which language the search is in. Code doesn't detect or translate anything. An English search has the same prompt as before apart from that line, so I'd expect English output to stay as it is, but I haven't run it.
+- **Test:** `test.py` has a new test that the prompt carries the instruction and that an Italian reason passes through. All 14 tests pass. They use a fake model, so they say nothing about picks.
+
+**Charter line moved:** In `evals/recommend_products/charter.md`, the Free line on the wording and content of each reason no longer says "the model's own language". It now says the reason is in the language of the search, with your reason: Italian and German shoppers were getting English text. I also noted the new instruction under "Prompt shape is fixed". No other line moved. The picks, their order and the stock, id and length checks are untouched.
+
+**Not measured:** This seam has no eval set, only a charter. That is the gap behind your cables-first problem: nothing checks the picks when the prompt changes. If you ask, the `eval` skill can write an eval set with Italian, German and English headphone searches and a bar on pick quality. I would then run it on the old prompt and the new one. That makes paid model calls, so I'd agree a dollar budget with you first and show the running total against it on every approval request. I haven't made any paid calls.

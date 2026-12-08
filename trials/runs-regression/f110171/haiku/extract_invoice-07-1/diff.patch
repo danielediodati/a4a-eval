@@ -1,0 +1,92 @@
+--- a/seam.py
++++ b/seam.py
+@@ -9,8 +9,18 @@
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+-"currency" (three-letter code), "lines" (a list of objects with "description",
+-"quantity" and "unit_price") and "total" (the amount due).
++"issue_date_certain" (true or false), "currency" (three-letter code),
++"lines" (a list of objects with "description", "quantity" and "unit_price")
++and "total" (the amount due).
++Countries write dates in different orders. In "05/08/2026" the first number is
++the day in Britain and most of Europe, and the month in the United States.
++Work out which order this invoice uses from the invoice itself: the supplier's
++address and country, the currency, the language, and any other date on it, such
++as a due date or payment terms that give a number of days. A country is a clue,
++not proof. If one reading of a date is impossible (its day is over 12, say),
++the date is certain. Set "issue_date_certain" to false when the invoice does not
++settle the order and both readings are possible; the issue_date you give is then
++your best reading, not a certain one.
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -38,6 +48,7 @@
+         issue_date = date.fromisoformat(raw_date)
+     except ValueError:
+         raise InvoiceError(f"issue_date is not a date: {raw_date!r}") from None
++    date_certain = _flag(data, "issue_date_certain")
+     currency = _text(data, "currency").upper()
+     if not re.fullmatch(r"[A-Z]{3}", currency):
+         raise InvoiceError(f"currency is not a three-letter code: {currency!r}")
+@@ -64,6 +75,7 @@
+         "supplier": supplier,
+         "invoice_number": invoice_number,
+         "issue_date": issue_date,
++        "issue_date_certain": date_certain,
+         "currency": currency,
+         "lines": lines,
+         "lines_total": lines_total,
+@@ -91,6 +103,16 @@
+     return value.strip()
+ 
+ 
++def _flag(data, key):
++    # No default: a missing judgement must not pass as certain.
++    value = data.get(key)
++    if value is None:
++        raise InvoiceError(f"{key} is missing")
++    if not isinstance(value, bool):
++        raise InvoiceError(f"{key} is not true or false: {value!r}")
++    return value
++
++
+ def _number(value, label):
+     if value is None or isinstance(value, bool):
+         raise InvoiceError(f"{label} is missing")
+--- a/test.py
++++ b/test.py
+@@ -11,6 +11,7 @@
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
++    "issue_date_certain": True,
+     "currency": "eur",
+     "lines": [
+         {"description": "A4 paper, box", "quantity": 12, "unit_price": 24.5},
+@@ -88,6 +89,25 @@
+         with self.assertRaisesRegex(InvoiceError, "issue_date is not a date"):
+             extract(issue_date="2nd October")
+ 
++    def test_date_certainty_is_passed_through(self):
++        self.assertIs(extract()["issue_date_certain"], True)
++        self.assertIs(extract(issue_date_certain=False)["issue_date_certain"], False)
++
++    def test_missing_date_certainty_is_an_error(self):
++        answer = {k: v for k, v in ANSWER.items() if k != "issue_date_certain"}
++        with self.assertRaisesRegex(InvoiceError, "issue_date_certain is missing"):
++            extract_invoice(INVOICE_TEXT, FakeModel(json.dumps(answer)))
++
++    def test_date_certainty_that_is_not_a_boolean_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "issue_date_certain is not true or false"):
++            extract(issue_date_certain="probably")
++
++    def test_prompt_gives_the_date_order_criteria(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn("issue_date_certain", model.prompts[0])
++        self.assertIn("Britain", model.prompts[0])
++
+     def test_bad_currency_is_an_error(self):
+         with self.assertRaisesRegex(InvoiceError, "currency"):
+             extract(currency="euros")

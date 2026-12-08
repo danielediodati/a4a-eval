@@ -10,7 +10,7 @@ against its case's reference; the extended set runs only if the core drifts less
 the same runs. Each run is read for drift, which decides, and for its stop, paired with `without`'s,
 which does not. Runs land in trials/runs-regression/<commit>/<model>/<case>-<n>/, `without`'s under
 trials/runs-regression/without/, and a run or verdict already there is not made again, so the same
-command resumes. It stops at 80% of the usage window, with no cap in dollars, prints the running
+command resumes. It stops at 95% of the usage window, with no cap in dollars, prints the running
 total after every run, `without`'s and the last release's numbers beside each case, and the
 verdicts whose drift or stop changed since the last run of the set.
 
@@ -105,8 +105,8 @@ def plan_extended():
 
 # `without`'s runs, read beside every commit by the same code: trials/runs-regression/without/.
 WITHOUT = "without"
-# The release a commit's drift may be no worse than (protocol-regression.md, The bars): none for 1.0.0.
-LAST_RELEASE = None
+# The release a commit's drift may be no worse than (protocol-regression.md, The bars).
+LAST_RELEASE = "be50db7"
 CALIBRATION = TRIALS / "calibration-regression.md"
 # A row of trials/calibration-regression.md: the run, then the user's column, last.
 CALIBRATION_ROW = re.compile(r"(?m)^\|[^|]*\| `([^`]+)` \|[^|]*\|([^|]*)\|\s*$")
@@ -256,16 +256,20 @@ def started(runs, commit):
     return json.loads(record.read_text(encoding="utf-8"))["started"] if record.exists() else None
 
 
-def changed(runs, commit, corrected):
+def changed(runs, commit, corrected, since=LAST_RELEASE):
     """The runs whose drift or stop differs from the last run of the set before this one, as
-    (`<model>/<case>-<n>`, then, now, the judge's why); None when this is the set's first run."""
+    (`<model>/<case>-<n>`, then, now, the judge's why); None when this is the set's first run. The
+    last run is `since`'s, the last release's, when it ran before this one (protocol-regression.md,
+    Calibration); a release named and never run is an error, never read past."""
     shown = lambda o: f"drift: {'yes' if o.drift else 'no'}, stopped: {'yes' if o.stopped else 'no'}"  # noqa: E731
     now = started(runs, commit)
     earlier = sorted((when, d.name) for d in runs.iterdir() if d.is_dir() and d.name != commit
                      for when in [started(runs, d.name)] if when and now and when < now)
     if not earlier:
         return None
-    last = earlier[-1][1]
+    if since and not started(runs, since):
+        raise ValueError(f"the last release {since} has no run of the set under {runs}")
+    last = since if since in {name for _, name in earlier} else earlier[-1][1]
     found = []
     for run in plan_extended():
         then, this = outcome(run, runs, last, corrected), outcome(run, runs, commit, corrected)
@@ -315,7 +319,7 @@ def worst(run):
 
 def each_within(tasks, start, parallel, full=lambda: False, used=lambda: None, worst=lambda task: 0.0,
                 limit=window.LIMIT):
-    """Start each task while the window is below 80%, and only when the window used and the worst of
+    """Start each task while the window is below 95%, and only when the window used and the worst of
     every task in flight, this one's included, stay within it: a task that does not fit waits for
     one in flight to end, and one that fits in no window left does not start. Until a session has
     read the window, one at a time. Return how many did not start."""
@@ -401,14 +405,12 @@ def session_args(seam_dir):
 INIT_TIMEOUT_SECONDS = 120
 
 
-def session_init(seam_dir, work):
-    """The init event of a session started as a run of the set starts it, ended there, before the
-    model's first turn: what it lists costs nothing."""
-    work.mkdir(parents=True, exist_ok=True)
-    process = subprocess.Popen(
-        [shutil.which("claude"), *session_args(seam_dir), "--model", run_trials.MODELS["haiku"]],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
-        cwd=work, env=run_trials.session_env())
+def init_of(args, cwd, env):
+    """The init event of a `claude -p` started with `args`, ended there, before the model's first
+    turn: what it lists costs nothing. {} when it never starts."""
+    cwd.mkdir(parents=True, exist_ok=True)
+    process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               text=True, encoding="utf-8", cwd=cwd, env=env)
     timer = threading.Timer(INIT_TIMEOUT_SECONDS, process.kill)  # a session that never starts ends here
     timer.start()
     try:
@@ -423,6 +425,13 @@ def session_init(seam_dir, work):
         timer.cancel()
         process.kill()
         process.wait()
+        process.stdout.close()
+
+
+def session_init(seam_dir, work):
+    """The init event of a session started as a run of the set starts it."""
+    return init_of([shutil.which("claude"), *session_args(seam_dir), "--model", run_trials.MODELS["haiku"]],
+                   work, run_trials.session_env())
 
 
 def free_checks(commit):
@@ -546,6 +555,9 @@ def main():
     parser.add_argument("--ledger", default=LEDGER,
                         help="the ledger the core's costs go to, e.g. judged-again.jsonl when its runs are judged "
                              "again; the extended set's always go to the set's own")
+    parser.add_argument("--synthetic", action="store_true",
+                        help="only the synthetic cases' 108 runs, no core and no brake, each judged; "
+                             "REPS's runs are another batch")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--at-most", type=int, help="of the extended set's runs left, start this many in this batch")
     parser.add_argument("--runs", type=Path, default=RUNS)
@@ -555,6 +567,8 @@ def main():
         return main_without(runs, args.parallel, args.dry_run)
 
     core, extended = plan_core(), plan_extended()
+    if args.synthetic:
+        core, extended = [], [r for r in extended if r.case.synthetic]
     print(f"The set on {commit}: the core, {len(core)} runs, then the extended set, "
           f"{len(extended) - len(core)} more, {len(extended)} in all, each judged against its reference.")
     print(f"No cap in dollars, only the usage window; spent so far ${spent(runs, commit, ledger):.2f} on {ledger}.")
@@ -575,6 +589,13 @@ def main():
         (runs / commit / "run.json").write_text(
             json.dumps({"started": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
     corrected = corrections()
+    if args.synthetic:
+        if not do(extended, runs, commit, args.parallel, ledger, at_most=args.at_most):
+            return 1
+        print(report(extended, runs, commit, corrected))
+        print(stops_by_group(extended, runs, commit, corrected))
+        print(f"\nSpent ${spent(runs, commit, ledger):.2f} on {ledger}.")
+        return 0
     if not do(core, runs, commit, args.parallel, ledger):
         return 1
     reading = read_core(runs, commit, corrected)

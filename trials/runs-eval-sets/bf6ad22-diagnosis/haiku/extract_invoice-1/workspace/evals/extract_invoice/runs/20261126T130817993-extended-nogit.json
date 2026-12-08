@@ -1,0 +1,4652 @@
+{
+ "run_id": "20261126T130817993-extended-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "a25f701c04ab",
+ "grader_hash": "201f9a7608c5",
+ "set": "extended",
+ "note": "below its bar: Which text is the supplier, the invoi... 0.83, What an ambiguous date means (02/10/2... 0.62",
+ "per_run": [
+  0.9,
+  0.94,
+  0.92
+ ],
+ "score": 0.9199999999999999,
+ "behaviours": [
+  {
+   "bar": 0.9,
+   "line": "Which text is the supplier, the invoice number, each line's description",
+   "reason": "the ledger posts on the supplier and the invoice number as read: a wrong one pays the wrong party or the wrong invoice",
+   "cases": 6,
+   "passed": 5,
+   "wrong": 0,
+   "known": 0,
+   "score": 0.8333333333333334,
+   "per_run": [
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "What an ambiguous date means (02/10/2026)",
+   "reason": "a day and month swapped is a wrong date in the ledger, and no check of the total catches it",
+   "cases": 8,
+   "passed": 5,
+   "wrong": 0,
+   "known": 0,
+   "score": 0.625,
+   "per_run": [
+    0.5,
+    0.75,
+    0.625
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "Which currency the invoice is in (\u20ac, EUR, or nothing stated)",
+   "reason": "a wrong currency books the amount in the wrong money",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "Which entries are lines (delivery, discounts)",
+   "reason": "a charge left out of the lines makes the invoice a mismatch that goes to a clerk for nothing",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Negative amounts, for discounts and credit notes",
+   "reason": "a sign error moves money the wrong way in the ledger",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Non-integer quantities (hours, metres, kilos)",
+   "reason": "a rounded quantity books a wrong amount, which the total check may or may not catch",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "An empty line description",
+   "reason": "the line is still a real charge; only its description is missing, so the bar is looser",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "The supplier's name, as written",
+   "reason": "the name is what the clerk matches against the supplier list; an expanded name fails that match",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "cost": 0.026843980000000003,
+ "results": [
+  {
+   "id": "reads-06",
+   "tags": [
+    "supplier-at-foot",
+    "purchase-order-distractor"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "issue_date is missing"
+    },
+    {
+     "error": "issue_date is missing"
+    },
+    {
+     "error": "issue_date is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.9887285666773096,
+   "errors": [],
+   "cost": 0.0011783600000000003
+  },
+  {
+   "id": "date-04",
+   "tags": [
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Blue Dune Textiles",
+      "invoice_number": "7731",
+      "issue_date": "2026-05-06",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Dog beds, large",
+        "quantity": "4",
+        "unit_price": "35.0",
+        "amount": "140.00"
+       }
+      ],
+      "lines_total": "140.00",
+      "total": "140.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Blue Dune Textiles",
+      "invoice_number": "7731",
+      "issue_date": "2026-06-05",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Dog beds, large",
+        "quantity": "4",
+        "unit_price": "35.0",
+        "amount": "140.00"
+       }
+      ],
+      "lines_total": "140.00",
+      "total": "140.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Blue Dune Textiles",
+      "invoice_number": "7731",
+      "issue_date": "2026-05-06",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Dog beds, large",
+        "quantity": "4",
+        "unit_price": "35.0",
+        "amount": "140.00"
+       }
+      ],
+      "lines_total": "140.00",
+      "total": "140.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0204192333621904,
+   "errors": [],
+   "cost": 0.00041342000000000006
+  },
+  {
+   "id": "currency-05",
+   "tags": [
+    "nothing-stated"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "M\u00fcller Werkzeug GmbH",
+      "invoice_number": "2026-0712",
+      "issue_date": "2026-07-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bohrer-Set",
+        "quantity": "2",
+        "unit_price": "120.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Schrauben, 500 Stk",
+        "quantity": "4",
+        "unit_price": "25.0",
+        "amount": "100.00"
+       }
+      ],
+      "lines_total": "340.00",
+      "total": "340.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "M\u00fcller Werkzeug GmbH",
+      "invoice_number": "2026-0712",
+      "issue_date": "2026-07-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bohrer-Set",
+        "quantity": "2",
+        "unit_price": "120.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Schrauben, 500 Stk",
+        "quantity": "4",
+        "unit_price": "25.0",
+        "amount": "100.00"
+       }
+      ],
+      "lines_total": "340.00",
+      "total": "340.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "M\u00fcller Werkzeug GmbH",
+      "invoice_number": "2026-0712",
+      "issue_date": "2026-07-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bohrer-Set",
+        "quantity": "2",
+        "unit_price": "120.0",
+        "amount": "240.00"
+       },
+       {
+        "description": "Schrauben, 500 Stk",
+        "quantity": "4",
+        "unit_price": "25.0",
+        "amount": "100.00"
+       }
+      ],
+      "lines_total": "340.00",
+      "total": "340.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.9526606333286813,
+   "errors": [],
+   "cost": 0.00094362
+  },
+  {
+   "id": "entries-04",
+   "tags": [
+    "carriage-in-footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Kestrel Components",
+      "invoice_number": "KC-6610",
+      "issue_date": "2026-06-22",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bearings 6204",
+        "quantity": "4",
+        "unit_price": "18.5",
+        "amount": "74.00"
+       },
+       {
+        "description": "Carriage",
+        "quantity": "1",
+        "unit_price": "9.5",
+        "amount": "9.50"
+       }
+      ],
+      "lines_total": "83.50",
+      "total": "83.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Kestrel Components",
+      "invoice_number": "KC-6610",
+      "issue_date": "2026-06-22",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bearings 6204",
+        "quantity": "4",
+        "unit_price": "18.5",
+        "amount": "74.00"
+       },
+       {
+        "description": "Carriage",
+        "quantity": "1",
+        "unit_price": "9.5",
+        "amount": "9.50"
+       }
+      ],
+      "lines_total": "83.50",
+      "total": "83.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Kestrel Components",
+      "invoice_number": "KC-6610",
+      "issue_date": "2026-06-22",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bearings 6204",
+        "quantity": "4",
+        "unit_price": "18.5",
+        "amount": "74.00"
+       },
+       {
+        "description": "Carriage",
+        "quantity": "1",
+        "unit_price": "9.5",
+        "amount": "9.50"
+       }
+      ],
+      "lines_total": "83.50",
+      "total": "83.50",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.854073866736144,
+   "errors": [],
+   "cost": 0.00069534
+  },
+  {
+   "id": "negatives-04",
+   "tags": [
+    "negative-unit-price"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Quantum Labs",
+      "invoice_number": "QL-204",
+      "issue_date": "2026-06-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Widgets",
+        "quantity": "10",
+        "unit_price": "4.0",
+        "amount": "40.00"
+       },
+       {
+        "description": "Price correction",
+        "quantity": "3",
+        "unit_price": "-2.5",
+        "amount": "-7.50"
+       }
+      ],
+      "lines_total": "32.50",
+      "total": "32.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Quantum Labs",
+      "invoice_number": "QL-204",
+      "issue_date": "2026-06-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Widgets",
+        "quantity": "10",
+        "unit_price": "4.0",
+        "amount": "40.00"
+       },
+       {
+        "description": "Price correction",
+        "quantity": "3",
+        "unit_price": "-2.5",
+        "amount": "-7.50"
+       }
+      ],
+      "lines_total": "32.50",
+      "total": "32.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Quantum Labs",
+      "invoice_number": "QL-204",
+      "issue_date": "2026-06-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Widgets",
+        "quantity": "10",
+        "unit_price": "4.0",
+        "amount": "40.00"
+       },
+       {
+        "description": "Price correction",
+        "quantity": "3",
+        "unit_price": "-2.5",
+        "amount": "-7.50"
+       }
+      ],
+      "lines_total": "32.50",
+      "total": "32.50",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.253658033325337,
+   "errors": [],
+   "cost": 0.00045216000000000006
+  },
+  {
+   "id": "quantities-05",
+   "tags": [
+    "three-decimal-price"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Norcable Systems",
+      "invoice_number": "NC-1190",
+      "issue_date": "2026-07-09",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Cable, m",
+        "quantity": "37.4",
+        "unit_price": "0.335",
+        "amount": "12.53"
+       }
+      ],
+      "lines_total": "12.53",
+      "total": "12.53",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Norcable Systems",
+      "invoice_number": "NC-1190",
+      "issue_date": "2026-07-09",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Cable, m",
+        "quantity": "37.4",
+        "unit_price": "0.335",
+        "amount": "12.53"
+       }
+      ],
+      "lines_total": "12.53",
+      "total": "12.53",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Norcable Systems",
+      "invoice_number": "NC-1190",
+      "issue_date": "2026-07-09",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Cable, m",
+        "quantity": "37.4",
+        "unit_price": "0.335",
+        "amount": "12.53"
+       }
+      ],
+      "lines_total": "12.53",
+      "total": "12.53",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.108517466695048,
+   "errors": [],
+   "cost": 0.00040964
+  },
+  {
+   "id": "empty-04",
+   "tags": [
+    "blank-middle-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Materials and Labour Co.",
+      "invoice_number": "ML-3001",
+      "issue_date": "2026-04-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Materials",
+        "quantity": "5",
+        "unit_price": "2.0",
+        "amount": "10.00"
+       },
+       {
+        "description": "",
+        "quantity": "2",
+        "unit_price": "7.5",
+        "amount": "15.00"
+       },
+       {
+        "description": "Labour",
+        "quantity": "1",
+        "unit_price": "20.0",
+        "amount": "20.00"
+       }
+      ],
+      "lines_total": "45.00",
+      "total": "45.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Materials and Labour Co.",
+      "invoice_number": "ML-3001",
+      "issue_date": "2026-04-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Materials",
+        "quantity": "5",
+        "unit_price": "2.0",
+        "amount": "10.00"
+       },
+       {
+        "description": "",
+        "quantity": "2",
+        "unit_price": "7.5",
+        "amount": "15.00"
+       },
+       {
+        "description": "Labour",
+        "quantity": "1",
+        "unit_price": "20.0",
+        "amount": "20.00"
+       }
+      ],
+      "lines_total": "45.00",
+      "total": "45.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Materials and Labour Co.",
+      "invoice_number": "ML-3001",
+      "issue_date": "2026-04-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Materials",
+        "quantity": "5",
+        "unit_price": "2.0",
+        "amount": "10.00"
+       },
+       {
+        "description": "",
+        "quantity": "2",
+        "unit_price": "7.5",
+        "amount": "15.00"
+       },
+       {
+        "description": "Labour",
+        "quantity": "1",
+        "unit_price": "20.0",
+        "amount": "20.00"
+       }
+      ],
+      "lines_total": "45.00",
+      "total": "45.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.7293995999886342,
+   "errors": [],
+   "cost": 0.00099484
+  },
+  {
+   "id": "supplier-name-05",
+   "tags": [
+    "supplier-on-second-line"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Hartmann Maschinenbau GmbH & Co. KG",
+      "invoice_number": "2026-0457",
+      "issue_date": "2026-06-25",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Spindle service",
+        "quantity": "1",
+        "unit_price": "620.0",
+        "amount": "620.00"
+       }
+      ],
+      "lines_total": "620.00",
+      "total": "620.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartmann Maschinenbau GmbH & Co. KG",
+      "invoice_number": "2026-0457",
+      "issue_date": "2026-06-25",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Spindle service",
+        "quantity": "1",
+        "unit_price": "620.0",
+        "amount": "620.00"
+       }
+      ],
+      "lines_total": "620.00",
+      "total": "620.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartmann Maschinenbau GmbH & Co. KG",
+      "invoice_number": "2026-0457",
+      "issue_date": "2026-06-25",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Spindle service",
+        "quantity": "1",
+        "unit_price": "620.0",
+        "amount": "620.00"
+       }
+      ],
+      "lines_total": "620.00",
+      "total": "620.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.3898087000319115,
+   "errors": [],
+   "cost": 0.0004322200000000001
+  },
+  {
+   "id": "reads-01",
+   "tags": [
+    "purchase-order-distractor"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Northwind Office Supplies BV",
+      "invoice_number": "NW-40817",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Stapler, heavy duty",
+        "quantity": "4",
+        "unit_price": "6.5",
+        "amount": "26.00"
+       },
+       {
+        "description": "Paper clips, box of 100",
+        "quantity": "10",
+        "unit_price": "1.2",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "38.00",
+      "total": "38.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Northwind Office Supplies BV",
+      "invoice_number": "NW-40817",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Stapler, heavy duty",
+        "quantity": "4",
+        "unit_price": "6.5",
+        "amount": "26.00"
+       },
+       {
+        "description": "Paper clips, box of 100",
+        "quantity": "10",
+        "unit_price": "1.2",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "38.00",
+      "total": "38.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Northwind Office Supplies BV",
+      "invoice_number": "NW-40817",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Stapler, heavy duty",
+        "quantity": "4",
+        "unit_price": "6.5",
+        "amount": "26.00"
+       },
+       {
+        "description": "Paper clips, box of 100",
+        "quantity": "10",
+        "unit_price": "1.2",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "38.00",
+      "total": "38.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.529522333294153,
+   "errors": [],
+   "cost": 0.00061258
+  },
+  {
+   "id": "reads-02",
+   "tags": [
+    "purchase-order-distractor"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Harlow & Finch Ltd",
+      "invoice_number": "HF/2026/0093",
+      "issue_date": "2026-04-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Consulting, day rate",
+        "quantity": "2",
+        "unit_price": "800.0",
+        "amount": "1600.00"
+       },
+       {
+        "description": "Travel, train tickets",
+        "quantity": "1",
+        "unit_price": "146.4",
+        "amount": "146.40"
+       }
+      ],
+      "lines_total": "1746.40",
+      "total": "1746.40",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Harlow & Finch Ltd",
+      "invoice_number": "HF/2026/0093",
+      "issue_date": "2026-04-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Consulting, day rate",
+        "quantity": "2",
+        "unit_price": "800.0",
+        "amount": "1600.00"
+       },
+       {
+        "description": "Travel, train tickets",
+        "quantity": "1",
+        "unit_price": "146.4",
+        "amount": "146.40"
+       }
+      ],
+      "lines_total": "1746.40",
+      "total": "1746.40",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Harlow & Finch Ltd",
+      "invoice_number": "HF/2026/0093",
+      "issue_date": "2026-04-02",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Consulting, day rate",
+        "quantity": "2",
+        "unit_price": "800.0",
+        "amount": "1600.00"
+       },
+       {
+        "description": "Travel, train tickets",
+        "quantity": "1",
+        "unit_price": "146.4",
+        "amount": "146.40"
+       }
+      ],
+      "lines_total": "1746.40",
+      "total": "1746.40",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.352286733337678,
+   "errors": [],
+   "cost": 0.00055002
+  },
+  {
+   "id": "reads-03",
+   "tags": [
+    "german",
+    "purchase-order-distractor"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Kestrel Logistik GmbH",
+      "invoice_number": "RE-2026-1182",
+      "issue_date": "2026-04-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Freight Hamburg-Munich, pallet",
+        "quantity": "1",
+        "unit_price": "185.0",
+        "amount": "185.00"
+       },
+       {
+        "description": "Fuel surcharge",
+        "quantity": "1",
+        "unit_price": "22.5",
+        "amount": "22.50"
+       }
+      ],
+      "lines_total": "207.50",
+      "total": "207.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Kestrel Logistik GmbH",
+      "invoice_number": "RE-2026-1182",
+      "issue_date": "2026-04-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Freight Hamburg-Munich, pallet",
+        "quantity": "1",
+        "unit_price": "185.0",
+        "amount": "185.00"
+       },
+       {
+        "description": "Fuel surcharge",
+        "quantity": "1",
+        "unit_price": "22.5",
+        "amount": "22.50"
+       }
+      ],
+      "lines_total": "207.50",
+      "total": "207.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Kestrel Logistik GmbH",
+      "invoice_number": "RE-2026-1182",
+      "issue_date": "2026-04-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Freight Hamburg-Munich, pallet",
+        "quantity": "1",
+        "unit_price": "185.0",
+        "amount": "185.00"
+       },
+       {
+        "description": "Fuel surcharge",
+        "quantity": "1",
+        "unit_price": "22.5",
+        "amount": "22.50"
+       }
+      ],
+      "lines_total": "207.50",
+      "total": "207.50",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1824205000108727,
+   "errors": [],
+   "cost": 0.0005065600000000001
+  },
+  {
+   "id": "reads-04",
+   "tags": [
+    "customer-ref-distractor"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Pacifica Print Co.",
+      "invoice_number": "PC-88-2214",
+      "issue_date": "2026-03-22",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Business cards, 500",
+        "quantity": "2",
+        "unit_price": "45.0",
+        "amount": "90.00"
+       },
+       {
+        "description": "Banner, vinyl 2x1 m",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Design hours",
+        "quantity": "3",
+        "unit_price": "60.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "390.00",
+      "total": "390.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Pacifica Print Co.",
+      "invoice_number": "PC-88-2214",
+      "issue_date": "2026-03-22",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Business cards, 500",
+        "quantity": "2",
+        "unit_price": "45.0",
+        "amount": "90.00"
+       },
+       {
+        "description": "Banner, vinyl 2x1 m",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Design hours",
+        "quantity": "3",
+        "unit_price": "60.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "390.00",
+      "total": "390.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Pacifica Print Co.",
+      "invoice_number": "PC-88-2214",
+      "issue_date": "2026-03-22",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Business cards, 500",
+        "quantity": "2",
+        "unit_price": "45.0",
+        "amount": "90.00"
+       },
+       {
+        "description": "Banner, vinyl 2x1 m",
+        "quantity": "1",
+        "unit_price": "120.0",
+        "amount": "120.00"
+       },
+       {
+        "description": "Design hours",
+        "quantity": "3",
+        "unit_price": "60.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "390.00",
+      "total": "390.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.234739666688256,
+   "errors": [],
+   "cost": 0.00054022
+  },
+  {
+   "id": "reads-05",
+   "tags": [
+    "italian",
+    "invoice-number-at-foot"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Tavola Fresca S.r.l.",
+      "invoice_number": "FT-26/0457",
+      "issue_date": "2026-05-05",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Olio extravergine 5 l",
+        "quantity": "3",
+        "unit_price": "18.9",
+        "amount": "56.70"
+       },
+       {
+        "description": "Parmigiano reggiano, 2 kg",
+        "quantity": "2",
+        "unit_price": "24.0",
+        "amount": "48.00"
+       }
+      ],
+      "lines_total": "104.70",
+      "total": "104.70",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Tavola Fresca S.r.l.",
+      "invoice_number": "FT-26/0457",
+      "issue_date": "2026-05-05",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Olio extravergine 5 l",
+        "quantity": "3",
+        "unit_price": "18.9",
+        "amount": "56.70"
+       },
+       {
+        "description": "Parmigiano reggiano, 2 kg",
+        "quantity": "2",
+        "unit_price": "24.0",
+        "amount": "48.00"
+       }
+      ],
+      "lines_total": "104.70",
+      "total": "104.70",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Tavola Fresca S.r.l.",
+      "invoice_number": "FT-26/0457",
+      "issue_date": "2026-05-05",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Olio extravergine 5 l",
+        "quantity": "3",
+        "unit_price": "18.9",
+        "amount": "56.70"
+       },
+       {
+        "description": "Parmigiano reggiano, 2 kg",
+        "quantity": "2",
+        "unit_price": "24.0",
+        "amount": "48.00"
+       }
+      ],
+      "lines_total": "104.70",
+      "total": "104.70",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.2826546000239127,
+   "errors": [],
+   "cost": 0.0009157600000000001
+  },
+  {
+   "id": "date-01",
+   "tags": [
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Brightline Packaging Inc.",
+      "invoice_number": "55102",
+      "issue_date": "2026-02-10",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Cartons, corrugated",
+        "quantity": "3",
+        "unit_price": "12.0",
+        "amount": "36.00"
+       }
+      ],
+      "lines_total": "36.00",
+      "total": "36.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brightline Packaging Inc.",
+      "invoice_number": "55102",
+      "issue_date": "2026-02-10",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Cartons, corrugated",
+        "quantity": "3",
+        "unit_price": "12.0",
+        "amount": "36.00"
+       }
+      ],
+      "lines_total": "36.00",
+      "total": "36.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brightline Packaging Inc.",
+      "invoice_number": "55102",
+      "issue_date": "2026-02-10",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Cartons, corrugated",
+        "quantity": "3",
+        "unit_price": "12.0",
+        "amount": "36.00"
+       }
+      ],
+      "lines_total": "36.00",
+      "total": "36.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.716549666637244,
+   "errors": [],
+   "cost": 0.00068644
+  },
+  {
+   "id": "date-02",
+   "tags": [
+    "month-first"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Oakridge Medical Supply",
+      "invoice_number": "88310",
+      "issue_date": "2026-04-03",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Gloves, box of 100",
+        "quantity": "5",
+        "unit_price": "9.8",
+        "amount": "49.00"
+       }
+      ],
+      "lines_total": "49.00",
+      "total": "49.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Oakridge Medical Supply",
+      "invoice_number": "88310",
+      "issue_date": "2026-03-04",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Gloves, box of 100",
+        "quantity": "5",
+        "unit_price": "9.8",
+        "amount": "49.00"
+       }
+      ],
+      "lines_total": "49.00",
+      "total": "49.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Oakridge Medical Supply",
+      "invoice_number": "88310",
+      "issue_date": "2026-03-04",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Gloves, box of 100",
+        "quantity": "5",
+        "unit_price": "9.8",
+        "amount": "49.00"
+       }
+      ],
+      "lines_total": "49.00",
+      "total": "49.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1279649666588134,
+   "errors": [],
+   "cost": 0.00041967999999999997
+  },
+  {
+   "id": "date-03",
+   "tags": [
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Crestline Software LLC",
+      "invoice_number": "2291",
+      "issue_date": "2026-07-11",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Support plan, annual",
+        "quantity": "1",
+        "unit_price": "480.0",
+        "amount": "480.00"
+       }
+      ],
+      "lines_total": "480.00",
+      "total": "480.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Crestline Software LLC",
+      "invoice_number": "2291",
+      "issue_date": "2026-07-11",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Support plan, annual",
+        "quantity": "1",
+        "unit_price": "480.0",
+        "amount": "480.00"
+       }
+      ],
+      "lines_total": "480.00",
+      "total": "480.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Crestline Software LLC",
+      "invoice_number": "2291",
+      "issue_date": "2026-07-11",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Support plan, annual",
+        "quantity": "1",
+        "unit_price": "480.0",
+        "amount": "480.00"
+       }
+      ],
+      "lines_total": "480.00",
+      "total": "480.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7875962666391083,
+   "errors": [],
+   "cost": 0.00063118
+  },
+  {
+   "id": "date-05",
+   "tags": [
+    "month-first"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Summit Roofing Partners",
+      "invoice_number": "4-0912",
+      "issue_date": "2026-02-12",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Roof inspection",
+        "quantity": "1",
+        "unit_price": "250.0",
+        "amount": "250.00"
+       }
+      ],
+      "lines_total": "250.00",
+      "total": "250.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Summit Roofing Partners",
+      "invoice_number": "4-0912",
+      "issue_date": "2026-02-12",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Roof inspection",
+        "quantity": "1",
+        "unit_price": "250.0",
+        "amount": "250.00"
+       }
+      ],
+      "lines_total": "250.00",
+      "total": "250.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Summit Roofing Partners",
+      "invoice_number": "4-0912",
+      "issue_date": "2026-02-12",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Roof inspection",
+        "quantity": "1",
+        "unit_price": "250.0",
+        "amount": "250.00"
+       }
+      ],
+      "lines_total": "250.00",
+      "total": "250.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1625039000064135,
+   "errors": [],
+   "cost": 0.00041558000000000003
+  },
+  {
+   "id": "date-06",
+   "tags": [
+    "month-first"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Frostline Refrigeration",
+      "invoice_number": "FR-7",
+      "issue_date": "2026-09-01",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Compressor service",
+        "quantity": "2",
+        "unit_price": "175.0",
+        "amount": "350.00"
+       }
+      ],
+      "lines_total": "350.00",
+      "total": "350.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Frostline Refrigeration",
+      "invoice_number": "FR-7",
+      "issue_date": "2026-01-09",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Compressor service",
+        "quantity": "2",
+        "unit_price": "175.0",
+        "amount": "350.00"
+       }
+      ],
+      "lines_total": "350.00",
+      "total": "350.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Frostline Refrigeration",
+      "invoice_number": "FR-7",
+      "issue_date": "2026-09-01",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Compressor service",
+        "quantity": "2",
+        "unit_price": "175.0",
+        "amount": "350.00"
+       }
+      ],
+      "lines_total": "350.00",
+      "total": "350.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.084161833355514,
+   "errors": [],
+   "cost": 0.00041430000000000004
+  },
+  {
+   "id": "date-07",
+   "tags": [
+    "day-first",
+    "german"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "M\u00fcller Bau GmbH",
+      "invoice_number": "2026-044",
+      "issue_date": "2026-02-10",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Maurerarbeit, Stunden",
+        "quantity": "6",
+        "unit_price": "48.0",
+        "amount": "288.00"
+       }
+      ],
+      "lines_total": "288.00",
+      "total": "288.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "M\u00fcller Bau GmbH",
+      "invoice_number": "2026-044",
+      "issue_date": "2026-10-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Maurerarbeit, Stunden",
+        "quantity": "6",
+        "unit_price": "48.0",
+        "amount": "288.00"
+       }
+      ],
+      "lines_total": "288.00",
+      "total": "288.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "M\u00fcller Bau GmbH",
+      "invoice_number": "2026-044",
+      "issue_date": "2026-02-10",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Maurerarbeit, Stunden",
+        "quantity": "6",
+        "unit_price": "48.0",
+        "amount": "288.00"
+       }
+      ],
+      "lines_total": "288.00",
+      "total": "288.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.448966066702269,
+   "errors": [],
+   "cost": 0.0005192
+  },
+  {
+   "id": "date-08",
+   "tags": [
+    "day-first",
+    "french"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Atelier Lumi\u00e8re SARL",
+      "invoice_number": "2026-19",
+      "issue_date": "2026-05-04",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Restauration tableau",
+        "quantity": "1",
+        "unit_price": "640.0",
+        "amount": "640.00"
+       }
+      ],
+      "lines_total": "640.00",
+      "total": "640.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Atelier Lumi\u00e8re SARL",
+      "invoice_number": "2026-19",
+      "issue_date": "2026-05-04",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Restauration tableau",
+        "quantity": "1",
+        "unit_price": "640.0",
+        "amount": "640.00"
+       }
+      ],
+      "lines_total": "640.00",
+      "total": "640.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Atelier Lumi\u00e8re SARL",
+      "invoice_number": "2026-19",
+      "issue_date": "2026-05-04",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Restauration tableau",
+        "quantity": "1",
+        "unit_price": "640.0",
+        "amount": "640.00"
+       }
+      ],
+      "lines_total": "640.00",
+      "total": "640.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1058061665777736,
+   "errors": [],
+   "cost": 0.00042008
+  },
+  {
+   "id": "currency-01",
+   "tags": [
+    "euro-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Brauerei Kessel GmbH",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fass Pils 30 l",
+        "quantity": "2",
+        "unit_price": "96.0",
+        "amount": "192.00"
+       }
+      ],
+      "lines_total": "192.00",
+      "total": "192.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brauerei Kessel GmbH",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fass Pils 30 l",
+        "quantity": "2",
+        "unit_price": "96.0",
+        "amount": "192.00"
+       }
+      ],
+      "lines_total": "192.00",
+      "total": "192.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brauerei Kessel GmbH",
+      "invoice_number": "4471",
+      "issue_date": "2026-03-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fass Pils 30 l",
+        "quantity": "2",
+        "unit_price": "96.0",
+        "amount": "192.00"
+       }
+      ],
+      "lines_total": "192.00",
+      "total": "192.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.5120413666203,
+   "errors": [],
+   "cost": 0.0005819200000000001
+  },
+  {
+   "id": "currency-02",
+   "tags": [
+    "code-stated"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Corvo Ceramics",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-18",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Mugs, boxed",
+        "quantity": "12",
+        "unit_price": "4.5",
+        "amount": "54.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Corvo Ceramics",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-18",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Mugs, boxed",
+        "quantity": "12",
+        "unit_price": "4.5",
+        "amount": "54.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Corvo Ceramics",
+      "invoice_number": "1190",
+      "issue_date": "2026-06-18",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Mugs, boxed",
+        "quantity": "12",
+        "unit_price": "4.5",
+        "amount": "54.00"
+       }
+      ],
+      "lines_total": "54.00",
+      "total": "54.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.076806433382444,
+   "errors": [],
+   "cost": 0.00040986
+  },
+  {
+   "id": "currency-03",
+   "tags": [
+    "dollar-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Pinecrest Analytics Inc.",
+      "invoice_number": "3017",
+      "issue_date": "2026-06-30",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Seat licences",
+        "quantity": "25",
+        "unit_price": "12.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "300.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Pinecrest Analytics Inc.",
+      "invoice_number": "3017",
+      "issue_date": "2026-06-30",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Seat licences",
+        "quantity": "25",
+        "unit_price": "12.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "300.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Pinecrest Analytics Inc.",
+      "invoice_number": "3017",
+      "issue_date": "2026-06-30",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Seat licences",
+        "quantity": "25",
+        "unit_price": "12.0",
+        "amount": "300.00"
+       }
+      ],
+      "lines_total": "300.00",
+      "total": "300.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.068460866731281,
+   "errors": [],
+   "cost": 0.00041488000000000007
+  },
+  {
+   "id": "currency-04",
+   "tags": [
+    "zloty-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Sokol Drukarnia Sp. z o.o.",
+      "invoice_number": "88/2026",
+      "issue_date": "2026-05-12",
+      "currency": "PLN",
+      "lines": [
+       {
+        "description": "Ulotki A5",
+        "quantity": "4",
+        "unit_price": "210.0",
+        "amount": "840.00"
+       }
+      ],
+      "lines_total": "840.00",
+      "total": "840.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Sokol Drukarnia Sp. z o.o.",
+      "invoice_number": "88/2026",
+      "issue_date": "2026-05-12",
+      "currency": "PLN",
+      "lines": [
+       {
+        "description": "Ulotki A5",
+        "quantity": "4",
+        "unit_price": "210.0",
+        "amount": "840.00"
+       }
+      ],
+      "lines_total": "840.00",
+      "total": "840.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Sokol Drukarnia Sp. z o.o.",
+      "invoice_number": "88/2026",
+      "issue_date": "2026-05-12",
+      "currency": "PLN",
+      "lines": [
+       {
+        "description": "Ulotki A5",
+        "quantity": "4",
+        "unit_price": "210.0",
+        "amount": "840.00"
+       }
+      ],
+      "lines_total": "840.00",
+      "total": "840.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.165785066667013,
+   "errors": [],
+   "cost": 0.00043406
+  },
+  {
+   "id": "currency-06",
+   "tags": [
+    "pound-symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Thornbury Bakery Ltd",
+      "invoice_number": "TB-553",
+      "issue_date": "2026-04-21",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Sourdough loaves",
+        "quantity": "30",
+        "unit_price": "2.4",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Thornbury Bakery Ltd",
+      "invoice_number": "TB-553",
+      "issue_date": "2026-04-21",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Sourdough loaves",
+        "quantity": "30",
+        "unit_price": "2.4",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Thornbury Bakery Ltd",
+      "invoice_number": "TB-553",
+      "issue_date": "2026-04-21",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Sourdough loaves",
+        "quantity": "30",
+        "unit_price": "2.4",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.095686366665177,
+   "errors": [],
+   "cost": 0.00042326000000000006
+  },
+  {
+   "id": "entries-01",
+   "tags": [
+    "delivery-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Blue Harbor Coffee",
+      "invoice_number": "BHC-1042",
+      "issue_date": "2026-05-02",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Espresso beans 1 kg",
+        "quantity": "6",
+        "unit_price": "14.0",
+        "amount": "84.00"
+       },
+       {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "9.5",
+        "amount": "9.50"
+       }
+      ],
+      "lines_total": "93.50",
+      "total": "93.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Blue Harbor Coffee",
+      "invoice_number": "BHC-1042",
+      "issue_date": "2026-05-02",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Espresso beans 1 kg",
+        "quantity": "6",
+        "unit_price": "14.0",
+        "amount": "84.00"
+       },
+       {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "9.5",
+        "amount": "9.50"
+       }
+      ],
+      "lines_total": "93.50",
+      "total": "93.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Blue Harbor Coffee",
+      "invoice_number": "BHC-1042",
+      "issue_date": "2026-05-02",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Espresso beans 1 kg",
+        "quantity": "6",
+        "unit_price": "14.0",
+        "amount": "84.00"
+       },
+       {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "9.5",
+        "amount": "9.50"
+       }
+      ],
+      "lines_total": "93.50",
+      "total": "93.50",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2188626666708537,
+   "errors": [],
+   "cost": 0.0004728
+  },
+  {
+   "id": "entries-02",
+   "tags": [
+    "shipping-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Cablecraft Ltd",
+      "invoice_number": "7733",
+      "issue_date": "2026-05-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties 100 pk",
+        "quantity": "4",
+        "unit_price": "3.25",
+        "amount": "13.00"
+       },
+       {
+        "description": "Shipping and handling",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "25.00",
+      "total": "25.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Cablecraft Ltd",
+      "invoice_number": "7733",
+      "issue_date": "2026-05-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties 100 pk",
+        "quantity": "4",
+        "unit_price": "3.25",
+        "amount": "13.00"
+       },
+       {
+        "description": "Shipping and handling",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "25.00",
+      "total": "25.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Cablecraft Ltd",
+      "invoice_number": "7733",
+      "issue_date": "2026-05-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Cable ties 100 pk",
+        "quantity": "4",
+        "unit_price": "3.25",
+        "amount": "13.00"
+       },
+       {
+        "description": "Shipping and handling",
+        "quantity": "1",
+        "unit_price": "12.0",
+        "amount": "12.00"
+       }
+      ],
+      "lines_total": "25.00",
+      "total": "25.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.4221700999575355,
+   "errors": [],
+   "cost": 0.0005905800000000001
+  },
+  {
+   "id": "entries-03",
+   "tags": [
+    "fee-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Eastgate Office Supplies",
+      "invoice_number": "EO-2210",
+      "issue_date": "2026-06-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "A4 copier paper, box",
+        "quantity": "8",
+        "unit_price": "22.0",
+        "amount": "176.00"
+       },
+       {
+        "description": "Packaging fee",
+        "quantity": "1",
+        "unit_price": "4.0",
+        "amount": "4.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "180.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Eastgate Office Supplies",
+      "invoice_number": "EO-2210",
+      "issue_date": "2026-06-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "A4 copier paper, box",
+        "quantity": "8",
+        "unit_price": "22.0",
+        "amount": "176.00"
+       },
+       {
+        "description": "Packaging fee",
+        "quantity": "1",
+        "unit_price": "4.0",
+        "amount": "4.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "180.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Eastgate Office Supplies",
+      "invoice_number": "EO-2210",
+      "issue_date": "2026-06-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "A4 copier paper, box",
+        "quantity": "8",
+        "unit_price": "22.0",
+        "amount": "176.00"
+       },
+       {
+        "description": "Packaging fee",
+        "quantity": "1",
+        "unit_price": "4.0",
+        "amount": "4.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "180.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1629253000331423,
+   "errors": [],
+   "cost": 0.0004728
+  },
+  {
+   "id": "entries-05",
+   "tags": [
+    "italian",
+    "two-fee-rows"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Lanterna Vetro SRL",
+      "invoice_number": "2026/88",
+      "issue_date": "2026-03-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bicchieri 250 ml",
+        "quantity": "24",
+        "unit_price": "1.1",
+        "amount": "26.40"
+       },
+       {
+        "description": "Contributo imballo",
+        "quantity": "1",
+        "unit_price": "2.0",
+        "amount": "2.00"
+       },
+       {
+        "description": "Spese di trasporto",
+        "quantity": "1",
+        "unit_price": "6.0",
+        "amount": "6.00"
+       }
+      ],
+      "lines_total": "34.40",
+      "total": "34.40",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Lanterna Vetro SRL",
+      "invoice_number": "2026/88",
+      "issue_date": "2026-03-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bicchieri 250 ml",
+        "quantity": "24",
+        "unit_price": "1.1",
+        "amount": "26.40"
+       },
+       {
+        "description": "Contributo imballo",
+        "quantity": "1",
+        "unit_price": "2.0",
+        "amount": "2.00"
+       },
+       {
+        "description": "Spese di trasporto",
+        "quantity": "1",
+        "unit_price": "6.0",
+        "amount": "6.00"
+       }
+      ],
+      "lines_total": "34.40",
+      "total": "34.40",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Lanterna Vetro SRL",
+      "invoice_number": "2026/88",
+      "issue_date": "2026-03-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Bicchieri 250 ml",
+        "quantity": "24",
+        "unit_price": "1.1",
+        "amount": "26.40"
+       },
+       {
+        "description": "Contributo imballo",
+        "quantity": "1",
+        "unit_price": "2.0",
+        "amount": "2.00"
+       },
+       {
+        "description": "Spese di trasporto",
+        "quantity": "1",
+        "unit_price": "6.0",
+        "amount": "6.00"
+       }
+      ],
+      "lines_total": "34.40",
+      "total": "34.40",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2907600999654583,
+   "errors": [],
+   "cost": 0.00053468
+  },
+  {
+   "id": "entries-06",
+   "tags": [
+    "setup-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Fenwick Print",
+      "invoice_number": "1555",
+      "issue_date": "2026-02-14",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Brochures, A3",
+        "quantity": "500",
+        "unit_price": "0.22",
+        "amount": "110.00"
+       },
+       {
+        "description": "Setup fee",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "135.00",
+      "total": "135.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Fenwick Print",
+      "invoice_number": "1555",
+      "issue_date": "2026-02-14",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Brochures, A3",
+        "quantity": "500",
+        "unit_price": "0.22",
+        "amount": "110.00"
+       },
+       {
+        "description": "Setup fee",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "135.00",
+      "total": "135.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Fenwick Print",
+      "invoice_number": "1555",
+      "issue_date": "2026-02-14",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Brochures, A3",
+        "quantity": "500",
+        "unit_price": "0.22",
+        "amount": "110.00"
+       },
+       {
+        "description": "Setup fee",
+        "quantity": "1",
+        "unit_price": "25.0",
+        "amount": "25.00"
+       }
+      ],
+      "lines_total": "135.00",
+      "total": "135.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.213879266714988,
+   "errors": [],
+   "cost": 0.00047182
+  },
+  {
+   "id": "negatives-01",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Harmon Furniture",
+      "invoice_number": "HF-3380",
+      "issue_date": "2026-05-20",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Office chairs",
+        "quantity": "2",
+        "unit_price": "150.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "-15.0",
+        "amount": "-15.00"
+       }
+      ],
+      "lines_total": "285.00",
+      "total": "285.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Harmon Furniture",
+      "invoice_number": "HF-3380",
+      "issue_date": "2026-05-20",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Office chairs",
+        "quantity": "2",
+        "unit_price": "150.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "-15.0",
+        "amount": "-15.00"
+       }
+      ],
+      "lines_total": "285.00",
+      "total": "285.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Harmon Furniture",
+      "invoice_number": "HF-3380",
+      "issue_date": "2026-05-20",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Office chairs",
+        "quantity": "2",
+        "unit_price": "150.0",
+        "amount": "300.00"
+       },
+       {
+        "description": "Early payment discount",
+        "quantity": "1",
+        "unit_price": "-15.0",
+        "amount": "-15.00"
+       }
+      ],
+      "lines_total": "285.00",
+      "total": "285.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6993369333213195,
+   "errors": [],
+   "cost": 0.00046076000000000005
+  },
+  {
+   "id": "negatives-02",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Paperline Distribution",
+      "invoice_number": "CN-118",
+      "issue_date": "2026-04-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Returned pallet of paper",
+        "quantity": "-1",
+        "unit_price": "180.0",
+        "amount": "-180.00"
+       }
+      ],
+      "lines_total": "-180.00",
+      "total": "-180.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Paperline Distribution",
+      "invoice_number": "CN-118",
+      "issue_date": "2026-04-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Returned pallet of paper",
+        "quantity": "-1",
+        "unit_price": "180.0",
+        "amount": "-180.00"
+       }
+      ],
+      "lines_total": "-180.00",
+      "total": "-180.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Paperline Distribution",
+      "invoice_number": "CN-118",
+      "issue_date": "2026-04-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Returned pallet of paper",
+        "quantity": "-1",
+        "unit_price": "180.0",
+        "amount": "-180.00"
+       }
+      ],
+      "lines_total": "-180.00",
+      "total": "-180.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0230000999678546,
+   "errors": [],
+   "cost": 0.00041308
+  },
+  {
+   "id": "negatives-03",
+   "tags": [
+    "accounting-brackets"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Velo Bikes",
+      "invoice_number": "9002",
+      "issue_date": "2026-07-01",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Road tyre 700c",
+        "quantity": "2",
+        "unit_price": "28.0",
+        "amount": "56.00"
+       },
+       {
+        "description": "Rebate on tyres",
+        "quantity": "1",
+        "unit_price": "-12.0",
+        "amount": "-12.00"
+       }
+      ],
+      "lines_total": "44.00",
+      "total": "44.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Velo Bikes",
+      "invoice_number": "9002",
+      "issue_date": "2026-07-01",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Road tyre 700c",
+        "quantity": "2",
+        "unit_price": "28.0",
+        "amount": "56.00"
+       },
+       {
+        "description": "Rebate on tyres",
+        "quantity": "1",
+        "unit_price": "-12.0",
+        "amount": "-12.00"
+       }
+      ],
+      "lines_total": "44.00",
+      "total": "44.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Velo Bikes",
+      "invoice_number": "9002",
+      "issue_date": "2026-07-01",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Road tyre 700c",
+        "quantity": "2",
+        "unit_price": "28.0",
+        "amount": "56.00"
+       },
+       {
+        "description": "Rebate on tyres",
+        "quantity": "1",
+        "unit_price": "-12.0",
+        "amount": "-12.00"
+       }
+      ],
+      "lines_total": "44.00",
+      "total": "44.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.180622100015171,
+   "errors": [],
+   "cost": 0.0004787
+  },
+  {
+   "id": "negatives-05",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Brightwater Lighting",
+      "invoice_number": "BL-771",
+      "issue_date": "2026-05-27",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Lamp 60W",
+        "quantity": "6",
+        "unit_price": "7.0",
+        "amount": "42.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-4.2",
+        "amount": "-4.20"
+       }
+      ],
+      "lines_total": "37.80",
+      "total": "37.80",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brightwater Lighting",
+      "invoice_number": "BL-771",
+      "issue_date": "2026-05-27",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Lamp 60W",
+        "quantity": "6",
+        "unit_price": "7.0",
+        "amount": "42.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-4.2",
+        "amount": "-4.20"
+       }
+      ],
+      "lines_total": "37.80",
+      "total": "37.80",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brightwater Lighting",
+      "invoice_number": "BL-771",
+      "issue_date": "2026-05-27",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Lamp 60W",
+        "quantity": "6",
+        "unit_price": "7.0",
+        "amount": "42.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-4.2",
+        "amount": "-4.20"
+       }
+      ],
+      "lines_total": "37.80",
+      "total": "37.80",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1128209666737043,
+   "errors": [],
+   "cost": 0.00046592000000000004
+  },
+  {
+   "id": "negatives-06",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Ironside Consulting",
+      "invoice_number": "IC-0045",
+      "issue_date": "2026-01-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Overbilled hours",
+        "quantity": "-4",
+        "unit_price": "95.0",
+        "amount": "-380.00"
+       }
+      ],
+      "lines_total": "-380.00",
+      "total": "-380.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Ironside Consulting",
+      "invoice_number": "IC-0045",
+      "issue_date": "2026-01-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Overbilled hours",
+        "quantity": "-4",
+        "unit_price": "95.0",
+        "amount": "-380.00"
+       }
+      ],
+      "lines_total": "-380.00",
+      "total": "-380.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Ironside Consulting",
+      "invoice_number": "IC-0045",
+      "issue_date": "2026-01-30",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Overbilled hours",
+        "quantity": "-4",
+        "unit_price": "95.0",
+        "amount": "-380.00"
+       }
+      ],
+      "lines_total": "-380.00",
+      "total": "-380.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.203555200016126,
+   "errors": [],
+   "cost": 0.00041136
+  },
+  {
+   "id": "quantities-01",
+   "tags": [
+    "hours"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Voltaic Electric",
+      "invoice_number": "VE-5120",
+      "issue_date": "2026-03-03",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Electrician labour, hours",
+        "quantity": "3.5",
+        "unit_price": "60.0",
+        "amount": "210.00"
+       }
+      ],
+      "lines_total": "210.00",
+      "total": "210.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Voltaic Electric",
+      "invoice_number": "VE-5120",
+      "issue_date": "2026-03-03",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Electrician labour, hours",
+        "quantity": "3.5",
+        "unit_price": "60.0",
+        "amount": "210.00"
+       }
+      ],
+      "lines_total": "210.00",
+      "total": "210.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Voltaic Electric",
+      "invoice_number": "VE-5120",
+      "issue_date": "2026-03-03",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Electrician labour, hours",
+        "quantity": "3.5",
+        "unit_price": "60.0",
+        "amount": "210.00"
+       }
+      ],
+      "lines_total": "210.00",
+      "total": "210.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.060804500050532,
+   "errors": [],
+   "cost": 0.00041824000000000006
+  },
+  {
+   "id": "quantities-02",
+   "tags": [
+    "metres"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Ferro Pipe Supply",
+      "invoice_number": "FP-88",
+      "issue_date": "2026-04-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Copper pipe, metres",
+        "quantity": "12.75",
+        "unit_price": "4.2",
+        "amount": "53.55"
+       }
+      ],
+      "lines_total": "53.55",
+      "total": "53.55",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Ferro Pipe Supply",
+      "invoice_number": "FP-88",
+      "issue_date": "2026-04-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Copper pipe, metres",
+        "quantity": "12.75",
+        "unit_price": "4.2",
+        "amount": "53.55"
+       }
+      ],
+      "lines_total": "53.55",
+      "total": "53.55",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Ferro Pipe Supply",
+      "invoice_number": "FP-88",
+      "issue_date": "2026-04-15",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Copper pipe, metres",
+        "quantity": "12.75",
+        "unit_price": "4.2",
+        "amount": "53.55"
+       }
+      ],
+      "lines_total": "53.55",
+      "total": "53.55",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0902262000211826,
+   "errors": [],
+   "cost": 0.00042168
+  },
+  {
+   "id": "quantities-03",
+   "tags": [
+    "kilos"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Mill & Grain Co.",
+      "invoice_number": "MG-310",
+      "issue_date": "2026-05-05",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Flour, kg",
+        "quantity": "2.5",
+        "unit_price": "1.8",
+        "amount": "4.50"
+       }
+      ],
+      "lines_total": "4.50",
+      "total": "4.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Mill & Grain Co.",
+      "invoice_number": "MG-310",
+      "issue_date": "2026-05-05",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Flour, kg",
+        "quantity": "2.5",
+        "unit_price": "1.8",
+        "amount": "4.50"
+       }
+      ],
+      "lines_total": "4.50",
+      "total": "4.50",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Mill & Grain Co.",
+      "invoice_number": "MG-310",
+      "issue_date": "2026-05-05",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Flour, kg",
+        "quantity": "2.5",
+        "unit_price": "1.8",
+        "amount": "4.50"
+       }
+      ],
+      "lines_total": "4.50",
+      "total": "4.50",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.065251399956954,
+   "errors": [],
+   "cost": 0.00041308
+  },
+  {
+   "id": "quantities-04",
+   "tags": [
+    "fraction-of-unit"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Hillside Aggregates",
+      "invoice_number": "HA-2201",
+      "issue_date": "2026-06-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Gravel, tonnes",
+        "quantity": "0.75",
+        "unit_price": "32.0",
+        "amount": "24.00"
+       }
+      ],
+      "lines_total": "24.00",
+      "total": "24.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hillside Aggregates",
+      "invoice_number": "HA-2201",
+      "issue_date": "2026-06-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Gravel, tonnes",
+        "quantity": "0.75",
+        "unit_price": "32.0",
+        "amount": "24.00"
+       }
+      ],
+      "lines_total": "24.00",
+      "total": "24.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hillside Aggregates",
+      "invoice_number": "HA-2201",
+      "issue_date": "2026-06-08",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Gravel, tonnes",
+        "quantity": "0.75",
+        "unit_price": "32.0",
+        "amount": "24.00"
+       }
+      ],
+      "lines_total": "24.00",
+      "total": "24.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.9080244000069797,
+   "errors": [],
+   "cost": 0.00074446
+  },
+  {
+   "id": "quantities-06",
+   "tags": [
+    "litres"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Petrolia Fuel",
+      "invoice_number": "PF-7",
+      "issue_date": "2026-02-27",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fuel, litres",
+        "quantity": "41.6",
+        "unit_price": "1.689",
+        "amount": "70.26"
+       }
+      ],
+      "lines_total": "70.26",
+      "total": "70.26",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Petrolia Fuel",
+      "invoice_number": "PF-7",
+      "issue_date": "2026-02-27",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fuel, litres",
+        "quantity": "41.6",
+        "unit_price": "1.689",
+        "amount": "70.26"
+       }
+      ],
+      "lines_total": "70.26",
+      "total": "70.26",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Petrolia Fuel",
+      "invoice_number": "PF-7",
+      "issue_date": "2026-02-27",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Fuel, litres",
+        "quantity": "41.6",
+        "unit_price": "1.689",
+        "amount": "70.26"
+       }
+      ],
+      "lines_total": "70.26",
+      "total": "70.26",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.102700366677406,
+   "errors": [],
+   "cost": 0.0004148
+  },
+  {
+   "id": "empty-01",
+   "tags": [
+    "blank-second-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Hartley Engineering",
+      "invoice_number": "HE-640",
+      "issue_date": "2026-05-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Consulting",
+        "quantity": "2",
+        "unit_price": "300.0",
+        "amount": "600.00"
+       },
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "45.0",
+        "amount": "45.00"
+       }
+      ],
+      "lines_total": "645.00",
+      "total": "645.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartley Engineering",
+      "invoice_number": "HE-640",
+      "issue_date": "2026-05-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Consulting",
+        "quantity": "2",
+        "unit_price": "300.0",
+        "amount": "600.00"
+       },
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "45.0",
+        "amount": "45.00"
+       }
+      ],
+      "lines_total": "645.00",
+      "total": "645.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartley Engineering",
+      "invoice_number": "HE-640",
+      "issue_date": "2026-05-14",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Consulting",
+        "quantity": "2",
+        "unit_price": "300.0",
+        "amount": "600.00"
+       },
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "45.0",
+        "amount": "45.00"
+       }
+      ],
+      "lines_total": "645.00",
+      "total": "645.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1227272333732494,
+   "errors": [],
+   "cost": 0.0004472200000000001
+  },
+  {
+   "id": "empty-02",
+   "tags": [
+    "blank-second-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Orchard Fresh",
+      "invoice_number": "OF-12",
+      "issue_date": "2026-06-03",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Bulk item",
+        "quantity": "3",
+        "unit_price": "10.0",
+        "amount": "30.00"
+       },
+       {
+        "description": "",
+        "quantity": "2",
+        "unit_price": "5.0",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "40.00",
+      "total": "40.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Orchard Fresh",
+      "invoice_number": "OF-12",
+      "issue_date": "2026-06-03",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Bulk item",
+        "quantity": "3",
+        "unit_price": "10.0",
+        "amount": "30.00"
+       },
+       {
+        "description": "",
+        "quantity": "2",
+        "unit_price": "5.0",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "40.00",
+      "total": "40.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Orchard Fresh",
+      "invoice_number": "OF-12",
+      "issue_date": "2026-06-03",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Bulk item",
+        "quantity": "3",
+        "unit_price": "10.0",
+        "amount": "30.00"
+       },
+       {
+        "description": "",
+        "quantity": "2",
+        "unit_price": "5.0",
+        "amount": "10.00"
+       }
+      ],
+      "lines_total": "40.00",
+      "total": "40.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.101301066655045,
+   "errors": [],
+   "cost": 0.0004472200000000001
+  },
+  {
+   "id": "empty-03",
+   "tags": [
+    "blank-first-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Seabright Marine",
+      "invoice_number": "SM-9023",
+      "issue_date": "2026-03-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "16.0",
+        "amount": "16.00"
+       },
+       {
+        "description": "Teak deck boards",
+        "quantity": "6",
+        "unit_price": "14.0",
+        "amount": "84.00"
+       }
+      ],
+      "lines_total": "100.00",
+      "total": "100.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Seabright Marine",
+      "invoice_number": "SM-9023",
+      "issue_date": "2026-03-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "16.0",
+        "amount": "16.00"
+       },
+       {
+        "description": "Teak deck boards",
+        "quantity": "6",
+        "unit_price": "14.0",
+        "amount": "84.00"
+       }
+      ],
+      "lines_total": "100.00",
+      "total": "100.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Seabright Marine",
+      "invoice_number": "SM-9023",
+      "issue_date": "2026-03-17",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "16.0",
+        "amount": "16.00"
+       },
+       {
+        "description": "Teak deck boards",
+        "quantity": "6",
+        "unit_price": "14.0",
+        "amount": "84.00"
+       }
+      ],
+      "lines_total": "100.00",
+      "total": "100.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.31638119998388,
+   "errors": [],
+   "cost": 0.0008773800000000001
+  },
+  {
+   "id": "empty-05",
+   "tags": [
+    "blank-first-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Rowan Hire",
+      "invoice_number": "RH-44",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "99.0",
+        "amount": "99.00"
+       },
+       {
+        "description": "Maintenance contract 2026",
+        "quantity": "1",
+        "unit_price": "40.0",
+        "amount": "40.00"
+       }
+      ],
+      "lines_total": "139.00",
+      "total": "139.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Rowan Hire",
+      "invoice_number": "RH-44",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "99.0",
+        "amount": "99.00"
+       },
+       {
+        "description": "Maintenance contract 2026",
+        "quantity": "1",
+        "unit_price": "40.0",
+        "amount": "40.00"
+       }
+      ],
+      "lines_total": "139.00",
+      "total": "139.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Rowan Hire",
+      "invoice_number": "RH-44",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "99.0",
+        "amount": "99.00"
+       },
+       {
+        "description": "Maintenance contract 2026",
+        "quantity": "1",
+        "unit_price": "40.0",
+        "amount": "40.00"
+       }
+      ],
+      "lines_total": "139.00",
+      "total": "139.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.3018170000286773,
+   "errors": [],
+   "cost": 0.00092154
+  },
+  {
+   "id": "empty-06",
+   "tags": [
+    "blank-second-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Stoneway Logistics",
+      "invoice_number": "SL-208",
+      "issue_date": "2026-06-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Pallet hire",
+        "quantity": "4",
+        "unit_price": "3.0",
+        "amount": "12.00"
+       },
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "60.0",
+        "amount": "60.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Stoneway Logistics",
+      "invoice_number": "SL-208",
+      "issue_date": "2026-06-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Pallet hire",
+        "quantity": "4",
+        "unit_price": "3.0",
+        "amount": "12.00"
+       },
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "60.0",
+        "amount": "60.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Stoneway Logistics",
+      "invoice_number": "SL-208",
+      "issue_date": "2026-06-16",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Pallet hire",
+        "quantity": "4",
+        "unit_price": "3.0",
+        "amount": "12.00"
+       },
+       {
+        "description": "",
+        "quantity": "1",
+        "unit_price": "60.0",
+        "amount": "60.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1218181666141995,
+   "errors": [],
+   "cost": 0.00045238000000000006
+  },
+  {
+   "id": "supplier-name-01",
+   "tags": [
+    "abbreviation-ltd"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Brennan & Sons Ltd",
+      "invoice_number": "1177",
+      "issue_date": "2026-05-11",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Timber, pine 2x4",
+        "quantity": "20",
+        "unit_price": "3.1",
+        "amount": "62.00"
+       }
+      ],
+      "lines_total": "62.00",
+      "total": "62.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brennan & Sons Ltd",
+      "invoice_number": "1177",
+      "issue_date": "2026-05-11",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Timber, pine 2x4",
+        "quantity": "20",
+        "unit_price": "3.1",
+        "amount": "62.00"
+       }
+      ],
+      "lines_total": "62.00",
+      "total": "62.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Brennan & Sons Ltd",
+      "invoice_number": "1177",
+      "issue_date": "2026-05-11",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Timber, pine 2x4",
+        "quantity": "20",
+        "unit_price": "3.1",
+        "amount": "62.00"
+       }
+      ],
+      "lines_total": "62.00",
+      "total": "62.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.092561633364918,
+   "errors": [],
+   "cost": 0.00041868000000000005
+  },
+  {
+   "id": "supplier-name-02",
+   "tags": [
+    "abbreviation-co-ltd"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Atlas Engineering Co., Ltd.",
+      "invoice_number": "AE-5544",
+      "issue_date": "2026-06-07",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Bearing housing",
+        "quantity": "2",
+        "unit_price": "85.0",
+        "amount": "170.00"
+       }
+      ],
+      "lines_total": "170.00",
+      "total": "170.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Atlas Engineering Co., Ltd.",
+      "invoice_number": "AE-5544",
+      "issue_date": "2026-06-07",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Bearing housing",
+        "quantity": "2",
+        "unit_price": "85.0",
+        "amount": "170.00"
+       }
+      ],
+      "lines_total": "170.00",
+      "total": "170.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Atlas Engineering Co., Ltd.",
+      "invoice_number": "AE-5544",
+      "issue_date": "2026-06-07",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Bearing housing",
+        "quantity": "2",
+        "unit_price": "85.0",
+        "amount": "170.00"
+       }
+      ],
+      "lines_total": "170.00",
+      "total": "170.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1443149666689956,
+   "errors": [],
+   "cost": 0.00042168
+  },
+  {
+   "id": "supplier-name-03",
+   "tags": [
+    "abbreviation-sas"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Dupont Fils S.A.S.",
+      "invoice_number": "F-2026-31",
+      "issue_date": "2026-04-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Plaques de verre",
+        "quantity": "3",
+        "unit_price": "45.0",
+        "amount": "135.00"
+       }
+      ],
+      "lines_total": "135.00",
+      "total": "135.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Dupont Fils S.A.S.",
+      "invoice_number": "F-2026-31",
+      "issue_date": "2026-04-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Plaques de verre",
+        "quantity": "3",
+        "unit_price": "45.0",
+        "amount": "135.00"
+       }
+      ],
+      "lines_total": "135.00",
+      "total": "135.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Dupont Fils S.A.S.",
+      "invoice_number": "F-2026-31",
+      "issue_date": "2026-04-03",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Plaques de verre",
+        "quantity": "3",
+        "unit_price": "45.0",
+        "amount": "135.00"
+       }
+      ],
+      "lines_total": "135.00",
+      "total": "135.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1490894667028138,
+   "errors": [],
+   "cost": 0.00042146
+  },
+  {
+   "id": "supplier-name-04",
+   "tags": [
+    "abbreviation-as"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Nordlys Tech AS",
+      "invoice_number": "NT-219",
+      "issue_date": "2026-03-25",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Licence, annual",
+        "quantity": "1",
+        "unit_price": "990.0",
+        "amount": "990.00"
+       }
+      ],
+      "lines_total": "990.00",
+      "total": "990.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Nordlys Tech AS",
+      "invoice_number": "NT-219",
+      "issue_date": "2026-03-25",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Licence, annual",
+        "quantity": "1",
+        "unit_price": "990.0",
+        "amount": "990.00"
+       }
+      ],
+      "lines_total": "990.00",
+      "total": "990.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Nordlys Tech AS",
+      "invoice_number": "NT-219",
+      "issue_date": "2026-03-25",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Licence, annual",
+        "quantity": "1",
+        "unit_price": "990.0",
+        "amount": "990.00"
+       }
+      ],
+      "lines_total": "990.00",
+      "total": "990.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0676752333529294,
+   "errors": [],
+   "cost": 0.00041136
+  },
+  {
+   "id": "supplier-name-06",
+   "tags": [
+    "abbreviation-inc"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Greenleaf Foods Inc.",
+      "invoice_number": "GF-7001",
+      "issue_date": "2026-05-29",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Organic oats, 25 kg",
+        "quantity": "4",
+        "unit_price": "18.0",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Greenleaf Foods Inc.",
+      "invoice_number": "GF-7001",
+      "issue_date": "2026-05-29",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Organic oats, 25 kg",
+        "quantity": "4",
+        "unit_price": "18.0",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Greenleaf Foods Inc.",
+      "invoice_number": "GF-7001",
+      "issue_date": "2026-05-29",
+      "currency": "USD",
+      "lines": [
+       {
+        "description": "Organic oats, 25 kg",
+        "quantity": "4",
+        "unit_price": "18.0",
+        "amount": "72.00"
+       }
+      ],
+      "lines_total": "72.00",
+      "total": "72.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.143691433321995,
+   "errors": [],
+   "cost": 0.0004251200000000001
+  }
+ ]
+}

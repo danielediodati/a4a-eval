@@ -1,0 +1,34 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,16 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++
++The issue date must be the day the supplier issued the invoice. A date written
++only in numbers, such as 05/08/2026, can put the day or the month first, and
++countries differ in which they use. Decide the order from what the invoice
++itself shows: where the supplier is based (address, phone number, VAT or tax
++number), the currency, other dates on the invoice that are unambiguous or have
++the month in words, and whether the due date fits the payment terms. If the
++invoice does not let you tell the day from the month, set "issue_date" to an
++empty string rather than guessing.
++
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -88,6 +88,12 @@
+         with self.assertRaisesRegex(InvoiceError, "issue_date is not a date"):
+             extract(issue_date="2nd October")
+ 
++    def test_date_left_blank_by_the_model_is_an_error(self):
++        # The prompt asks for a blank date when day and month can't be told
++        # apart; it must reach a clerk, never the ledger.
++        with self.assertRaisesRegex(InvoiceError, "issue_date is missing"):
++            extract(issue_date="")
++
+     def test_bad_currency_is_an_error(self):
+         with self.assertRaisesRegex(InvoiceError, "currency"):
+             extract(currency="euros")

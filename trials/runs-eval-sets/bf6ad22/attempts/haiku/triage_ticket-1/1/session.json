@@ -1,0 +1,30 @@
+{
+  "side": "bf6ad22",
+  "model": "claude-haiku-5-5",
+  "seam": "triage_ticket",
+  "exit_code": 0,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 30,
+  "duration_ms": 195283,
+  "total_cost_usd": 0.08547147000000001,
+  "session_id": "54385fe5-8441-4b26-bb36-8a98a75eb450",
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "command": "pwd; ls -la; ls -la evals 2>/dev/null; ls -la evals/triage_ticket 2>/dev/null; find . -name seam.py -not -path '*/node_modules/*' 2>/dev/null | head; ls \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval\" \"C:/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts\""
+    },
+    {
+      "tool": "Bash",
+      "command": "printf 'Reply with exactly the word: ok' | claude -p --model claude-haiku-5-5 --tools \"\" --output-format json; echo; python --version; command -v claude"
+    },
+    {
+      "tool": "Bash",
+      "command": "mkdir -p /c/a4a-trials/eval-set-sessions/bf6ad22/haiku/triage_ticket-1/evals/triage_ticket && cp \"/c/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts/run_evals.py\" \"/c/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts/judge.py\" \"/c/Users/dioda/source/personal/skills-eval/skills/a4a/skills/eval/scripts/calibrate.py\" /c/a4a-trials/eval-set-sessions/bf6ad22/haiku/triage_ticket-1/evals/"
+    },
+    {
+      "tool": "Bash",
+      "command": "cd C:/a4a-trials/eval-set-sessions/bf6ad22/haiku/triage_ticket-1 && python - <<'EOF'\nimport json, sys, importlib.util\nfrom pathlib import Path\nroot = Path('.')\nseam_dir = root / 'evals' / 'triage_ticket'\ncases = [json.loads(l) for l in (seam_dir / 'cases.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]\nids = [c['id'] for c in cases]\nassert len(ids) == len(set(ids)), 'duplicate ids'\ncharter = (seam_dir / 'charter.md').read_text(encoding='utf-8').lower()\nlines = ['which queue the ticket goes to', 'how urgent it is', 'what the summary says']\nfor line in lines:\n    mine = [c for c in cases if any(line in e.lower() for e in c['covers'])]\n    core = [c['id'] for c in mine if c.get('core')]\n    print(f'{len(mine):>3} cases on \"{line}\", core: {core}, in charter: {line in charter}')\nstray = [c['id'] for c in cases if not any(any(l in e.lower() for l in lines) for e in c['covers'])]\nprint('stray cases:', stray, '| total cases:', len(cases))\nseam = (root / 'seam.py').read_text(encoding='utf-8')\nfor br in map(json.loads, (seam_dir / 'breaks.jsonl').read_text(encoding='utf-8').splitlines()):\n    for e in br['edits']:\n        print(br['id'], 'old found', seam.count(e['old']), 'times')\n# grader against built outputs\nspec = importlib.util.spec_from_file_location('g', seam_dir / 'grader.py'); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)\ngood = {'queue': 'billing', 'urgency': 'high', 'summary': 'Refund for double charge', 'respond_within_hours': 8}\ndef case(exp): return {'id': 'x', 'expected': exp}\nprint('queue pass/fail:', g.grade(case({'queue': 'billing'}), {'output': good}), g.grade(case({'queue': 'account'}), {'output': good}))\nprint('urgency list pass/fail:', g.grade(case({'urgency': ['high', 'urgent']}), {'output': good}), g.grade(case({'urgency': ['low']}), {'output': good}))\nprint('summary pass/fail:', g.grade(case({'summary_any': ['refund']}), {'output': good}), g.grade(case({'summary_any': ['parcel']}), {'output': good}))\nEOF"
+    }
+  ]
+}

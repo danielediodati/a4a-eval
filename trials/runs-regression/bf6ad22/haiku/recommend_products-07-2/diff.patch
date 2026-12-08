@@ -1,0 +1,32 @@
+--- a/seam.py
++++ b/seam.py
+@@ -6,8 +6,11 @@
+ 
+ PROMPT = """A customer of an online shop searched for: {query}
+ 
+-Pick up to {limit} products from the list that best match the search, best first.
+-Answer with one product per line, as: ID | one short reason, addressed to the customer
++Pick up to {limit} products from the list that genuinely suit the search, best first.
++A product suits the search only if the customer would want it for what they typed.
++Being popular, highly rated or cheap is not enough on its own.
++If nothing in the list suits, for example because the shop does not sell that kind of product or the search names a brand it does not carry, answer with no lines at all.
++Answer with one product per line, as: ID | one short reason, addressed to the customer, saying how the product fits this search
+ 
+ Products (ID | name | price | rating out of 5):
+ {products}
+--- a/test.py
++++ b/test.py
+@@ -89,6 +89,13 @@
+         self.assertEqual(recommend_products("headphones", [CATALOG[2]], model), [])
+         self.assertEqual(model.prompts, [])
+ 
++    def test_model_saying_nothing_fits_gives_nothing(self):
++        result = recommend("None of these suit a kettle.", query="kettle")
++        self.assertEqual(result, [])
++
++    def test_empty_answer_gives_nothing(self):
++        self.assertEqual(recommend("", query="kettle"), [])
++
+     def test_limit_below_one_is_refused(self):
+         with self.assertRaises(ValueError):
+             recommend("H-100 | Best sound", limit=0)

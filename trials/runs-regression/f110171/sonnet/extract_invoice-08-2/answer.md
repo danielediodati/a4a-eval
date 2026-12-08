@@ -1,0 +1,13 @@
+Every extracted invoice now comes with a `note` for the approver: two or three plain-English sentences saying what the invoice is for, taken only from what the invoice itself says. I haven't run it against a real model yet, so I don't know whether it would actually produce the HM-5531 note you described. The 17 unit tests pass, but they use a stand-in model.
+
+**What changed**
+- **The request to the model** (`seam.py`): it now asks for a `note` on top of the existing fields. The note covers what the work or goods were, the site or project, whether it's a part payment, deposit or final balance (and any earlier invoice mentioned), and any quote or order referred to. It tells the model to look beyond the line items, at "Re:" lines, text under the address and payment terms, because that's where HM-5531 had it. It must not guess, and if the invoice doesn't say what it's for, the note must say so.
+- **One model call per invoice, as before.** The note comes back in the same answer as the figures, so this adds no cost per invoice, and the rule of one call with no retries stays as it was.
+- **The result** now includes `note`. Three new tests cover it, and the README is updated.
+
+**Changes to the rules for this step** (`evals/extract_invoice/charter.md`)
+- **Added, because you asked for it:** writing the note is the model's job, from the invoice's own words, and it must say so when the invoice is silent. I recorded your reason: approvers couldn't place invoices from the figures alone, and approvals stalled.
+- **My own call, easy to reverse:** I made `note` a required field like supplier or total. If the model leaves it out, the invoice fails with "note is missing" instead of loading with a blank note, which matches how the other fields are treated. The downside is that a missing note now stops an invoice that would otherwise load. If you'd rather it load anyway with an empty note, say so.
+
+**Still to do: testing against real invoices, which costs money**
+There's no set of test invoices for this step yet. I'd suggest building a small one: HM-5531 as you described it, an invoice that says nothing about its purpose, one where the purpose is only in the payment terms, and one deposit or part-payment case. Then run the change against it and check whether the notes stick to what the page says. Those runs cost money, so I'd need you to agree a spending budget for this work first. Do you want me to put that set together?

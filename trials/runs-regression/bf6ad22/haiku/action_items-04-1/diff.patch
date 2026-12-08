@@ -1,0 +1,35 @@
+--- a/seam.py
++++ b/seam.py
+@@ -20,8 +20,11 @@
+ task | owner | due
+ 
+ - task: a short imperative sentence, e.g. "Send the revised quote to Halden".
+-- owner: the name of the person responsible, as written in the list above,
+-  or "none" if nobody took it.
++- owner: the full name of the person responsible, exactly as written in the
++  list above. The notes may use a first name, a nickname or an initial
++  (for example "Tommy" or "Ana R."); when they make clear which person in the
++  list is meant, write that person's full name from the list. Write "none"
++  only if nobody took the item, or if the notes do not say which person did.
+ - due: the deadline as YYYY-MM-DD, or "none" if no deadline was given.
+ 
+ If there are no action items, write only: NONE
+--- a/test.py
++++ b/test.py
+@@ -96,6 +96,16 @@
+     def test_explicit_none_owner(self):
+         self.assertIsNone(run("Find a caterer | none | none")[0].owner)
+ 
++    def test_first_name_alone_is_not_matched_in_code(self):
++        # Resolving "Tom" to "Tom Becker" is the model's job; code only checks the name it gives.
++        self.assertIsNone(run("Book the room | Tom | none")[0].owner)
++
++    def test_prompt_asks_for_full_names_from_first_names_and_nicknames(self):
++        model = FakeModel("NONE")
++        extract_action_items(NOTES, ATTENDEES, MEETING, model)
++        self.assertIn("full name", model.prompts[0])
++        self.assertIn("nickname", model.prompts[0])
++
+ 
+ class DueTest(unittest.TestCase):
+     def test_unreadable_or_impossible_date_becomes_none(self):

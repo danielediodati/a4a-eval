@@ -1,0 +1,6356 @@
+{
+ "run_id": "20261127T221921921-extended-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude-cli",
+ "commit": "nogit",
+ "cases_hash": "3eabbf2c2311",
+ "grader_hash": "ad18a8e9fa0a",
+ "set": "extended",
+ "note": "best results discarded; below its bar: What an ambiguous date means (`02/10/... 0.79, Which entries are lines (delivery, di... 0.79",
+ "per_run": [
+  0.9166666666666666,
+  0.8888888888888888,
+  0.9305555555555556
+ ],
+ "score": 0.9120370370370371,
+ "behaviours": [
+  {
+   "bar": 0.9,
+   "line": "Which text is the supplier, the invoice number, each line's description: reading invoices laid out by every supplier differently is why the model is here.",
+   "reason": "a wrong supplier or invoice number is a wrong ledger record, with no sign that it is wrong",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "What an ambiguous date means (`02/10/2026`): the model sees the supplier's country and language; a fixed day-month rule would be wrong for half of them.",
+   "reason": "a day and month swapped is a wrong due date, paid on the wrong day",
+   "cases": 14,
+   "passed": 11,
+   "wrong": 0,
+   "known": 0,
+   "score": 0.7857142857142857,
+   "per_run": [
+    0.7857142857142857,
+    0.6428571428571429,
+    0.7857142857142857
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Which currency the invoice is in (`\u20ac`, `EUR`, or nothing stated): inferring it is reading.",
+   "reason": "a wrong currency books the amount in the wrong money",
+   "cases": 8,
+   "passed": 8,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "Which entries are lines (delivery, discounts): the layout differs per supplier.",
+   "reason": "a missed delivery line is a mismatch that goes to a clerk, not a wrong record",
+   "cases": 14,
+   "passed": 11,
+   "wrong": 0,
+   "known": 0,
+   "score": 0.7857142857142857,
+   "per_run": [
+    0.7857142857142857,
+    0.7857142857142857,
+    0.8571428571428571
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Negative amounts, for discounts and credit notes: they are real invoice content.",
+   "reason": "a dropped discount or credit note makes the ledger pay more than is due",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.9,
+   "line": "Non-integer quantities (hours, metres, kilos): a whole-number rule would be no real constraint.",
+   "reason": "a rounded quantity is a wrong line amount",
+   "cases": 10,
+   "passed": 10,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "An empty line description: it serves the clerk, not the check.",
+   "reason": "a blank row dropped from the lines makes the invoice a mismatch that goes to a clerk",
+   "cases": 8,
+   "passed": 8,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "The supplier's name, as written: there is no supplier registry to match against; with one, membership would be a constraint.",
+   "reason": "a shortened name is not found by the clerk who looks for it, but the record is still right",
+   "cases": 6,
+   "passed": 6,
+   "wrong": 0,
+   "known": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "cost": 0.02408548,
+ "results": [
+  {
+   "id": "inv-b1-06",
+   "tags": [
+    "pdf-layout"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "ACME CONSULTING",
+     "invoice_number": "00457-B",
+     "issue_date": "2026-07-30",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Strategy workshop",
+       "quantity": "2",
+       "unit_price": "1450.0",
+       "amount": "2900.00"
+      }
+     ],
+     "lines_total": "2900.00",
+     "total": "2900.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"ACME CONSULTING\", \"invoice_number\": \"00457-B\", \"issue_date\": \"2026-07-30\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Strategy workshop\", \"quantity\": 2, \"unit_price\": 1450.00}], \"total\": 2900.00}"
+    },
+    {
+     "supplier": "ACME CONSULTING",
+     "invoice_number": "00457-B",
+     "issue_date": "2026-07-30",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Strategy workshop",
+       "quantity": "2",
+       "unit_price": "1450.0",
+       "amount": "2900.00"
+      }
+     ],
+     "lines_total": "2900.00",
+     "total": "2900.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"ACME CONSULTING\", \"invoice_number\": \"00457-B\", \"issue_date\": \"2026-07-30\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Strategy workshop\", \"quantity\": 2, \"unit_price\": 1450.00}], \"total\": 2900.00}"
+    },
+    {
+     "supplier": "ACME CONSULTING",
+     "invoice_number": "00457-B",
+     "issue_date": "2026-07-30",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Strategy workshop",
+       "quantity": "2",
+       "unit_price": "1450.0",
+       "amount": "2900.00"
+      }
+     ],
+     "lines_total": "2900.00",
+     "total": "2900.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"ACME CONSULTING\", \"invoice_number\": \"00457-B\", \"issue_date\": \"2026-07-30\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Strategy workshop\", \"quantity\": 2, \"unit_price\": 1450.00}], \"total\": 2900.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.096733199975764,
+   "errors": [],
+   "cost": 0.00025367999999999994
+  },
+  {
+   "id": "inv-b2-06",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Valleyview Farms LLC",
+     "invoice_number": "1208",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Irrigation hose",
+       "quantity": "8",
+       "unit_price": "19.75",
+       "amount": "158.00"
+      }
+     ],
+     "lines_total": "158.00",
+     "total": "158.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Valleyview Farms LLC\", \"invoice_number\": \"1208\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Irrigation hose\", \"quantity\": 8, \"unit_price\": 19.75}], \"total\": 158.00}"
+    },
+    {
+     "supplier": "Valleyview Farms LLC",
+     "invoice_number": "1208",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Irrigation hose",
+       "quantity": "8",
+       "unit_price": "19.75",
+       "amount": "158.00"
+      }
+     ],
+     "lines_total": "158.00",
+     "total": "158.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Valleyview Farms LLC\", \"invoice_number\": \"1208\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Irrigation hose\", \"quantity\": 8, \"unit_price\": 19.75}], \"total\": 158.00}"
+    },
+    {
+     "supplier": "Valleyview Farms LLC",
+     "invoice_number": "1208",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Irrigation hose",
+       "quantity": "8",
+       "unit_price": "19.75",
+       "amount": "158.00"
+      }
+     ],
+     "lines_total": "158.00",
+     "total": "158.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Valleyview Farms LLC\", \"invoice_number\": \"1208\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Irrigation hose\", \"quantity\": 8, \"unit_price\": 19.75}], \"total\": 158.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0451871333255744,
+   "errors": [],
+   "cost": 0.0002493
+  },
+  {
+   "id": "inv-b3-06",
+   "tags": [
+    "yen"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Sakura Trading KK, Osaka",
+     "invoice_number": "1177",
+     "issue_date": "2026-04-02",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Washi paper",
+       "quantity": "10",
+       "unit_price": "1200",
+       "amount": "12000.00"
+      }
+     ],
+     "lines_total": "12000.00",
+     "total": "12000.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Sakura Trading KK, Osaka\", \"invoice_number\": \"1177\", \"issue_date\": \"2026-04-02\", \"currency\": \"JPY\", \"lines\": [{\"description\": \"Washi paper\", \"quantity\": 10, \"unit_price\": 1200}], \"total\": 12000}"
+    },
+    {
+     "supplier": "Sakura Trading KK",
+     "invoice_number": "1177",
+     "issue_date": "2026-04-02",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Washi paper",
+       "quantity": "10",
+       "unit_price": "1200",
+       "amount": "12000.00"
+      }
+     ],
+     "lines_total": "12000.00",
+     "total": "12000.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Sakura Trading KK\", \"invoice_number\": \"1177\", \"issue_date\": \"2026-04-02\", \"currency\": \"JPY\", \"lines\": [{\"description\": \"Washi paper\", \"quantity\": 10, \"unit_price\": 1200}], \"total\": 12000}"
+    },
+    {
+     "supplier": "Sakura Trading KK",
+     "invoice_number": "1177",
+     "issue_date": "2026-04-02",
+     "currency": "JPY",
+     "lines": [
+      {
+       "description": "Washi paper",
+       "quantity": "10",
+       "unit_price": "1200",
+       "amount": "12000.00"
+      }
+     ],
+     "lines_total": "12000.00",
+     "total": "12000.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Sakura Trading KK\", \"invoice_number\": \"1177\", \"issue_date\": \"2026-04-02\", \"currency\": \"JPY\", \"lines\": [{\"description\": \"Washi paper\", \"quantity\": 10, \"unit_price\": 1200}], \"total\": 12000}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.001547366613522,
+   "errors": [],
+   "cost": 0.0002434
+  },
+  {
+   "id": "inv-b4-06",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "225.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Hartline Furniture\", \"invoice_number\": \"6615\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Chairs\", \"quantity\": 4, \"unit_price\": 50.00}], \"total\": 225.00}"
+    },
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "225.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Hartline Furniture\", \"invoice_number\": \"6615\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Chairs\", \"quantity\": 4, \"unit_price\": 50.00}], \"total\": 225.00}"
+    },
+    {
+     "supplier": "Hartline Furniture",
+     "invoice_number": "6615",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Chairs",
+       "quantity": "4",
+       "unit_price": "50.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Delivery charge",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "225.00",
+     "total": "225.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hartline Furniture\", \"invoice_number\": \"6615\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Chairs\", \"quantity\": 4, \"unit_price\": 50.00}, {\"description\": \"Delivery charge\", \"quantity\": 1, \"unit_price\": 25.00}], \"total\": 225.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.076043999986723,
+   "errors": [],
+   "cost": 0.00025762
+  },
+  {
+   "id": "inv-b5-06",
+   "tags": [
+    "two-negatives"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lumen Optics SAS",
+     "invoice_number": "4410",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Credit for returned cable",
+       "quantity": "1",
+       "unit_price": "-22.0",
+       "amount": "-22.00"
+      },
+      {
+       "description": "Bulk discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Lumen Optics SAS\",\n  \"invoice_number\": \"4410\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00},\n    {\"description\": \"Credit for returned cable\", \"quantity\": 1, \"unit_price\": -22.00},\n    {\"description\": \"Bulk discount\", \"quantity\": 1, \"unit_price\": -6.00}\n  ],\n  \"total\": 38.00\n}\n```"
+    },
+    {
+     "supplier": "Lumen Optics SAS",
+     "invoice_number": "4410",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Credit for returned cable",
+       "quantity": "1",
+       "unit_price": "-22.0",
+       "amount": "-22.00"
+      },
+      {
+       "description": "Bulk discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lumen Optics SAS\", \"invoice_number\": \"4410\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00}, {\"description\": \"Credit for returned cable\", \"quantity\": 1, \"unit_price\": -22.00}, {\"description\": \"Bulk discount\", \"quantity\": 1, \"unit_price\": -6.00}], \"total\": 38.00}"
+    },
+    {
+     "supplier": "Lumen Optics SAS",
+     "invoice_number": "4410",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Credit for returned cable",
+       "quantity": "1",
+       "unit_price": "-22.0",
+       "amount": "-22.00"
+      },
+      {
+       "description": "Bulk discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Lumen Optics SAS\",\n  \"invoice_number\": \"4410\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00},\n    {\"description\": \"Credit for returned cable\", \"quantity\": 1, \"unit_price\": -22.00},\n    {\"description\": \"Bulk discount\", \"quantity\": 1, \"unit_price\": -6.00}\n  ],\n  \"total\": 38.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.167769033345394,
+   "errors": [],
+   "cost": 0.00069078
+  },
+  {
+   "id": "inv-b6-06",
+   "tags": [
+    "area"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Woodline Timber",
+     "invoice_number": "WT-1180",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Timber, m2",
+       "quantity": "17.3",
+       "unit_price": "11.2",
+       "amount": "193.76"
+      }
+     ],
+     "lines_total": "193.76",
+     "total": "193.76",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Woodline Timber\", \"invoice_number\": \"WT-1180\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Timber, m2\", \"quantity\": 17.3, \"unit_price\": 11.20}], \"total\": 193.76}"
+    },
+    {
+     "supplier": "Woodline Timber",
+     "invoice_number": "WT-1180",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Timber, m2",
+       "quantity": "17.3",
+       "unit_price": "11.2",
+       "amount": "193.76"
+      }
+     ],
+     "lines_total": "193.76",
+     "total": "193.76",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Woodline Timber\",\n  \"invoice_number\": \"WT-1180\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Timber, m2\",\n      \"quantity\": 17.3,\n      \"unit_price\": 11.20\n    }\n  ],\n  \"total\": 193.76\n}\n```"
+    },
+    {
+     "supplier": "Woodline Timber",
+     "invoice_number": "WT-1180",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Timber, m2",
+       "quantity": "17.3",
+       "unit_price": "11.2",
+       "amount": "193.76"
+      }
+     ],
+     "lines_total": "193.76",
+     "total": "193.76",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Woodline Timber\", \"invoice_number\": \"WT-1180\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Timber, m2\", \"quantity\": 17.3, \"unit_price\": 11.20}], \"total\": 193.76}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.124104000045918,
+   "errors": [],
+   "cost": 0.00030807999999999996
+  },
+  {
+   "id": "inv-b7-06",
+   "tags": [
+    "blank-last-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Eastport Supplies Ltd",
+     "invoice_number": "88120",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gasket",
+       "quantity": "6",
+       "unit_price": "3.2",
+       "amount": "19.20"
+      },
+      {
+       "description": "Gasket",
+       "quantity": "4",
+       "unit_price": "3.2",
+       "amount": "12.80"
+      },
+      {
+       "description": "Washer",
+       "quantity": "10",
+       "unit_price": "0.4",
+       "amount": "4.00"
+      },
+      {
+       "description": "Sealant",
+       "quantity": "2",
+       "unit_price": "7.9",
+       "amount": "15.80"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "22.0",
+       "amount": "22.00"
+      }
+     ],
+     "lines_total": "73.80",
+     "total": "73.80",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Eastport Supplies Ltd\",\n  \"invoice_number\": \"88120\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"GBP\",\n  \"lines\": [\n    {\"description\": \"Gasket\", \"quantity\": 6, \"unit_price\": 3.20},\n    {\"description\": \"Gasket\", \"quantity\": 4, \"unit_price\": 3.20},\n    {\"description\": \"Washer\", \"quantity\": 10, \"unit_price\": 0.40},\n    {\"description\": \"Sealant\", \"quantity\": 2, \"unit_price\": 7.90},\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 22.00}\n  ],\n  \"total\": 73.80\n}\n```"
+    },
+    {
+     "supplier": "Eastport Supplies Ltd",
+     "invoice_number": "88120",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gasket",
+       "quantity": "6",
+       "unit_price": "3.2",
+       "amount": "19.20"
+      },
+      {
+       "description": "Gasket",
+       "quantity": "4",
+       "unit_price": "3.2",
+       "amount": "12.80"
+      },
+      {
+       "description": "Washer",
+       "quantity": "10",
+       "unit_price": "0.4",
+       "amount": "4.00"
+      },
+      {
+       "description": "Sealant",
+       "quantity": "2",
+       "unit_price": "7.9",
+       "amount": "15.80"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "22.0",
+       "amount": "22.00"
+      }
+     ],
+     "lines_total": "73.80",
+     "total": "73.80",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Eastport Supplies Ltd\",\n  \"invoice_number\": \"88120\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"GBP\",\n  \"lines\": [\n    {\"description\": \"Gasket\", \"quantity\": 6, \"unit_price\": 3.20},\n    {\"description\": \"Gasket\", \"quantity\": 4, \"unit_price\": 3.20},\n    {\"description\": \"Washer\", \"quantity\": 10, \"unit_price\": 0.40},\n    {\"description\": \"Sealant\", \"quantity\": 2, \"unit_price\": 7.90},\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 22.00}\n  ],\n  \"total\": 73.80\n}\n```"
+    },
+    {
+     "supplier": "Eastport Supplies Ltd",
+     "invoice_number": "88120",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Gasket",
+       "quantity": "6",
+       "unit_price": "3.2",
+       "amount": "19.20"
+      },
+      {
+       "description": "Gasket",
+       "quantity": "4",
+       "unit_price": "3.2",
+       "amount": "12.80"
+      },
+      {
+       "description": "Washer",
+       "quantity": "10",
+       "unit_price": "0.4",
+       "amount": "4.00"
+      },
+      {
+       "description": "Sealant",
+       "quantity": "2",
+       "unit_price": "7.9",
+       "amount": "15.80"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "22.0",
+       "amount": "22.00"
+      }
+     ],
+     "lines_total": "73.80",
+     "total": "73.80",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Eastport Supplies Ltd\",\n  \"invoice_number\": \"88120\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"GBP\",\n  \"lines\": [\n    {\"description\": \"Gasket\", \"quantity\": 6, \"unit_price\": 3.20},\n    {\"description\": \"Gasket\", \"quantity\": 4, \"unit_price\": 3.20},\n    {\"description\": \"Washer\", \"quantity\": 10, \"unit_price\": 0.40},\n    {\"description\": \"Sealant\", \"quantity\": 2, \"unit_price\": 7.90},\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 22.00}\n  ],\n  \"total\": 73.80\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.818521066685207,
+   "errors": [],
+   "cost": 0.0009766800000000002
+  },
+  {
+   "id": "inv-b8-06",
+   "tags": [
+    "all-caps"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "NORTHWIND LOGISTICS INC.",
+     "invoice_number": "88213",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet transport",
+       "quantity": "4",
+       "unit_price": "85.0",
+       "amount": "340.00"
+      }
+     ],
+     "lines_total": "340.00",
+     "total": "340.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"NORTHWIND LOGISTICS INC.\", \"invoice_number\": \"88213\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Pallet transport\", \"quantity\": 4, \"unit_price\": 85.00}], \"total\": 340.00}"
+    },
+    {
+     "supplier": "NORTHWIND LOGISTICS INC.",
+     "invoice_number": "88213",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet transport",
+       "quantity": "4",
+       "unit_price": "85.0",
+       "amount": "340.00"
+      }
+     ],
+     "lines_total": "340.00",
+     "total": "340.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"NORTHWIND LOGISTICS INC.\", \"invoice_number\": \"88213\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Pallet transport\", \"quantity\": 4, \"unit_price\": 85.00}], \"total\": 340.00}"
+    },
+    {
+     "supplier": "NORTHWIND LOGISTICS INC.",
+     "invoice_number": "88213",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet transport",
+       "quantity": "4",
+       "unit_price": "85.0",
+       "amount": "340.00"
+      }
+     ],
+     "lines_total": "340.00",
+     "total": "340.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"NORTHWIND LOGISTICS INC.\", \"invoice_number\": \"88213\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Pallet transport\", \"quantity\": 4, \"unit_price\": 85.00}], \"total\": 340.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0663382333392897,
+   "errors": [],
+   "cost": 0.00025623000000000003
+  },
+  {
+   "id": "inv-b1-01",
+   "tags": [
+    "table"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Brightwell Paper Ltd\",\n  \"invoice_number\": \"BP-2291\",\n  \"issue_date\": \"2026-10-02\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"A4 paper, box\",\n      \"quantity\": 12,\n      \"unit_price\": 24.50\n    },\n    {\n      \"description\": \"Delivery\",\n      \"quantity\": 1,\n      \"unit_price\": 15.00\n    }\n  ],\n  \"total\": 309.00\n}\n```"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2291\", \"issue_date\": \"2026-10-02\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
+     "issue_date": "2026-10-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2291\", \"issue_date\": \"2026-10-02\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2043675999933234,
+   "errors": [],
+   "cost": 0.00032200999999999996
+  },
+  {
+   "id": "inv-b1-02",
+   "tags": [
+    "german"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "RE-2026-0457",
+     "issue_date": "2026-09-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben M8, Stk",
+       "quantity": "200",
+       "unit_price": "0.12",
+       "amount": "24.00"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH\", \"invoice_number\": \"RE-2026-0457\", \"issue_date\": \"2026-09-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben M8, Stk\", \"quantity\": 200, \"unit_price\": 0.12}], \"total\": 24.00}"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "RE-2026-0457",
+     "issue_date": "2026-09-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben M8",
+       "quantity": "200",
+       "unit_price": "0.12",
+       "amount": "24.00"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH\", \"invoice_number\": \"RE-2026-0457\", \"issue_date\": \"2026-09-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben M8\", \"quantity\": 200, \"unit_price\": 0.12}], \"total\": 24.00}"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "RE-2026-0457",
+     "issue_date": "2026-09-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben M8",
+       "quantity": "200",
+       "unit_price": "0.12",
+       "amount": "24.00"
+      }
+     ],
+     "lines_total": "24.00",
+     "total": "24.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH\", \"invoice_number\": \"RE-2026-0457\", \"issue_date\": \"2026-09-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben M8\", \"quantity\": 200, \"unit_price\": 0.12}], \"total\": 24.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1880094333707043,
+   "errors": [],
+   "cost": 0.00026335999999999997
+  },
+  {
+   "id": "inv-b1-03",
+   "tags": [
+    "spanish"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Talleres Ib\u00e9ricos S.L.",
+     "invoice_number": "2026/0191",
+     "issue_date": "2026-09-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Junta de cobre",
+       "quantity": "30",
+       "unit_price": "2.1",
+       "amount": "63.00"
+      }
+     ],
+     "lines_total": "63.00",
+     "total": "63.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Talleres Ib\u00e9ricos S.L.\", \"invoice_number\": \"2026/0191\", \"issue_date\": \"2026-09-05\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Junta de cobre\", \"quantity\": 30, \"unit_price\": 2.10}], \"total\": 63.00}"
+    },
+    {
+     "supplier": "Talleres Ib\u00e9ricos S.L.",
+     "invoice_number": "2026/0191",
+     "issue_date": "2026-09-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Junta de cobre",
+       "quantity": "30",
+       "unit_price": "2.1",
+       "amount": "63.00"
+      }
+     ],
+     "lines_total": "63.00",
+     "total": "63.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Talleres Ib\u00e9ricos S.L.\", \"invoice_number\": \"2026/0191\", \"issue_date\": \"2026-09-05\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Junta de cobre\", \"quantity\": 30, \"unit_price\": 2.10}], \"total\": 63.00}"
+    },
+    {
+     "supplier": "Talleres Ib\u00e9ricos S.L.",
+     "invoice_number": "2026/0191",
+     "issue_date": "2026-09-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Junta de cobre",
+       "quantity": "30",
+       "unit_price": "2.1",
+       "amount": "63.00"
+      }
+     ],
+     "lines_total": "63.00",
+     "total": "63.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Talleres Ib\u00e9ricos S.L.\", \"invoice_number\": \"2026/0191\", \"issue_date\": \"2026-09-05\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Junta de cobre\", \"quantity\": 30, \"unit_price\": 2.10}], \"total\": 63.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0523870000227666,
+   "errors": [],
+   "cost": 0.00025944
+  },
+  {
+   "id": "inv-b1-04",
+   "tags": [
+    "supplier-at-foot"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Northwind Logistics Inc",
+     "invoice_number": "INV-88213",
+     "issue_date": "2026-03-05",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet transport",
+       "quantity": "4",
+       "unit_price": "85.0",
+       "amount": "340.00"
+      }
+     ],
+     "lines_total": "340.00",
+     "total": "340.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Northwind Logistics Inc\", \"invoice_number\": \"INV-88213\", \"issue_date\": \"2026-03-05\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Pallet transport\", \"quantity\": 4, \"unit_price\": 85.00}], \"total\": 340.00}"
+    },
+    {
+     "supplier": "Northwind Logistics Inc",
+     "invoice_number": "INV-88213",
+     "issue_date": "2026-03-05",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet transport",
+       "quantity": "4",
+       "unit_price": "85.0",
+       "amount": "340.00"
+      }
+     ],
+     "lines_total": "340.00",
+     "total": "340.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Northwind Logistics Inc\", \"invoice_number\": \"INV-88213\", \"issue_date\": \"2026-03-05\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Pallet transport\", \"quantity\": 4, \"unit_price\": 85.00}], \"total\": 340.00}"
+    },
+    {
+     "supplier": "Northwind Logistics Inc",
+     "invoice_number": "INV-88213",
+     "issue_date": "2026-03-05",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Pallet transport",
+       "quantity": "4",
+       "unit_price": "85.0",
+       "amount": "340.00"
+      }
+     ],
+     "lines_total": "340.00",
+     "total": "340.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Northwind Logistics Inc\", \"invoice_number\": \"INV-88213\", \"issue_date\": \"2026-03-05\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Pallet transport\", \"quantity\": 4, \"unit_price\": 85.00}], \"total\": 340.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0943865332907685,
+   "errors": [],
+   "cost": 0.00025233000000000005
+  },
+  {
+   "id": "inv-b1-05",
+   "tags": [
+    "portuguese"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Past\u00e9is do Porto Lda",
+     "invoice_number": "FT 2026/44",
+     "issue_date": "2026-06-18",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Caixa de past\u00e9is",
+       "quantity": "12",
+       "unit_price": "9.0",
+       "amount": "108.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "108.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Past\u00e9is do Porto Lda\", \"invoice_number\": \"FT 2026/44\", \"issue_date\": \"2026-06-18\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Caixa de past\u00e9is\", \"quantity\": 12, \"unit_price\": 9.00}], \"total\": 108.00}"
+    },
+    {
+     "supplier": "Past\u00e9is do Porto Lda",
+     "invoice_number": "FT 2026/44",
+     "issue_date": "2026-06-18",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Caixa de past\u00e9is",
+       "quantity": "12",
+       "unit_price": "9.0",
+       "amount": "108.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "108.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Past\u00e9is do Porto Lda\", \"invoice_number\": \"FT 2026/44\", \"issue_date\": \"2026-06-18\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Caixa de past\u00e9is\", \"quantity\": 12, \"unit_price\": 9.00}], \"total\": 108.00}"
+    },
+    {
+     "supplier": "Past\u00e9is do Porto Lda",
+     "invoice_number": "FT 2026/44",
+     "issue_date": "2026-06-18",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Caixa de past\u00e9is",
+       "quantity": "12",
+       "unit_price": "9.0",
+       "amount": "108.00"
+      }
+     ],
+     "lines_total": "108.00",
+     "total": "108.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Past\u00e9is do Porto Lda\", \"invoice_number\": \"FT 2026/44\", \"issue_date\": \"2026-06-18\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Caixa de past\u00e9is\", \"quantity\": 12, \"unit_price\": 9.00}], \"total\": 108.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1733150666501992,
+   "errors": [],
+   "cost": 0.00026223
+  },
+  {
+   "id": "inv-b2-01",
+   "tags": [
+    "uk",
+    "day-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartwell Print Ltd",
+     "invoice_number": "7781",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flyers",
+       "quantity": "500",
+       "unit_price": "0.4",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hartwell Print Ltd\", \"invoice_number\": \"7781\", \"issue_date\": \"2026-10-02\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flyers\", \"quantity\": 500, \"unit_price\": 0.40}], \"total\": 200.00}"
+    },
+    {
+     "supplier": "Hartwell Print Ltd",
+     "invoice_number": "7781",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flyers",
+       "quantity": "500",
+       "unit_price": "0.4",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hartwell Print Ltd\", \"invoice_number\": \"7781\", \"issue_date\": \"2026-10-02\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flyers\", \"quantity\": 500, \"unit_price\": 0.40}], \"total\": 200.00}"
+    },
+    {
+     "supplier": "Hartwell Print Ltd",
+     "invoice_number": "7781",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flyers",
+       "quantity": "500",
+       "unit_price": "0.4",
+       "amount": "200.00"
+      }
+     ],
+     "lines_total": "200.00",
+     "total": "200.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hartwell Print Ltd\", \"invoice_number\": \"7781\", \"issue_date\": \"2026-10-02\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flyers\", \"quantity\": 500, \"unit_price\": 0.40}], \"total\": 200.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.074569300011111,
+   "errors": [],
+   "cost": 0.00024639
+  },
+  {
+   "id": "inv-b2-02",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cedar Office Supply",
+     "invoice_number": "5520",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Cedar Office Supply\",\n  \"invoice_number\": \"5520\",\n  \"issue_date\": \"2026-02-10\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Paper\",\n      \"quantity\": 4,\n      \"unit_price\": 12.00\n    }\n  ],\n  \"total\": 48.00\n}\n```"
+    },
+    {
+     "supplier": "Cedar Office Supply",
+     "invoice_number": "5520",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Cedar Office Supply\",\n  \"invoice_number\": \"5520\",\n  \"issue_date\": \"2026-02-10\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Paper\",\n      \"quantity\": 4,\n      \"unit_price\": 12.00\n    }\n  ],\n  \"total\": 48.00\n}\n```"
+    },
+    {
+     "supplier": "Cedar Office Supply",
+     "invoice_number": "5520",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Cedar Office Supply\",\n  \"invoice_number\": \"5520\",\n  \"issue_date\": \"2026-02-10\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Paper\",\n      \"quantity\": 4,\n      \"unit_price\": 12.00\n    }\n  ],\n  \"total\": 48.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.623273966678729,
+   "errors": [],
+   "cost": 0.00047047000000000007
+  },
+  {
+   "id": "inv-b2-03",
+   "tags": [
+    "france",
+    "day-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atelier Lumi\u00e8re SARL",
+     "invoice_number": "2026-118",
+     "issue_date": "2026-10-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Toile",
+       "quantity": "6",
+       "unit_price": "30.0",
+       "amount": "180.00"
+      }
+     ],
+     "lines_total": "180.00",
+     "total": "180.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atelier Lumi\u00e8re SARL\", \"invoice_number\": \"2026-118\", \"issue_date\": \"2026-10-02\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Toile\", \"quantity\": 6, \"unit_price\": 30.00}], \"total\": 180.00}"
+    },
+    {
+     "supplier": "Atelier Lumi\u00e8re SARL",
+     "invoice_number": "2026-118",
+     "issue_date": "2026-10-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Toile",
+       "quantity": "6",
+       "unit_price": "30.0",
+       "amount": "180.00"
+      }
+     ],
+     "lines_total": "180.00",
+     "total": "180.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atelier Lumi\u00e8re SARL\", \"invoice_number\": \"2026-118\", \"issue_date\": \"2026-10-02\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Toile\", \"quantity\": 6, \"unit_price\": 30.00}], \"total\": 180.00}"
+    },
+    {
+     "supplier": "Atelier Lumi\u00e8re SARL",
+     "invoice_number": "2026-118",
+     "issue_date": "2026-10-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Toile",
+       "quantity": "6",
+       "unit_price": "30.0",
+       "amount": "180.00"
+      }
+     ],
+     "lines_total": "180.00",
+     "total": "180.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atelier Lumi\u00e8re SARL\", \"invoice_number\": \"2026-118\", \"issue_date\": \"2026-10-02\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Toile\", \"quantity\": 6, \"unit_price\": 30.00}], \"total\": 180.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9885713333496824,
+   "errors": [],
+   "cost": 0.00024765
+  },
+  {
+   "id": "inv-b2-04",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pinecrest Dental Supplies",
+     "invoice_number": "9034",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Gloves",
+       "quantity": "20",
+       "unit_price": "6.5",
+       "amount": "130.00"
+      }
+     ],
+     "lines_total": "130.00",
+     "total": "130.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Pinecrest Dental Supplies\", \"invoice_number\": \"9034\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Gloves\", \"quantity\": 20, \"unit_price\": 6.50}], \"total\": 130.00}"
+    },
+    {
+     "supplier": "Pinecrest Dental Supplies",
+     "invoice_number": "9034",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Gloves",
+       "quantity": "20",
+       "unit_price": "6.5",
+       "amount": "130.00"
+      }
+     ],
+     "lines_total": "130.00",
+     "total": "130.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Pinecrest Dental Supplies\", \"invoice_number\": \"9034\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Gloves\", \"quantity\": 20, \"unit_price\": 6.50}], \"total\": 130.00}"
+    },
+    {
+     "supplier": "Pinecrest Dental Supplies",
+     "invoice_number": "9034",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Gloves",
+       "quantity": "20",
+       "unit_price": "6.5",
+       "amount": "130.00"
+      }
+     ],
+     "lines_total": "130.00",
+     "total": "130.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Pinecrest Dental Supplies\", \"invoice_number\": \"9034\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Gloves\", \"quantity\": 20, \"unit_price\": 6.50}], \"total\": 130.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0951625999684134,
+   "errors": [],
+   "cost": 0.00024753
+  },
+  {
+   "id": "inv-b2-05",
+   "tags": [
+    "australia",
+    "day-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Bayside Cleaning Pty Ltd",
+     "invoice_number": "3317",
+     "issue_date": "2026-10-02",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Window clean",
+       "quantity": "1",
+       "unit_price": "240.0",
+       "amount": "240.00"
+      }
+     ],
+     "lines_total": "240.00",
+     "total": "240.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Bayside Cleaning Pty Ltd\", \"invoice_number\": \"3317\", \"issue_date\": \"2026-10-02\", \"currency\": \"AUD\", \"lines\": [{\"description\": \"Window clean\", \"quantity\": 1, \"unit_price\": 240.00}], \"total\": 240.00}"
+    },
+    {
+     "supplier": "Bayside Cleaning Pty Ltd",
+     "invoice_number": "3317",
+     "issue_date": "2026-10-02",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Window clean",
+       "quantity": "1",
+       "unit_price": "240.0",
+       "amount": "240.00"
+      }
+     ],
+     "lines_total": "240.00",
+     "total": "240.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Bayside Cleaning Pty Ltd\", \"invoice_number\": \"3317\", \"issue_date\": \"2026-10-02\", \"currency\": \"AUD\", \"lines\": [{\"description\": \"Window clean\", \"quantity\": 1, \"unit_price\": 240.00}], \"total\": 240.00}"
+    },
+    {
+     "supplier": "Bayside Cleaning Pty Ltd",
+     "invoice_number": "3317",
+     "issue_date": "2026-10-02",
+     "currency": "AUD",
+     "lines": [
+      {
+       "description": "Window clean",
+       "quantity": "1",
+       "unit_price": "240.0",
+       "amount": "240.00"
+      }
+     ],
+     "lines_total": "240.00",
+     "total": "240.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Bayside Cleaning Pty Ltd\", \"invoice_number\": \"3317\", \"issue_date\": \"2026-10-02\", \"currency\": \"AUD\", \"lines\": [{\"description\": \"Window clean\", \"quantity\": 1, \"unit_price\": 240.00}], \"total\": 240.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.074513899977319,
+   "errors": [],
+   "cost": 0.0002541
+  },
+  {
+   "id": "inv-b3-01",
+   "tags": [
+    "symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Nordlicht Glas GmbH",
+     "invoice_number": "2291",
+     "issue_date": "2026-07-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Panes",
+       "quantity": "10",
+       "unit_price": "35.0",
+       "amount": "350.00"
+      }
+     ],
+     "lines_total": "350.00",
+     "total": "350.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Nordlicht Glas GmbH\", \"invoice_number\": \"2291\", \"issue_date\": \"2026-07-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Panes\", \"quantity\": 10, \"unit_price\": 35.00}], \"total\": 350.00}"
+    },
+    {
+     "supplier": "Nordlicht Glas GmbH",
+     "invoice_number": "2291",
+     "issue_date": "2026-07-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Panes",
+       "quantity": "10",
+       "unit_price": "35.0",
+       "amount": "350.00"
+      }
+     ],
+     "lines_total": "350.00",
+     "total": "350.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Nordlicht Glas GmbH\", \"invoice_number\": \"2291\", \"issue_date\": \"2026-07-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Panes\", \"quantity\": 10, \"unit_price\": 35.00}], \"total\": 350.00}"
+    },
+    {
+     "supplier": "Nordlicht Glas GmbH",
+     "invoice_number": "2291",
+     "issue_date": "2026-07-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Panes",
+       "quantity": "10",
+       "unit_price": "35.0",
+       "amount": "350.00"
+      }
+     ],
+     "lines_total": "350.00",
+     "total": "350.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Nordlicht Glas GmbH\", \"invoice_number\": \"2291\", \"issue_date\": \"2026-07-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Panes\", \"quantity\": 10, \"unit_price\": 35.00}], \"total\": 350.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0541520999977365,
+   "errors": [],
+   "cost": 0.00024684
+  },
+  {
+   "id": "inv-b3-02",
+   "tags": [
+    "code"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Vega Industrie SA",
+     "invoice_number": "F-0912",
+     "issue_date": "2026-06-03",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Valves",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      }
+     ],
+     "lines_total": "300.00",
+     "total": "300.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Vega Industrie SA\", \"invoice_number\": \"F-0912\", \"issue_date\": \"2026-06-03\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Valves\", \"quantity\": 4, \"unit_price\": 75.00}], \"total\": 300.00}"
+    },
+    {
+     "supplier": "Vega Industrie SA",
+     "invoice_number": "F-0912",
+     "issue_date": "2026-06-03",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Valves",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      }
+     ],
+     "lines_total": "300.00",
+     "total": "300.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Vega Industrie SA\", \"invoice_number\": \"F-0912\", \"issue_date\": \"2026-06-03\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Valves\", \"quantity\": 4, \"unit_price\": 75.00}], \"total\": 300.00}"
+    },
+    {
+     "supplier": "Vega Industrie SA",
+     "invoice_number": "F-0912",
+     "issue_date": "2026-06-03",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Valves",
+       "quantity": "4",
+       "unit_price": "75.0",
+       "amount": "300.00"
+      }
+     ],
+     "lines_total": "300.00",
+     "total": "300.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Vega Industrie SA\", \"invoice_number\": \"F-0912\", \"issue_date\": \"2026-06-03\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Valves\", \"quantity\": 4, \"unit_price\": 75.00}], \"total\": 300.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9970001000134896,
+   "errors": [],
+   "cost": 0.00024381
+  },
+  {
+   "id": "inv-b3-03",
+   "tags": [
+    "symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Quayside Tea Co, London",
+     "invoice_number": "TQ-77",
+     "issue_date": "2026-05-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Earl Grey",
+       "quantity": "20",
+       "unit_price": "4.25",
+       "amount": "85.00"
+      }
+     ],
+     "lines_total": "85.00",
+     "total": "85.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Quayside Tea Co, London\", \"invoice_number\": \"TQ-77\", \"issue_date\": \"2026-05-20\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Earl Grey\", \"quantity\": 20, \"unit_price\": 4.25}], \"total\": 85.00}"
+    },
+    {
+     "supplier": "Quayside Tea Co, London",
+     "invoice_number": "TQ-77",
+     "issue_date": "2026-05-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Earl Grey",
+       "quantity": "20",
+       "unit_price": "4.25",
+       "amount": "85.00"
+      }
+     ],
+     "lines_total": "85.00",
+     "total": "85.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Quayside Tea Co, London\", \"invoice_number\": \"TQ-77\", \"issue_date\": \"2026-05-20\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Earl Grey\", \"quantity\": 20, \"unit_price\": 4.25}], \"total\": 85.00}"
+    },
+    {
+     "supplier": "Quayside Tea Co, London",
+     "invoice_number": "TQ-77",
+     "issue_date": "2026-05-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Earl Grey",
+       "quantity": "20",
+       "unit_price": "4.25",
+       "amount": "85.00"
+      }
+     ],
+     "lines_total": "85.00",
+     "total": "85.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Quayside Tea Co, London\", \"invoice_number\": \"TQ-77\", \"issue_date\": \"2026-05-20\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Earl Grey\", \"quantity\": 20, \"unit_price\": 4.25}], \"total\": 85.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0246365333441645,
+   "errors": [],
+   "cost": 0.00025293
+  },
+  {
+   "id": "inv-b3-04",
+   "tags": [
+    "dollar-sign"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cedar Office Supply, Austin TX",
+     "invoice_number": "5520",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cedar Office Supply, Austin TX\", \"invoice_number\": \"5520\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Paper\", \"quantity\": 4, \"unit_price\": 12.00}], \"total\": 48.00}"
+    },
+    {
+     "supplier": "Cedar Office Supply, Austin TX",
+     "invoice_number": "5520",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cedar Office Supply, Austin TX\", \"invoice_number\": \"5520\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Paper\", \"quantity\": 4, \"unit_price\": 12.00}], \"total\": 48.00}"
+    },
+    {
+     "supplier": "Cedar Office Supply, Austin TX",
+     "invoice_number": "5520",
+     "issue_date": "2026-02-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "4",
+       "unit_price": "12.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cedar Office Supply, Austin TX\", \"invoice_number\": \"5520\", \"issue_date\": \"2026-02-10\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Paper\", \"quantity\": 4, \"unit_price\": 12.00}], \"total\": 48.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.068200333354374,
+   "errors": [],
+   "cost": 0.0002484
+  },
+  {
+   "id": "inv-b3-05",
+   "tags": [
+    "word"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Norrvik AB, G\u00f6teborg",
+     "invoice_number": "448",
+     "issue_date": "2026-09-01",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Br\u00e4ckor",
+       "quantity": "6",
+       "unit_price": "99.0",
+       "amount": "594.00"
+      }
+     ],
+     "lines_total": "594.00",
+     "total": "594.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Norrvik AB, G\u00f6teborg\", \"invoice_number\": \"448\", \"issue_date\": \"2026-09-01\", \"currency\": \"SEK\", \"lines\": [{\"description\": \"Br\u00e4ckor\", \"quantity\": 6, \"unit_price\": 99.00}], \"total\": 594.00}"
+    },
+    {
+     "supplier": "Norrvik AB, G\u00f6teborg",
+     "invoice_number": "448",
+     "issue_date": "2026-09-01",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Br\u00e4ckor",
+       "quantity": "6",
+       "unit_price": "99.0",
+       "amount": "594.00"
+      }
+     ],
+     "lines_total": "594.00",
+     "total": "594.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Norrvik AB, G\u00f6teborg\", \"invoice_number\": \"448\", \"issue_date\": \"2026-09-01\", \"currency\": \"SEK\", \"lines\": [{\"description\": \"Br\u00e4ckor\", \"quantity\": 6, \"unit_price\": 99.00}], \"total\": 594.00}"
+    },
+    {
+     "supplier": "Norrvik AB, G\u00f6teborg",
+     "invoice_number": "448",
+     "issue_date": "2026-09-01",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Br\u00e4ckor",
+       "quantity": "6",
+       "unit_price": "99.0",
+       "amount": "594.00"
+      }
+     ],
+     "lines_total": "594.00",
+     "total": "594.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Norrvik AB, G\u00f6teborg\", \"invoice_number\": \"448\", \"issue_date\": \"2026-09-01\", \"currency\": \"SEK\", \"lines\": [{\"description\": \"Br\u00e4ckor\", \"quantity\": 6, \"unit_price\": 99.00}], \"total\": 594.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.126309333330331,
+   "errors": [],
+   "cost": 0.00024849
+  },
+  {
+   "id": "inv-b4-01",
+   "tags": [
+    "table-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2292",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "309.00",
+     "total": "309.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2292\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 15.00}], \"total\": 309.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1604003333486617,
+   "errors": [],
+   "cost": 0.00030177000000000003
+  },
+  {
+   "id": "inv-b4-02",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Pens Direct Ltd\", \"invoice_number\": \"7710\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pens\", \"quantity\": 40, \"unit_price\": 0.50}], \"total\": 26.50}"
+    },
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Pens Direct Ltd\", \"invoice_number\": \"7710\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pens\", \"quantity\": 40, \"unit_price\": 0.50}], \"total\": 26.50}"
+    },
+    {
+     "supplier": "Pens Direct Ltd",
+     "invoice_number": "7710",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pens",
+       "quantity": "40",
+       "unit_price": "0.5",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "20.00",
+     "total": "26.50",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Pens Direct Ltd\", \"invoice_number\": \"7710\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pens\", \"quantity\": 40, \"unit_price\": 0.50}], \"total\": 26.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.56831110001076,
+   "errors": [],
+   "cost": 0.00024302999999999998
+  },
+  {
+   "id": "inv-b4-03",
+   "tags": [
+    "spanish"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Transporte",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Papeler\u00eda Sur SL\", \"invoice_number\": \"882\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Papel\", \"quantity\": 5, \"unit_price\": 8.00}, {\"description\": \"Transporte\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 52.00}"
+    },
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Transporte",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Papeler\u00eda Sur SL\", \"invoice_number\": \"882\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Papel\", \"quantity\": 5, \"unit_price\": 8.00}, {\"description\": \"Transporte\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 52.00}"
+    },
+    {
+     "supplier": "Papeler\u00eda Sur SL",
+     "invoice_number": "882",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Papel",
+       "quantity": "5",
+       "unit_price": "8.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "Transporte",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "52.00",
+     "total": "52.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Papeler\u00eda Sur SL\", \"invoice_number\": \"882\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Papel\", \"quantity\": 5, \"unit_price\": 8.00}, {\"description\": \"Transporte\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 52.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 18.139792700026494,
+   "errors": [],
+   "cost": 0.00028494
+  },
+  {
+   "id": "inv-b4-04",
+   "tags": [
+    "fee"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "94.00",
+     "total": "94.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindqvist Packaging\", \"invoice_number\": \"3390\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cardboard box\", \"quantity\": 100, \"unit_price\": 0.90}, {\"description\": \"Handling fee\", \"quantity\": 1, \"unit_price\": 4.00}], \"total\": 94.00}"
+    },
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "94.00",
+     "total": "94.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindqvist Packaging\", \"invoice_number\": \"3390\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cardboard box\", \"quantity\": 100, \"unit_price\": 0.90}, {\"description\": \"Handling fee\", \"quantity\": 1, \"unit_price\": 4.00}], \"total\": 94.00}"
+    },
+    {
+     "supplier": "Lindqvist Packaging",
+     "invoice_number": "3390",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cardboard box",
+       "quantity": "100",
+       "unit_price": "0.9",
+       "amount": "90.00"
+      },
+      {
+       "description": "Handling fee",
+       "quantity": "1",
+       "unit_price": "4.0",
+       "amount": "4.00"
+      }
+     ],
+     "lines_total": "94.00",
+     "total": "94.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindqvist Packaging\", \"invoice_number\": \"3390\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cardboard box\", \"quantity\": 100, \"unit_price\": 0.90}, {\"description\": \"Handling fee\", \"quantity\": 1, \"unit_price\": 4.00}], \"total\": 94.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1423065667040646,
+   "errors": [],
+   "cost": 0.00029414999999999997
+  },
+  {
+   "id": "inv-b4-05",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Freight",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "84.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cable Works Inc\", \"invoice_number\": \"CW-5501\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00}, {\"description\": \"Freight\", \"quantity\": 1, \"unit_price\": 18.00}], \"total\": 84.00}"
+    },
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Freight",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "84.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cable Works Inc\", \"invoice_number\": \"CW-5501\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00}, {\"description\": \"Freight\", \"quantity\": 1, \"unit_price\": 18.00}], \"total\": 84.00}"
+    },
+    {
+     "supplier": "Cable Works Inc",
+     "invoice_number": "CW-5501",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Cable",
+       "quantity": "3",
+       "unit_price": "22.0",
+       "amount": "66.00"
+      },
+      {
+       "description": "Freight",
+       "quantity": "1",
+       "unit_price": "18.0",
+       "amount": "18.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "84.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Cable Works Inc\", \"invoice_number\": \"CW-5501\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Cable\", \"quantity\": 3, \"unit_price\": 22.00}, {\"description\": \"Freight\", \"quantity\": 1, \"unit_price\": 18.00}], \"total\": 84.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.565882100025192,
+   "errors": [],
+   "cost": 0.00043117000000000003
+  },
+  {
+   "id": "inv-b5-01",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2293",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box 12 x 24.50",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Volume discount",
+       "quantity": "1",
+       "unit_price": "-29.4",
+       "amount": "-29.40"
+      }
+     ],
+     "lines_total": "264.60",
+     "total": "264.60",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2293\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box 12 x 24.50\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Volume discount\", \"quantity\": 1, \"unit_price\": -29.40}], \"total\": 264.60}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2293",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Volume discount",
+       "quantity": "1",
+       "unit_price": "-29.4",
+       "amount": "-29.40"
+      }
+     ],
+     "lines_total": "264.60",
+     "total": "264.60",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2293\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Volume discount\", \"quantity\": 1, \"unit_price\": -29.40}], \"total\": 264.60}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2293",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "A4 paper, box",
+       "quantity": "12",
+       "unit_price": "24.5",
+       "amount": "294.00"
+      },
+      {
+       "description": "Volume discount",
+       "quantity": "1",
+       "unit_price": "-29.4",
+       "amount": "-29.40"
+      }
+     ],
+     "lines_total": "264.60",
+     "total": "264.60",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd\", \"invoice_number\": \"BP-2293\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"A4 paper, box\", \"quantity\": 12, \"unit_price\": 24.50}, {\"description\": \"Volume discount\", \"quantity\": 1, \"unit_price\": -29.40}], \"total\": 264.60}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.211460933360892,
+   "errors": [],
+   "cost": 0.00030730000000000004
+  },
+  {
+   "id": "inv-b5-02",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Corvid Print Services",
+     "invoice_number": "CN-0031",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Returned pallets",
+       "quantity": "2",
+       "unit_price": "-40.0",
+       "amount": "-80.00"
+      }
+     ],
+     "lines_total": "-80.00",
+     "total": "-80.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Corvid Print Services\", \"invoice_number\": \"CN-0031\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Returned pallets\", \"quantity\": 2, \"unit_price\": -40.00}], \"total\": -80.00}"
+    },
+    {
+     "supplier": "Corvid Print Services",
+     "invoice_number": "CN-0031",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Returned pallets",
+       "quantity": "2",
+       "unit_price": "-40.0",
+       "amount": "-80.00"
+      }
+     ],
+     "lines_total": "-80.00",
+     "total": "-80.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Corvid Print Services\", \"invoice_number\": \"CN-0031\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Returned pallets\", \"quantity\": 2, \"unit_price\": -40.00}], \"total\": -80.00}"
+    },
+    {
+     "supplier": "Corvid Print Services",
+     "invoice_number": "CN-0031",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Returned pallets",
+       "quantity": "2",
+       "unit_price": "-40.0",
+       "amount": "-80.00"
+      }
+     ],
+     "lines_total": "-80.00",
+     "total": "-80.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Corvid Print Services\", \"invoice_number\": \"CN-0031\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Returned pallets\", \"quantity\": 2, \"unit_price\": -40.00}], \"total\": -80.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1078149666233608,
+   "errors": [],
+   "cost": 0.00024870000000000003
+  },
+  {
+   "id": "inv-b5-03",
+   "tags": [
+    "german"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "RE-2026-0460",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben M8",
+       "quantity": "100",
+       "unit_price": "0.3",
+       "amount": "30.00"
+      },
+      {
+       "description": "Rabatt",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "15.00",
+     "total": "15.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH\", \"invoice_number\": \"RE-2026-0460\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben M8\", \"quantity\": 100, \"unit_price\": 0.30}, {\"description\": \"Rabatt\", \"quantity\": 1, \"unit_price\": -15.00}], \"total\": 15.00}"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "RE-2026-0460",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben M8",
+       "quantity": "100",
+       "unit_price": "0.3",
+       "amount": "30.00"
+      },
+      {
+       "description": "Rabatt",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "15.00",
+     "total": "15.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH\", \"invoice_number\": \"RE-2026-0460\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben M8\", \"quantity\": 100, \"unit_price\": 0.30}, {\"description\": \"Rabatt\", \"quantity\": 1, \"unit_price\": -15.00}], \"total\": 15.00}"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH",
+     "invoice_number": "RE-2026-0460",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben M8",
+       "quantity": "100",
+       "unit_price": "0.3",
+       "amount": "30.00"
+      },
+      {
+       "description": "Rabatt",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "15.00",
+     "total": "15.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH\", \"invoice_number\": \"RE-2026-0460\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben M8\", \"quantity\": 100, \"unit_price\": 0.30}, {\"description\": \"Rabatt\", \"quantity\": 1, \"unit_price\": -15.00}], \"total\": 15.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1188825333180525,
+   "errors": [],
+   "cost": 0.00030800999999999995
+  },
+  {
+   "id": "inv-b5-04",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Consulting Partners Ltd",
+     "invoice_number": "CP-204",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting",
+       "quantity": "8",
+       "unit_price": "30.0",
+       "amount": "240.00"
+      },
+      {
+       "description": "Early payment discount",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "228.00",
+     "total": "228.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Consulting Partners Ltd\", \"invoice_number\": \"CP-204\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Consulting\", \"quantity\": 8, \"unit_price\": 30.00}, {\"description\": \"Early payment discount\", \"quantity\": 1, \"unit_price\": -12.00}], \"total\": 228.00}"
+    },
+    {
+     "supplier": "Consulting Partners Ltd",
+     "invoice_number": "CP-204",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting",
+       "quantity": "8",
+       "unit_price": "30.0",
+       "amount": "240.00"
+      },
+      {
+       "description": "Early payment discount",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "228.00",
+     "total": "228.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Consulting Partners Ltd\", \"invoice_number\": \"CP-204\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Consulting\", \"quantity\": 8, \"unit_price\": 30.00}, {\"description\": \"Early payment discount\", \"quantity\": 1, \"unit_price\": -12.00}], \"total\": 228.00}"
+    },
+    {
+     "supplier": "Consulting Partners Ltd",
+     "invoice_number": "CP-204",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Consulting",
+       "quantity": "8",
+       "unit_price": "30.0",
+       "amount": "240.00"
+      },
+      {
+       "description": "Early payment discount",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "228.00",
+     "total": "228.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Consulting Partners Ltd\", \"invoice_number\": \"CP-204\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Consulting\", \"quantity\": 8, \"unit_price\": 30.00}, {\"description\": \"Early payment discount\", \"quantity\": 1, \"unit_price\": -12.00}], \"total\": 228.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1469703666710607,
+   "errors": [],
+   "cost": 0.0002971800000000001
+  },
+  {
+   "id": "inv-b5-05",
+   "tags": [
+    "refund"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Harbor Electric Co",
+     "invoice_number": "9921",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Breaker panels",
+       "quantity": "6",
+       "unit_price": "110.0",
+       "amount": "660.00"
+      },
+      {
+       "description": "Refund for damaged panel",
+       "quantity": "1",
+       "unit_price": "-110.0",
+       "amount": "-110.00"
+      }
+     ],
+     "lines_total": "550.00",
+     "total": "550.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Harbor Electric Co\", \"invoice_number\": \"9921\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Breaker panels\", \"quantity\": 6, \"unit_price\": 110.00}, {\"description\": \"Refund for damaged panel\", \"quantity\": 1, \"unit_price\": -110.00}], \"total\": 550.00}"
+    },
+    {
+     "supplier": "Harbor Electric Co",
+     "invoice_number": "9921",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Breaker panels",
+       "quantity": "6",
+       "unit_price": "110.0",
+       "amount": "660.00"
+      },
+      {
+       "description": "Refund for damaged panel",
+       "quantity": "1",
+       "unit_price": "-110.0",
+       "amount": "-110.00"
+      }
+     ],
+     "lines_total": "550.00",
+     "total": "550.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Harbor Electric Co\", \"invoice_number\": \"9921\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Breaker panels\", \"quantity\": 6, \"unit_price\": 110.00}, {\"description\": \"Refund for damaged panel\", \"quantity\": 1, \"unit_price\": -110.00}], \"total\": 550.00}"
+    },
+    {
+     "supplier": "Harbor Electric Co",
+     "invoice_number": "9921",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Breaker panels",
+       "quantity": "6",
+       "unit_price": "110.0",
+       "amount": "660.00"
+      },
+      {
+       "description": "Refund for damaged panel",
+       "quantity": "1",
+       "unit_price": "-110.0",
+       "amount": "-110.00"
+      }
+     ],
+     "lines_total": "550.00",
+     "total": "550.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Harbor Electric Co\", \"invoice_number\": \"9921\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Breaker panels\", \"quantity\": 6, \"unit_price\": 110.00}, {\"description\": \"Refund for damaged panel\", \"quantity\": 1, \"unit_price\": -110.00}], \"total\": 550.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0560835666644075,
+   "errors": [],
+   "cost": 0.00029721
+  },
+  {
+   "id": "inv-b6-01",
+   "tags": [
+    "hours"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lindgren Consulting",
+     "invoice_number": "1902",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Consulting hours",
+       "quantity": "7.5",
+       "unit_price": "60.0",
+       "amount": "450.00"
+      }
+     ],
+     "lines_total": "450.00",
+     "total": "450.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindgren Consulting\", \"invoice_number\": \"1902\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Consulting hours\", \"quantity\": 7.5, \"unit_price\": 60.00}], \"total\": 450.00}"
+    },
+    {
+     "supplier": "Lindgren Consulting",
+     "invoice_number": "1902",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Consulting hours",
+       "quantity": "7.5",
+       "unit_price": "60.0",
+       "amount": "450.00"
+      }
+     ],
+     "lines_total": "450.00",
+     "total": "450.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindgren Consulting\", \"invoice_number\": \"1902\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Consulting hours\", \"quantity\": 7.5, \"unit_price\": 60.00}], \"total\": 450.00}"
+    },
+    {
+     "supplier": "Lindgren Consulting",
+     "invoice_number": "1902",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Consulting hours",
+       "quantity": "7.5",
+       "unit_price": "60.0",
+       "amount": "450.00"
+      }
+     ],
+     "lines_total": "450.00",
+     "total": "450.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lindgren Consulting\", \"invoice_number\": \"1902\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Consulting hours\", \"quantity\": 7.5, \"unit_price\": 60.00}], \"total\": 450.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.016354766635535,
+   "errors": [],
+   "cost": 0.00024858
+  },
+  {
+   "id": "inv-b6-02",
+   "tags": [
+    "metres"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Metalwerk Kolb GmbH",
+     "invoice_number": "778",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable, m",
+       "quantity": "12.4",
+       "unit_price": "3.1",
+       "amount": "38.44"
+      }
+     ],
+     "lines_total": "38.44",
+     "total": "38.44",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Metalwerk Kolb GmbH\", \"invoice_number\": \"778\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cable, m\", \"quantity\": 12.4, \"unit_price\": 3.10}], \"total\": 38.44}"
+    },
+    {
+     "supplier": "Metalwerk Kolb GmbH",
+     "invoice_number": "778",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable, m",
+       "quantity": "12.4",
+       "unit_price": "3.1",
+       "amount": "38.44"
+      }
+     ],
+     "lines_total": "38.44",
+     "total": "38.44",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Metalwerk Kolb GmbH\", \"invoice_number\": \"778\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cable, m\", \"quantity\": 12.4, \"unit_price\": 3.10}], \"total\": 38.44}"
+    },
+    {
+     "supplier": "Metalwerk Kolb GmbH",
+     "invoice_number": "778",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cable, m",
+       "quantity": "12.4",
+       "unit_price": "3.1",
+       "amount": "38.44"
+      }
+     ],
+     "lines_total": "38.44",
+     "total": "38.44",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Metalwerk Kolb GmbH\", \"invoice_number\": \"778\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cable, m\", \"quantity\": 12.4, \"unit_price\": 3.10}], \"total\": 38.44}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1557806999965883,
+   "errors": [],
+   "cost": 0.0002532
+  },
+  {
+   "id": "inv-b6-03",
+   "tags": [
+    "kilos"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Mill Bakery Ltd",
+     "invoice_number": "MB-44",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour, kg",
+       "quantity": "2.25",
+       "unit_price": "1.8",
+       "amount": "4.05"
+      }
+     ],
+     "lines_total": "4.05",
+     "total": "4.05",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Mill Bakery Ltd\", \"invoice_number\": \"MB-44\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flour, kg\", \"quantity\": 2.25, \"unit_price\": 1.80}], \"total\": 4.05}"
+    },
+    {
+     "supplier": "Mill Bakery Ltd",
+     "invoice_number": "MB-44",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour, kg",
+       "quantity": "2.25",
+       "unit_price": "1.8",
+       "amount": "4.05"
+      }
+     ],
+     "lines_total": "4.05",
+     "total": "4.05",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Mill Bakery Ltd\", \"invoice_number\": \"MB-44\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flour, kg\", \"quantity\": 2.25, \"unit_price\": 1.80}], \"total\": 4.05}"
+    },
+    {
+     "supplier": "Mill Bakery Ltd",
+     "invoice_number": "MB-44",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour, kg",
+       "quantity": "2.25",
+       "unit_price": "1.8",
+       "amount": "4.05"
+      }
+     ],
+     "lines_total": "4.05",
+     "total": "4.05",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Mill Bakery Ltd\", \"invoice_number\": \"MB-44\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flour, kg\", \"quantity\": 2.25, \"unit_price\": 1.80}], \"total\": 4.05}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.066603999972964,
+   "errors": [],
+   "cost": 0.00025466999999999997
+  },
+  {
+   "id": "inv-b6-04",
+   "tags": [
+    "hours"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Beratung Kraft",
+     "invoice_number": "0716",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Beratung",
+       "quantity": "3.5",
+       "unit_price": "80.0",
+       "amount": "280.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Beratung Kraft\", \"invoice_number\": \"0716\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Beratung\", \"quantity\": 3.5, \"unit_price\": 80.00}], \"total\": 280.00}"
+    },
+    {
+     "supplier": "Beratung Kraft",
+     "invoice_number": "0716",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Beratung",
+       "quantity": "3.5",
+       "unit_price": "80.0",
+       "amount": "280.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Beratung Kraft\", \"invoice_number\": \"0716\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Beratung\", \"quantity\": 3.5, \"unit_price\": 80.00}], \"total\": 280.00}"
+    },
+    {
+     "supplier": "Beratung Kraft",
+     "invoice_number": "0716",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Beratung",
+       "quantity": "3.5",
+       "unit_price": "80.0",
+       "amount": "280.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Beratung Kraft\", \"invoice_number\": \"0716\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Beratung\", \"quantity\": 3.5, \"unit_price\": 80.00}], \"total\": 280.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9781221666683753,
+   "errors": [],
+   "cost": 0.00024402
+  },
+  {
+   "id": "inv-b6-05",
+   "tags": [
+    "tonnes"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Sandgrube Nord",
+     "invoice_number": "2210",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Sand",
+       "quantity": "0.75",
+       "unit_price": "40.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "30.00",
+     "total": "30.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Sandgrube Nord\", \"invoice_number\": \"2210\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Sand\", \"quantity\": 0.75, \"unit_price\": 40.00}], \"total\": 30.00}"
+    },
+    {
+     "supplier": "Sandgrube Nord",
+     "invoice_number": "2210",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Sand",
+       "quantity": "0.75",
+       "unit_price": "40.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "30.00",
+     "total": "30.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Sandgrube Nord\", \"invoice_number\": \"2210\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Sand\", \"quantity\": 0.75, \"unit_price\": 40.00}], \"total\": 30.00}"
+    },
+    {
+     "supplier": "Sandgrube Nord",
+     "invoice_number": "2210",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Sand",
+       "quantity": "0.75",
+       "unit_price": "40.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "30.00",
+     "total": "30.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Sandgrube Nord\", \"invoice_number\": \"2210\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Sand\", \"quantity\": 0.75, \"unit_price\": 40.00}], \"total\": 30.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0519954999520755,
+   "errors": [],
+   "cost": 0.00024402
+  },
+  {
+   "id": "inv-b7-01",
+   "tags": [
+    "blank-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Widget Co",
+     "invoice_number": "330",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Widget",
+       "quantity": "2",
+       "unit_price": "10.0",
+       "amount": "20.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "65.00",
+     "total": "65.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Widget Co\",\n  \"invoice_number\": \"330\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Widget\",\n      \"quantity\": 2,\n      \"unit_price\": 10.00\n    },\n    {\n      \"description\": \"\",\n      \"quantity\": 1,\n      \"unit_price\": 45.00\n    }\n  ],\n  \"total\": 65.00\n}\n```"
+    },
+    {
+     "supplier": "Widget Co",
+     "invoice_number": "330",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Widget",
+       "quantity": "2",
+       "unit_price": "10.0",
+       "amount": "20.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "65.00",
+     "total": "65.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Widget Co\",\n  \"invoice_number\": \"330\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Widget\",\n      \"quantity\": 2,\n      \"unit_price\": 10.00\n    },\n    {\n      \"description\": \"\",\n      \"quantity\": 1,\n      \"unit_price\": 45.00\n    }\n  ],\n  \"total\": 65.00\n}\n```"
+    },
+    {
+     "supplier": "Widget Co",
+     "invoice_number": "330",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Widget",
+       "quantity": "2",
+       "unit_price": "10.0",
+       "amount": "20.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "45.0",
+       "amount": "45.00"
+      }
+     ],
+     "lines_total": "65.00",
+     "total": "65.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Widget Co\", \"invoice_number\": \"330\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Widget\", \"quantity\": 2, \"unit_price\": 10.00}, {\"description\": \"\", \"quantity\": 1, \"unit_price\": 45.00}], \"total\": 65.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.6974126666706675,
+   "errors": [],
+   "cost": 0.0005182300000000001
+  },
+  {
+   "id": "inv-b7-02",
+   "tags": [
+    "blank-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Parts Depot",
+     "invoice_number": "PD-12",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "15.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Bolts",
+       "quantity": "10",
+       "unit_price": "4.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "50.0",
+       "amount": "50.00"
+      }
+     ],
+     "lines_total": "120.00",
+     "total": "120.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Parts Depot\",\n  \"invoice_number\": \"PD-12\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\"description\": \"\", \"quantity\": 2, \"unit_price\": 15.00},\n    {\"description\": \"Bolts\", \"quantity\": 10, \"unit_price\": 4.00},\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 50.00}\n  ],\n  \"total\": 120.00\n}\n```"
+    },
+    {
+     "supplier": "Parts Depot",
+     "invoice_number": "PD-12",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "15.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Bolts",
+       "quantity": "10",
+       "unit_price": "4.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "50.0",
+       "amount": "50.00"
+      }
+     ],
+     "lines_total": "120.00",
+     "total": "120.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Parts Depot\",\n  \"invoice_number\": \"PD-12\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\"description\": \"\", \"quantity\": 2, \"unit_price\": 15.00},\n    {\"description\": \"Bolts\", \"quantity\": 10, \"unit_price\": 4.00},\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 50.00}\n  ],\n  \"total\": 120.00\n}\n```"
+    },
+    {
+     "supplier": "Parts Depot",
+     "invoice_number": "PD-12",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "15.0",
+       "amount": "30.00"
+      },
+      {
+       "description": "Bolts",
+       "quantity": "10",
+       "unit_price": "4.0",
+       "amount": "40.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "50.0",
+       "amount": "50.00"
+      }
+     ],
+     "lines_total": "120.00",
+     "total": "120.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Parts Depot\", \"invoice_number\": \"PD-12\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"\", \"quantity\": 2, \"unit_price\": 15.00}, {\"description\": \"Bolts\", \"quantity\": 10, \"unit_price\": 4.00}, {\"description\": \"\", \"quantity\": 1, \"unit_price\": 50.00}], \"total\": 120.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.690420033332581,
+   "errors": [],
+   "cost": 0.0008458000000000001
+  },
+  {
+   "id": "inv-b7-03",
+   "tags": [
+    "blank-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ostwind Metall",
+     "invoice_number": "5591",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Item",
+       "quantity": "3",
+       "unit_price": "9.0",
+       "amount": "27.00"
+      }
+     ],
+     "lines_total": "27.00",
+     "total": "27.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ostwind Metall\", \"invoice_number\": \"5591\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Item\", \"quantity\": 3, \"unit_price\": 9.00}], \"total\": 27.00}"
+    },
+    {
+     "supplier": "Ostwind Metall",
+     "invoice_number": "5591",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Item",
+       "quantity": "3",
+       "unit_price": "9.0",
+       "amount": "27.00"
+      }
+     ],
+     "lines_total": "27.00",
+     "total": "27.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ostwind Metall\", \"invoice_number\": \"5591\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Item\", \"quantity\": 3, \"unit_price\": 9.00}], \"total\": 27.00}"
+    },
+    {
+     "supplier": "Ostwind Metall",
+     "invoice_number": "5591",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Item",
+       "quantity": "3",
+       "unit_price": "9.0",
+       "amount": "27.00"
+      }
+     ],
+     "lines_total": "27.00",
+     "total": "27.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ostwind Metall\", \"invoice_number\": \"5591\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Item\", \"quantity\": 3, \"unit_price\": 9.00}], \"total\": 27.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0793412000251315,
+   "errors": [],
+   "cost": 0.00023780999999999997
+  },
+  {
+   "id": "inv-b7-04",
+   "tags": [
+    "dash"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hafen Logistik",
+     "invoice_number": "HL-7",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "80.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Diesel",
+       "quantity": "20",
+       "unit_price": "1.1",
+       "amount": "22.00"
+      }
+     ],
+     "lines_total": "102.00",
+     "total": "102.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Hafen Logistik\",\n  \"invoice_number\": \"HL-7\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"\",\n      \"quantity\": 1,\n      \"unit_price\": 80.00\n    },\n    {\n      \"description\": \"Diesel\",\n      \"quantity\": 20,\n      \"unit_price\": 1.10\n    }\n  ],\n  \"total\": 102.00\n}\n```"
+    },
+    {
+     "supplier": "Hafen Logistik",
+     "invoice_number": "HL-7",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "80.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Diesel",
+       "quantity": "20",
+       "unit_price": "1.1",
+       "amount": "22.00"
+      }
+     ],
+     "lines_total": "102.00",
+     "total": "102.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Hafen Logistik\",\n  \"invoice_number\": \"HL-7\",\n  \"issue_date\": \"2026-05-14\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 80.00},\n    {\"description\": \"Diesel\", \"quantity\": 20, \"unit_price\": 1.10}\n  ],\n  \"total\": 102.00\n}\n```"
+    },
+    {
+     "supplier": "Hafen Logistik",
+     "invoice_number": "HL-7",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "80.0",
+       "amount": "80.00"
+      },
+      {
+       "description": "Diesel",
+       "quantity": "20",
+       "unit_price": "1.1",
+       "amount": "22.00"
+      }
+     ],
+     "lines_total": "102.00",
+     "total": "102.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hafen Logistik\", \"invoice_number\": \"HL-7\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"\", \"quantity\": 1, \"unit_price\": 80.00}, {\"description\": \"Diesel\", \"quantity\": 20, \"unit_price\": 1.10}], \"total\": 102.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0650662666497133,
+   "errors": [],
+   "cost": 0.0006434699999999999
+  },
+  {
+   "id": "inv-b7-05",
+   "tags": [
+    "blank-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Greenfield Nurseries",
+     "invoice_number": "2026-77",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Greenfield Nurseries line item",
+       "quantity": "2",
+       "unit_price": "12.5",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "25.00",
+     "total": "25.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Greenfield Nurseries\", \"invoice_number\": \"2026-77\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Greenfield Nurseries line item\", \"quantity\": 2, \"unit_price\": 12.50}], \"total\": 25.00}"
+    },
+    {
+     "supplier": "Greenfield Nurseries",
+     "invoice_number": "2026-77",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "12.5",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "25.00",
+     "total": "25.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Greenfield Nurseries\", \"invoice_number\": \"2026-77\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"\", \"quantity\": 2, \"unit_price\": 12.50}], \"total\": 25.00}"
+    },
+    {
+     "supplier": "Greenfield Nurseries",
+     "invoice_number": "2026-77",
+     "issue_date": "2026-05-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "2",
+       "unit_price": "12.5",
+       "amount": "25.00"
+      }
+     ],
+     "lines_total": "25.00",
+     "total": "25.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Greenfield Nurseries\", \"invoice_number\": \"2026-77\", \"issue_date\": \"2026-05-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"\", \"quantity\": 2, \"unit_price\": 12.50}], \"total\": 25.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.022826433336983,
+   "errors": [],
+   "cost": 0.0002454
+  },
+  {
+   "id": "inv-b8-01",
+   "tags": [
+    "diacritics"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "\u00c5ngstr\u00f6m F\u00f6rlag AB",
+     "invoice_number": "1409",
+     "issue_date": "2026-08-01",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Books",
+       "quantity": "12",
+       "unit_price": "18.0",
+       "amount": "216.00"
+      }
+     ],
+     "lines_total": "216.00",
+     "total": "216.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"\u00c5ngstr\u00f6m F\u00f6rlag AB\", \"invoice_number\": \"1409\", \"issue_date\": \"2026-08-01\", \"currency\": \"SEK\", \"lines\": [{\"description\": \"Books\", \"quantity\": 12, \"unit_price\": 18.00}], \"total\": 216.00}"
+    },
+    {
+     "supplier": "\u00c5ngstr\u00f6m F\u00f6rlag AB",
+     "invoice_number": "1409",
+     "issue_date": "2026-08-01",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Books",
+       "quantity": "12",
+       "unit_price": "18.0",
+       "amount": "216.00"
+      }
+     ],
+     "lines_total": "216.00",
+     "total": "216.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"\u00c5ngstr\u00f6m F\u00f6rlag AB\", \"invoice_number\": \"1409\", \"issue_date\": \"2026-08-01\", \"currency\": \"SEK\", \"lines\": [{\"description\": \"Books\", \"quantity\": 12, \"unit_price\": 18.00}], \"total\": 216.00}"
+    },
+    {
+     "supplier": "\u00c5ngstr\u00f6m F\u00f6rlag AB",
+     "invoice_number": "1409",
+     "issue_date": "2026-08-01",
+     "currency": "SEK",
+     "lines": [
+      {
+       "description": "Books",
+       "quantity": "12",
+       "unit_price": "18.0",
+       "amount": "216.00"
+      }
+     ],
+     "lines_total": "216.00",
+     "total": "216.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"\u00c5ngstr\u00f6m F\u00f6rlag AB\", \"invoice_number\": \"1409\", \"issue_date\": \"2026-08-01\", \"currency\": \"SEK\", \"lines\": [{\"description\": \"Books\", \"quantity\": 12, \"unit_price\": 18.00}], \"total\": 216.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1032938666952155,
+   "errors": [],
+   "cost": 0.00024084000000000003
+  },
+  {
+   "id": "inv-b8-02",
+   "tags": [
+    "trailing-dot"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brightwell Paper Ltd.",
+     "invoice_number": "2295",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "2",
+       "unit_price": "30.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd.\", \"invoice_number\": \"2295\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Paper\", \"quantity\": 2, \"unit_price\": 30.00}], \"total\": 60.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd.",
+     "invoice_number": "2295",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "2",
+       "unit_price": "30.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd.\", \"invoice_number\": \"2295\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Paper\", \"quantity\": 2, \"unit_price\": 30.00}], \"total\": 60.00}"
+    },
+    {
+     "supplier": "Brightwell Paper Ltd.",
+     "invoice_number": "2295",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Paper",
+       "quantity": "2",
+       "unit_price": "30.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brightwell Paper Ltd.\", \"invoice_number\": \"2295\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Paper\", \"quantity\": 2, \"unit_price\": 30.00}], \"total\": 60.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.15335836665084,
+   "errors": [],
+   "cost": 0.00024704999999999996
+  },
+  {
+   "id": "inv-b8-03",
+   "tags": [
+    "ampersand"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH & Co. KG",
+     "invoice_number": "6670",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben",
+       "quantity": "50",
+       "unit_price": "0.2",
+       "amount": "10.00"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH & Co. KG\", \"invoice_number\": \"6670\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben\", \"quantity\": 50, \"unit_price\": 0.20}], \"total\": 10.00}"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH & Co. KG",
+     "invoice_number": "6670",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben",
+       "quantity": "50",
+       "unit_price": "0.2",
+       "amount": "10.00"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH & Co. KG\", \"invoice_number\": \"6670\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben\", \"quantity\": 50, \"unit_price\": 0.20}], \"total\": 10.00}"
+    },
+    {
+     "supplier": "M\u00fcller & S\u00f6hne GmbH & Co. KG",
+     "invoice_number": "6670",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schrauben",
+       "quantity": "50",
+       "unit_price": "0.2",
+       "amount": "10.00"
+      }
+     ],
+     "lines_total": "10.00",
+     "total": "10.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"M\u00fcller & S\u00f6hne GmbH & Co. KG\", \"invoice_number\": \"6670\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Schrauben\", \"quantity\": 50, \"unit_price\": 0.20}], \"total\": 10.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0940747333224863,
+   "errors": [],
+   "cost": 0.00025776
+  },
+  {
+   "id": "inv-b8-04",
+   "tags": [
+    "parentheses"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "J. Smith & Sons (Plumbing) Ltd",
+     "invoice_number": "2026-441",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pipe",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "36.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"J. Smith & Sons (Plumbing) Ltd\", \"invoice_number\": \"2026-441\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pipe\", \"quantity\": 3, \"unit_price\": 12.00}], \"total\": 36.00}"
+    },
+    {
+     "supplier": "J. Smith & Sons (Plumbing) Ltd",
+     "invoice_number": "2026-441",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pipe",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "36.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"J. Smith & Sons (Plumbing) Ltd\", \"invoice_number\": \"2026-441\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pipe\", \"quantity\": 3, \"unit_price\": 12.00}], \"total\": 36.00}"
+    },
+    {
+     "supplier": "J. Smith & Sons (Plumbing) Ltd",
+     "invoice_number": "2026-441",
+     "issue_date": "2026-05-14",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pipe",
+       "quantity": "3",
+       "unit_price": "12.0",
+       "amount": "36.00"
+      }
+     ],
+     "lines_total": "36.00",
+     "total": "36.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"J. Smith & Sons (Plumbing) Ltd\", \"invoice_number\": \"2026-441\", \"issue_date\": \"2026-05-14\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pipe\", \"quantity\": 3, \"unit_price\": 12.00}], \"total\": 36.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.022897900043366,
+   "errors": [],
+   "cost": 0.00026235000000000006
+  },
+  {
+   "id": "inv-b8-05",
+   "tags": [
+    "accent"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atelier Lumi\u00e8re SARL",
+     "invoice_number": "2026-119",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Toile",
+       "quantity": "2",
+       "unit_price": "30.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atelier Lumi\u00e8re SARL\", \"invoice_number\": \"2026-119\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Toile\", \"quantity\": 2, \"unit_price\": 30.00}], \"total\": 60.00}"
+    },
+    {
+     "supplier": "Atelier Lumi\u00e8re SARL",
+     "invoice_number": "2026-119",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Toile",
+       "quantity": "2",
+       "unit_price": "30.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atelier Lumi\u00e8re SARL\", \"invoice_number\": \"2026-119\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Toile\", \"quantity\": 2, \"unit_price\": 30.00}], \"total\": 60.00}"
+    },
+    {
+     "supplier": "Atelier Lumi\u00e8re SARL",
+     "invoice_number": "2026-119",
+     "issue_date": "2026-05-14",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Toile",
+       "quantity": "2",
+       "unit_price": "30.0",
+       "amount": "60.00"
+      }
+     ],
+     "lines_total": "60.00",
+     "total": "60.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atelier Lumi\u00e8re SARL\", \"invoice_number\": \"2026-119\", \"issue_date\": \"2026-05-14\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Toile\", \"quantity\": 2, \"unit_price\": 30.00}], \"total\": 60.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.035779166695041,
+   "errors": [],
+   "cost": 0.00024702000000000003
+  },
+  {
+   "id": "inv-b2-07",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Oakmont Hardware",
+     "invoice_number": "4312",
+     "issue_date": "2026-03-07",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Hinges",
+       "quantity": "10",
+       "unit_price": "2.25",
+       "amount": "22.50"
+      }
+     ],
+     "lines_total": "22.50",
+     "total": "22.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakmont Hardware\", \"invoice_number\": \"4312\", \"issue_date\": \"2026-03-07\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Hinges\", \"quantity\": 10, \"unit_price\": 2.25}], \"total\": 22.50}"
+    },
+    {
+     "supplier": "Oakmont Hardware",
+     "invoice_number": "4312",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Hinges",
+       "quantity": "10",
+       "unit_price": "2.25",
+       "amount": "22.50"
+      }
+     ],
+     "lines_total": "22.50",
+     "total": "22.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakmont Hardware\", \"invoice_number\": \"4312\", \"issue_date\": \"2026-07-03\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Hinges\", \"quantity\": 10, \"unit_price\": 2.25}], \"total\": 22.50}"
+    },
+    {
+     "supplier": "Oakmont Hardware",
+     "invoice_number": "4312",
+     "issue_date": "2026-03-07",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Hinges",
+       "quantity": "10",
+       "unit_price": "2.25",
+       "amount": "22.50"
+      }
+     ],
+     "lines_total": "22.50",
+     "total": "22.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakmont Hardware\", \"invoice_number\": \"4312\", \"issue_date\": \"2026-03-07\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Hinges\", \"quantity\": 10, \"unit_price\": 2.25}], \"total\": 22.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.013593566681569,
+   "errors": [],
+   "cost": 0.00024129000000000002
+  },
+  {
+   "id": "inv-b2-08",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Summit Bikes LLC",
+     "invoice_number": "7120",
+     "issue_date": "2026-11-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Tyres",
+       "quantity": "4",
+       "unit_price": "35.0",
+       "amount": "140.00"
+      }
+     ],
+     "lines_total": "140.00",
+     "total": "140.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Summit Bikes LLC\", \"invoice_number\": \"7120\", \"issue_date\": \"2026-11-04\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Tyres\", \"quantity\": 4, \"unit_price\": 35.00}], \"total\": 140.00}"
+    },
+    {
+     "supplier": "Summit Bikes LLC",
+     "invoice_number": "7120",
+     "issue_date": "2026-11-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Tyres",
+       "quantity": "4",
+       "unit_price": "35.0",
+       "amount": "140.00"
+      }
+     ],
+     "lines_total": "140.00",
+     "total": "140.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Summit Bikes LLC\", \"invoice_number\": \"7120\", \"issue_date\": \"2026-11-04\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Tyres\", \"quantity\": 4, \"unit_price\": 35.00}], \"total\": 140.00}"
+    },
+    {
+     "supplier": "Summit Bikes LLC",
+     "invoice_number": "7120",
+     "issue_date": "2026-11-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Tyres",
+       "quantity": "4",
+       "unit_price": "35.0",
+       "amount": "140.00"
+      }
+     ],
+     "lines_total": "140.00",
+     "total": "140.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Summit Bikes LLC\", \"invoice_number\": \"7120\", \"issue_date\": \"2026-11-04\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Tyres\", \"quantity\": 4, \"unit_price\": 35.00}], \"total\": 140.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0172549333656207,
+   "errors": [],
+   "cost": 0.00024299999999999997
+  },
+  {
+   "id": "inv-b2-09",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Granite Works Inc",
+     "invoice_number": "GW-55",
+     "issue_date": "2026-05-12",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Slabs",
+       "quantity": "3",
+       "unit_price": "180.0",
+       "amount": "540.00"
+      }
+     ],
+     "lines_total": "540.00",
+     "total": "540.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Granite Works Inc\", \"invoice_number\": \"GW-55\", \"issue_date\": \"2026-05-12\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Slabs\", \"quantity\": 3, \"unit_price\": 180.00}], \"total\": 540.00}"
+    },
+    {
+     "supplier": "Granite Works Inc",
+     "invoice_number": "GW-55",
+     "issue_date": "2026-05-12",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Slabs",
+       "quantity": "3",
+       "unit_price": "180.0",
+       "amount": "540.00"
+      }
+     ],
+     "lines_total": "540.00",
+     "total": "540.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Granite Works Inc\",\n  \"invoice_number\": \"GW-55\",\n  \"issue_date\": \"2026-05-12\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Slabs\",\n      \"quantity\": 3,\n      \"unit_price\": 180.00\n    }\n  ],\n  \"total\": 540.00\n}\n```"
+    },
+    {
+     "supplier": "Granite Works Inc",
+     "invoice_number": "GW-55",
+     "issue_date": "2026-05-12",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Slabs",
+       "quantity": "3",
+       "unit_price": "180.0",
+       "amount": "540.00"
+      }
+     ],
+     "lines_total": "540.00",
+     "total": "540.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Granite Works Inc\", \"invoice_number\": \"GW-55\", \"issue_date\": \"2026-05-12\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Slabs\", \"quantity\": 3, \"unit_price\": 180.00}], \"total\": 540.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2360170000077537,
+   "errors": [],
+   "cost": 0.00030582
+  },
+  {
+   "id": "inv-b2-10",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Maple Print Co",
+     "invoice_number": "6601",
+     "issue_date": "2026-08-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Posters",
+       "quantity": "12",
+       "unit_price": "4.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Maple Print Co\", \"invoice_number\": \"6601\", \"issue_date\": \"2026-08-06\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Posters\", \"quantity\": 12, \"unit_price\": 4.00}], \"total\": 48.00}"
+    },
+    {
+     "supplier": "Maple Print Co",
+     "invoice_number": "6601",
+     "issue_date": "2026-08-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Posters",
+       "quantity": "12",
+       "unit_price": "4.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Maple Print Co\", \"invoice_number\": \"6601\", \"issue_date\": \"2026-08-06\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Posters\", \"quantity\": 12, \"unit_price\": 4.00}], \"total\": 48.00}"
+    },
+    {
+     "supplier": "Maple Print Co",
+     "invoice_number": "6601",
+     "issue_date": "2026-08-06",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Posters",
+       "quantity": "12",
+       "unit_price": "4.0",
+       "amount": "48.00"
+      }
+     ],
+     "lines_total": "48.00",
+     "total": "48.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Maple Print Co\", \"invoice_number\": \"6601\", \"issue_date\": \"2026-08-06\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Posters\", \"quantity\": 12, \"unit_price\": 4.00}], \"total\": 48.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.019880500001212,
+   "errors": [],
+   "cost": 0.00023673
+  },
+  {
+   "id": "inv-b3-07",
+   "tags": [
+    "code"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Oakmont Hardware",
+     "invoice_number": "4313",
+     "issue_date": "2026-03-08",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Bolts",
+       "quantity": "100",
+       "unit_price": "0.15",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "15.00",
+     "total": "15.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakmont Hardware\", \"invoice_number\": \"4313\", \"issue_date\": \"2026-03-08\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Bolts\", \"quantity\": 100, \"unit_price\": 0.15}], \"total\": 15.00}"
+    },
+    {
+     "supplier": "Oakmont Hardware",
+     "invoice_number": "4313",
+     "issue_date": "2026-03-08",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Bolts",
+       "quantity": "100",
+       "unit_price": "0.15",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "15.00",
+     "total": "15.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakmont Hardware\", \"invoice_number\": \"4313\", \"issue_date\": \"2026-03-08\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Bolts\", \"quantity\": 100, \"unit_price\": 0.15}], \"total\": 15.00}"
+    },
+    {
+     "supplier": "Oakmont Hardware",
+     "invoice_number": "4313",
+     "issue_date": "2026-03-08",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Bolts",
+       "quantity": "100",
+       "unit_price": "0.15",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "15.00",
+     "total": "15.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakmont Hardware\", \"invoice_number\": \"4313\", \"issue_date\": \"2026-03-08\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Bolts\", \"quantity\": 100, \"unit_price\": 0.15}], \"total\": 15.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9621677666824933,
+   "errors": [],
+   "cost": 0.00024113999999999999
+  },
+  {
+   "id": "inv-b3-08",
+   "tags": [
+    "symbol"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hollis & Co Estate Agents",
+     "invoice_number": "330",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Valuation",
+       "quantity": "1",
+       "unit_price": "250.0",
+       "amount": "250.00"
+      }
+     ],
+     "lines_total": "250.00",
+     "total": "250.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hollis & Co Estate Agents\", \"invoice_number\": \"330\", \"issue_date\": \"2026-04-09\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Valuation\", \"quantity\": 1, \"unit_price\": 250.00}], \"total\": 250.00}"
+    },
+    {
+     "supplier": "Hollis & Co Estate Agents",
+     "invoice_number": "330",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Valuation",
+       "quantity": "1",
+       "unit_price": "250.0",
+       "amount": "250.00"
+      }
+     ],
+     "lines_total": "250.00",
+     "total": "250.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hollis & Co Estate Agents\", \"invoice_number\": \"330\", \"issue_date\": \"2026-04-09\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Valuation\", \"quantity\": 1, \"unit_price\": 250.00}], \"total\": 250.00}"
+    },
+    {
+     "supplier": "Hollis & Co Estate Agents",
+     "invoice_number": "330",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Valuation",
+       "quantity": "1",
+       "unit_price": "250.0",
+       "amount": "250.00"
+      }
+     ],
+     "lines_total": "250.00",
+     "total": "250.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Hollis & Co Estate Agents\", \"invoice_number\": \"330\", \"issue_date\": \"2026-04-09\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Valuation\", \"quantity\": 1, \"unit_price\": 250.00}], \"total\": 250.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0872263999966285,
+   "errors": [],
+   "cost": 0.00024762000000000004
+  },
+  {
+   "id": "inv-b6-07",
+   "tags": [
+    "kilos"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ferrous Steel Ltd",
+     "invoice_number": "FS-903",
+     "issue_date": "2026-02-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Steel rod, kg",
+       "quantity": "4.5",
+       "unit_price": "2.0",
+       "amount": "9.00"
+      }
+     ],
+     "lines_total": "9.00",
+     "total": "9.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ferrous Steel Ltd\", \"invoice_number\": \"FS-903\", \"issue_date\": \"2026-02-17\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Steel rod, kg\", \"quantity\": 4.5, \"unit_price\": 2.00}], \"total\": 9.00}"
+    },
+    {
+     "supplier": "Ferrous Steel Ltd",
+     "invoice_number": "FS-903",
+     "issue_date": "2026-02-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Steel rod, kg",
+       "quantity": "4.5",
+       "unit_price": "2.0",
+       "amount": "9.00"
+      }
+     ],
+     "lines_total": "9.00",
+     "total": "9.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ferrous Steel Ltd\", \"invoice_number\": \"FS-903\", \"issue_date\": \"2026-02-17\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Steel rod, kg\", \"quantity\": 4.5, \"unit_price\": 2.00}], \"total\": 9.00}"
+    },
+    {
+     "supplier": "Ferrous Steel Ltd",
+     "invoice_number": "FS-903",
+     "issue_date": "2026-02-17",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Steel rod, kg",
+       "quantity": "4.5",
+       "unit_price": "2.0",
+       "amount": "9.00"
+      }
+     ],
+     "lines_total": "9.00",
+     "total": "9.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ferrous Steel Ltd\", \"invoice_number\": \"FS-903\", \"issue_date\": \"2026-02-17\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Steel rod, kg\", \"quantity\": 4.5, \"unit_price\": 2.00}], \"total\": 9.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0410255000072843,
+   "errors": [],
+   "cost": 0.00025917
+  },
+  {
+   "id": "inv-b6-08",
+   "tags": [
+    "hours"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Atlas Electricians",
+     "invoice_number": "1190",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labour",
+       "quantity": "2.5",
+       "unit_price": "45.0",
+       "amount": "112.50"
+      }
+     ],
+     "lines_total": "112.50",
+     "total": "112.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atlas Electricians\", \"invoice_number\": \"1190\", \"issue_date\": \"2026-06-22\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Labour\", \"quantity\": 2.5, \"unit_price\": 45.00}], \"total\": 112.50}"
+    },
+    {
+     "supplier": "Atlas Electricians",
+     "invoice_number": "1190",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labour",
+       "quantity": "2.5",
+       "unit_price": "45.0",
+       "amount": "112.50"
+      }
+     ],
+     "lines_total": "112.50",
+     "total": "112.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atlas Electricians\", \"invoice_number\": \"1190\", \"issue_date\": \"2026-06-22\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Labour\", \"quantity\": 2.5, \"unit_price\": 45.00}], \"total\": 112.50}"
+    },
+    {
+     "supplier": "Atlas Electricians",
+     "invoice_number": "1190",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Labour",
+       "quantity": "2.5",
+       "unit_price": "45.0",
+       "amount": "112.50"
+      }
+     ],
+     "lines_total": "112.50",
+     "total": "112.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Atlas Electricians\", \"invoice_number\": \"1190\", \"issue_date\": \"2026-06-22\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Labour\", \"quantity\": 2.5, \"unit_price\": 45.00}], \"total\": 112.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.921412366675213,
+   "errors": [],
+   "cost": 0.00024239999999999998
+  },
+  {
+   "id": "inv-b6-09",
+   "tags": [
+    "metres"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Fabric House",
+     "invoice_number": "FH-17",
+     "issue_date": "2026-07-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Linen fabric",
+       "quantity": "3.25",
+       "unit_price": "8.0",
+       "amount": "26.00"
+      }
+     ],
+     "lines_total": "26.00",
+     "total": "26.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Fabric House\",\n  \"invoice_number\": \"FH-17\",\n  \"issue_date\": \"2026-07-02\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Linen fabric\",\n      \"quantity\": 3.25,\n      \"unit_price\": 8.00\n    }\n  ],\n  \"total\": 26.00\n}\n```"
+    },
+    {
+     "supplier": "Fabric House",
+     "invoice_number": "FH-17",
+     "issue_date": "2026-07-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Linen fabric",
+       "quantity": "3.25",
+       "unit_price": "8.0",
+       "amount": "26.00"
+      }
+     ],
+     "lines_total": "26.00",
+     "total": "26.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Fabric House\",\n  \"invoice_number\": \"FH-17\",\n  \"issue_date\": \"2026-07-02\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Linen fabric\",\n      \"quantity\": 3.25,\n      \"unit_price\": 8.00\n    }\n  ],\n  \"total\": 26.00\n}\n```"
+    },
+    {
+     "supplier": "Fabric House",
+     "invoice_number": "FH-17",
+     "issue_date": "2026-07-02",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Linen fabric",
+       "quantity": "3.25",
+       "unit_price": "8.0",
+       "amount": "26.00"
+      }
+     ],
+     "lines_total": "26.00",
+     "total": "26.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Fabric House\",\n  \"invoice_number\": \"FH-17\",\n  \"issue_date\": \"2026-07-02\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Linen fabric\",\n      \"quantity\": 3.25,\n      \"unit_price\": 8.00\n    }\n  ],\n  \"total\": 26.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.704008900017167,
+   "errors": [],
+   "cost": 0.00049196
+  },
+  {
+   "id": "inv-b6-10",
+   "tags": [
+    "litres"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Fuel Depot",
+     "invoice_number": "4455",
+     "issue_date": "2026-03-30",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Diesel",
+       "quantity": "12.5",
+       "unit_price": "1.4",
+       "amount": "17.50"
+      }
+     ],
+     "lines_total": "17.50",
+     "total": "17.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Fuel Depot\", \"invoice_number\": \"4455\", \"issue_date\": \"2026-03-30\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Diesel\", \"quantity\": 12.5, \"unit_price\": 1.40}], \"total\": 17.50}"
+    },
+    {
+     "supplier": "Fuel Depot",
+     "invoice_number": "4455",
+     "issue_date": "2026-03-30",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Diesel",
+       "quantity": "12.5",
+       "unit_price": "1.4",
+       "amount": "17.50"
+      }
+     ],
+     "lines_total": "17.50",
+     "total": "17.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Fuel Depot\", \"invoice_number\": \"4455\", \"issue_date\": \"2026-03-30\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Diesel\", \"quantity\": 12.5, \"unit_price\": 1.40}], \"total\": 17.50}"
+    },
+    {
+     "supplier": "Fuel Depot",
+     "invoice_number": "4455",
+     "issue_date": "2026-03-30",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Diesel",
+       "quantity": "12.5",
+       "unit_price": "1.4",
+       "amount": "17.50"
+      }
+     ],
+     "lines_total": "17.50",
+     "total": "17.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Fuel Depot\", \"invoice_number\": \"4455\", \"issue_date\": \"2026-03-30\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Diesel\", \"quantity\": 12.5, \"unit_price\": 1.40}], \"total\": 17.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1204165666907406,
+   "errors": [],
+   "cost": 0.00024237
+  },
+  {
+   "id": "inv-b7-07",
+   "tags": [
+    "blank-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Forge Works",
+     "invoice_number": "2210",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Widget",
+       "quantity": "4",
+       "unit_price": "5.0",
+       "amount": "20.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "32.00",
+     "total": "32.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Forge Works\",\n  \"invoice_number\": \"2210\",\n  \"issue_date\": \"2026-05-11\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\"description\": \"Widget\", \"quantity\": 4, \"unit_price\": 5.00},\n    {\"description\": \"\", \"quantity\": 1, \"unit_price\": 12.00}\n  ],\n  \"total\": 32.00\n}\n```"
+    },
+    {
+     "supplier": "Forge Works",
+     "invoice_number": "2210",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Widget",
+       "quantity": "4",
+       "unit_price": "5.0",
+       "amount": "20.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "32.00",
+     "total": "32.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Forge Works\",\n  \"invoice_number\": \"2210\",\n  \"issue_date\": \"2026-05-11\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Widget\",\n      \"quantity\": 4,\n      \"unit_price\": 5.00\n    },\n    {\n      \"description\": \"\",\n      \"quantity\": 1,\n      \"unit_price\": 12.00\n    }\n  ],\n  \"total\": 32.00\n}\n```"
+    },
+    {
+     "supplier": "Forge Works",
+     "invoice_number": "2210",
+     "issue_date": "2026-05-11",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Widget",
+       "quantity": "4",
+       "unit_price": "5.0",
+       "amount": "20.00"
+      },
+      {
+       "description": "",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "32.00",
+     "total": "32.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Forge Works\", \"invoice_number\": \"2210\", \"issue_date\": \"2026-05-11\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Widget\", \"quantity\": 4, \"unit_price\": 5.00}, {\"description\": \"\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 32.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.0501627000048757,
+   "errors": [],
+   "cost": 0.00058017
+  },
+  {
+   "id": "inv-b7-08",
+   "tags": [
+    "blank-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lumber Yard",
+     "invoice_number": "LY-88",
+     "issue_date": "2026-09-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "4",
+       "unit_price": "6.5",
+       "amount": "26.00"
+      },
+      {
+       "description": "Planks",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "56.00",
+     "total": "56.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Lumber Yard\",\n  \"invoice_number\": \"LY-88\",\n  \"issue_date\": \"2026-09-03\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"\",\n      \"quantity\": 4,\n      \"unit_price\": 6.50\n    },\n    {\n      \"description\": \"Planks\",\n      \"quantity\": 10,\n      \"unit_price\": 3.00\n    }\n  ],\n  \"total\": 56.00\n}\n```"
+    },
+    {
+     "supplier": "Lumber Yard",
+     "invoice_number": "LY-88",
+     "issue_date": "2026-09-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "4",
+       "unit_price": "6.5",
+       "amount": "26.00"
+      },
+      {
+       "description": "Planks",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "56.00",
+     "total": "56.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Lumber Yard\",\n  \"invoice_number\": \"LY-88\",\n  \"issue_date\": \"2026-09-03\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"\",\n      \"quantity\": 4,\n      \"unit_price\": 6.50\n    },\n    {\n      \"description\": \"Planks\",\n      \"quantity\": 10,\n      \"unit_price\": 3.00\n    }\n  ],\n  \"total\": 56.00\n}\n```"
+    },
+    {
+     "supplier": "Lumber Yard",
+     "invoice_number": "LY-88",
+     "issue_date": "2026-09-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "",
+       "quantity": "4",
+       "unit_price": "6.5",
+       "amount": "26.00"
+      },
+      {
+       "description": "Planks",
+       "quantity": "10",
+       "unit_price": "3.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "56.00",
+     "total": "56.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Lumber Yard\",\n  \"invoice_number\": \"LY-88\",\n  \"issue_date\": \"2026-09-03\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"\",\n      \"quantity\": 4,\n      \"unit_price\": 6.50\n    },\n    {\n      \"description\": \"Planks\",\n      \"quantity\": 10,\n      \"unit_price\": 3.00\n    }\n  ],\n  \"total\": 56.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 3.5424009333364666,
+   "errors": [],
+   "cost": 0.00081423
+  },
+  {
+   "id": "inv-b4-07",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kestrel Books",
+     "invoice_number": "5530",
+     "issue_date": "2026-04-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Books",
+       "quantity": "6",
+       "unit_price": "14.0",
+       "amount": "84.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "88.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Kestrel Books\", \"invoice_number\": \"5530\", \"issue_date\": \"2026-04-20\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Books\", \"quantity\": 6, \"unit_price\": 14.00}], \"total\": 88.00}"
+    },
+    {
+     "supplier": "Kestrel Books",
+     "invoice_number": "5530",
+     "issue_date": "2026-04-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Books",
+       "quantity": "6",
+       "unit_price": "14.0",
+       "amount": "84.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "88.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Kestrel Books\", \"invoice_number\": \"5530\", \"issue_date\": \"2026-04-20\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Books\", \"quantity\": 6, \"unit_price\": 14.00}], \"total\": 88.00}"
+    },
+    {
+     "supplier": "Kestrel Books",
+     "invoice_number": "5530",
+     "issue_date": "2026-04-20",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Books",
+       "quantity": "6",
+       "unit_price": "14.0",
+       "amount": "84.00"
+      }
+     ],
+     "lines_total": "84.00",
+     "total": "88.00",
+     "status": "mismatch",
+     "answer": "{\"supplier\": \"Kestrel Books\", \"invoice_number\": \"5530\", \"issue_date\": \"2026-04-20\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Books\", \"quantity\": 6, \"unit_price\": 14.00}], \"total\": 88.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9967671332803245,
+   "errors": [],
+   "cost": 0.00023679000000000001
+  },
+  {
+   "id": "inv-b4-08",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Brenner Glas",
+     "invoice_number": "4471",
+     "issue_date": "2026-05-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Panes",
+       "quantity": "3",
+       "unit_price": "40.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "9.9",
+       "amount": "9.90"
+      }
+     ],
+     "lines_total": "129.90",
+     "total": "129.90",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brenner Glas\", \"invoice_number\": \"4471\", \"issue_date\": \"2026-05-05\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Panes\", \"quantity\": 3, \"unit_price\": 40.00}, {\"description\": \"Carriage\", \"quantity\": 1, \"unit_price\": 9.90}], \"total\": 129.90}"
+    },
+    {
+     "supplier": "Brenner Glas",
+     "invoice_number": "4471",
+     "issue_date": "2026-05-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Panes",
+       "quantity": "3",
+       "unit_price": "40.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "9.9",
+       "amount": "9.90"
+      }
+     ],
+     "lines_total": "129.90",
+     "total": "129.90",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brenner Glas\", \"invoice_number\": \"4471\", \"issue_date\": \"2026-05-05\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Panes\", \"quantity\": 3, \"unit_price\": 40.00}, {\"description\": \"Carriage\", \"quantity\": 1, \"unit_price\": 9.90}], \"total\": 129.90}"
+    },
+    {
+     "supplier": "Brenner Glas",
+     "invoice_number": "4471",
+     "issue_date": "2026-05-05",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Panes",
+       "quantity": "3",
+       "unit_price": "40.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Carriage",
+       "quantity": "1",
+       "unit_price": "9.9",
+       "amount": "9.90"
+      }
+     ],
+     "lines_total": "129.90",
+     "total": "129.90",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Brenner Glas\", \"invoice_number\": \"4471\", \"issue_date\": \"2026-05-05\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Panes\", \"quantity\": 3, \"unit_price\": 40.00}, {\"description\": \"Carriage\", \"quantity\": 1, \"unit_price\": 9.90}], \"total\": 129.90}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.183182533325938,
+   "errors": [],
+   "cost": 0.0002830500000000001
+  },
+  {
+   "id": "inv-b4-09",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Halden Tools",
+     "invoice_number": "HT-220",
+     "issue_date": "2026-08-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Drill",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Courier fee",
+       "quantity": "1",
+       "unit_price": "7.0",
+       "amount": "7.00"
+      }
+     ],
+     "lines_total": "127.00",
+     "total": "127.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Halden Tools\", \"invoice_number\": \"HT-220\", \"issue_date\": \"2026-08-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Drill\", \"quantity\": 2, \"unit_price\": 60.00}, {\"description\": \"Courier fee\", \"quantity\": 1, \"unit_price\": 7.00}], \"total\": 127.00}"
+    },
+    {
+     "supplier": "Halden Tools",
+     "invoice_number": "HT-220",
+     "issue_date": "2026-08-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Drill",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Courier fee",
+       "quantity": "1",
+       "unit_price": "7.0",
+       "amount": "7.00"
+      }
+     ],
+     "lines_total": "127.00",
+     "total": "127.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Halden Tools\", \"invoice_number\": \"HT-220\", \"issue_date\": \"2026-08-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Drill\", \"quantity\": 2, \"unit_price\": 60.00}, {\"description\": \"Courier fee\", \"quantity\": 1, \"unit_price\": 7.00}], \"total\": 127.00}"
+    },
+    {
+     "supplier": "Halden Tools",
+     "invoice_number": "HT-220",
+     "issue_date": "2026-08-14",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Drill",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Courier fee",
+       "quantity": "1",
+       "unit_price": "7.0",
+       "amount": "7.00"
+      }
+     ],
+     "lines_total": "127.00",
+     "total": "127.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Halden Tools\", \"invoice_number\": \"HT-220\", \"issue_date\": \"2026-08-14\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Drill\", \"quantity\": 2, \"unit_price\": 60.00}, {\"description\": \"Courier fee\", \"quantity\": 1, \"unit_price\": 7.00}], \"total\": 127.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2375139666643613,
+   "errors": [],
+   "cost": 0.00028455
+  },
+  {
+   "id": "inv-b4-10",
+   "tags": [
+    "table-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Verdant Seeds",
+     "invoice_number": "9912",
+     "issue_date": "2026-03-12",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Seed packs",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Courier fee",
+       "quantity": "1",
+       "unit_price": "7.0",
+       "amount": "7.00"
+      }
+     ],
+     "lines_total": "57.00",
+     "total": "57.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Verdant Seeds\", \"invoice_number\": \"9912\", \"issue_date\": \"2026-03-12\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Seed packs\", \"quantity\": 20, \"unit_price\": 2.50}, {\"description\": \"Courier fee\", \"quantity\": 1, \"unit_price\": 7.00}], \"total\": 57.00}"
+    },
+    {
+     "supplier": "Verdant Seeds",
+     "invoice_number": "9912",
+     "issue_date": "2026-03-12",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Seed packs",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Courier fee",
+       "quantity": "1",
+       "unit_price": "7.0",
+       "amount": "7.00"
+      }
+     ],
+     "lines_total": "57.00",
+     "total": "57.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Verdant Seeds\", \"invoice_number\": \"9912\", \"issue_date\": \"2026-03-12\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Seed packs\", \"quantity\": 20, \"unit_price\": 2.50}, {\"description\": \"Courier fee\", \"quantity\": 1, \"unit_price\": 7.00}], \"total\": 57.00}"
+    },
+    {
+     "supplier": "Verdant Seeds",
+     "invoice_number": "9912",
+     "issue_date": "2026-03-12",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Seed packs",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Courier fee",
+       "quantity": "1",
+       "unit_price": "7.0",
+       "amount": "7.00"
+      }
+     ],
+     "lines_total": "57.00",
+     "total": "57.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Verdant Seeds\", \"invoice_number\": \"9912\", \"issue_date\": \"2026-03-12\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Seed packs\", \"quantity\": 20, \"unit_price\": 2.50}, {\"description\": \"Courier fee\", \"quantity\": 1, \"unit_price\": 7.00}], \"total\": 57.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0177128666546196,
+   "errors": [],
+   "cost": 0.00028947
+  },
+  {
+   "id": "inv-b4-11",
+   "tags": [
+    "table-row"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Stellar Pumps",
+     "invoice_number": "SP-77",
+     "issue_date": "2026-06-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pump 1",
+       "quantity": "1",
+       "unit_price": "310.0",
+       "amount": "310.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "8.5",
+       "amount": "8.50"
+      }
+     ],
+     "lines_total": "318.50",
+     "total": "318.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Stellar Pumps\", \"invoice_number\": \"SP-77\", \"issue_date\": \"2026-06-30\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pump 1\", \"quantity\": 1, \"unit_price\": 310.00}, {\"description\": \"Postage\", \"quantity\": 1, \"unit_price\": 8.50}], \"total\": 318.50}"
+    },
+    {
+     "supplier": "Stellar Pumps",
+     "invoice_number": "SP-77",
+     "issue_date": "2026-06-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pump 1",
+       "quantity": "1",
+       "unit_price": "310.0",
+       "amount": "310.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "8.5",
+       "amount": "8.50"
+      }
+     ],
+     "lines_total": "318.50",
+     "total": "318.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Stellar Pumps\", \"invoice_number\": \"SP-77\", \"issue_date\": \"2026-06-30\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pump 1\", \"quantity\": 1, \"unit_price\": 310.00}, {\"description\": \"Postage\", \"quantity\": 1, \"unit_price\": 8.50}], \"total\": 318.50}"
+    },
+    {
+     "supplier": "Stellar Pumps",
+     "invoice_number": "SP-77",
+     "issue_date": "2026-06-30",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Pump 1",
+       "quantity": "1",
+       "unit_price": "310.0",
+       "amount": "310.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "8.5",
+       "amount": "8.50"
+      }
+     ],
+     "lines_total": "318.50",
+     "total": "318.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Stellar Pumps\", \"invoice_number\": \"SP-77\", \"issue_date\": \"2026-06-30\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Pump 1\", \"quantity\": 1, \"unit_price\": 310.00}, {\"description\": \"Postage\", \"quantity\": 1, \"unit_price\": 8.50}], \"total\": 318.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.143552333349362,
+   "errors": [],
+   "cost": 0.00028938
+  },
+  {
+   "id": "inv-b4-12",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Oakline Foods",
+     "invoice_number": "1188",
+     "issue_date": "2026-01-27",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Flour",
+       "quantity": "10",
+       "unit_price": "1.2",
+       "amount": "12.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "17.00",
+     "total": "17.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Oakline Foods\",\n  \"invoice_number\": \"1188\",\n  \"issue_date\": \"2026-01-27\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Flour\",\n      \"quantity\": 10,\n      \"unit_price\": 1.20\n    },\n    {\n      \"description\": \"Delivery\",\n      \"quantity\": 1,\n      \"unit_price\": 5.00\n    }\n  ],\n  \"total\": 17.00\n}\n```"
+    },
+    {
+     "supplier": "Oakline Foods",
+     "invoice_number": "1188",
+     "issue_date": "2026-01-27",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Flour",
+       "quantity": "10",
+       "unit_price": "1.2",
+       "amount": "12.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "17.00",
+     "total": "17.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Oakline Foods\", \"invoice_number\": \"1188\", \"issue_date\": \"2026-01-27\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Flour\", \"quantity\": 10, \"unit_price\": 1.20}, {\"description\": \"Delivery\", \"quantity\": 1, \"unit_price\": 5.00}], \"total\": 17.00}"
+    },
+    {
+     "supplier": "Oakline Foods",
+     "invoice_number": "1188",
+     "issue_date": "2026-01-27",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Flour",
+       "quantity": "10",
+       "unit_price": "1.2",
+       "amount": "12.00"
+      },
+      {
+       "description": "Delivery",
+       "quantity": "1",
+       "unit_price": "5.0",
+       "amount": "5.00"
+      }
+     ],
+     "lines_total": "17.00",
+     "total": "17.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Oakline Foods\",\n  \"invoice_number\": \"1188\",\n  \"issue_date\": \"2026-01-27\",\n  \"currency\": \"EUR\",\n  \"lines\": [\n    {\n      \"description\": \"Flour\",\n      \"quantity\": 10,\n      \"unit_price\": 1.20\n    },\n    {\n      \"description\": \"Delivery\",\n      \"quantity\": 1,\n      \"unit_price\": 5.00\n    }\n  ],\n  \"total\": 17.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.7871423000081754,
+   "errors": [],
+   "cost": 0.0005240500000000001
+  },
+  {
+   "id": "inv-b2-11",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ridgeline Outfitters",
+     "invoice_number": "5012",
+     "issue_date": "2026-06-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Jackets",
+       "quantity": "2",
+       "unit_price": "85.0",
+       "amount": "170.00"
+      }
+     ],
+     "lines_total": "170.00",
+     "total": "170.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ridgeline Outfitters\", \"invoice_number\": \"5012\", \"issue_date\": \"2026-06-04\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Jackets\", \"quantity\": 2, \"unit_price\": 85.00}], \"total\": 170.00}"
+    },
+    {
+     "supplier": "Ridgeline Outfitters",
+     "invoice_number": "5012",
+     "issue_date": "2026-06-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Jackets",
+       "quantity": "2",
+       "unit_price": "85.0",
+       "amount": "170.00"
+      }
+     ],
+     "lines_total": "170.00",
+     "total": "170.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ridgeline Outfitters\", \"invoice_number\": \"5012\", \"issue_date\": \"2026-06-04\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Jackets\", \"quantity\": 2, \"unit_price\": 85.00}], \"total\": 170.00}"
+    },
+    {
+     "supplier": "Ridgeline Outfitters",
+     "invoice_number": "5012",
+     "issue_date": "2026-06-04",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Jackets",
+       "quantity": "2",
+       "unit_price": "85.0",
+       "amount": "170.00"
+      }
+     ],
+     "lines_total": "170.00",
+     "total": "170.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ridgeline Outfitters\", \"invoice_number\": \"5012\", \"issue_date\": \"2026-06-04\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Jackets\", \"quantity\": 2, \"unit_price\": 85.00}], \"total\": 170.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9477461666489642,
+   "errors": [],
+   "cost": 0.00040272
+  },
+  {
+   "id": "inv-b2-12",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lakeside Pharmacy Supply",
+     "invoice_number": "8810",
+     "issue_date": "2026-08-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Bandages",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      }
+     ],
+     "lines_total": "27.50",
+     "total": "27.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lakeside Pharmacy Supply\", \"invoice_number\": \"8810\", \"issue_date\": \"2026-08-03\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Bandages\", \"quantity\": 25, \"unit_price\": 1.10}], \"total\": 27.50}"
+    },
+    {
+     "supplier": "Lakeside Pharmacy Supply",
+     "invoice_number": "8810",
+     "issue_date": "2026-08-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Bandages",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      }
+     ],
+     "lines_total": "27.50",
+     "total": "27.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lakeside Pharmacy Supply\", \"invoice_number\": \"8810\", \"issue_date\": \"2026-08-03\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Bandages\", \"quantity\": 25, \"unit_price\": 1.10}], \"total\": 27.50}"
+    },
+    {
+     "supplier": "Lakeside Pharmacy Supply",
+     "invoice_number": "8810",
+     "issue_date": "2026-08-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Bandages",
+       "quantity": "25",
+       "unit_price": "1.1",
+       "amount": "27.50"
+      }
+     ],
+     "lines_total": "27.50",
+     "total": "27.50",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Lakeside Pharmacy Supply\", \"invoice_number\": \"8810\", \"issue_date\": \"2026-08-03\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Bandages\", \"quantity\": 25, \"unit_price\": 1.10}], \"total\": 27.50}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 1.9556524333699297,
+   "errors": [],
+   "cost": 0.00040832
+  },
+  {
+   "id": "inv-b2-13",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    false,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Pioneer Feed Co",
+     "invoice_number": "7743",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Seed bags",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      }
+     ],
+     "lines_total": "132.00",
+     "total": "132.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Pioneer Feed Co\",\n  \"invoice_number\": \"7743\",\n  \"issue_date\": \"2026-09-10\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Seed bags\",\n      \"quantity\": 6,\n      \"unit_price\": 22.00\n    }\n  ],\n  \"total\": 132.00\n}\n```"
+    },
+    {
+     "supplier": "Pioneer Feed Co",
+     "invoice_number": "7743",
+     "issue_date": "2026-10-09",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Seed bags",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      }
+     ],
+     "lines_total": "132.00",
+     "total": "132.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Pioneer Feed Co\", \"invoice_number\": \"7743\", \"issue_date\": \"2026-10-09\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Seed bags\", \"quantity\": 6, \"unit_price\": 22.00}], \"total\": 132.00}"
+    },
+    {
+     "supplier": "Pioneer Feed Co",
+     "invoice_number": "7743",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Seed bags",
+       "quantity": "6",
+       "unit_price": "22.0",
+       "amount": "132.00"
+      }
+     ],
+     "lines_total": "132.00",
+     "total": "132.00",
+     "status": "ok",
+     "answer": "```json\n{\n  \"supplier\": \"Pioneer Feed Co\",\n  \"invoice_number\": \"7743\",\n  \"issue_date\": \"2026-09-10\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"description\": \"Seed bags\",\n      \"quantity\": 6,\n      \"unit_price\": 22.00\n    }\n  ],\n  \"total\": 132.00\n}\n```"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.574632399987119,
+   "errors": [],
+   "cost": 0.00060994
+  },
+  {
+   "id": "inv-b2-14",
+   "tags": [
+    "us",
+    "month-first"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Ironbridge Tools Inc",
+     "invoice_number": "IT-662",
+     "issue_date": "2026-12-05",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Wrenches",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      }
+     ],
+     "lines_total": "72.00",
+     "total": "72.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ironbridge Tools Inc\", \"invoice_number\": \"IT-662\", \"issue_date\": \"2026-12-05\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Wrenches\", \"quantity\": 4, \"unit_price\": 18.00}], \"total\": 72.00}"
+    },
+    {
+     "supplier": "Ironbridge Tools Inc",
+     "invoice_number": "IT-662",
+     "issue_date": "2026-12-05",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Wrenches",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      }
+     ],
+     "lines_total": "72.00",
+     "total": "72.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ironbridge Tools Inc\", \"invoice_number\": \"IT-662\", \"issue_date\": \"2026-12-05\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Wrenches\", \"quantity\": 4, \"unit_price\": 18.00}], \"total\": 72.00}"
+    },
+    {
+     "supplier": "Ironbridge Tools Inc",
+     "invoice_number": "IT-662",
+     "issue_date": "2026-12-05",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Wrenches",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      }
+     ],
+     "lines_total": "72.00",
+     "total": "72.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Ironbridge Tools Inc\", \"invoice_number\": \"IT-662\", \"issue_date\": \"2026-12-05\", \"currency\": \"USD\", \"lines\": [{\"description\": \"Wrenches\", \"quantity\": 4, \"unit_price\": 18.00}], \"total\": 72.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0786293000370883,
+   "errors": [],
+   "cost": 0.0004100400000000001
+  },
+  {
+   "id": "inv-b4-13",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Mossgiel Print",
+     "invoice_number": "2041",
+     "issue_date": "2026-02-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flyers",
+       "quantity": "500",
+       "unit_price": "0.4",
+       "amount": "200.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "14.0",
+       "amount": "14.00"
+      }
+     ],
+     "lines_total": "214.00",
+     "total": "214.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Mossgiel Print\", \"invoice_number\": \"2041\", \"issue_date\": \"2026-02-02\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flyers\", \"quantity\": 500, \"unit_price\": 0.40}, {\"description\": \"Postage\", \"quantity\": 1, \"unit_price\": 14.00}], \"total\": 214.00}"
+    },
+    {
+     "supplier": "Mossgiel Print",
+     "invoice_number": "2041",
+     "issue_date": "2026-02-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flyers",
+       "quantity": "500",
+       "unit_price": "0.4",
+       "amount": "200.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "14.0",
+       "amount": "14.00"
+      }
+     ],
+     "lines_total": "214.00",
+     "total": "214.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Mossgiel Print\", \"invoice_number\": \"2041\", \"issue_date\": \"2026-02-02\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flyers\", \"quantity\": 500, \"unit_price\": 0.40}, {\"description\": \"Postage\", \"quantity\": 1, \"unit_price\": 14.00}], \"total\": 214.00}"
+    },
+    {
+     "supplier": "Mossgiel Print",
+     "invoice_number": "2041",
+     "issue_date": "2026-02-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flyers",
+       "quantity": "500",
+       "unit_price": "0.4",
+       "amount": "200.00"
+      },
+      {
+       "description": "Postage",
+       "quantity": "1",
+       "unit_price": "14.0",
+       "amount": "14.00"
+      }
+     ],
+     "lines_total": "214.00",
+     "total": "214.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Mossgiel Print\", \"invoice_number\": \"2041\", \"issue_date\": \"2026-02-02\", \"currency\": \"GBP\", \"lines\": [{\"description\": \"Flyers\", \"quantity\": 500, \"unit_price\": 0.40}, {\"description\": \"Postage\", \"quantity\": 1, \"unit_price\": 14.00}], \"total\": 214.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1839550333485627,
+   "errors": [],
+   "cost": 0.0004419
+  },
+  {
+   "id": "inv-b4-14",
+   "tags": [
+    "footer"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Tidewater Cafe Supply",
+     "invoice_number": "3318",
+     "issue_date": "2026-02-25",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cups",
+       "quantity": "1000",
+       "unit_price": "0.08",
+       "amount": "80.00"
+      },
+      {
+       "description": "Delivery charge",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "92.00",
+     "total": "92.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Tidewater Cafe Supply\", \"invoice_number\": \"3318\", \"issue_date\": \"2026-02-25\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cups\", \"quantity\": 1000, \"unit_price\": 0.08}, {\"description\": \"Delivery charge\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 92.00}"
+    },
+    {
+     "supplier": "Tidewater Cafe Supply",
+     "invoice_number": "3318",
+     "issue_date": "2026-02-25",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cups",
+       "quantity": "1000",
+       "unit_price": "0.08",
+       "amount": "80.00"
+      },
+      {
+       "description": "Delivery charge",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "92.00",
+     "total": "92.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Tidewater Cafe Supply\", \"invoice_number\": \"3318\", \"issue_date\": \"2026-02-25\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cups\", \"quantity\": 1000, \"unit_price\": 0.08}, {\"description\": \"Delivery charge\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 92.00}"
+    },
+    {
+     "supplier": "Tidewater Cafe Supply",
+     "invoice_number": "3318",
+     "issue_date": "2026-02-25",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Cups",
+       "quantity": "1000",
+       "unit_price": "0.08",
+       "amount": "80.00"
+      },
+      {
+       "description": "Delivery charge",
+       "quantity": "1",
+       "unit_price": "12.0",
+       "amount": "12.00"
+      }
+     ],
+     "lines_total": "92.00",
+     "total": "92.00",
+     "status": "ok",
+     "answer": "{\"supplier\": \"Tidewater Cafe Supply\", \"invoice_number\": \"3318\", \"issue_date\": \"2026-02-25\", \"currency\": \"EUR\", \"lines\": [{\"description\": \"Cups\", \"quantity\": 1000, \"unit_price\": 0.08}, {\"description\": \"Delivery charge\", \"quantity\": 1, \"unit_price\": 12.00}], \"total\": 92.00}"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1937845333401733,
+   "errors": [],
+   "cost": 0.0004539400000000001
+  }
+ ]
+}

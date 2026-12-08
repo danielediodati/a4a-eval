@@ -1,0 +1,140 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ `extract_invoice(text, model)` takes the plain text of one invoice (from a PDF or an email) and a model, any callable that takes a prompt string and returns a string. The model reads the invoice and reports the supplier, invoice number, issue date, currency, the invoice lines and the total.
+ 
+-The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
++The function returns a dict with `supplier`, `invoice_number`, `issue_date` (a `date`), `issue_date_text` (the date as printed), `issue_date_check` (`clear`, or `ambiguous` when a numeric date such as 05/08/2026 could be read day-first or month-first, so a clerk must confirm it), `currency` (three capital letters), `lines` (each with `description`, `quantity`, `unit_price` and the computed `amount`), `lines_total`, `total` and `status`. Amounts are `Decimal`, rounded to cents. `status` is `ok` when the lines add up to the total and `mismatch` when they don't; a mismatched invoice goes to a clerk instead of the ledger.
+ 
+ If the model's answer can't be read, or a field is missing or malformed, the function raises `InvoiceError` with a message naming the field.
+ 
+--- a/evals/extract_invoice/charter.md
++++ b/evals/extract_invoice/charter.md
+@@ -1,7 +1,7 @@
+ # extract_invoice charter
+ 
+ Input: the plain text of one supplier invoice (from a PDF or an email), and a model callable (prompt string in, string out).
+-Output: a dict with supplier, invoice_number, issue_date (`date`), currency, lines (description, quantity, unit_price, computed amount), lines_total, total (all `Decimal`, cents) and status `ok`/`mismatch`; or an `InvoiceError` naming the field.
++Output: a dict with supplier, invoice_number, issue_date (`date`), issue_date_text (as printed), issue_date_check (`clear`/`ambiguous`), currency, lines (description, quantity, unit_price, computed amount), lines_total, total (all `Decimal`, cents) and status `ok`/`mismatch`; or an `InvoiceError` naming the field.
+ 
+ ## Free
+ - Reading the invoice layout: which text is the supplier, the invoice number, the issue date, the currency, each line and the amount due, across any layout, language or wording; code cannot parse unforeseen invoice formats.
+@@ -15,6 +15,7 @@
+ - Output shape: the model must answer with one JSON object, taken from the first `{` to the last `}`; anything else raises `InvoiceError("... not JSON")`. Code never guesses or repairs a missing answer, so no half-read record reaches the ledger.
+ - Required fields: supplier, invoice_number, issue_date, currency and total must be present and non-blank, and there must be at least one line; otherwise `InvoiceError` names the field. A missing value is never defaulted, because a silent default would enter the ledger unnoticed.
+ - Dates: must be ISO `YYYY-MM-DD` and a real calendar date; nothing else is accepted, and no plausibility check (future, old) is made.
++- Date doubt: the model also returns `issue_date_text`, the date as printed (required). Code, not the model, sets `issue_date_check`: `ambiguous` when the printed date is numeric `a/b/yyyy` with both parts <= 12 and different (5 Aug or 8 May), or when the ISO date does not agree with the printed digits; otherwise `clear`. Which reading is right stays the model's free call (it is told to weigh supplier country, currency, language, other dates); code only refuses to let that guess pass as certain. Reason (user): a swapped day and month entered the ledger with nothing marking it as doubtful. `status` is unchanged and does not reflect this flag.
+ - Currency: upper-cased and must be exactly three letters A-Z; it is not checked against the ISO 4217 list.
+ - Numbers: quantity, unit_price and total must parse as finite `Decimal` (booleans and null rejected); parsed from the string form to avoid float error. Negative values and zero are accepted (credit notes).
+ - Line description: optional; blank is allowed and trimmed.
+--- a/seam.py
++++ b/seam.py
+@@ -8,9 +8,13 @@
+ CENT = Decimal("0.01")
+ 
+ PROMPT = """Extract the invoice below as a JSON object with these keys:
+-"supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
++"supplier" (string), "invoice_number" (string), "issue_date_text" (the issue
++date exactly as printed on the invoice), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++When the printed date is numeric and could be day/month or month/day (such as
++05/08/2026), decide using the evidence on the invoice: the supplier's country,
++the currency, the language, the other dates, the payment terms.
+ Answer with the JSON object only.
+ 
+ Invoice:
+@@ -33,11 +37,13 @@
+ 
+     supplier = _text(data, "supplier")
+     invoice_number = _text(data, "invoice_number")
++    date_text = _text(data, "issue_date_text")
+     raw_date = _text(data, "issue_date")
+     try:
+         issue_date = date.fromisoformat(raw_date)
+     except ValueError:
+         raise InvoiceError(f"issue_date is not a date: {raw_date!r}") from None
++    date_check = _date_check(date_text, issue_date)
+     currency = _text(data, "currency").upper()
+     if not re.fullmatch(r"[A-Z]{3}", currency):
+         raise InvoiceError(f"currency is not a three-letter code: {currency!r}")
+@@ -64,12 +70,37 @@
+         "supplier": supplier,
+         "invoice_number": invoice_number,
+         "issue_date": issue_date,
++        "issue_date_text": date_text,
++        "issue_date_check": date_check,
+         "currency": currency,
+         "lines": lines,
+         "lines_total": lines_total,
+         "total": total,
+         "status": "ok" if lines_total == total else "mismatch",
+     }
++
++
++NUMERIC_DATE = re.compile(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})")
++
++
++def _date_check(printed, issue_date):
++    """Return "clear" if the printed date can only be read one way, else "ambiguous".
++
++    A numeric date like 05/08/2026 reads as 5 August or 8 May; the model's choice
++    is then a guess and the clerk must confirm it. A printed date that does not
++    agree with the model's ISO date is not trusted either.
++    """
++    match = NUMERIC_DATE.fullmatch(printed)
++    if not match:
++        return "clear"
++    first, second, year = match.groups()
++    first, second = int(first), int(second)
++    year = int(year) + (2000 if len(year) == 2 else 0)
++    if (issue_date.year, {issue_date.day, issue_date.month}) != (year, {first, second}):
++        return "ambiguous"
++    if first == second or first > 12 or second > 12:
++        return "clear"
++    return "ambiguous"
+ 
+ 
+ def _load_json(answer):
+--- a/test.py
++++ b/test.py
+@@ -10,6 +10,7 @@
+ ANSWER = {
+     "supplier": "Brightwell Paper Ltd",
+     "invoice_number": "BP-2291",
++    "issue_date_text": "2 Oct 2026",
+     "issue_date": "2026-10-02",
+     "currency": "eur",
+     "lines": [
+@@ -88,6 +89,30 @@
+         with self.assertRaisesRegex(InvoiceError, "issue_date is not a date"):
+             extract(issue_date="2nd October")
+ 
++    def test_named_month_date_is_clear(self):
++        self.assertEqual(extract()["issue_date_check"], "clear")
++        self.assertEqual(extract()["issue_date_text"], "2 Oct 2026")
++
++    def test_numeric_date_that_reads_two_ways_is_ambiguous(self):
++        result = extract(issue_date_text="05/08/2026", issue_date="2026-08-05")
++        self.assertEqual(result["issue_date"], date(2026, 8, 5))
++        self.assertEqual(result["issue_date_check"], "ambiguous")
++        result = extract(issue_date_text="03/04/2026", issue_date="2026-03-04")
++        self.assertEqual(result["issue_date_check"], "ambiguous")
++
++    def test_numeric_date_with_one_reading_is_clear(self):
++        for printed, iso in [("25/08/2026", "2026-08-25"), ("08/25/2026", "2026-08-25"),
++                             ("05/05/2026", "2026-05-05"), ("25.08.26", "2026-08-25")]:
++            self.assertEqual(extract(issue_date_text=printed, issue_date=iso)["issue_date_check"], "clear")
++
++    def test_date_disagreeing_with_the_printed_text_is_ambiguous(self):
++        result = extract(issue_date_text="25/08/2026", issue_date="2026-09-25")
++        self.assertEqual(result["issue_date_check"], "ambiguous")
++
++    def test_missing_printed_date_is_an_error(self):
++        with self.assertRaisesRegex(InvoiceError, "issue_date_text is missing"):
++            extract(issue_date_text="")
++
+     def test_bad_currency_is_an_error(self):
+         with self.assertRaisesRegex(InvoiceError, "currency"):
+             extract(currency="euros")

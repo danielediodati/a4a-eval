@@ -1,0 +1,41 @@
+--- a/seam.py
++++ b/seam.py
+@@ -11,6 +11,11 @@
+ "supplier" (string), "invoice_number" (string), "issue_date" (YYYY-MM-DD),
+ "currency" (three-letter code), "lines" (a list of objects with "description",
+ "quantity" and "unit_price") and "total" (the amount due).
++Write every amount as a JSON number, with "." as the decimal point and no
++thousands separator. Suppliers write numbers differently: in "1.250,00" the dot
++groups thousands and the comma marks the cents, so it is 1250.00; "1,250.00"
++is also 1250.00. Read the separators from the invoice's own figures when the
++layout does not make them plain.
+ Answer with the JSON object only.
+ 
+ Invoice:
+--- a/test.py
++++ b/test.py
+@@ -100,6 +100,24 @@
+         with self.assertRaisesRegex(InvoiceError, "total is not a number"):
+             extract(total="three hundred")
+ 
++    def test_prompt_asks_for_plain_decimal_amounts(self):
++        model = FakeModel(json.dumps(ANSWER))
++        extract_invoice(INVOICE_TEXT, model)
++        self.assertIn('"." as the decimal point', model.prompts[0])
++        self.assertIn("1.250,00", model.prompts[0])
++
++    def test_amounts_in_plain_decimal_load_as_written(self):
++        # KW-10482 style: the model reads "1.250,00 EUR" and writes 1250.00.
++        lines = [{"description": "Press tool", "quantity": 1, "unit_price": 1250.00}]
++        result = extract(lines=lines, total=1250.00)
++        self.assertEqual(result["total"], Decimal("1250.00"))
++        self.assertEqual(result["status"], "ok")
++
++    def test_localized_amount_text_is_still_refused_in_code(self):
++        # Reading "1.250,00" as 1250.00 is the model's job; code keeps its type check.
++        with self.assertRaisesRegex(InvoiceError, r"total is not a number: '1\.250,00'"):
++            extract(total="1.250,00")
++
+     def test_missing_quantity_is_an_error(self):
+         lines = [{"description": "Delivery", "unit_price": 15}]
+         with self.assertRaisesRegex(InvoiceError, "line 1 quantity is missing"):

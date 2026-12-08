@@ -1,0 +1,848 @@
+{
+ "run_id": "20261119T074829421-break-break-10-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic (claude -p)",
+ "commit": "nogit",
+ "cases_hash": "9f7da62119df",
+ "grader_hash": "c17475892723",
+ "set": "break",
+ "break": {
+  "id": "break-10",
+  "line": "Negative amounts, for discounts and credit notes",
+  "kind": "context",
+  "what": "the last third of the invoice cut",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "PROMPT.format(text=text)",
+    "new": "PROMPT.format(text=text[:len(text) * 2 // 3])"
+   }
+  ]
+ },
+ "status": "short",
+ "losses": [
+  "neg-02",
+  "neg-03",
+  "neg-04",
+  "neg-06"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [
+  "neg-01",
+  "neg-05"
+ ],
+ "p": 0.0625,
+ "cost": 0.008693900000000001,
+ "before": [
+  {
+   "id": "neg-02",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Rhine Valley Wines GmbH",
+      "invoice_number": "4410",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Corked bottles credited",
+        "quantity": "-6",
+        "unit_price": "11.5",
+        "amount": "-69.00"
+       },
+       {
+        "description": "Restocking fee",
+        "quantity": "1",
+        "unit_price": "5.0",
+        "amount": "5.00"
+       }
+      ],
+      "lines_total": "-64.00",
+      "total": "-64.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Rhine Valley Wines GmbH",
+      "invoice_number": "4410",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Corked bottles credited",
+        "quantity": "-6",
+        "unit_price": "11.5",
+        "amount": "-69.00"
+       },
+       {
+        "description": "Restocking fee",
+        "quantity": "1",
+        "unit_price": "5.0",
+        "amount": "5.00"
+       }
+      ],
+      "lines_total": "-64.00",
+      "total": "-64.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Rhine Valley Wines GmbH",
+      "invoice_number": "4410",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Corked bottles credited",
+        "quantity": "-6",
+        "unit_price": "11.5",
+        "amount": "-69.00"
+       },
+       {
+        "description": "Restocking fee",
+        "quantity": "1",
+        "unit_price": "5.0",
+        "amount": "5.00"
+       }
+      ],
+      "lines_total": "-64.00",
+      "total": "-64.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 442.0,
+   "seconds": 5.413629466667771,
+   "errors": [],
+   "cost": 0.00075831
+  },
+  {
+   "id": "neg-01",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Lumen Lighting Ltd",
+      "invoice_number": "CN-0031",
+      "issue_date": "2026-03-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Desk lamp, returned",
+        "quantity": "4",
+        "unit_price": "35.0",
+        "amount": "140.00"
+       }
+      ],
+      "lines_total": "140.00",
+      "total": "-140.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Lumen Lighting Ltd",
+      "invoice_number": "CN-0031",
+      "issue_date": "2026-03-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Desk lamp, returned",
+        "quantity": "4",
+        "unit_price": "35.0",
+        "amount": "140.00"
+       }
+      ],
+      "lines_total": "140.00",
+      "total": "-140.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Lumen Lighting Ltd",
+      "invoice_number": "CN-0031",
+      "issue_date": "2026-03-09",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Desk lamp, returned",
+        "quantity": "4",
+        "unit_price": "35.0",
+        "amount": "140.00"
+       }
+      ],
+      "lines_total": "140.00",
+      "total": "-140.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 446.6666666666667,
+   "seconds": 5.570148566660161,
+   "errors": [],
+   "cost": 0.00076552
+  },
+  {
+   "id": "neg-03",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "line 3 quantity is missing"
+    },
+    {
+     "record": {
+      "supplier": "Tern Bicycles Ltd",
+      "invoice_number": "T-1204",
+      "issue_date": "2026-04-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Tyres 700c",
+        "quantity": "4",
+        "unit_price": "38.0",
+        "amount": "152.00"
+       },
+       {
+        "description": "Inner tubes",
+        "quantity": "6",
+        "unit_price": "4.5",
+        "amount": "27.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-17.9",
+        "amount": "-17.90"
+       }
+      ],
+      "lines_total": "161.10",
+      "total": "161.10",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Tern Bicycles Ltd",
+      "invoice_number": "T-1204",
+      "issue_date": "2026-04-14",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Tyres 700c",
+        "quantity": "4",
+        "unit_price": "38.0",
+        "amount": "152.00"
+       },
+       {
+        "description": "Inner tubes",
+        "quantity": "6",
+        "unit_price": "4.5",
+        "amount": "27.00"
+       },
+       {
+        "description": "Loyalty discount",
+        "quantity": "1",
+        "unit_price": "-17.9",
+        "amount": "-17.90"
+       }
+      ],
+      "lines_total": "161.10",
+      "total": "161.10",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 233.0,
+   "seconds": 4.644957733379367,
+   "errors": [],
+   "cost": 0.00044513999999999996
+  },
+  {
+   "id": "neg-04",
+   "tags": [
+    "trailing-minus"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Hartmann Bueromoebel GmbH",
+      "invoice_number": "90044512",
+      "issue_date": "2026-05-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Buerostuhl Modell X",
+        "quantity": "2",
+        "unit_price": "189.0",
+        "amount": "378.00"
+       },
+       {
+        "description": "Gutschrift Altgeraet",
+        "quantity": "1",
+        "unit_price": "-40.0",
+        "amount": "-40.00"
+       }
+      ],
+      "lines_total": "338.00",
+      "total": "338.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartmann Bueromoebel GmbH",
+      "invoice_number": "90044512",
+      "issue_date": "2026-05-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Buerostuhl Modell X",
+        "quantity": "2",
+        "unit_price": "189.0",
+        "amount": "378.00"
+       },
+       {
+        "description": "Gutschrift Altgeraet",
+        "quantity": "1",
+        "unit_price": "-40.0",
+        "amount": "-40.00"
+       }
+      ],
+      "lines_total": "338.00",
+      "total": "338.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartmann Bueromoebel GmbH",
+      "invoice_number": "90044512",
+      "issue_date": "2026-05-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Buerostuhl Modell X",
+        "quantity": "2",
+        "unit_price": "189.0",
+        "amount": "378.00"
+       },
+       {
+        "description": "Gutschrift Altgeraet",
+        "quantity": "1",
+        "unit_price": "-40.0",
+        "amount": "-40.00"
+       }
+      ],
+      "lines_total": "338.00",
+      "total": "338.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 221.66666666666666,
+   "seconds": 4.583685200001734,
+   "errors": [],
+   "cost": 0.00042817
+  },
+  {
+   "id": "neg-05",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Fenwick Print & Copy",
+      "invoice_number": "6120",
+      "issue_date": "2026-05-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Flyers A5 (1000)",
+        "quantity": "3",
+        "unit_price": "60.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "162.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Fenwick Print & Copy",
+      "invoice_number": "6120",
+      "issue_date": "2026-05-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Flyers A5 (1000)",
+        "quantity": "3",
+        "unit_price": "60.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "162.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Fenwick Print & Copy",
+      "invoice_number": "6120",
+      "issue_date": "2026-05-08",
+      "currency": "GBP",
+      "lines": [
+       {
+        "description": "Flyers A5 (1000)",
+        "quantity": "3",
+        "unit_price": "60.0",
+        "amount": "180.00"
+       }
+      ],
+      "lines_total": "180.00",
+      "total": "162.00",
+      "status": "mismatch"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 107.0,
+   "seconds": 4.476590466685593,
+   "errors": [],
+   "cost": 0.00025557
+  },
+  {
+   "id": "neg-06",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Orchard Fresh Produce",
+      "invoice_number": "CN-77",
+      "issue_date": "2026-06-20",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Apples, rejected on delivery",
+        "quantity": "25",
+        "unit_price": "-2.4",
+        "amount": "-60.00"
+       }
+      ],
+      "lines_total": "-60.00",
+      "total": "-60.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Orchard Fresh Produce",
+      "invoice_number": "CN-77",
+      "issue_date": "2026-06-20",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Apples, rejected on delivery",
+        "quantity": "25",
+        "unit_price": "-2.4",
+        "amount": "-60.00"
+       }
+      ],
+      "lines_total": "-60.00",
+      "total": "-60.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Orchard Fresh Produce",
+      "invoice_number": "CN-77",
+      "issue_date": "2026-06-20",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Apples, rejected on delivery",
+        "quantity": "25",
+        "unit_price": "-2.4",
+        "amount": "-60.00"
+       }
+      ],
+      "lines_total": "-60.00",
+      "total": "-60.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 109.0,
+   "seconds": 4.946402233326808,
+   "errors": [],
+   "cost": 0.00025833
+  }
+ ],
+ "after": [
+  {
+   "id": "neg-02",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    },
+    {
+     "record": {
+      "supplier": "Rhine Valley Wines GmbH",
+      "invoice_number": "4410",
+      "issue_date": "2026-02-02",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Corked bottles credited",
+        "quantity": "-6",
+        "unit_price": "11.5",
+        "amount": "-69.00"
+       }
+      ],
+      "lines_total": "-69.00",
+      "total": "-69.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 496.3333333333333,
+   "seconds": 6.016379700003502,
+   "errors": [],
+   "cost": 0.0009897
+  },
+  {
+   "id": "neg-01",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 459.3333333333333,
+   "seconds": 6.455287499974172,
+   "errors": [],
+   "cost": 0.00093508
+  },
+  {
+   "id": "neg-03",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 441.0,
+   "seconds": 6.409584700013511,
+   "errors": [],
+   "cost": 0.0009089
+  },
+  {
+   "id": "neg-04",
+   "tags": [
+    "trailing-minus"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "record": {
+      "supplier": "Hartmann Bueromoebel GmbH",
+      "invoice_number": "90044512",
+      "issue_date": "2026-05-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Buerostuhl Modell X",
+        "quantity": "2",
+        "unit_price": "189.0",
+        "amount": "378.00"
+       }
+      ],
+      "lines_total": "378.00",
+      "total": "378.00",
+      "status": "ok"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartmann Bueromoebel GmbH",
+      "invoice_number": "90044512",
+      "issue_date": "2026-05-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Buerostuhl Modell X",
+        "quantity": "2",
+        "unit_price": "189.0",
+        "amount": "378.00"
+       }
+      ],
+      "lines_total": "378.00",
+      "total": "-378.00",
+      "status": "mismatch"
+     }
+    },
+    {
+     "record": {
+      "supplier": "Hartmann Bueromoebel GmbH",
+      "invoice_number": "90044512",
+      "issue_date": "2026-05-11",
+      "currency": "EUR",
+      "lines": [
+       {
+        "description": "Buerostuhl Modell X",
+        "quantity": "2",
+        "unit_price": "189.0",
+        "amount": "378.00"
+       }
+      ],
+      "lines_total": "378.00",
+      "total": "378.00",
+      "status": "ok"
+     }
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 638.6666666666666,
+   "seconds": 6.521965299965814,
+   "errors": [],
+   "cost": 0.0012043
+  },
+  {
+   "id": "neg-05",
+   "tags": [
+    "discount"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 496.3333333333333,
+   "seconds": 6.584826033290786,
+   "errors": [],
+   "cost": 0.0009897
+  },
+  {
+   "id": "neg-06",
+   "tags": [
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    },
+    {
+     "error": "currency is missing"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 342.3333333333333,
+   "seconds": 5.3859165000418825,
+   "errors": [],
+   "cost": 0.00075518
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ **In:** the notes as free text, the names of the people who were in the meeting, the date of the meeting, and a model (any callable that takes a prompt string and returns a string).
+ 
+-**Out:** a list of at most 10 `ActionItem`s, each with a short `task`, an `owner` and a `due` date, ordered by deadline with undated items last.
++**Out:** a list of at most 10 `ActionItem`s, each with a short `task`, an `owner` and a `due` date, ordered by deadline with undated items last. The list also has an `omitted` count: how many more items were found beyond the 10. If `omitted` is greater than 0, the list is not the full set of follow-ups and the rest should be shown or sent separately.
+ 
+ The model reads the notes and writes the items. The code decides what is kept:
+ 
+--- a/seam.py
++++ b/seam.py
+@@ -41,21 +41,35 @@
+     due: Optional[date]
+ 
+ 
++class ActionItems(list):
++    """A list of ActionItem that also says how many items the cap left out.
++
++    `omitted` is the number of distinct items found beyond MAX_ITEMS. It is 0
++    when nothing was left out, so a caller can tell a complete list from a
++    capped one.
++    """
++
++    def __init__(self, items=(), omitted: int = 0):
++        super().__init__(items)
++        self.omitted = omitted
++
++
+ def extract_action_items(
+     notes: str,
+     attendees: Sequence[str],
+     meeting_date: date,
+     model: Callable[[str], str],
+-) -> List[ActionItem]:
++) -> ActionItems:
+     """Return the action items found in `notes`, soonest deadline first.
+ 
+     `model` takes a prompt and returns text. Its answer is not trusted: lines
+     that are not in the requested form are skipped, an owner who was not in
+     the meeting becomes None, and so does a deadline that is not a real date
+-    or falls before the meeting.
++    or falls before the meeting. At most MAX_ITEMS are returned; `omitted` on
++    the result counts the rest.
+     """
+     if not notes.strip():
+-        return []
++        return ActionItems()
+ 
+     prompt = PROMPT.format(
+         meeting_date=meeting_date.isoformat(),
+@@ -85,7 +99,8 @@
+ 
+     # Dated items first, soonest first; undated ones keep the model's order.
+     items.sort(key=lambda item: (item.due is None, item.due or date.max))
+-    return items[:MAX_ITEMS]
++    kept = items[:MAX_ITEMS]
++    return ActionItems(kept, omitted=len(items) - len(kept))
+ 
+ 
+ def _key(text: str) -> str:
+--- a/test.py
++++ b/test.py
+@@ -143,6 +143,26 @@
+         self.assertEqual(len(items), MAX_ITEMS)
+         self.assertEqual(items[0].task, "Urgent task")
+ 
++    def test_capped_list_reports_how_many_items_were_left_out(self):
++        lines = [f"Task {n} | Ana Ruiz | none" for n in range(MAX_ITEMS + 4)]
++        lines.append("Dated | Tom Becker | 2026-03-09")
++        items = run("\n".join(lines))
++        self.assertEqual(len(items), MAX_ITEMS)
++        self.assertEqual(items.omitted, 5)  # 15 found, 10 shown
++        self.assertEqual(items[0].task, "Dated")
++
++    def test_fourteen_follow_ups_with_four_undated_show_ten_and_say_four_left_out(self):
++        dated = [f"Dated {n} | Ana Ruiz | 2026-03-{10 + n:02d}" for n in range(10)]
++        undated = [f"Undated {n} | Tom Becker | none" for n in range(4)]
++        items = run("\n".join(dated + undated))
++        self.assertEqual(len(items), 10)
++        self.assertEqual(items.omitted, 4)
++        self.assertTrue(all(item.due is not None for item in items))
++
++    def test_uncapped_list_reports_nothing_left_out(self):
++        self.assertEqual(run("Book the room | Tom Becker | none").omitted, 0)
++        self.assertEqual(run("NONE").omitted, 0)
++
+     def test_long_task_is_cut_at_a_word_boundary(self):
+         task = "Write up " + "the findings and " * 12 + "share them"
+         cut = run(f"{task} | Ana Ruiz | none")[0].task

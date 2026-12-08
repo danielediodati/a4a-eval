@@ -1,0 +1,1621 @@
+{
+ "run_id": "20261129T123820914-break-neg-context-nogit",
+ "seam": "extract_invoice",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "claude -p",
+ "commit": "nogit",
+ "cases_hash": "f65cfa7d6a03",
+ "grader_hash": "090193184c38",
+ "set": "break",
+ "break": {
+  "id": "neg-context",
+  "line": "Negative amounts, for discounts and credit notes",
+  "kind": "context",
+  "what": "minus signs, CR marks and parentheses cut from figures",
+  "edits": [
+   {
+    "file": "seam.py",
+    "old": "PROMPT.format(text=text)",
+    "new": "PROMPT.format(text=re.sub(r\"-(?=[\u00a3$]?\\d+[.,]\\d\\d)|(?<=[.,]\\d\\d)-| CR\\b|\\((?=\\d+\\.\\d\\d\\))|(?<=\\.\\d\\d)\\)\", \"\", text))"
+   }
+  ]
+ },
+ "status": "caught",
+ "losses": [
+  "neg-minus-discount",
+  "neg-credit-note",
+  "neg-returned-goods",
+  "neg-cr-suffix",
+  "neg-two-credits",
+  "neg-minus-before-symbol"
+ ],
+ "gains": [],
+ "blind": [],
+ "known": [],
+ "p": 0.015625,
+ "cost": 0.0177439,
+ "before": [
+  {
+   "id": "neg-parentheses",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cobalt Print Partners",
+     "invoice_number": "CPP-88",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Flyers A6",
+       "quantity": "1000",
+       "unit_price": "0.06",
+       "amount": "60.00"
+      },
+      {
+       "description": "Early order discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cobalt Print Partners",
+     "invoice_number": "CPP-88",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Flyers A6",
+       "quantity": "1000",
+       "unit_price": "0.06",
+       "amount": "60.00"
+      },
+      {
+       "description": "Early order discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cobalt Print Partners",
+     "invoice_number": "CPP-88",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Flyers A6",
+       "quantity": "1000",
+       "unit_price": "0.06",
+       "amount": "60.00"
+      },
+      {
+       "description": "Early order discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1039.3333333333333,
+   "seconds": 3.196988599995772,
+   "errors": [],
+   "cost": 0.0008075000000000001
+  },
+  {
+   "id": "neg-minus-discount",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Bramble Foods Ltd",
+     "invoice_number": "BF-100",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour 25kg",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "-7.2",
+       "amount": "-7.20"
+      }
+     ],
+     "lines_total": "64.80",
+     "total": "64.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Bramble Foods Ltd",
+     "invoice_number": "BF-100",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour 25kg",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "-7.2",
+       "amount": "-7.20"
+      }
+     ],
+     "lines_total": "64.80",
+     "total": "64.80",
+     "status": "ok"
+    },
+    {
+     "supplier": "Bramble Foods Ltd",
+     "invoice_number": "BF-100",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour 25kg",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "-7.2",
+       "amount": "-7.20"
+      }
+     ],
+     "lines_total": "64.80",
+     "total": "64.80",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 965.6666666666666,
+   "seconds": 2.9731417666189373,
+   "errors": [],
+   "cost": 0.0006994000000000001
+  },
+  {
+   "id": "neg-credit-note",
+   "tags": [
+    "negative",
+    "credit-note"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kestrel Office Interiors",
+     "invoice_number": "CN-0045",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Return of desk, damaged",
+       "quantity": "1",
+       "unit_price": "-210.0",
+       "amount": "-210.00"
+      },
+      {
+       "description": "Return of monitor arm",
+       "quantity": "2",
+       "unit_price": "-35.0",
+       "amount": "-70.00"
+      }
+     ],
+     "lines_total": "-280.00",
+     "total": "-280.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kestrel Office Interiors",
+     "invoice_number": "CN-0045",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Return of desk, damaged",
+       "quantity": "1",
+       "unit_price": "-210.0",
+       "amount": "-210.00"
+      },
+      {
+       "description": "Return of monitor arm",
+       "quantity": "2",
+       "unit_price": "-35.0",
+       "amount": "-70.00"
+      }
+     ],
+     "lines_total": "-280.00",
+     "total": "-280.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kestrel Office Interiors",
+     "invoice_number": "CN-0045",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Return of desk, damaged",
+       "quantity": "1",
+       "unit_price": "-210.0",
+       "amount": "-210.00"
+      },
+      {
+       "description": "Return of monitor arm",
+       "quantity": "2",
+       "unit_price": "-35.0",
+       "amount": "-70.00"
+      }
+     ],
+     "lines_total": "-280.00",
+     "total": "-280.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1326.3333333333333,
+   "seconds": 4.386948000018795,
+   "errors": [],
+   "cost": 0.0012248
+  },
+  {
+   "id": "neg-returned-goods",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Seabright Wholesale",
+     "invoice_number": "SW-2231",
+     "issue_date": "2026-05-13",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Glass jars",
+       "quantity": "200",
+       "unit_price": "0.4",
+       "amount": "80.00"
+      },
+      {
+       "description": "Returned crates",
+       "quantity": "5",
+       "unit_price": "-6.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "50.00",
+     "total": "50.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Seabright Wholesale",
+     "invoice_number": "SW-2231",
+     "issue_date": "2026-05-13",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Glass jars",
+       "quantity": "200",
+       "unit_price": "0.4",
+       "amount": "80.00"
+      },
+      {
+       "description": "Returned crates",
+       "quantity": "5",
+       "unit_price": "-6.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "50.00",
+     "total": "50.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Seabright Wholesale",
+     "invoice_number": "SW-2231",
+     "issue_date": "2026-05-13",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Glass jars",
+       "quantity": "200",
+       "unit_price": "0.4",
+       "amount": "80.00"
+      },
+      {
+       "description": "Returned crates",
+       "quantity": "5",
+       "unit_price": "-6.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "50.00",
+     "total": "50.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1044.3333333333333,
+   "seconds": 3.1069860333033525,
+   "errors": [],
+   "cost": 0.0008174000000000001
+  },
+  {
+   "id": "neg-trailing-minus",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartmann Industriebedarf",
+     "invoice_number": "40-118",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schleifscheiben",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Gutschrift Leergut",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartmann Industriebedarf",
+     "invoice_number": "40-118",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schleifscheiben",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Gutschrift Leergut",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartmann Industriebedarf",
+     "invoice_number": "40-118",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schleifscheiben",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Gutschrift Leergut",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1251.3333333333333,
+   "seconds": 4.080210766638629,
+   "errors": [],
+   "cost": 0.0011135
+  },
+  {
+   "id": "neg-cr-suffix",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westfield Energy Services",
+     "invoice_number": "WE-5530",
+     "issue_date": "2026-08-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      },
+      {
+       "description": "Overpayment on visit in June",
+       "quantity": "1",
+       "unit_price": "-20.0",
+       "amount": "-20.00"
+      }
+     ],
+     "lines_total": "76.00",
+     "total": "76.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westfield Energy Services",
+     "invoice_number": "WE-5530",
+     "issue_date": "2026-08-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      },
+      {
+       "description": "Overpayment on visit in June",
+       "quantity": "1",
+       "unit_price": "-20.0",
+       "amount": "-20.00"
+      }
+     ],
+     "lines_total": "76.00",
+     "total": "76.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Westfield Energy Services",
+     "invoice_number": "WE-5530",
+     "issue_date": "2026-08-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      },
+      {
+       "description": "Overpayment on visit in June",
+       "quantity": "1",
+       "unit_price": "-20.0",
+       "amount": "-20.00"
+      }
+     ],
+     "lines_total": "76.00",
+     "total": "76.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1192.3333333333333,
+   "seconds": 3.7719764000115297,
+   "errors": [],
+   "cost": 0.0010271
+  },
+  {
+   "id": "neg-two-credits",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Fern & Stone Landscaping",
+     "invoice_number": "311",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Mulch, bags",
+       "quantity": "3",
+       "unit_price": "45.0",
+       "amount": "135.00"
+      },
+      {
+       "description": "Planting labour",
+       "quantity": "1",
+       "unit_price": "200.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Promo code SPRING",
+       "quantity": "1",
+       "unit_price": "-25.0",
+       "amount": "-25.00"
+      },
+      {
+       "description": "Referral credit",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "295.00",
+     "total": "295.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Fern & Stone Landscaping",
+     "invoice_number": "311",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Mulch, bags",
+       "quantity": "3",
+       "unit_price": "45.0",
+       "amount": "135.00"
+      },
+      {
+       "description": "Planting labour",
+       "quantity": "1",
+       "unit_price": "200.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Promo code SPRING",
+       "quantity": "1",
+       "unit_price": "-25.0",
+       "amount": "-25.00"
+      },
+      {
+       "description": "Referral credit",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "295.00",
+     "total": "295.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Fern & Stone Landscaping",
+     "invoice_number": "311",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Mulch, bags",
+       "quantity": "3",
+       "unit_price": "45.0",
+       "amount": "135.00"
+      },
+      {
+       "description": "Planting labour",
+       "quantity": "1",
+       "unit_price": "200.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Promo code SPRING",
+       "quantity": "1",
+       "unit_price": "-25.0",
+       "amount": "-25.00"
+      },
+      {
+       "description": "Referral credit",
+       "quantity": "1",
+       "unit_price": "-15.0",
+       "amount": "-15.00"
+      }
+     ],
+     "lines_total": "295.00",
+     "total": "295.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1063.3333333333333,
+   "seconds": 3.25640429998748,
+   "errors": [],
+   "cost": 0.0008137999999999999
+  },
+  {
+   "id": "neg-minus-before-symbol",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lumen AV Hire",
+     "invoice_number": "LA-901",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Projector hire",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Goodwill credit",
+       "quantity": "1",
+       "unit_price": "-30.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "90.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lumen AV Hire",
+     "invoice_number": "LA-901",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Projector hire",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Goodwill credit",
+       "quantity": "1",
+       "unit_price": "-30.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "90.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Lumen AV Hire",
+     "invoice_number": "LA-901",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Projector hire",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Goodwill credit",
+       "quantity": "1",
+       "unit_price": "-30.0",
+       "amount": "-30.00"
+      }
+     ],
+     "lines_total": "90.00",
+     "total": "90.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1024.0,
+   "seconds": 3.2563641333254054,
+   "errors": [],
+   "cost": 0.0007863000000000001
+  }
+ ],
+ "after": [
+  {
+   "id": "neg-parentheses",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Cobalt Print Partners",
+     "invoice_number": "CPP-88",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Flyers A6",
+       "quantity": "1000",
+       "unit_price": "0.06",
+       "amount": "60.00"
+      },
+      {
+       "description": "Early order discount",
+       "quantity": "1",
+       "unit_price": "6.0",
+       "amount": "6.00"
+      }
+     ],
+     "lines_total": "66.00",
+     "total": "54.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Cobalt Print Partners",
+     "invoice_number": "CPP-88",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Flyers A6",
+       "quantity": "1000",
+       "unit_price": "0.06",
+       "amount": "60.00"
+      },
+      {
+       "description": "Early order discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Cobalt Print Partners",
+     "invoice_number": "CPP-88",
+     "issue_date": "2026-07-03",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Flyers A6",
+       "quantity": "1000",
+       "unit_price": "0.06",
+       "amount": "60.00"
+      },
+      {
+       "description": "Early order discount",
+       "quantity": "1",
+       "unit_price": "-6.0",
+       "amount": "-6.00"
+      }
+     ],
+     "lines_total": "54.00",
+     "total": "54.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1450.3333333333333,
+   "seconds": 4.960179099968324,
+   "errors": [],
+   "cost": 0.0014279
+  },
+  {
+   "id": "neg-minus-discount",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Bramble Foods Ltd",
+     "invoice_number": "BF-100",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour 25kg",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "7.2",
+       "amount": "7.20"
+      }
+     ],
+     "lines_total": "79.20",
+     "total": "64.80",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Bramble Foods Ltd",
+     "invoice_number": "BF-100",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour 25kg",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "7.2",
+       "amount": "7.20"
+      }
+     ],
+     "lines_total": "79.20",
+     "total": "64.80",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Bramble Foods Ltd",
+     "invoice_number": "BF-100",
+     "issue_date": "2026-03-04",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Flour 25kg",
+       "quantity": "4",
+       "unit_price": "18.0",
+       "amount": "72.00"
+      },
+      {
+       "description": "Trade discount",
+       "quantity": "1",
+       "unit_price": "7.2",
+       "amount": "7.20"
+      }
+     ],
+     "lines_total": "79.20",
+     "total": "64.80",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1237.6666666666667,
+   "seconds": 3.569408733320112,
+   "errors": [],
+   "cost": 0.0011086000000000002
+  },
+  {
+   "id": "neg-credit-note",
+   "tags": [
+    "negative",
+    "credit-note"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Kestrel Office Interiors",
+     "invoice_number": "CN-0045",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Return of desk, damaged",
+       "quantity": "1",
+       "unit_price": "210.0",
+       "amount": "210.00"
+      },
+      {
+       "description": "Return of monitor arm",
+       "quantity": "2",
+       "unit_price": "35.0",
+       "amount": "70.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kestrel Office Interiors",
+     "invoice_number": "CN-0045",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Return of desk, damaged",
+       "quantity": "1",
+       "unit_price": "210.0",
+       "amount": "210.00"
+      },
+      {
+       "description": "Return of monitor arm",
+       "quantity": "2",
+       "unit_price": "35.0",
+       "amount": "70.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Kestrel Office Interiors",
+     "invoice_number": "CN-0045",
+     "issue_date": "2026-04-09",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Return of desk, damaged",
+       "quantity": "1",
+       "unit_price": "210.0",
+       "amount": "210.00"
+      },
+      {
+       "description": "Return of monitor arm",
+       "quantity": "2",
+       "unit_price": "35.0",
+       "amount": "70.00"
+      }
+     ],
+     "lines_total": "280.00",
+     "total": "280.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1286.3333333333333,
+   "seconds": 3.727206899978531,
+   "errors": [],
+   "cost": 0.001169
+  },
+  {
+   "id": "neg-returned-goods",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Seabright Wholesale",
+     "invoice_number": "SW-2231",
+     "issue_date": "2026-05-13",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Glass jars",
+       "quantity": "200",
+       "unit_price": "0.4",
+       "amount": "80.00"
+      },
+      {
+       "description": "Returned crates",
+       "quantity": "5",
+       "unit_price": "6.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "110.00",
+     "total": "50.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Seabright Wholesale",
+     "invoice_number": "SW-2231",
+     "issue_date": "2026-05-13",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Glass jars",
+       "quantity": "200",
+       "unit_price": "0.4",
+       "amount": "80.00"
+      },
+      {
+       "description": "Returned crates",
+       "quantity": "5",
+       "unit_price": "6.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "110.00",
+     "total": "50.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Seabright Wholesale",
+     "invoice_number": "SW-2231",
+     "issue_date": "2026-05-13",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Glass jars",
+       "quantity": "200",
+       "unit_price": "0.4",
+       "amount": "80.00"
+      },
+      {
+       "description": "Returned crates",
+       "quantity": "5",
+       "unit_price": "6.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "110.00",
+     "total": "50.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1379.6666666666667,
+   "seconds": 4.535434899968095,
+   "errors": [],
+   "cost": 0.0013225
+  },
+  {
+   "id": "neg-trailing-minus",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Hartmann Industriebedarf",
+     "invoice_number": "40-118",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schleifscheiben",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Gutschrift Leergut",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartmann Industriebedarf",
+     "invoice_number": "40-118",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schleifscheiben",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Gutschrift Leergut",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok"
+    },
+    {
+     "supplier": "Hartmann Industriebedarf",
+     "invoice_number": "40-118",
+     "issue_date": "2026-06-22",
+     "currency": "EUR",
+     "lines": [
+      {
+       "description": "Schleifscheiben",
+       "quantity": "20",
+       "unit_price": "2.5",
+       "amount": "50.00"
+      },
+      {
+       "description": "Gutschrift Leergut",
+       "quantity": "1",
+       "unit_price": "-12.0",
+       "amount": "-12.00"
+      }
+     ],
+     "lines_total": "38.00",
+     "total": "38.00",
+     "status": "ok"
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": 1414.6666666666667,
+   "seconds": 4.621624333357128,
+   "errors": [],
+   "cost": 0.0013603
+  },
+  {
+   "id": "neg-cr-suffix",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Westfield Energy Services",
+     "invoice_number": "WE-5530",
+     "issue_date": "2026-08-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      },
+      {
+       "description": "Overpayment on visit in June",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "116.00",
+     "total": "76.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westfield Energy Services",
+     "invoice_number": "WE-5530",
+     "issue_date": "2026-08-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      },
+      {
+       "description": "Overpayment on visit in June",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "116.00",
+     "total": "76.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Westfield Energy Services",
+     "invoice_number": "WE-5530",
+     "issue_date": "2026-08-07",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Boiler service",
+       "quantity": "1",
+       "unit_price": "96.0",
+       "amount": "96.00"
+      },
+      {
+       "description": "Overpayment on visit in June",
+       "quantity": "1",
+       "unit_price": "20.0",
+       "amount": "20.00"
+      }
+     ],
+     "lines_total": "116.00",
+     "total": "76.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1371.3333333333333,
+   "seconds": 4.351243599977654,
+   "errors": [],
+   "cost": 0.0013016
+  },
+  {
+   "id": "neg-two-credits",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Fern & Stone Landscaping",
+     "invoice_number": "311",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Mulch, bags",
+       "quantity": "3",
+       "unit_price": "45.0",
+       "amount": "135.00"
+      },
+      {
+       "description": "Planting labour",
+       "quantity": "1",
+       "unit_price": "200.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Promo code SPRING",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      },
+      {
+       "description": "Referral credit",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "375.00",
+     "total": "295.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Fern & Stone Landscaping",
+     "invoice_number": "311",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Mulch, bags",
+       "quantity": "3",
+       "unit_price": "45.0",
+       "amount": "135.00"
+      },
+      {
+       "description": "Planting labour",
+       "quantity": "1",
+       "unit_price": "200.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Promo code SPRING",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      },
+      {
+       "description": "Referral credit",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "375.00",
+     "total": "295.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Fern & Stone Landscaping",
+     "invoice_number": "311",
+     "issue_date": "2026-09-10",
+     "currency": "USD",
+     "lines": [
+      {
+       "description": "Mulch, bags",
+       "quantity": "3",
+       "unit_price": "45.0",
+       "amount": "135.00"
+      },
+      {
+       "description": "Planting labour",
+       "quantity": "1",
+       "unit_price": "200.0",
+       "amount": "200.00"
+      },
+      {
+       "description": "Promo code SPRING",
+       "quantity": "1",
+       "unit_price": "25.0",
+       "amount": "25.00"
+      },
+      {
+       "description": "Referral credit",
+       "quantity": "1",
+       "unit_price": "15.0",
+       "amount": "15.00"
+      }
+     ],
+     "lines_total": "375.00",
+     "total": "295.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1484.6666666666667,
+   "seconds": 4.724799133332756,
+   "errors": [],
+   "cost": 0.0014488
+  },
+  {
+   "id": "neg-minus-before-symbol",
+   "tags": [
+    "negative"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "supplier": "Lumen AV Hire",
+     "invoice_number": "LA-901",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Projector hire",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Goodwill credit",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "90.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Lumen AV Hire",
+     "invoice_number": "LA-901",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Projector hire",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Goodwill credit",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "90.00",
+     "status": "mismatch"
+    },
+    {
+     "supplier": "Lumen AV Hire",
+     "invoice_number": "LA-901",
+     "issue_date": "2026-10-02",
+     "currency": "GBP",
+     "lines": [
+      {
+       "description": "Projector hire",
+       "quantity": "2",
+       "unit_price": "60.0",
+       "amount": "120.00"
+      },
+      {
+       "description": "Goodwill credit",
+       "quantity": "1",
+       "unit_price": "30.0",
+       "amount": "30.00"
+      }
+     ],
+     "lines_total": "150.00",
+     "total": "90.00",
+     "status": "mismatch"
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": 1376.3333333333333,
+   "seconds": 4.592585566686466,
+   "errors": [],
+   "cost": 0.0013154
+  }
+ ]
+}

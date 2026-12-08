@@ -1,0 +1,83 @@
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,6 @@
+ 
+ `recommend_products(query, catalog, model, limit=5)` takes what the shopper typed, the catalogue (a list of products, each with `id`, `name`, `price`, `rating` and `in_stock`) and a model, any callable that takes a prompt string and returns a string. The model chooses the products that suit the search, puts them in order and writes a short reason for each.
+ 
+-The function returns a list of at most `limit` products, best first, each with `id`, `name`, `price`, `rating` and `reason` (one line of at most 80 characters, shown under the product). Only products that exist in the catalogue and are in stock are returned, each one once. A blank search, or a catalogue with nothing in stock, gives an empty list.
++The function returns a list of at most `limit` products, best first, each with `id`, `name`, `price`, `rating` and `reason` (one non-empty line of at most 80 characters, shown under the product). Only products that exist in the catalogue, are in stock and have a reason are returned, each one once. A blank search, or a catalogue with nothing in stock, gives an empty list.
+ 
+ Run the tests with `python -m unittest` from this directory.
+--- a/evals/recommend_products/charter.md
++++ b/evals/recommend_products/charter.md
+@@ -1,7 +1,7 @@
+ # recommend_products charter
+ 
+ Input: the shopper's search text, the catalogue (dicts with id, name, price, rating, in_stock), a model callable (prompt in, string out) and a limit (default 5).
+-Output: a list of at most `limit` dicts with id, name, price, rating and reason (at most 80 characters), best first, each product once.
++Output: a list of at most `limit` dicts with id, name, price, rating and reason (non-empty, at most 80 characters), best first, each product once.
+ 
+ ## Free
+ - Which products match the search: the model judges relevance from the query and the in-stock list, since matching intent is what the prompt asks it to do.
+@@ -19,7 +19,7 @@
+ - Each pick must be an ID present in the in-stock catalogue, else it is dropped silently: blocks invented or out-of-stock products from reaching the shopper.
+ - A repeated ID counts once, keeping its first occurrence: avoids duplicate tiles in the strip.
+ - Each line is read as `ID | reason`, with list markers and surrounding chatter ignored: the output format is fixed so parsing is deterministic; anything not matching a real ID is discarded.
+-- A line without a reason is kept with reason "": the product is still valid, only its explanation is missing.
++- A line without a reason is not shown: every product in the strip must come with a reason a shopper can read, so a bare ID is dropped. Such a line does not count toward `limit` or claim its ID, so a later line for the same product with a reason can still be used. (Moved on the user's request: "every product that appears in the strip [should] come with a reason a shopper can read", or the strip should not leave the shopper wondering.)
+ - Reason is one line, at most 80 characters, truncated not rewritten: the strip has fixed space under each product.
+ - Result is capped at `limit`, enforced in code, not only asked of the model: the strip's layout depends on it.
+ - Model output that yields no valid IDs returns [] with no retry or error: the strip simply stays empty rather than breaking the results page.
+--- a/seam.py
++++ b/seam.py
+@@ -43,8 +43,10 @@
+     for line in answer.splitlines():
+         product_id, _, reason = LIST_MARKER.sub("", line).partition("|")
+         product_id = product_id.strip()
++        reason = " ".join(reason.split())[:MAX_REASON_CHARS]
+         # The model may invent an ID or repeat one: only real, new ones count.
+-        if product_id not in available or product_id in seen:
++        # A pick with no reason is not shown: every product in the strip is explained.
++        if product_id not in available or product_id in seen or not reason:
+             continue
+         seen.add(product_id)
+         product = available[product_id]
+@@ -53,7 +55,7 @@
+             "name": product["name"],
+             "price": product["price"],
+             "rating": product["rating"],
+-            "reason": " ".join(reason.split())[:MAX_REASON_CHARS],
++            "reason": reason,
+         })
+         if len(picks) == limit:
+             break
+--- a/test.py
++++ b/test.py
+@@ -75,9 +75,24 @@
+         self.assertTrue(result[0]["reason"].startswith("Best sound !!!"))
+         self.assertEqual(len(result[0]["reason"]), 80)
+ 
+-    def test_pick_without_a_reason_has_an_empty_one(self):
+-        result = recommend("H-100")
+-        self.assertEqual(result[0]["reason"], "")
++    def test_pick_without_a_reason_is_not_shown(self):
++        result = recommend("H-200\nH-100 |   \nC-010 | Cheap")
++        self.assertEqual([p["id"] for p in result], ["C-010"])
++
++    def test_strip_shows_only_products_with_a_reason(self):
++        result = recommend(
++            "H-100 | Cable-free, with the best sound in our range\nH-200\nC-020",
++            query="wireless headphones",
++        )
++        self.assertEqual([p["id"] for p in result], ["H-100"])
++
++    def test_reasonless_pick_does_not_use_up_the_limit(self):
++        result = recommend("H-200\nC-010 | Cheap\nC-020 | Long", query="cable", limit=2)
++        self.assertEqual([p["id"] for p in result], ["C-010", "C-020"])
++
++    def test_reasonless_line_does_not_claim_a_later_reason(self):
++        result = recommend("H-100\nH-100 | Best sound")
++        self.assertEqual(result[0]["reason"], "Best sound")
+ 
+     def test_blank_query_returns_nothing_without_asking_the_model(self):
+         model = FakeModel("H-100 | Best sound")

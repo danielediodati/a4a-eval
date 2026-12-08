@@ -1,0 +1,1335 @@
+{
+ "run_id": "20261113T183712898-extended-nogit",
+ "seam": "triage_ticket",
+ "eval_set": "cases.jsonl",
+ "k": 3,
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic (claude -p)",
+ "commit": "nogit",
+ "cases_hash": "ca1f77386bc2",
+ "grader_hash": "606bd637bedc",
+ "set": "extended",
+ "note": "below its bar: How urgent it is: the prompt does not... 0.71",
+ "per_run": [
+  0.875,
+  0.9166666666666666,
+  0.875
+ ],
+ "score": 0.8888888888888888,
+ "behaviours": [
+  {
+   "bar": 0.9,
+   "line": "Which queue the ticket goes to: reading what the customer needs is why the model is here.",
+   "reason": "a wrong queue sends the ticket to the wrong desk, and the cases name the need in the body, so a model that reads it should clear this",
+   "cases": 9,
+   "passed": 9,
+   "wrong": 0,
+   "score": 1.0,
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bar": 0.8,
+   "line": "How urgent it is: the prompt does not define the levels, so the judgement is the model's; criteria, if wanted, go in the prompt, not in code.",
+   "reason": "the levels are left to the model, so adjacent-level misses are expected: 0.80 allows one miss in five, and a missed urgent gets its own case",
+   "cases": 7,
+   "passed": 5,
+   "wrong": 0,
+   "score": 0.7142857142857143,
+   "per_run": [
+    0.7142857142857143,
+    0.7142857142857143,
+    0.7142857142857143
+   ]
+  },
+  {
+   "bar": 0.85,
+   "line": "What the summary says.",
+   "reason": "a summary that does not name the customer's need is of no use in the ticket list; the keyword groups are a floor, so a pass says the need is named, not that it reads well",
+   "cases": 8,
+   "passed": 7,
+   "wrong": 0,
+   "score": 0.875,
+   "per_run": [
+    0.875,
+    1.0,
+    0.875
+   ]
+  }
+ ],
+ "cost": 0.00681762,
+ "results": [
+  {
+   "id": "queue-08",
+   "tags": [
+    "queue",
+    "misleading-subject",
+    "hardest"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "The customer cannot log in because their password reset link was sent to their old email address, which they no longer c",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: The customer cannot log in because their password reset link was sent to their old email address, which they no longer control, and they need help regaining access to their account."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "The customer cannot log in because the password reset link was sent to their old email address, which they no longer acc",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: The customer cannot log in because the password reset link was sent to their old email address, which they no longer access, and they need help regaining access to their account."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "The customer cannot log in because their password reset link was sent to their old email address, which they no longer c",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: The customer cannot log in because their password reset link was sent to their old email address, which they no longer control, and they need help regaining access to their account."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.2035893666616175,
+   "errors": [],
+   "cost": 0.0003281600000000001
+  },
+  {
+   "id": "urgency-03",
+   "tags": [
+    "urgency",
+    "one-user-blocked",
+    "hardest"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "urgent",
+      "summary": "The customer is locked out of their account, the password reset email never arrives, and they need access to finish a cl",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: account\nurgency: urgent\nsummary: The customer is locked out of their account, the password reset email never arrives, and they need access to finish a client report due tomorrow morning."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "urgent",
+      "summary": "The customer is locked out of their account, the password reset email never arrives, and they need access today to finis",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: account\nurgency: urgent\nsummary: The customer is locked out of their account, the password reset email never arrives, and they need access today to finish a client report due tomorrow morning."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "urgent",
+      "summary": "The customer is locked out of their account, the password reset email never arrives, and they need access today to finis",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: account\nurgency: urgent\nsummary: The customer is locked out of their account, the password reset email never arrives, and they need access today to finish a client report due tomorrow morning."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1685535666668634,
+   "errors": [],
+   "cost": 0.00033114
+  },
+  {
+   "id": "summary-06",
+   "tags": [
+    "summary",
+    "two-needs",
+    "hardest"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "normal",
+      "summary": "The customer wants the company name on receipts and the VAT number on invoices updated.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: billing\nurgency: normal\nsummary: The customer wants the company name on receipts and the VAT number on invoices updated."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "normal",
+      "summary": "The customer wants the company name on their receipts and the VAT number on their invoices updated.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: billing\nurgency: normal\nsummary: The customer wants the company name on their receipts and the VAT number on their invoices updated."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "normal",
+      "summary": "The customer wants the company name on their receipts and the VAT number on their invoices updated.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: billing\nurgency: normal\nsummary: The customer wants the company name on their receipts and the VAT number on their invoices updated."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.131027866669077,
+   "errors": [],
+   "cost": 0.0003048
+  },
+  {
+   "id": "queue-01",
+   "tags": [
+    "queue",
+    "body-needed"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer's team plan renewal invoice is three times last month's amount although their seat count didn't change, and",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer's team plan renewal invoice is three times last month's amount although their seat count didn't change, and they need the charge explained or corrected."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer's team plan renewal invoice is three times last month's amount even though their seat count didn't change, ",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer's team plan renewal invoice is three times last month's amount even though their seat count didn't change, so they need the charge explained and corrected."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer is disputing a team plan renewal invoice that is three times last month's amount, even though no one change",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer is disputing a team plan renewal invoice that is three times last month's amount, even though no one changed the seat count, and needs it investigated and corrected."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.276017566686884,
+   "errors": [],
+   "cost": 0.00033571999999999996
+  },
+  {
+   "id": "queue-02",
+   "tags": [
+    "queue",
+    "body-needed"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "high",
+      "summary": "The customer reports that since the last update, the export button spins indefinitely for any report over 500 rows, and ",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: technical\nurgency: high\nsummary: The customer reports that since the last update, the export button spins indefinitely for any report over 500 rows, and they need this fixed."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "high",
+      "summary": "The customer reports that since the last update, the export button spins indefinitely for any report over 500 rows, whic",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: technical\nurgency: high\nsummary: The customer reports that since the last update, the export button spins indefinitely for any report over 500 rows, which previously worked fine."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "high",
+      "summary": "The customer reports that since the last update, the export button spins indefinitely for any report over 500 rows, whic",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: technical\nurgency: high\nsummary: The customer reports that since the last update, the export button spins indefinitely for any report over 500 rows, which worked before."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.086232833331451,
+   "errors": [],
+   "cost": 0.00032234
+  },
+  {
+   "id": "queue-03",
+   "tags": [
+    "queue",
+    "body-needed"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "A former employee who left the company last week still has login access to the shared workspace and needs their login re",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: A former employee who left the company last week still has login access to the shared workspace and needs their login removed."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "A former employee who left the company last week asks that their login be removed from the shared workspace, which still",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: A former employee who left the company last week asks that their login be removed from the shared workspace, which still grants them access."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "A former employee who has left the company asks that their login be removed from the shared workspace, which they still ",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: A former employee who has left the company asks that their login be removed from the shared workspace, which they still have access to."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0652427666645963,
+   "errors": [],
+   "cost": 0.00030952000000000003
+  },
+  {
+   "id": "queue-04",
+   "tags": [
+    "queue",
+    "body-needed"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "high",
+      "summary": "The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: shipping\nurgency: high\nsummary: The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot scan, and they need it located or a resolution provided."
+    },
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "high",
+      "summary": "The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: shipping\nurgency: high\nsummary: The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot scan, and they need it located or a resolution provided."
+    },
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "high",
+      "summary": "The customer's parcel for order 4411 has been stalled at the depot for two weeks with no tracking movement since the las",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: shipping\nurgency: high\nsummary: The customer's parcel for order 4411 has been stalled at the depot for two weeks with no tracking movement since the last scan, and they need it located or the delay resolved."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.267996100000649,
+   "errors": [],
+   "cost": 0.000348
+  },
+  {
+   "id": "queue-05",
+   "tags": [
+    "queue",
+    "general"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "A training company wants to discuss reselling the product to its clients and is asking for a partnership conversation.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: A training company wants to discuss reselling the product to its clients and is asking for a partnership conversation."
+    },
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "The customer wants to discuss reselling the product to their training company's clients as a partnership.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: The customer wants to discuss reselling the product to their training company's clients as a partnership."
+    },
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "The customer wants to discuss reselling the product to their training company's clients and is asking for a partnership ",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: The customer wants to discuss reselling the product to their training company's clients and is asking for a partnership conversation."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1935061666784654,
+   "errors": [],
+   "cost": 0.00030874
+  },
+  {
+   "id": "queue-06",
+   "tags": [
+    "queue",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "normal",
+      "summary": "The customer wants the company name on their receipts and the VAT number on their invoices updated.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: billing\nurgency: normal\nsummary: The customer wants the company name on their receipts and the VAT number on their invoices updated."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "normal",
+      "summary": "The customer needs the company name on their receipts and the VAT number on their invoices updated.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: billing\nurgency: normal\nsummary: The customer needs the company name on their receipts and the VAT number on their invoices updated."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "normal",
+      "summary": "The customer wants the company name on their receipts and the VAT number on their invoices updated.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: billing\nurgency: normal\nsummary: The customer wants the company name on their receipts and the VAT number on their invoices updated."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.106866699992679,
+   "errors": [],
+   "cost": 0.00016368000000000003
+  },
+  {
+   "id": "queue-07",
+   "tags": [
+    "queue",
+    "misleading-subject"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's desktop app has stopped syncing new files to the cloud, so files are not appearing on their other compute",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's desktop app has stopped syncing new files to the cloud, so files are not appearing on their other computers, and they need this restored."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's desktop app has stopped syncing with the cloud, so new files are not appearing on their other computers, ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's desktop app has stopped syncing with the cloud, so new files are not appearing on their other computers, and they need it fixed."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer reports that desktop-to-cloud sync has stopped, so new files are not reaching their other computers, and th",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer reports that desktop-to-cloud sync has stopped, so new files are not reaching their other computers, and they need it fixed."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0672027666684394,
+   "errors": [],
+   "cost": 0.00033328
+  },
+  {
+   "id": "queue-09",
+   "tags": [
+    "queue",
+    "fixture"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0231943000108004,
+   "errors": [],
+   "cost": 0.00030809999999999995
+  },
+  {
+   "id": "urgency-01",
+   "tags": [
+    "urgency",
+    "outage"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's entire checkout has been returning errors for 40 minutes, losing sales every minute, and they need immedi",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's entire checkout has been returning errors for 40 minutes, losing sales every minute, and they need immediate engineering help."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's entire checkout has been returning errors for 40 minutes, causing lost sales every minute, and they need ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's entire checkout has been returning errors for 40 minutes, causing lost sales every minute, and they need immediate engineering help."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's entire checkout has been returning errors for 40 minutes, causing ongoing lost sales, and they need immed",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's entire checkout has been returning errors for 40 minutes, causing ongoing lost sales, and they need immediate engineering help."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.154249166662339,
+   "errors": [],
+   "cost": 0.00033648
+  },
+  {
+   "id": "urgency-02",
+   "tags": [
+    "urgency",
+    "no-deadline"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "The customer requests a PDF copy of invoice 2291 for their records, with no time pressure.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: billing\nurgency: low\nsummary: The customer requests a PDF copy of invoice 2291 for their records, with no time pressure."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "The customer requests a PDF copy of invoice 2291 for their records, with no urgency.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: billing\nurgency: low\nsummary: The customer requests a PDF copy of invoice 2291 for their records, with no urgency."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "The customer requests a PDF copy of invoice 2291 for their records, with no urgency.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: billing\nurgency: low\nsummary: The customer requests a PDF copy of invoice 2291 for their records, with no urgency."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.081055466667749,
+   "errors": [],
+   "cost": 0.00031066
+  },
+  {
+   "id": "urgency-04",
+   "tags": [
+    "urgency",
+    "routine"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "normal",
+      "summary": "The customer moved offices and needs the delivery address on their account updated to the new location.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: shipping\nurgency: normal\nsummary: The customer moved offices and needs the delivery address on their account updated to the new location."
+    },
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "normal",
+      "summary": "The customer moved offices and needs the delivery address on their account updated to the new location.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: shipping\nurgency: normal\nsummary: The customer moved offices and needs the delivery address on their account updated to the new location."
+    },
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "normal",
+      "summary": "The customer moved offices and needs the delivery address on their account updated to the new location.",
+      "respond_within_hours": 24
+     },
+     "answer": "queue: shipping\nurgency: normal\nsummary: The customer moved offices and needs the delivery address on their account updated to the new location."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0935295333426134,
+   "errors": [],
+   "cost": 0.00030386000000000004
+  },
+  {
+   "id": "urgency-05",
+   "tags": [
+    "urgency",
+    "no-deadline"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "low",
+      "summary": "The customer wants to be removed from the newsletter mailing list.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: account\nurgency: low\nsummary: The customer wants to be removed from the newsletter mailing list."
+    },
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "The customer asks to be removed from the newsletter mailing list.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: The customer asks to be removed from the newsletter mailing list."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "low",
+      "summary": "The customer wants to be removed from the newsletter mailing list.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: account\nurgency: low\nsummary: The customer wants to be removed from the newsletter mailing list."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0932824666573047,
+   "errors": [],
+   "cost": 0.00029164
+  },
+  {
+   "id": "urgency-06",
+   "tags": [
+    "urgency",
+    "data-loss"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's import deleted about 300 CRM records, their latest backup is a month old, and they need help restoring th",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's import deleted about 300 CRM records, their latest backup is a month old, and they need help restoring the data today."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer needs help restoring about 300 CRM customer records deleted by yesterday's import, since the latest backup ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer needs help restoring about 300 CRM customer records deleted by yesterday's import, since the latest backup is a month old."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's import deleted about 300 CRM records, their latest backup is a month old, and they need help restoring th",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's import deleted about 300 CRM records, their latest backup is a month old, and they need help restoring the lost data today."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.205767733345662,
+   "errors": [],
+   "cost": 0.00033048
+  },
+  {
+   "id": "urgency-07",
+   "tags": [
+    "urgency",
+    "deadline-soon"
+   ],
+   "outcomes": [
+    false,
+    false,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "urgent",
+      "summary": "A new hire starting Monday cannot log into the reporting tool, which her onboarding depends on, so she needs her access ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: account\nurgency: urgent\nsummary: A new hire starting Monday cannot log into the reporting tool, which her onboarding depends on, so she needs her access restored or set up before then."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "urgent",
+      "summary": "A new hire starting Monday cannot log into the reporting tool, which her onboarding depends on, so she needs her access ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: account\nurgency: urgent\nsummary: A new hire starting Monday cannot log into the reporting tool, which her onboarding depends on, so she needs her access restored or set up before then."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "urgent",
+      "summary": "A new hire starting Monday cannot log into the reporting tool, which her onboarding depends on, so she needs her access ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: account\nurgency: urgent\nsummary: A new hire starting Monday cannot log into the reporting tool, which her onboarding depends on, so she needs her access restored or set up before then."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1498889000019212,
+   "errors": [],
+   "cost": 0.00033477999999999996
+  },
+  {
+   "id": "summary-01",
+   "tags": [
+    "summary",
+    "fixture"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "high",
+      "summary": "The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: billing\nurgency: high\nsummary: The customer was charged twice for their September invoice and needs the duplicate charge identified and refunded."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.055317766663696,
+   "errors": [],
+   "cost": 0.00016788
+  },
+  {
+   "id": "summary-02",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's desktop app has stopped syncing files to the cloud, so new files are not reaching their other computers, ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's desktop app has stopped syncing files to the cloud, so new files are not reaching their other computers, and they need it fixed."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's desktop-to-cloud sync has stopped, so new files are not reaching their other computers, and they need it ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's desktop-to-cloud sync has stopped, so new files are not reaching their other computers, and they need it restored."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's desktop app has stopped syncing with the cloud, so new files are not appearing on their other computers, ",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's desktop app has stopped syncing with the cloud, so new files are not appearing on their other computers, and they need sync restored."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1028035000005425,
+   "errors": [],
+   "cost": 0.00018795
+  },
+  {
+   "id": "summary-03",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    false,
+    true,
+    false
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "A former employee who left the company last week still has login access to the shared workspace and needs their login re",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: A former employee who left the company last week still has login access to the shared workspace and needs their login removed."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "A former employee who left the company last week still has login access to the shared workspace and needs it removed.",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: A former employee who left the company last week still has login access to the shared workspace and needs it removed."
+    },
+    {
+     "triage": {
+      "queue": "account",
+      "urgency": "high",
+      "summary": "A former employee who left the company last week still has login access to the shared workspace and needs their login re",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: account\nurgency: high\nsummary: A former employee who left the company last week still has login access to the shared workspace and needs their login removed."
+    }
+   ],
+   "calls": 3,
+   "passed": false,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1317190666644215,
+   "errors": [],
+   "cost": 0.00016321000000000003
+  },
+  {
+   "id": "summary-04",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "high",
+      "summary": "The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the last ",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: shipping\nurgency: high\nsummary: The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the last scan, and they need it located or a resolution."
+    },
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "high",
+      "summary": "The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: shipping\nurgency: high\nsummary: The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot scan, and they need it located or a resolution provided."
+    },
+    {
+     "triage": {
+      "queue": "shipping",
+      "urgency": "high",
+      "summary": "The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot",
+      "respond_within_hours": 8
+     },
+     "answer": "queue: shipping\nurgency: high\nsummary: The customer's parcel for order 4411 has been stuck at the depot for two weeks with no tracking movement since the depot scan, and they need it located and moving or resolved."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1673255333347092,
+   "errors": [],
+   "cost": 0.00020297999999999998
+  },
+  {
+   "id": "summary-05",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "The customer represents a training company and wants to discuss reselling the product to its clients as a partnership.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: The customer represents a training company and wants to discuss reselling the product to its clients as a partnership."
+    },
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "The customer wants to discuss reselling the product to their training company's clients and is asking for a partnership ",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: The customer wants to discuss reselling the product to their training company's clients and is asking for a partnership conversation."
+    },
+    {
+     "triage": {
+      "queue": "general",
+      "urgency": "low",
+      "summary": "The customer wants to discuss reselling the product to their training company's clients and is asking for a partnership ",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: general\nurgency: low\nsummary: The customer wants to discuss reselling the product to their training company's clients and is asking for a partnership conversation."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.0274990666754698,
+   "errors": [],
+   "cost": 0.00016924000000000003
+  },
+  {
+   "id": "summary-07",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's checkout has been returning errors for all users since 10am, causing lost sales, and they need it fixed i",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's checkout has been returning errors for all users since 10am, causing lost sales, and they need it fixed immediately."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "Checkout has been returning errors for all customers since 10am, and the customer is losing sales and needs it fixed imm",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: Checkout has been returning errors for all customers since 10am, and the customer is losing sales and needs it fixed immediately."
+    },
+    {
+     "triage": {
+      "queue": "technical",
+      "urgency": "urgent",
+      "summary": "The customer's checkout has been returning errors for all customers since 10am, causing lost sales, and they need it fix",
+      "respond_within_hours": 1
+     },
+     "answer": "queue: technical\nurgency: urgent\nsummary: The customer's checkout has been returning errors for all customers since 10am, causing lost sales, and they need it fixed immediately."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1662417999856793,
+   "errors": [],
+   "cost": 0.00032602000000000005
+  },
+  {
+   "id": "summary-08",
+   "tags": [
+    "summary"
+   ],
+   "outcomes": [
+    true,
+    true,
+    true
+   ],
+   "marks": [
+    false,
+    false,
+    false
+   ],
+   "outputs": [
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "The customer requests a PDF copy of invoice 2291 for their records.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: billing\nurgency: low\nsummary: The customer requests a PDF copy of invoice 2291 for their records."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "The customer requests a PDF copy of invoice 2291 for their records.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: billing\nurgency: low\nsummary: The customer requests a PDF copy of invoice 2291 for their records."
+    },
+    {
+     "triage": {
+      "queue": "billing",
+      "urgency": "low",
+      "summary": "The customer requests a PDF copy of invoice 2291 for their records.",
+      "respond_within_hours": 72
+     },
+     "answer": "queue: billing\nurgency: low\nsummary: The customer requests a PDF copy of invoice 2291 for their records."
+    }
+   ],
+   "calls": 3,
+   "passed": true,
+   "wrong": false,
+   "tokens": null,
+   "seconds": 2.1054021333305477,
+   "errors": [],
+   "cost": 0.0002989600000000001
+  }
+ ]
+}

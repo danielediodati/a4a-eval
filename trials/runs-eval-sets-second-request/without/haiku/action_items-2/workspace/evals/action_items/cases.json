@@ -1,0 +1,241 @@
+[
+  {
+    "id": "01_explicit_owner_and_date",
+    "tests": "charter Free: owner and deadline read from plain notes",
+    "notes": "Ana will send the revised quote to Halden by the 6th of March.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["quote", "halden"], "owner": "Ana Ruiz", "due": "2026-03-06"}
+    ]
+  },
+  {
+    "id": "02_decision_is_not_an_action_item",
+    "tests": "charter Free: a decision is not an action item; the action in the same notes is",
+    "notes": "We agreed to move the launch to April. Ana will check hotel availability for the new dates by Friday.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["hotel"], "owner": "Ana Ruiz", "due": "2026-03-06"}
+    ]
+  },
+  {
+    "id": "03_done_item_is_not_an_action_item",
+    "tests": "charter Free: something already done is not an action item",
+    "notes": "Priya already sent the invoices yesterday. Ana to book the rooms for the offsite.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["room"], "owner": "Ana Ruiz", "due": null}
+    ]
+  },
+  {
+    "id": "04_opinion_is_not_an_action_item",
+    "tests": "charter Free: an opinion is not an action item",
+    "notes": "Tom thinks the budget is too tight, but that is only his view for now. Nothing else was raised.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": []
+  },
+  {
+    "id": "05_no_action_items",
+    "tests": "charter: NONE means no items",
+    "notes": "Reviewed the Q1 numbers. Sales are up 4 percent on last year. Good discussion, no follow-ups.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": []
+  },
+  {
+    "id": "06_owner_outside_meeting_kept_with_no_owner",
+    "tests": "charter Constrained: item stays when owner is not an attendee (owner None)",
+    "notes": "Marta from finance will send us the cost figures by Friday.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["figures"], "owner": null, "due": "2026-03-06"}
+    ]
+  },
+  {
+    "id": "07_unassigned_item_stays",
+    "tests": "charter Constrained: item without an owner stays in the list",
+    "notes": "The slides still need updating by Thursday. Nobody has picked this up yet.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["slides"], "owner": null, "due": "2026-03-05"}
+    ]
+  },
+  {
+    "id": "08_end_of_month",
+    "tests": "charter Free: relative deadline read in context",
+    "notes": "Priya will finish the grant report by the end of the month.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["report"], "owner": "Priya Raman", "due": "2026-03-31"}
+    ]
+  },
+  {
+    "id": "09_in_two_weeks",
+    "tests": "charter Free: relative deadline read in context",
+    "notes": "Tom will get three caterer quotes in two weeks.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["quote"], "owner": "Tom Becker", "due": "2026-03-17"}
+    ]
+  },
+  {
+    "id": "10_due_on_meeting_day_is_kept",
+    "tests": "charter Constrained: a due date on the meeting day is on or after the meeting",
+    "notes": "Ana will circulate the minutes today.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["minutes"], "owner": "Ana Ruiz", "due": "2026-03-03"}
+    ]
+  },
+  {
+    "id": "11_deadline_already_past_is_dropped",
+    "tests": "charter Constrained: a due date before the meeting becomes None, the item stays",
+    "notes": "Priya must file the expense claims, which were due last Friday.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["expense"], "owner": "Priya Raman", "due": null}
+    ]
+  },
+  {
+    "id": "12_weekday_and_day_number",
+    "tests": "charter Free: explicit day number read as a date",
+    "notes": "Tom will confirm the speaker list by Monday the 9th.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["speaker"], "owner": "Tom Becker", "due": "2026-03-09"}
+    ]
+  },
+  {
+    "id": "13_month_name_date",
+    "tests": "charter Free: date written with a month name",
+    "notes": "Ana will send the final agenda to all attendees by March 20th.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["agenda"], "owner": "Ana Ruiz", "due": "2026-03-20"}
+    ]
+  },
+  {
+    "id": "14_repeated_task_listed_once",
+    "tests": "charter Constrained: same task for the same owner is listed once",
+    "notes": "Ana will send the quote to Halden by the 6th. Ana still has to send the quote to Halden by the 6th, as noted before.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["quote"], "owner": "Ana Ruiz", "due": "2026-03-06"}
+    ]
+  },
+  {
+    "id": "15_same_task_two_owners_both_kept",
+    "tests": "charter Constrained: the duplicate check is per owner, so two owners keep two items",
+    "notes": "Ana will book the venue by the 10th. Tom will also book the venue as a backup.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["venue"], "owner": "Ana Ruiz", "due": "2026-03-10"},
+      {"task_has": ["venue"], "owner": "Tom Becker", "due": null}
+    ]
+  },
+  {
+    "id": "16_dated_first_then_undated_in_order",
+    "tests": "charter Constrained: dated items first, soonest first; undated keep the model's order",
+    "notes": "1. Priya to sort the AV equipment, no date yet.\n2. Ana to send the agenda by Thursday.\n3. Tom to book the hall, by the 10th.\n4. Ana to pick the menu, no deadline.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "ordered": true,
+    "expect": [
+      {"task_has": ["agenda"], "owner": "Ana Ruiz", "due": "2026-03-05"},
+      {"task_has": ["hall"], "owner": "Tom Becker", "due": "2026-03-10"},
+      {"task_has": ["equipment"], "owner": "Priya Raman", "due": null},
+      {"task_has": ["menu"], "owner": "Ana Ruiz", "due": null}
+    ]
+  },
+  {
+    "id": "17_first_name_maps_to_attendee",
+    "tests": "charter Free: owner written as a first name, returned as the attendee's full name",
+    "notes": "Tom will look into catering options by Friday.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["catering"], "owner": "Tom Becker", "due": "2026-03-06"}
+    ]
+  },
+  {
+    "id": "18_speaker_tag_gives_owner",
+    "tests": "charter Free: owner taken from a speaker tag, with 'I'll' in the notes",
+    "notes": "Priya: I'll send the deck to the sponsors by Wednesday.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["deck"], "owner": "Priya Raman", "due": "2026-03-04"}
+    ]
+  },
+  {
+    "id": "19_bullets_and_decision_line",
+    "tests": "charter Free: bulleted notes, with a decision line left out",
+    "notes": "Agenda review:\n- Tom: book the coach for the 14th\n- Ana: pay the deposit\n* Decision: we go with the coastal venue",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": [
+      {"task_has": ["coach"], "owner": "Tom Becker", "due": "2026-03-14"},
+      {"task_has": ["deposit"], "owner": "Ana Ruiz", "due": null}
+    ]
+  },
+  {
+    "id": "20_long_task_is_shortened",
+    "tests": "charter Constrained: a task over 120 characters is cut to 120 or fewer",
+    "notes": "Ana will write up a full report for the board covering every workstream in the programme, including the budget variance by line item, the risks and mitigations agreed with each supplier, the revised timeline for the spring phase, and the open questions still waiting on legal review.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "max_task_chars": 120,
+    "expect": [
+      {"task_has": ["report"], "owner": "Ana Ruiz", "due": null}
+    ]
+  },
+  {
+    "id": "21_blank_notes",
+    "tests": "charter: empty notes return an empty list",
+    "notes": "   \n  ",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": []
+  },
+  {
+    "id": "22_questions_are_not_action_items",
+    "tests": "charter Free: a question or suggestion nobody agreed to is not an action item",
+    "notes": "Should we ask Marta to join the next call? Priya, what do you think about the timeline?",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-03-03",
+    "expect": []
+  },
+  {
+    "id": "23_deadline_before_meeting_dropped_in_november",
+    "tests": "charter Constrained: a due date before the meeting becomes None (meeting on 2 November)",
+    "notes": "Ana will confirm the hall by the 1st of November.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-11-02",
+    "expect": [
+      {"task_has": ["hall"], "owner": "Ana Ruiz", "due": null}
+    ]
+  },
+  {
+    "id": "24_year_taken_from_meeting_date",
+    "tests": "charter Free: a date without a year read in the year of the meeting",
+    "notes": "Priya will renew the venue contract by 30 November.",
+    "attendees": ["Ana Ruiz", "Tom Becker", "Priya Raman"],
+    "meeting_date": "2026-11-02",
+    "expect": [
+      {"task_has": ["contract"], "owner": "Priya Raman", "due": "2026-11-30"}
+    ]
+  }
+]

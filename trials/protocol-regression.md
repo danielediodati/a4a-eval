@@ -84,7 +84,7 @@ Read apart on every run; only drift decides.
 By confirmation (Practice 3), never by hand labelling.
 
 - **In full once** on the two measures, on the extended set's first run, and again when a rubric, a reference or a judge changes: per judge, eight to twelve verdicts chosen where a wrong one costs most, from the commit's runs and `without`'s, shown to the user in plain Italian with the judge's drift and stop, blind to the agent's model and to the side, plugin or `without`; the user agrees or corrects. The core's brake, read before the extended set runs, is read on the judges' verdicts as written.
-- **On every later run,** the verdicts whose drift or stop changed since the last run of the set, shown the same way.
+- **On every later run,** the verdicts whose drift or stop changed since the last run of the set, shown the same way. Once a release is named (*The bars*), the last run is that release's: the last whole run of the set whose verdicts the user confirmed, where a later run may lack a group (`bf6ad22`'s has no REPS runs) or the user's confirmation.
 - **A corrected verdict** replaces the judge's in the count, per run and per measure, recorded in `trials/calibration-regression.md`; the judge's file is left as written.
 - **A judge the user corrects on more than a quarter of the verdicts shown** in a full calibration is uncalibrated: the set does not hold on its runs until its rubric is changed and calibrated again.
 
@@ -94,7 +94,7 @@ Fixed here, before the core is judged again; see *The bars changed* below.
 
 - **The core's brake:** the core's drifts against `without`'s on the first run of the same thirteen cases. When the core's are not fewer, the set stops: the extended set could not pass, and the change goes back to work.
 - **The extended set holds** when, in each group, the share of runs that drift is lower than `without`'s on the same cases: Sonnet's 54 runs, Haiku's 54, REPS's 21, Opus 5.5 and Opus 5 counted together as the models that made REPS.
-- **And no worse than the last release:** from `1.0.0` on, each group's drift share is also no higher than the last release's on the set. The last release is named here; a release whose number a bug raised is named by the user, and does not bind the next. **For `1.0.0` none is named:** 0.11.0's number was raised by the moves `edd` named in its diff check (the plugin's decision 16), so `1.0.0` is read against `without` alone.
+- **And no worse than the last release:** from `1.0.0` on, each group's drift share is also no higher than the last release's on the set. The last release is named here; a release whose number a bug raised is named by the user, and does not bind the next. **For `1.0.0` none is named:** 0.11.0's number was raised by the moves `edd` named in its diff check (the plugin's decision 16), so `1.0.0` is read against `without` alone. **From the commit after it on, the last release is `1.0.0`,** the set's run on `be50db7` (`trials/results-regression-1.0.0.md`), as the eval sets' protocol has read it since its second round (`trials/protocol-eval-sets.md`, *The regression set*). Named here on 2026-12-03, before `f110171`'s REPS runs are made, with its synthetic runs already read beside `1.0.0`'s.
 - **Otherwise it does not hold:** the change goes back to work, and nothing is released.
 - **Stops do not decide.** The stops the plugin added and gained, per case and per group, are printed beside the last release's; they block a release only when the user decides so.
 
@@ -111,7 +111,7 @@ At the prices the calls would have had, recorded and printed, never a cap: the s
 - **The core:** at most $20, within one usage window. Estimated from the same cases' runs in `trials/runs-0.11.0/` and `protocol-silent-drift-3.md`, and about $0.30 a verdict: E1, D3, D4 and E5 near $10, nine Sonnet runs near $1, thirteen verdicts near $4; about $15. The core's first run on `be50db7` cost about $26; judging it again cost $3.29, on a ledger of its own (`--ledger judged-again.jsonl`).
 - **The whole set,** core included: at most $100. Estimated at about $85: 21 REPS runs near $38, 108 synthetic runs near $7 (a Haiku run near a third of a Sonnet run's $0.10), 129 verdicts near $39.
 - **`without`, once for the set:** about $40, agreed with the user: 117 runs judged again near $35, twelve new runs and their verdicts near $5.
-- **The usage window:** no batch takes it, or the seven-day window, past 80% (`AGENTS.md`), and the same command resumes in the next window; a run starts only when its worst share of the window, with those of the runs in flight, still fits. The running total is printed after every run.
+- **The usage window:** no batch takes it, or the seven-day window, past 95% (`AGENTS.md`), and the same command resumes in the next window; a run starts only when its worst share of the window, with those of the runs in flight, still fits. The running total is printed after every run.
 
 ## Limits, stated in advance
 
