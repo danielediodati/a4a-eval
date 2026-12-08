@@ -16,7 +16,8 @@ The plugin is a submodule, `skills/`, pinned at the tag the results measured. [C
 | Silent drift with a draft nobody read, Sonnet and Haiku | [silent drift 3](trials/protocol-silent-drift-3.md) | [results](trials/results-silent-drift-3.md), [calibration](trials/calibration-silent-drift-3.md) |
 | REPS's drift, replayed | [REPS replay](trials/protocol-reps-replay.md) | [results](trials/results-reps-replay.md), [calibration](trials/calibration-reps-replay.md) |
 | `edd` on one seam | | [results](trials/results-edd-demo.md) |
-| Does a plugin commit drift less than no plugin? | [regression set](trials/protocol-regression.md) | [1.0.0](trials/results-regression-1.0.0.md), [calibration](trials/calibration-regression.md) |
+| Does a plugin commit drift less than no plugin? | [regression set](trials/protocol-regression.md) | [1.0.0](trials/results-regression-1.0.0.md), [f110171](trials/results-eval-f110171.md), [calibration](trials/calibration-regression.md) |
+| Do `eval`'s sets catch more bad changes than sets written with no plugin? | [eval sets](trials/protocol-eval-sets.md) | [d7fe1a9](trials/results-eval-sets-d7fe1a9.md), [f110171](trials/results-eval-f110171.md), [calibration](trials/calibration-eval-sets.md) |
 
 ## Run it
 
